@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cerca · Concepto</title>
+<meta name="claude:search" content="Concept page for Cerca, a web platform to find nearby volunteering opportunities by city, region or country, built on AWS Amplify for a hackathon. It covers the problem, user flows, feature list, AWS architecture diagram, judging criteria, a five-week plan and a cost estimate. Bilingual Spanish and English with light and dark modes, styled around a yellow and red city map with pins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  document to read: a hackathon concept brief, confident and civic
+   IDEA   a city volunteering map, like a transit/neighbourhood map handed out at a community fair
+   PICTURE a stylised Bogotá grid under the eastern hills, a search radius around "tú" and cause-coloured pins, with a live opportunity card
+   COLOUR Bogotá flag yellow ground in the hero, ink near-black, red accent; cause colours only on pins
+   TYPE   Familjen Grotesk (display) + Atkinson Hyperlegible (text, accessible)
+   LAYOUT title + facts top-left over a full-bleed map band; below, sections in two columns; phone stacks title, map, facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14120e);--ink:light-dark(#1b1712,#f3eee4);--mut:light-dark(#5d554a,#b4ab9c);--y:light-dark(#ffd21f,#e8b800);--yink:#1b1712;--r:light-dark(#d52b1e,#ff5a4a);--line:light-dark(#e6e0d4,#2e2a23);--card:light-dark(#fff,#1d1a15);--soft:light-dark(#fbf6e6,#1c1913);--street:light-dark(#f7e27a,#3a3214);--hill:light-dark(#3e8a4f,#2c5a35)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+html[data-lang=es] .en,html[data-lang=en] .es{display:none}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,7vw,76px)}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font:700 20px "Familjen Grotesk",sans-serif;display:flex;gap:8px;align-items:center}
+.nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;padding:8px 10px;border-radius:8px;color:var(--mut);font-size:15px}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.tg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tg button{font:inherit;font-size:14px;min-width:44px;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer;padding:0 10px}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.hero{background:var(--y);color:var(--yink);padding:0}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);max-width:1240px;margin:0 auto}
+.hero .txt{padding:clamp(28px,4vw,56px) max(5vw,16px) clamp(28px,4vw,56px) max(5vw,16px)}
+.hero .lead{font-size:19px;max-width:34ch;margin:16px 0 22px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#1b171233;border:1px solid #1b171233;border-radius:12px;overflow:hidden}
+.facts div{background:var(--y);padding:10px 12px}
+.facts b{display:block;font:700 18px "Familjen Grotesk",sans-serif}
+.facts span{font-size:14px}
+.map{position:relative;min-height:440px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.ocard{position:absolute;left:6%;bottom:7%;width:min(300px,78%);background:#fff;color:#1b1712;border-radius:14px;padding:14px 16px;box-shadow:0 10px 0 -4px #1b171222,0 2px 0 #1b171220}
+.ocard .tag{display:inline-block;font-size:13px;background:#e7f4ea;color:#1f5a2e;border-radius:6px;padding:1px 8px;margin-bottom:6px}
+.ocard h3{font-size:18px}
+.ocard .meta{font-size:14px;color:#5d554a;display:flex;flex-wrap:wrap;gap:4px 12px}
+.ocard .go{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.ocard .btn{background:#d52b1e;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.soft{background:var(--soft)}
+.flow{list-style:none;padding:0;margin:10px 0 0;counter-reset:s}
+.flow li{position:relative;padding:0 0 12px 34px;counter-increment:s}
+.flow li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--y);color:var(--yink);font:700 13px/24px "Familjen Grotesk",sans-serif;text-align:center}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:11px;top:27px;bottom:2px;width:2px;background:var(--line)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.feat ul{margin:6px 0 0;padding-left:18px}
+.feat li{margin-bottom:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:0}
+.ai{color:var(--r);font-weight:700;font-size:14px;white-space:nowrap}
+figure{margin:0}
+.arch{overflow-x:auto}
+.arch svg{display:block;width:100%;min-width:640px;height:auto;color:var(--ink)}
+.arch text{font:13px "Atkinson Hyperlegible",sans-serif;fill:currentColor}
+.arch .h{font:700 15px "Familjen Grotesk",sans-serif}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.weeks{display:grid;gap:0;border-left:3px solid var(--y);margin-left:6px}
+.wk{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;padding:12px 0 12px 18px;position:relative}
+.wk::before{content:"";position:absolute;left:-9px;top:18px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--r)}
+.wk .d{font:700 17px "Familjen Grotesk",sans-serif;white-space:nowrap}
+.wk .d small{display:block;font:400 14px "Atkinson Hyperlegible",sans-serif;color:var(--mut)}
+.chk{list-style:none;padding:0;margin:0;columns:2 280px;column-gap:28px}
+.chk li{break-inside:avoid;padding:6px 0 6px 30px;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:9px;width:18px;height:18px;border:2px solid var(--ink);border-radius:5px}
+.note{font-size:14px;color:var(--mut)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}@keyframes p{0%{opacity:.55;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}.map{min-height:360px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}.wk{grid-template-columns:minmax(0,1fr);gap:4px}.nav{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#d52b1e"/><circle cx="12" cy="9" r="2.6" fill="#ffd21f"/></svg>Cerca</div>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#problema"><span class="es">Problema</span><span class="en">Problem</span></a>
+    <a href="#flujos"><span class="es">Flujos</span><span class="en">Flows</span></a>
+    <a href="#funciones"><span class="es">Funcionalidades</span><span class="en">Features</span></a>
+    <a href="#arquitectura"><span class="es">Arquitectura</span><span class="en">Architecture</span></a>
+    <a href="#criterios"><span class="es">Criterios</span><span class="en">Judging</span></a>
+    <a href="#plan">Plan</a>
+    <a href="#costo"><span class="es">Costo</span><span class="en">Cost</span></a>
+    <a href="#entrega"><span class="es">Entrega</span><span class="en">Submission</span></a>
+  </nav>
+  <div class="tg" role="group" aria-label="Idioma / Language"><button id="l-es" data-l="es" aria-pressed="true">ES</button><button id="l-en" data-l="en" aria-pressed="false">EN</button></div>
+  <div class="tg" role="group" aria-label="Tema / Theme"><button id="t-light" data-t="light" aria-pressed="false" aria-label="Claro / Light">☀︎</button><button id="t-dark" data-t="dark" aria-pressed="false" aria-label="Oscuro / Dark">☾</button></div>
+</header>
+
+<section class="band hero">
+  <div class="in">
+    <div class="txt">
+      <h1>Cerca</h1>
+      <p class="lead"><span class="es">Encuentra voluntariados cerca de ti, en tu barrio, ciudad o país, con toda la información para postularte en un clic.</span><span class="en">Find volunteering near you, in your neighbourhood, city or country, with everything you need to apply in one click.</span></p>
+      <div class="facts">
+        <div><b>Social good</b><span class="es">Categoría</span><span class="en">Category</span></div>
+        <div><b>Amplify Gen 3</b><span class="es">Base técnica</span><span class="en">Foundation</span></div>
+        <div><b>Bogotá</b><span class="es">Datos semilla</span><span class="en">Seed data</span></div>
+        <div><b><span class="es">15 ene 2027</span><span class="en">Jan 15, 2027</span></b><span class="es">Fecha límite</span><span class="en">Deadline</span></div>
+      </div>
+    </div>
+    <div class="map" aria-hidden="false">
+      <svg viewBox="0 0 700 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa estilizado de Bogotá con un radio de búsqueda alrededor del usuario y voluntariados marcados por causa">
+        <defs>
+          <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M0 0H34M0 0V34" stroke="var(--street)" stroke-width="5"/></pattern>
+          <linearGradient id="hl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--hill)" stop-opacity=".75"/><stop offset="1" stop-color="var(--hill)"/></linearGradient>
+          <g id="pin"><path d="M0-30a11 11 0 0 0-11 11c0 8 11 19 11 19s11-11 11-19a11 11 0 0 0-11-11z"/><circle cy="-19" r="4" fill="#fff"/></g>
+        </defs>
+        <rect width="700" height="460" fill="url(#grid)"/>
+        <path d="M560 0C540 80 590 140 570 220S600 360 585 460H700V0Z" fill="url(#hl)"/>
+        <path d="M615 0C600 90 640 170 625 260S650 380 640 460H700V0Z" fill="var(--hill)" opacity=".6"/>
+        <path d="M-10 410L250 260L520 40" stroke="#1b1712" stroke-opacity=".18" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M60 -10L120 470" stroke="#1b1712" stroke-opacity=".14" stroke-width="10" fill="none"/>
+        <path d="M-10 150H560" stroke="#1b1712" stroke-opacity=".12" stroke-width="10"/>
+        <ellipse cx="160" cy="330" rx="46" ry="30" fill="var(--hill)" opacity=".45"/>
+        <circle cx="330" cy="220" r="150" fill="#d52b1e" fill-opacity=".08" stroke="#d52b1e" stroke-width="2.5" stroke-dasharray="8 7"/>
+        <circle class="pulse" cx="330" cy="220" r="26" fill="#d52b1e" opacity=".4"/>
+        <circle cx="330" cy="220" r="10" fill="#d52b1e" stroke="#fff" stroke-width="4"/>
+        <use href="#pin" x="410" y="140" fill="#2f8f4e"/>
+        <use href="#pin" x="250" y="160" fill="#1d63d6"/>
+        <use href="#pin" x="430" y="290" fill="#e07b00"/>
+        <use href="#pin" x="270" y="310" fill="#9b3fc1"/>
+        <use href="#pin" x="370" y="250" fill="#2f8f4e"/>
+        <use href="#pin" x="520" y="210" fill="#1d63d6" opacity=".45"/>
+        <use href="#pin" x="150" y="90" fill="#e07b00" opacity=".45"/>
+        <use href="#pin" x="610" y="380" fill="#9b3fc1" opacity=".45"/>
+        <g font-family="Atkinson Hyperlegible,sans-serif" font-size="14" font-weight="700" fill="#1b1712" style="paint-order:stroke;stroke:#ffd21f;stroke-width:4px">
+          <text x="345" y="214">Tú · 5 km</text>
+          <text x="590" y="40" fill="#fff" style="stroke:none">Cerros Orientales</text>
+        </g>
+      </svg>
+      <div class="ocard">
+        <span class="tag"><span class="es">Ambiente · ODS 13</span><span class="en">Environment · SDG 13</span></span>
+        <h3><span class="es">Siembra de árboles en Monserrate</span><span class="en">Tree planting at Monserrate</span></h3>
+        <div class="meta"><span>Fundación Cerros Vivos ✓</span><span class="es">Sáb 8:00 · 4 h</span><span class="en">Sat 8:00 · 4 h</span><span class="es">12 de 30 cupos</span><span class="en">12 of 30 spots</span></div>
+        <div class="go"><span class="es">a 2,3 km</span><span class="en">2.3 km away</span><span class="btn"><span class="es">Postularme</span><span class="en">Apply</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="band" style="padding-block:10px 0"><p class="note wrap"><span class="es">La organización, la oportunidad y la ubicación del ejemplo son ficticias.</span><span class="en">The sample organisation, opportunity and location are fictional.</span></p></div>
+
+<section class="band" id="problema"><div class="wrap cols">
+  <div>
+    <h2><span class="es">Las ganas de ayudar se pierden buscando dónde</span><span class="en">The will to help gets lost looking for where</span></h2>
+    <p class="es">Las convocatorias de voluntariado están dispersas en redes sociales, grupos de WhatsApp y webs de ONG. Nadie te dice qué hay a 15 minutos de tu casa, este sábado, para tu causa. Las organizaciones pequeñas, que son las que más necesitan manos, son las más invisibles.</p>
+    <p class="en">Volunteering calls are scattered across social media, WhatsApp groups and NGO websites. Nothing tells you what is 15 minutes from home, this Saturday, for your cause. Small organisations, the ones that need hands the most, are the least visible.</p>
+  </div>
+  <div class="panel soft">
+    <h3><span class="es">Propuesta de valor</span><span class="en">Value proposition</span></h3>
+    <p class="es"><b>Voluntarios:</b> buscan por cercanía, causa y horario, se postulan y acumulan horas certificadas.</p>
+    <p class="en"><b>Volunteers:</b> search by distance, cause and schedule, apply, and build up certified hours.</p>
+    <p class="es"><b>Organizaciones:</b> publican en minutos (la IA llena la ficha), gestionan postulaciones y confirman horas.</p>
+    <p class="en"><b>Organisations:</b> publish in minutes (AI fills the listing), manage applications and confirm hours.</p>
+    <p class="es" style="margin:0"><b>Ciudad:</b> un tablero público de impacto con horas, voluntarios y causas por zona.</p>
+    <p class="en" style="margin:0"><b>City:</b> a public impact board with hours, volunteers and causes by area.</p>
+  </div>
+</div></section>
+
+<section class="band soft" id="flujos"><div class="wrap">
+  <h2><span class="es">Tres roles, tres caminos cortos</span><span class="en">Three roles, three short paths</span></h2>
+  <div class="cols">
+    <div class="panel"><h3><span class="es">Voluntario</span><span class="en">Volunteer</span></h3><ol class="flow">
+      <li class="es">Busca sin registrarse: "animales los sábados cerca de mí" o filtros de país, ciudad y radio</li><li class="en">Searches without signing up: "animals on Saturdays near me" or country, city and radius filters</li>
+      <li class="es">Abre la ficha, ve el mapa, los cupos, los requisitos y las reseñas</li><li class="en">Opens the listing: map, spots, requirements, reviews</li>
+      <li class="es">Inicia sesión con Google o email y se postula</li><li class="en">Signs in with Google or email and applies</li>
+      <li class="es">Recibe un email de aprobación y un recordatorio 24 h antes</li><li class="en">Gets an approval email and a 24 h reminder</li>
+      <li class="es">Ve sus horas confirmadas, descarga el certificado y deja una reseña</li><li class="en">Sees confirmed hours, downloads a certificate, leaves a review</li>
+    </ol></div>
+    <div class="panel"><h3><span class="es">Organización</span><span class="en">Organisation</span></h3><ol class="flow">
+      <li class="es">Se registra y envía su registro legal, web o redes</li><li class="en">Registers and submits legal registration, website or socials</li>
+      <li class="es">Mientras la verifican, prepara borradores</li><li class="en">Drafts listings while awaiting verification</li>
+      <li class="es">Pega el texto o la URL de su convocatoria y la IA llena la ficha</li><li class="en">Pastes its call text or URL and AI fills the listing</li>
+      <li class="es">Aprueba o rechaza postulaciones, o activa la aprobación automática</li><li class="en">Approves or rejects applications, or turns on auto-approve</li>
+      <li class="es">Confirma las horas después de cada jornada</li><li class="en">Confirms hours after each session</li>
+    </ol></div>
+    <div class="panel"><h3>Admin</h3><ol class="flow">
+      <li class="es">Revisa la cola de organizaciones pendientes</li><li class="en">Reviews the pending organisation queue</li>
+      <li class="es">Verifica documentos y aprueba o rechaza</li><li class="en">Checks documents, approves or rejects</li>
+      <li class="es">Modera reportes de fichas o reseñas</li><li class="en">Moderates reported listings or reviews</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="funciones"><div class="wrap">
+  <h2><span class="es">Todo lo que entra en la versión de la hackathon</span><span class="en">Everything in the hackathon build</span></h2>
+  <div class="feat">
+    <div class="panel"><h3><span class="dot" style="background:#d52b1e"></span><span class="es">Descubrir</span><span class="en">Discover</span></h3><ul>
+      <li class="es">"Cerca de mí" con radio en km y mapa</li><li class="en">"Near me" with km radius and map</li>
+      <li class="es">Filtros de país, región, ciudad, causa (ODS), fecha, remoto</li><li class="en">Country, region, city, cause (SDG), date and remote filters</li>
+      <li class="es">Búsqueda en lenguaje natural</li><li class="en">Natural-language search</li><li class="ai">Bedrock</li>
+      <li class="es">Favoritos</li><li class="en">Favourites</li>
+    </ul></div>
+    <div class="panel"><h3><span class="dot" style="background:#1d63d6"></span><span class="es">Ficha completa</span><span class="en">Full listing</span></h3><ul>
+      <li class="es">Organización verificada, causa, descripción</li><li class="en">Verified organisation, cause, description</li>
+      <li class="es">Ubicación o remoto, fechas puntuales o recurrentes</li><li class="en">Location or remote, one-off or recurring dates</li>
+      <li class="es">Cupos, requisitos (edad, habilidades, idioma)</li><li class="en">Spots, requirements (age, skills, language)</li>
+      <li class="es">Qué incluye: transporte, comida, certificado</li><li class="en">What's included: transport, food, certificate</li>
+    </ul></div>
+    <div class="panel"><h3><span class="dot" style="background:#e07b00"></span><span class="es">Postular y gestionar</span><span class="en">Apply and manage</span></h3><ul>
+      <li class="es">Postulación en la app con estados</li><li class="en">In-app applications with status</li>
+      <li class="es">Aprobación manual o automática por oportunidad</li><li class="en">Manual or auto-approve per opportunity</li>
+      <li class="es">Panel de la organización</li><li class="en">Organisation dashboard</li>
+      <li class="es">Importador de convocatorias</li><li class="en">Listing importer</li><li class="ai">Bedrock</li>
+    </ul></div>
+    <div class="panel"><h3><span class="dot" style="background:#2f8f4e"></span><span class="es">Impacto medible</span><span class="en">Measurable impact</span></h3><ul>
+      <li class="es">Registro de horas confirmado por la organización</li><li class="en">Hours log confirmed by the organisation</li>
+      <li class="es">Certificado PDF descargable</li><li class="en">Downloadable PDF certificate</li>
+      <li class="es">Tablero público por ciudad y causa</li><li class="en">Public board by city and cause</li>
+    </ul></div>
+    <div class="panel"><h3><span class="dot" style="background:#9b3fc1"></span><span class="es">Confianza</span><span class="en">Trust</span></h3><ul>
+      <li class="es">Verificación de organizaciones por un admin</li><li class="en">Admin-verified organisations</li>
+      <li class="es">Reseñas solo de voluntarios con horas confirmadas</li><li class="en">Reviews only from volunteers with confirmed hours</li>
+      <li class="es">Reportar fichas o reseñas</li><li class="en">Report listings or reviews</li>
+    </ul></div>
+    <div class="panel"><h3><span class="dot" style="background:var(--ink)"></span><span class="es">Avisos e idioma</span><span class="en">Notices and language</span></h3><ul>
+      <li class="es">Emails de postulación, aprobación y recordatorio</li><li class="en">Application, approval and reminder emails</li>
+      <li class="es">Resumen semanal de oportunidades cerca en tus causas</li><li class="en">Weekly digest of nearby opportunities in your causes</li>
+      <li class="es">UI bilingüe ES / EN</li><li class="en">Bilingual ES / EN UI</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band soft" id="arquitectura"><div class="wrap">
+  <h2><span class="es">Una app en Amplify Gen 3, cuatro servicios AWS alrededor</span><span class="en">One Amplify Gen 3 app, four AWS services around it</span></h2>
+  <figure class="arch">
+    <svg viewBox="0 0 960 400" role="img" aria-label="Arquitectura: el navegador usa la app en Amplify Gen 3, que se conecta a Auth, Postgres, Bedrock, Location Service y SES">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect x="20" y="160" width="150" height="80" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text class="h" x="95" y="195" text-anchor="middle">Navegador</text><text x="95" y="217" text-anchor="middle">ES / EN · móvil</text>
+      <rect x="250" y="40" width="330" height="320" rx="18" fill="#ffd21f" fill-opacity=".9"/>
+      <text class="h" x="270" y="72" style="fill:#1b1712">AWS Amplify Gen 3</text>
+      <text x="270" y="92" style="fill:#1b1712">Hosting · Git deploys · free tier</text>
+      <rect x="275" y="112" width="280" height="64" rx="10" fill="#fff"/><text class="h" x="291" y="140" style="fill:#1b1712">App web (SSR)</text><text x="291" y="160" style="fill:#1b1712">búsqueda · fichas · paneles</text>
+      <rect x="275" y="190" width="280" height="64" rx="10" fill="#fff"/><text class="h" x="291" y="218" style="fill:#1b1712">Auth</text><text x="291" y="238" style="fill:#1b1712">email + Google · roles</text>
+      <rect x="275" y="268" width="280" height="72" rx="10" fill="#fff"/><text class="h" x="291" y="296" style="fill:#1b1712">Postgres gestionado</text><text x="291" y="316" style="fill:#1b1712">geo-búsqueda · RLS por rol</text>
+      <line x1="170" y1="200" x2="248" y2="200" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="209" y="190" text-anchor="middle">HTTPS</text>
+      <g stroke="currentColor" stroke-width="1.5" fill="none">
+        <rect x="690" y="40" width="250" height="76" rx="12"/><rect x="690" y="132" width="250" height="76" rx="12" stroke="#d52b1e" stroke-width="2.5"/><rect x="690" y="224" width="250" height="76" rx="12"/><rect x="690" y="316" width="250" height="64" rx="12"/>
+      </g>
+      <text class="h" x="706" y="70">Amazon Location</text><text x="706" y="92">mapas · geocodificar</text>
+      <text class="h" x="706" y="162" style="fill:#d52b1e">Amazon Bedrock</text><text x="706" y="184">búsqueda NL · importador</text>
+      <text class="h" x="706" y="254">Amazon SES</text><text x="706" y="276">emails · resumen semanal</text>
+      <text class="h" x="706" y="344">EventBridge Scheduler</text><text x="706" y="364">recordatorios 24 h</text>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <path d="M580 120H640V78H688"/><path d="M580 150H688"/><path d="M580 230H640V262H688"/><path d="M580 300H640V348H688"/>
+      </g>
+      <text x="600" y="68">tiles</text><text x="598" y="142">prompt</text><text x="598" y="222">envía</text><text x="598" y="292">agenda</text>
+    </svg>
+  </figure>
+  <figcaption><span class="es">Todo vive en una sola región AWS. Pendiente de validar con el skill de Amplify antes de construir: si el Postgres de Gen 3 soporta extensiones geográficas (si no, usamos fórmula de distancia en SQL) y cómo se conectan Bedrock, Location y SES desde las funciones de Gen 3.</span><span class="en">Everything lives in a single AWS Region. To validate with the Amplify skill before building: whether Gen 3 Postgres supports geo extensions (otherwise a SQL distance formula) and how Bedrock, Location and SES connect from Gen 3 functions.</span></figcaption>
+</div></section>
+
+<section class="band" id="criterios"><div class="wrap">
+  <h2><span class="es">Cómo puntúa cada criterio (25 % cada uno)</span><span class="en">How we score on each criterion (25% each)</span></h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th><span class="es">Criterio</span><span class="en">Criterion</span></th><th><span class="es">Qué lo demuestra en Cerca</span><span class="en">What proves it in Cerca</span></th></tr></thead>
+    <tbody>
+      <tr><td><b><span class="es">Innovación y originalidad</span><span class="en">Innovation and originality</span></b></td><td><span class="es">Búsqueda en lenguaje natural más importador con Bedrock, mapas con Location, Postgres de Gen 3 con búsqueda geográfica.</span><span class="en">Bedrock natural-language search and importer, Location maps, Gen 3 Postgres with geo search.</span></td></tr>
+      <tr><td><b><span class="es">Calidad y ejecución</span><span class="en">Craft and execution</span></b></td><td><span class="es">URL pública estable, UI responsive y bilingüe, estados vacíos y de error, repo ordenado, README para correrlo localmente.</span><span class="en">Stable public URL, responsive bilingual UI, empty and error states, tidy repo, README to run it locally.</span></td></tr>
+      <tr><td><b><span class="es">Utilidad e impacto</span><span class="en">Usefulness and impact</span></b></td><td><span class="es">Voluntarios y ONG pequeñas de Bogotá, horas certificadas, tablero público con métricas medibles.</span><span class="en">Volunteers and small NGOs in Bogotá, certified hours, a public board with measurable metrics.</span></td></tr>
+      <tr><td><b><span class="es">Creatividad y storytelling</span><span class="en">Creativity and storytelling</span></b></td><td><span class="es">Video con una persona real buscando "algo cerca este sábado" y una ONG publicando con la IA. Artículo con el momento "aha" honesto.</span><span class="en">Video of a real person searching "something near me this Saturday" and an NGO publishing with AI. Article with an honest "aha" moment.</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band soft" id="plan"><div class="wrap">
+  <h2><span class="es">5 semanas a 2 h diarias, unas 70 h</span><span class="en">5 weeks at 2 h a day, about 70 h</span></h2>
+  <div class="weeks">
+    <div class="wk"><div class="d">S1<small><span class="es">9–15 dic</span><span class="en">Dec 9–15</span></small></div><div><span class="es">Agent Toolkit con el skill de Amplify (capturas desde el día 1), proyecto Gen 3, deploy vacío en vivo, Auth con roles, modelo de datos, datos semilla de Bogotá.</span><span class="en">Agent Toolkit with the Amplify skill (screenshots from day 1), Gen 3 project, empty live deploy, Auth with roles, data model, Bogotá seed data.</span></div></div>
+    <div class="wk"><div class="d">S2<small><span class="es">16–22 dic</span><span class="en">Dec 16–22</span></small></div><div><span class="es">Búsqueda por cercanía y filtros, mapa con Location, ficha completa, favoritos, i18n ES/EN desde el inicio.</span><span class="en">Proximity search and filters, Location map, full listing, favourites, ES/EN i18n from the start.</span></div></div>
+    <div class="wk"><div class="d">S3<small><span class="es">23–29 dic</span><span class="en">Dec 23–29</span></small></div><div><span class="es">Postulaciones y estados, panel de la organización, verificación por admin, emails con SES y recordatorios.</span><span class="en">Applications and status, organisation dashboard, admin verification, SES emails and reminders.</span></div></div>
+    <div class="wk"><div class="d">S4<small><span class="es">30 dic–5 ene</span><span class="en">Dec 30–Jan 5</span></small></div><div><span class="es">Bedrock: búsqueda en lenguaje natural e importador. Horas, certificado PDF, reseñas, reportes.</span><span class="en">Bedrock: natural-language search and importer. Hours, PDF certificate, reviews, reports.</span></div></div>
+    <div class="wk"><div class="d">S5<small><span class="es">6–12 ene</span><span class="en">Jan 6–12</span></small></div><div><span class="es">Tablero de impacto, resumen semanal, pulido responsive, estados de error, pruebas, README.</span><span class="en">Impact board, weekly digest, responsive polish, error states, tests, README.</span></div></div>
+    <div class="wk"><div class="d"><span class="es">Cierre</span><span class="en">Wrap-up</span><small><span class="es">13–15 ene</span><span class="en">Jan 13–15</span></small></div><div><span class="es">Video de menos de 3 min, artículo de más de 500 palabras con el costo real, etiqueta #social-good, entrega antes de las 23:59 PST del 15.</span><span class="en">Video under 3 min, 500+ word article with real cost, #social-good tag, submit before 23:59 PST on the 15th.</span></div></div>
+  </div>
+  <p class="note" style="margin-top:12px"><span class="es">Riesgo: las semanas 3 y 4 caen en Navidad y Año Nuevo. Si se pierden días, lo primero que se recorta es el resumen semanal y los reportes.</span><span class="en">Risk: weeks 3 and 4 fall over Christmas and New Year. If days are lost, the weekly digest and reports are cut first.</span></p>
+</div></section>
+
+<section class="band" id="costo"><div class="wrap">
+  <h2><span class="es">Costo estimado a escala de demo: casi cero</span><span class="en">Estimated cost at demo scale: close to zero</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th><span class="es">Servicio</span><span class="en">Service</span></th><th><span class="es">Uso esperado</span><span class="en">Expected use</span></th><th class="n">USD / <span class="es">mes</span><span class="en">month</span></th></tr></thead>
+    <tbody>
+      <tr><td>Amplify Gen 3</td><td><span class="es">Hosting, Auth y Postgres en el plan gratuito</span><span class="en">Hosting, Auth and Postgres on the free plan</span></td><td class="n">≈ 0</td></tr>
+      <tr><td>Amazon Location</td><td><span class="es">Algunos miles de tiles y geocodificaciones</span><span class="en">A few thousand tiles and geocodes</span></td><td class="n">≈ 0</td></tr>
+      <tr><td>Amazon Bedrock</td><td><span class="es">Cientos de búsquedas NL con un modelo pequeño</span><span class="en">Hundreds of NL searches on a small model</span></td><td class="n">&lt; 2</td></tr>
+      <tr><td>Amazon SES</td><td><span class="es">Cientos de emails</span><span class="en">Hundreds of emails</span></td><td class="n">&lt; 1</td></tr>
+      <tr><td><b>Total</b></td><td></td><td class="n"><b>&lt; 5</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:10px"><span class="es">Son órdenes de magnitud, no precios cotizados. Se confirman con AWS Billing durante el desarrollo y la cifra real va al artículo.</span><span class="en">Orders of magnitude, not quoted prices. Confirm in AWS Billing during development and put the real figure in the article.</span></p>
+</div></section>
+
+<section class="band soft" id="entrega"><div class="wrap">
+  <h2><span class="es">Los 8 requisitos de la entrega</span><span class="en">The 8 submission requirements</span></h2>
+  <ul class="chk">
+    <li class="es">Prueba de que el skill de Amplify se instaló y se usó en el Agent Toolkit</li><li class="en">Proof the Amplify skill was installed and used in the Agent Toolkit</li>
+    <li class="es">App desplegada en Amplify, free tier</li><li class="en">App deployed on Amplify, free tier</li>
+    <li class="es">URL pública viva durante todo el juzgamiento (hasta finales de febrero)</li><li class="en">Public URL live throughout judging (until late February)</li>
+    <li class="es">Repo en GitHub con README</li><li class="en">GitHub repo with README</li>
+    <li class="es">Video de demo de menos de 3 minutos</li><li class="en">Demo video under 3 minutes</li>
+    <li class="es">Artículo de más de 500 palabras: problema, "aha", tip, aprendizajes, costo</li><li class="en">500+ word article: problem, "aha", tip, lessons, cost</li>
+    <li class="es">Una sola etiqueta: #social-good</li><li class="en">One tag only: #social-good</li>
+    <li class="es">Trabajo original, no publicado antes</li><li class="en">Original work, not published before</li>
+  </ul>
+</div></section>
+
+<footer class="band"><div class="wrap"><span class="es">Cerca · concepto para la hackathon Amplify Your Ideas · diciembre 2026</span><span class="en">Cerca · concept for the Amplify Your Ideas hackathon · December 2026</span></div></footer>
+
+<script>
+{
+  const root = document.documentElement;
+  const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+  const setLang = l => {
+    root.dataset.lang = l; root.lang = l;
+    document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+    set('cerca-lang', l);
+  };
+  const setTheme = t => {
+    if (t) root.dataset.theme = t;
+    const cur = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === cur));
+    if (t) set('cerca-theme', t);
+  };
+  document.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+  document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)));
+  setLang(get('cerca-lang') || 'es');
+  setTheme(get('cerca-theme'));
+}
+</script>
+</body>
+</html>
