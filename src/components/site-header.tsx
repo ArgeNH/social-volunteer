@@ -43,7 +43,8 @@ export function SiteHeader() {
             <Link className="underline" href="/favoritos">
               {t('favorites')}
             </Link>
-            <span>{user?.name ?? user?.email}</span>
+            {/* No room for the name on phones; from sm up it truncates instead of pushing the page wide. */}
+            <span className="hidden max-w-40 truncate sm:inline">{user?.name ?? user?.email}</span>
             <button type="button" className="underline" onClick={() => void signOut()}>
               {t('signOut')}
             </button>
