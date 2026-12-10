@@ -90,5 +90,33 @@
     "viewList": "Lista",
     "viewMap": "Mapa",
     "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona."
+  },
+  "opportunity": {
+    "back": "Volver a la búsqueda",
+    "verified": "Verificada",
+    "remote": "Remoto: puedes participar desde cualquier lugar.",
+    "where": "Dónde",
+    "mapAlt": "Mapa de la ubicación: {place}",
+    "when": "Cuándo",
+    "noSessions": "No hay fechas próximas.",
+    "duration": "{hours, plural, one {# hora} other {# horas}} por sesión",
+    "spots": "{n, plural, one {# cupo} other {# cupos}}",
+    "requirements": "Requisitos",
+    "minAge": "Edad mínima: {age} años",
+    "skills": "Habilidades: {list}",
+    "languages": "Idiomas: {list}",
+    "includes": "Incluye",
+    "include": {
+      "transport": "Transporte",
+      "food": "Comida",
+      "certificate": "Certificado"
+    },
+    "contact": "Contacto",
+    "source": "Ver la convocatoria oficial",
+    "share": "Compartir",
+    "copied": "Enlace copiado",
+    "shareFailed": "No pudimos compartir. Copia la dirección de la barra del navegador.",
+    "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
+    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto."
   }
 }

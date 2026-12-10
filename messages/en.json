@@ -90,5 +90,33 @@
     "viewList": "List",
     "viewMap": "Map",
     "mapUnavailable": "The map isn't available right now. The list still works."
+  },
+  "opportunity": {
+    "back": "Back to search",
+    "verified": "Verified",
+    "remote": "Remote: you can take part from anywhere.",
+    "where": "Where",
+    "mapAlt": "Map of the location: {place}",
+    "when": "When",
+    "noSessions": "No upcoming dates.",
+    "duration": "{hours, plural, one {# hour} other {# hours}} per session",
+    "spots": "{n, plural, one {# spot} other {# spots}}",
+    "requirements": "Requirements",
+    "minAge": "Minimum age: {age}",
+    "skills": "Skills: {list}",
+    "languages": "Languages: {list}",
+    "includes": "Includes",
+    "include": {
+      "transport": "Transport",
+      "food": "Food",
+      "certificate": "Certificate"
+    },
+    "contact": "Contact",
+    "source": "See the official call",
+    "share": "Share",
+    "copied": "Link copied",
+    "shareFailed": "We couldn't share. Copy the address from the browser bar.",
+    "notFoundTitle": "This opportunity doesn't exist or is no longer published",
+    "notFoundBody": "It may have been closed, or the link may be incomplete."
   }
 }
