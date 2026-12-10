@@ -6,6 +6,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
 import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
+import { BRAND } from '@/lib/brand'
 
 export function SiteHeader() {
   const t = useTranslations('header')
@@ -20,11 +21,16 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-6 py-4">
-      <Link href="/" className="text-xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
-        Cerca<span className="text-flag">.</span>
+    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <Link
+        href="/"
+        className="whitespace-nowrap text-xl font-bold"
+        style={{ fontFamily: 'var(--font-display)' }}
+      >
+        {BRAND}
+        <span className="text-flag">.</span>
       </Link>
-      <nav className="flex items-center gap-4">
+      <nav className="flex items-center gap-3 sm:gap-4">
         <LocaleSwitcher />
         {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
         {status === 'signedOut' && (

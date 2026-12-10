@@ -12,7 +12,8 @@ export function LocaleSwitcher() {
   const router = useRouter()
   return (
     <label className="flex items-center gap-2 self-end text-sm">
-      <span>{t('label')}</span>
+      {/* Visible from sm up; on phones the select keeps its accessible name. */}
+      <span className="sr-only sm:not-sr-only">{t('label')}</span>
       <select
         className="rounded border border-current bg-transparent px-2 py-1 focus-visible:outline-2 focus-visible:outline-flag"
         value={locale}
