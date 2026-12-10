@@ -1,5 +1,7 @@
 import { useTranslations } from 'next-intl'
 
+import { OpportunityCount } from '@/features/opportunities/opportunity-count'
+
 export default function Home() {
   const t = useTranslations('home')
   return (
@@ -8,6 +10,10 @@ export default function Home() {
         Cerca<span className="text-flag">.</span>
       </h1>
       <p className="max-w-prose text-lg">{t('lead')}</p>
+      <OpportunityCount />
+      <p className="rounded border-l-4 border-sun bg-sun/15 px-4 py-2 text-sm">
+        {t('sampleNotice')}
+      </p>
     </main>
   )
 }

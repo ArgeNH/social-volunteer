@@ -4,7 +4,9 @@
     "description": "Voluntariados cerca de ti en Bogotá"
   },
   "home": {
-    "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza."
+    "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza.",
+    "count": "{count, plural, =0 {Aún no hay voluntariados publicados} one {# voluntariado publicado} other {# voluntariados publicados}}",
+    "sampleNotice": "Datos de ejemplo: las organizaciones y voluntariados son ficticios."
   },
   "localeSwitcher": {
     "label": "Idioma",

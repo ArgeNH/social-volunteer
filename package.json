@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "seed:local": "tsx scripts/seed/run.ts > seed/bogota.sql && aws amplifygen3 local backend seed --file seed/bogota.sql"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
@@ -40,6 +41,7 @@
     "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite-tsconfig-paths": "^6.1.1",

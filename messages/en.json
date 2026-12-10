@@ -4,7 +4,9 @@
     "description": "Volunteering near you in Bogotá"
   },
   "home": {
-    "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it."
+    "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it.",
+    "count": "{count, plural, =0 {No volunteering published yet} one {# volunteering opportunity published} other {# volunteering opportunities published}}",
+    "sampleNotice": "Sample data: the organizations and opportunities are fictitious."
   },
   "localeSwitcher": {
     "label": "Language",

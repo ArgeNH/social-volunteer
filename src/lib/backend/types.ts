@@ -8,7 +8,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       opportunities: {
@@ -168,7 +168,7 @@ export interface Database {
           is_sample: boolean
           legal_id: string
           name: string
-          owner_user_id: string
+          owner_user_id: string | null
           region: string
           rejection_reason: string | null
           socials: Json
@@ -185,7 +185,7 @@ export interface Database {
           is_sample?: boolean
           legal_id: string
           name: string
-          owner_user_id?: string
+          owner_user_id?: string | null
           region: string
           rejection_reason?: string | null
           socials?: Json
@@ -202,7 +202,7 @@ export interface Database {
           is_sample?: boolean
           legal_id?: string
           name?: string
-          owner_user_id?: string
+          owner_user_id?: string | null
           region?: string
           rejection_reason?: string | null
           socials?: Json
@@ -255,8 +255,12 @@ export interface Database {
         Relationships: []
       }
     }
-    Views: Record<never, never>
-    Functions: Record<never, never>
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
     Enums: {
       cause:
         | "environment"
@@ -272,7 +276,9 @@ export interface Database {
       org_status: "pending" | "verified" | "rejected"
       schedule_type: "one_off" | "recurring"
     }
-    CompositeTypes: Record<never, never>
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 
