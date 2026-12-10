@@ -9,6 +9,7 @@ import { ShareButton } from '@/features/opportunities/share-button'
 import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
+import { BRAND } from '@/lib/brand'
 import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 
@@ -28,7 +29,7 @@ export async function generateMetadata({
   const { locale, id } = await params(p)
   const opp = await load(locale, id)
   if (!opp) return {}
-  const title = `${opp.title} · Cerca`
+  const title = `${opp.title} · ${BRAND}`
   const description = opp.description.slice(0, 160)
   return { title, description, openGraph: { title, description, locale, type: 'article' } }
 }

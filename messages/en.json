@@ -1,11 +1,12 @@
 {
   "meta": {
-    "title": "Cerca",
-    "description": "Volunteering near you in Bogotá"
+    "title": "Una Mano",
+    "description": "Una Mano: volunteering near you"
   },
   "home": {
-    "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it.",
-    "sampleNotice": "Most data is sample data (marked \"Sample\"). Items marked \"Public call\" are real and link to their source."
+    "lead": "Find volunteering near you: what to do, where, when and who runs it.",
+    "sampleNotice": "Most data is sample data (marked \"Sample\"). Items marked \"Public call\" are real and link to their source.",
+    "tagline": "Volunteering near you"
   },
   "localeSwitcher": {
     "label": "Language",
@@ -135,9 +136,9 @@
   "privacy": {
     "title": "Privacy notice",
     "effective": "Effective from December 10, 2026.",
-    "intro": "This notice explains how Cerca handles your personal data under Colombia's Law 1581 of 2012 and Decree 1377 of 2013.",
+    "intro": "This notice explains how Una Mano handles your personal data under Colombia's Law 1581 of 2012 and Decree 1377 of 2013.",
     "controllerTitle": "Data controller",
-    "controller": "Arge Niño, responsible for Cerca. Contact for anything about your data: <mail>{email}</mail>.",
+    "controller": "Arge Niño, responsible for Una Mano. Contact for anything about your data: <mail>{email}</mail>.",
     "dataTitle": "What data we handle",
     "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours.",
     "purposeTitle": "What we use it for",
@@ -147,7 +148,7 @@
     "channelTitle": "How to exercise them",
     "channel": "Write to <mail>{email}</mail> from your account's email. We answer inquiries within 10 business days and complaints within 15 business days.",
     "ageTitle": "Minimum age",
-    "age": "Cerca is only for people over 18.",
+    "age": "Una Mano is only for people over 18.",
     "transferTitle": "International transfer",
     "transfer": "Your data is hosted on Amazon Web Services (AWS), in the us-east-2 region (Ohio, United States). By accepting this notice you authorize that international transfer.",
     "contactEmail": "darley1054@gmail.com"

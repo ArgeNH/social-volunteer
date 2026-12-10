@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
+import { BRAND } from '@/lib/brand'
+
 const SECTIONS = ['controller', 'data', 'purpose', 'rights', 'channel', 'age', 'transfer'] as const
 
 export async function generateMetadata({
@@ -9,7 +11,7 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/privacidad'>): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'privacy' })
-  return { title: `${t('title')} · Cerca` }
+  return { title: `${t('title')} · ${BRAND}` }
 }
 
 export default async function PrivacyPage({ params }: PageProps<'/[locale]/privacidad'>) {

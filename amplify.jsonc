@@ -6,7 +6,7 @@
     "production": {
         "backend": {
           "auth": {
-            "appName": "Cerca",
+            "appName": "Una Mano",
             "emailAndPassword": {
               "enabled": true,
               "minPasswordLength": 10,
@@ -25,7 +25,7 @@
                   "port": 587,
                   "username": "${env:SES_SMTP_USERNAME}",
                   "password": "${env:SES_SMTP_PASSWORD}",
-                  "from": "Cerca <no-reply@social-volunteer.argenh.dev>"
+                  "from": "Una Mano <no-reply@social-volunteer.argenh.dev>"
                 }
               }
             }
@@ -35,7 +35,7 @@
     "preview": {
         "backend": {
           "auth": {
-            "appName": "Cerca",
+            "appName": "Una Mano",
             "emailAndPassword": {
               "enabled": true,
               "minPasswordLength": 10,
@@ -54,7 +54,7 @@
                   "port": 587,
                   "username": "${env:SES_SMTP_USERNAME}",
                   "password": "${env:SES_SMTP_PASSWORD}",
-                  "from": "Cerca <no-reply@social-volunteer.argenh.dev>"
+                  "from": "Una Mano <no-reply@social-volunteer.argenh.dev>"
                 }
               }
             }
@@ -69,7 +69,7 @@
   },
   "backend": {
     "auth": {
-      "appName": "Cerca",
+      "appName": "Una Mano",
       "emailAndPassword": { "enabled": true, "minPasswordLength": 10 },
       "socialProviders": {
         "google": {
