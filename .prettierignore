@@ -4,3 +4,4 @@ pnpm-lock.yaml
 docs/concepto.html
 docs/superpowers
 CLAUDE.md
+src/lib/backend/types.ts

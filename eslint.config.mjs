@@ -36,5 +36,13 @@ export default defineConfig([
   },
   { files: ['**/*.{js,mjs,cjs}'], ...tseslint.configs.disableTypeChecked },
   prettier,
-  globalIgnores(['.next/**', 'out/**', 'build/**', '.amplify/**', 'next-env.d.ts', 'coverage/**']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    '.amplify/**',
+    'next-env.d.ts',
+    'coverage/**',
+    'src/lib/backend/types.ts',
+  ]),
 ])
