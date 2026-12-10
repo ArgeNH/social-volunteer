@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { generateSeed } from './generate'
+import { PUBLIC_CALLS, PUBLIC_ORGS } from './public-calls'
 import { toSql } from './to-sql'
 
 import { CAUSES } from '@/lib/causes'
@@ -81,5 +82,15 @@ describe('toSql', () => {
     const sql = toSql(data)
     expect(sql).toContain('delete from public.organizations where is_sample')
     expect(sql).not.toMatch(/owner_user_id/)
+  })
+
+  test('re-running the seed deletes public calls by id before inserting', () => {
+    const sql = toSql(data)
+    for (const o of PUBLIC_ORGS) {
+      const del = sql.indexOf(`delete from public.organizations where id in (`)
+      expect(del).toBeGreaterThan(-1)
+      expect(sql.indexOf(`'${o.id}'`)).toBeGreaterThan(del)
+    }
+    for (const c of PUBLIC_CALLS) expect(sql).toContain(`'${c.sourceUrl}'`)
   })
 })
