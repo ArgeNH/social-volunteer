@@ -1,8 +1,66 @@
 {
   "name": "cerca",
+  // Deployed environments verify emails and send auth mail through Amazon SES. The root
+  // backend.auth below is what the local stack reads: no verification, mail to Mailpit.
   "env": {
-    "production": {},
-    "preview": {}
+    "production": {
+        "backend": {
+          "auth": {
+            "appName": "Cerca",
+            "emailAndPassword": {
+              "enabled": true,
+              "minPasswordLength": 10,
+              "requireEmailVerification": true
+            },
+            "socialProviders": {
+              "google": {
+                "clientId": "613546005143-kqe7qd0de65q06v9nb3bv54p2ohubg5e.apps.googleusercontent.com",
+                "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
+              }
+            },
+            "platform": {
+              "customEmail": {
+                "smtp": {
+                  "host": "email-smtp.us-east-2.amazonaws.com",
+                  "port": 587,
+                  "username": "${env:SES_SMTP_USERNAME}",
+                  "password": "${env:SES_SMTP_PASSWORD}",
+                  "from": "Cerca <no-reply@social-volunteer.argenh.dev>"
+                }
+              }
+            }
+          }
+        }
+      },
+    "preview": {
+        "backend": {
+          "auth": {
+            "appName": "Cerca",
+            "emailAndPassword": {
+              "enabled": true,
+              "minPasswordLength": 10,
+              "requireEmailVerification": true
+            },
+            "socialProviders": {
+              "google": {
+                "clientId": "613546005143-kqe7qd0de65q06v9nb3bv54p2ohubg5e.apps.googleusercontent.com",
+                "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
+              }
+            },
+            "platform": {
+              "customEmail": {
+                "smtp": {
+                  "host": "email-smtp.us-east-2.amazonaws.com",
+                  "port": 587,
+                  "username": "${env:SES_SMTP_USERNAME}",
+                  "password": "${env:SES_SMTP_PASSWORD}",
+                  "from": "Cerca <no-reply@social-volunteer.argenh.dev>"
+                }
+              }
+            }
+          }
+        }
+      }
   },
   "deploy": {
     "install": "pnpm install --frozen-lockfile",

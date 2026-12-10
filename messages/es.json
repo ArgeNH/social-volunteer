@@ -50,8 +50,10 @@
       "invalidCredentials": "Correo o contraseña incorrectos.",
       "passwordTooShort": "La contraseña debe tener al menos 10 caracteres.",
       "userExists": "Ya existe una cuenta con ese correo.",
+      "emailNotVerified": "Confirma tu correo antes de ingresar. Te enviamos un enlace nuevo.",
       "network": "No hay conexión. Intenta de nuevo.",
       "unknown": "Algo salió mal. Intenta de nuevo."
-    }
+    },
+    "checkEmail": "Revisa tu correo: te enviamos un enlace para confirmar tu cuenta."
   }
 }
