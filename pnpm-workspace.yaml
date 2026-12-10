@@ -1,7 +1,7 @@
 allowBuilds:
-  sharp: false
+  sharp: true
   unrs-resolver: false
   lefthook: true
   '@parcel/watcher': false
   '@swc/core': false
-  esbuild: false
+  esbuild: true
