@@ -35,6 +35,7 @@ export type Database = {
           region: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills: string[]
+          source_url: string | null
           status: Database["public"]["Enums"]["opp_status"]
           title: string
         }
@@ -61,6 +62,7 @@ export type Database = {
           region?: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title: string
         }
@@ -87,6 +89,7 @@ export type Database = {
           region?: string | null
           schedule_type?: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title?: string
         }
@@ -259,7 +262,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      opportunity_places: {
+        Args: never
+        Returns: {
+          city: string
+          country: string
+          region: string
+          total: number
+        }[]
+      }
+      search_opportunities: {
+        Args: {
+          p_cause?: Database["public"]["Enums"]["cause"]
+          p_city?: string
+          p_country?: string
+          p_from?: string
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_mode?: string
+          p_radius_km?: number
+          p_region?: string
+          p_to?: string
+        }
+        Returns: {
+          cause: Database["public"]["Enums"]["cause"]
+          city: string
+          distance_km: number
+          id: string
+          is_remote: boolean
+          is_sample: boolean
+          lat: number
+          lng: number
+          next_session_at: string
+          org_name: string
+          source_url: string
+          title: string
+        }[]
+      }
     }
     Enums: {
       cause:
