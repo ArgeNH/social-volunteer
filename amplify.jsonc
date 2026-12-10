@@ -12,11 +12,13 @@
   "backend": {
     "auth": {
       "appName": "Cerca",
-      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 }
-      // Google sign-in is added once the OAuth client exists (plan S1, Task 0 step 5):
-      // "socialProviders": {
-      //   "google": { "clientId": "<client id>", "clientSecret": "${env:GOOGLE_CLIENT_SECRET}" }
-      // }
+      "emailAndPassword": { "enabled": true, "minPasswordLength": 10 },
+      "socialProviders": {
+        "google": {
+          "clientId": "613546005143-kqe7qd0de65q06v9nb3bv54p2ohubg5e.apps.googleusercontent.com",
+          "clientSecret": "${env:GOOGLE_CLIENT_SECRET}"
+        }
+      }
     }
   }
 }
