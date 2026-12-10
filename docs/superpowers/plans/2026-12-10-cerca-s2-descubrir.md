@@ -65,7 +65,7 @@ Además, un usuario con sesión guarda favoritos. Al registrarse se acepta el av
 No es código. Requiere el "sí" del autor en los pasos marcados con ⚠️.
 
 - [x] **Step 1: Costo de Amazon Location.** Resuelto con el autor el 2026-12-10. El Free Tier de Location incluye 500 000 tiles al mes durante 3 meses; la demo usa unos 60 000. Se revisa el uso real en Billing la primera semana.
-- [ ] **Step 2: ⚠️ API key de Location.** Con el "sí" del autor, crear con `aws-mcp` (`geo-maps` / `geo`):
+- [x] **Step 2: ⚠️ API key de Location.** Con el "sí" del autor, crear con `aws-mcp` (`geo-maps` / `geo`):
   - Llamada `CreateKey` en us-east-2, con `KeyName: cerca-maps` y `NoExpiry: true`.
   - Restricciones:
     - `AllowActions: ["geo-maps:GetTile", "geo-maps:GetStaticMap"]`
@@ -76,7 +76,7 @@ No es código. Requiere el "sí" del autor en los pasos marcados con ⚠️.
   - En la nube: `aws amplifygen3 var set LOCATION_API_KEY <key> -e preview -e production`, sin `--secret`, porque el build la necesita.
   - En local: una línea `LOCATION_API_KEY=` en `.env.local`, que está ignorado.
 - [x] **Step 3: Datos del responsable para el aviso de privacidad.** Responsable: **Arge Niño**. Correo de contacto para derechos de datos: **darley1054@gmail.com** (el autor acepta que sea público). Se guardan en `messages/*.json` (Task 7).
-- [ ] **Step 4: Evidencia.** Agregar a `docs/evidencias/README.md` una fila "Amazon Location API key (restringida por dominio)" con la fecha.
+- [x] **Step 4: Evidencia.** Agregar a `docs/evidencias/README.md` una fila "Amazon Location API key (restringida por dominio)" con la fecha.
 
 ### Task 1: Búsqueda por cercanía en SQL
 

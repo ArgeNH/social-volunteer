@@ -18,7 +18,7 @@ export function securityHeaders(opts: {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${maps}`,
     `connect-src ${connect}`,
-    'worker-src blob:',
+    "worker-src 'self' blob:",
     "font-src 'self'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

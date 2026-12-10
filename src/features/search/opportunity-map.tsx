@@ -3,7 +3,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import type { Feature, Polygon } from 'geojson'
-import { Map as MlMap, NavigationControl, type GeoJSONSource } from 'maplibre-gl'
+import { Map as MlMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
@@ -13,6 +13,9 @@ import { CAUSE_COLORS } from '@/lib/causes'
 import { publicEnv } from '@/lib/env'
 
 const REGION = 'us-east-2'
+
+// Bundled, maplibre derives the worker URL from the page; point it at the emitted worker file.
+setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
 
 /** A closed ring approximating a circle of `km` around the centre (64 points). */
 function circle(center: { lat: number; lng: number }, km: number): Feature<Polygon> {

@@ -18,7 +18,7 @@ test('connect-src includes the backend URL and Location', () => {
     "connect-src 'self' https://main-m4vh--cerca-ot22ph.backend.amplify.app https://maps.geo.us-east-2.amazonaws.com",
   )
   expect(directive('img-src')).toContain('https://maps.geo.us-east-2.amazonaws.com')
-  expect(directive('worker-src')).toBe('worker-src blob:')
+  expect(directive('worker-src')).toBe("worker-src 'self' blob:")
 })
 
 test('sets HSTS, nosniff, referrer policy and frame-ancestors none', () => {
