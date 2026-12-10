@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "prepare": "lefthook install",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && lefthook install || true",
     "seed:local": "tsx scripts/seed/run.ts > seed/bogota.sql && aws amplifygen3 local backend seed --file seed/bogota.sql"
   },
   "dependencies": {
