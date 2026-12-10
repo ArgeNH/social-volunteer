@@ -13,4 +13,16 @@ pnpm dev
 pnpm typecheck && pnpm lint && pnpm test
 ```
 
+## Buscar y mapa
+
+La búsqueda funciona sin mapa. Para ver el mapa en local, crea una API key de Amazon Location en la región del proyecto que permita solo `geo-maps:GetTile` y `geo-maps:GetStaticMap` y acepte el referer `http://localhost:3002/*`. Luego agrégala a `.env.local` (no se sube al repositorio):
+
+```bash
+LOCATION_API_KEY=v1.public.…
+```
+
+Reinicia `aws amplifygen3 local run` para que la tome. Sin clave, la página muestra "El mapa no está disponible" y la lista sigue funcionando. En preview y producción la variable ya está definida en Amplify.
+
+Datos: casi todo es de ejemplo (insignia "Ejemplo"). Las convocatorias reales (insignia "Convocatoria pública") están en `scripts/seed/public-calls.ts`, con sus fuentes en `docs/research/fuentes-datos.md`. Se cargan con `pnpm seed:local`.
+
 Licencia MIT.
