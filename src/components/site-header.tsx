@@ -34,6 +34,9 @@ export function SiteHeader() {
         )}
         {status === 'signedIn' && (
           <>
+            <Link className="underline" href="/favoritos">
+              {t('favorites')}
+            </Link>
             <span>{user?.name ?? user?.email}</span>
             <button type="button" className="underline" onClick={() => void signOut()}>
               {t('signOut')}

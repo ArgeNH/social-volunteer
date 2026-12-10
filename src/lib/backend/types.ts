@@ -11,6 +11,32 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      favorites: {
+        Row: {
+          created_at: string
+          opportunity_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          opportunity_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          opportunity_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opportunities: {
         Row: {
           address: string | null
@@ -35,6 +61,7 @@ export type Database = {
           region: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills: string[]
+          source_url: string | null
           status: Database["public"]["Enums"]["opp_status"]
           title: string
         }
@@ -61,6 +88,7 @@ export type Database = {
           region?: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title: string
         }
@@ -87,6 +115,7 @@ export type Database = {
           region?: string | null
           schedule_type?: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title?: string
         }
@@ -224,6 +253,7 @@ export type Database = {
           home_lng: number | null
           is_admin: boolean
           locale: string
+          privacy_accepted_at: string | null
           user_id: string
         }
         Insert: {
@@ -237,6 +267,7 @@ export type Database = {
           home_lng?: number | null
           is_admin?: boolean
           locale?: string
+          privacy_accepted_at?: string | null
           user_id?: string
         }
         Update: {
@@ -250,6 +281,7 @@ export type Database = {
           home_lng?: number | null
           is_admin?: boolean
           locale?: string
+          privacy_accepted_at?: string | null
           user_id?: string
         }
         Relationships: []
@@ -259,7 +291,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      opportunity_places: {
+        Args: never
+        Returns: {
+          city: string
+          country: string
+          region: string
+          total: number
+        }[]
+      }
+      search_opportunities: {
+        Args: {
+          p_cause?: Database["public"]["Enums"]["cause"]
+          p_city?: string
+          p_country?: string
+          p_from?: string
+          p_lat?: number
+          p_limit?: number
+          p_lng?: number
+          p_mode?: string
+          p_radius_km?: number
+          p_region?: string
+          p_to?: string
+        }
+        Returns: {
+          cause: Database["public"]["Enums"]["cause"]
+          city: string
+          distance_km: number
+          id: string
+          is_remote: boolean
+          is_sample: boolean
+          lat: number
+          lng: number
+          next_session_at: string
+          org_name: string
+          source_url: string
+          title: string
+        }[]
+      }
     }
     Enums: {
       cause:

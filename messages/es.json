@@ -5,8 +5,7 @@
   },
   "home": {
     "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza.",
-    "count": "{count, plural, =0 {Aún no hay voluntariados publicados} one {# voluntariado publicado} other {# voluntariados publicados}}",
-    "sampleNotice": "Datos de ejemplo: las organizaciones y voluntariados son ficticios."
+    "sampleNotice": "Casi todos los datos son de ejemplo (marcados \"Ejemplo\"). Los marcados \"Convocatoria pública\" son reales y enlazan a su fuente."
   },
   "localeSwitcher": {
     "label": "Idioma",
@@ -25,7 +24,8 @@
   },
   "header": {
     "signIn": "Ingresar",
-    "signOut": "Salir"
+    "signOut": "Salir",
+    "favorites": "Favoritos"
   },
   "auth": {
     "name": "Nombre",
@@ -54,6 +54,105 @@
       "network": "No hay conexión. Intenta de nuevo.",
       "unknown": "Algo salió mal. Intenta de nuevo."
     },
-    "checkEmail": "Revisa tu correo: te enviamos un enlace para confirmar tu cuenta."
+    "checkEmail": "Revisa tu correo: te enviamos un enlace para confirmar tu cuenta.",
+    "privacyConsent": "Acepto el <link>aviso de privacidad</link> y confirmo que soy mayor de 18 años.",
+    "googleConsent": "Al continuar con Google aceptas el <link>aviso de privacidad</link> y confirmas que eres mayor de 18 años."
+  },
+  "search": {
+    "nearMe": "Cerca de mí",
+    "locating": "Buscando tu ubicación…",
+    "geoDenied": "No pudimos usar tu ubicación. Mostramos resultados cerca del centro de Bogotá.",
+    "filters": "Filtros",
+    "radius": "Radio",
+    "radiusValue": "{km} km",
+    "cause": "Causa",
+    "anyCause": "Todas las causas",
+    "place": "Lugar",
+    "anyPlace": "Cualquier lugar",
+    "mode": "Modalidad",
+    "modes": {
+      "any": "Presencial y remoto",
+      "onsite": "Presencial",
+      "remote": "Remoto"
+    },
+    "from": "Desde",
+    "to": "Hasta",
+    "clear": "Limpiar filtros",
+    "results": "{count, plural, =0 {Sin resultados} one {# voluntariado} other {# voluntariados}}",
+    "loading": "Buscando voluntariados…",
+    "empty": "No encontramos voluntariados con estos filtros.",
+    "widen": "Ampliar a 25 km",
+    "error": "No pudimos cargar los resultados.",
+    "retry": "Reintentar",
+    "remote": "Remoto",
+    "distance": "a {km} km",
+    "next": "Próxima fecha: {date}",
+    "sample": "Ejemplo",
+    "publicCall": "Convocatoria pública",
+    "views": "Vista",
+    "viewList": "Lista",
+    "viewMap": "Mapa",
+    "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona."
+  },
+  "opportunity": {
+    "back": "Volver a la búsqueda",
+    "verified": "Verificada",
+    "remote": "Remoto: puedes participar desde cualquier lugar.",
+    "where": "Dónde",
+    "mapAlt": "Mapa de la ubicación: {place}",
+    "when": "Cuándo",
+    "noSessions": "No hay fechas próximas.",
+    "duration": "{hours, plural, one {# hora} other {# horas}} por sesión",
+    "spots": "{n, plural, one {# cupo} other {# cupos}}",
+    "requirements": "Requisitos",
+    "minAge": "Edad mínima: {age} años",
+    "skills": "Habilidades: {list}",
+    "languages": "Idiomas: {list}",
+    "includes": "Incluye",
+    "include": {
+      "transport": "Transporte",
+      "food": "Comida",
+      "certificate": "Certificado"
+    },
+    "contact": "Contacto",
+    "source": "Ver la convocatoria oficial",
+    "share": "Compartir",
+    "copied": "Enlace copiado",
+    "shareFailed": "No pudimos compartir. Copia la dirección de la barra del navegador.",
+    "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
+    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto."
+  },
+  "favorites": {
+    "title": "Mis favoritos",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
+    "search": "Buscar voluntariados",
+    "loading": "Cargando tus favoritos…",
+    "loadError": "No pudimos cargar tus favoritos."
+  },
+  "privacy": {
+    "title": "Aviso de privacidad",
+    "effective": "Vigente desde el 10 de diciembre de 2026.",
+    "intro": "Este aviso explica cómo Cerca trata tus datos personales, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.",
+    "controllerTitle": "Responsable del tratamiento",
+    "controller": "Arge Niño, responsable de Cerca. Contacto para todo lo relacionado con tus datos: <mail>{email}</mail>.",
+    "dataTitle": "Qué datos tratamos",
+    "data": "Tu nombre, tu correo, tu idioma preferido y los voluntariados que guardas como favoritos. Más adelante, cuando existan esas funciones, también tus postulaciones y las horas de voluntariado registradas.",
+    "purposeTitle": "Para qué los usamos",
+    "purpose": "Para crear y mantener tu cuenta, gestionar tus postulaciones a voluntariados y enviarte avisos por correo relacionados con ellas. No vendemos ni cedemos tus datos con fines comerciales.",
+    "rightsTitle": "Tus derechos",
+    "rights": "Puedes conocer, actualizar y rectificar tus datos, pedir que los suprimamos y revocar esta autorización en cualquier momento, salvo que la ley obligue a conservarlos.",
+    "channelTitle": "Cómo ejercerlos",
+    "channel": "Escribe a <mail>{email}</mail> desde el correo de tu cuenta. Respondemos las consultas en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles.",
+    "ageTitle": "Edad mínima",
+    "age": "Cerca es solo para personas mayores de 18 años.",
+    "transferTitle": "Transferencia internacional",
+    "transfer": "Tus datos se alojan en Amazon Web Services (AWS), en la región us-east-2 (Ohio, Estados Unidos). Al aceptar este aviso autorizas esa transferencia internacional.",
+    "contactEmail": "darley1054@gmail.com"
+  },
+  "footer": {
+    "privacy": "Aviso de privacidad"
   }
 }
