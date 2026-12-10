@@ -12,10 +12,25 @@ export interface LandingData {
   preview: SearchResult[]
   /** Every onsite result near central Bogotá, for the pins on the hero's map. */
   pins: SearchResult[]
+  /** The first public calls, as many as the section shows. */
   publicCalls: SearchResult[]
+  /** How many public calls there are (within the search's own row limit). */
+  callCount: number
+  /** A sample row for the "Sample" legend: never a real call. */
+  sample: SearchResult | null
 }
 
-const EMPTY: LandingData = { total: 0, places: 0, preview: [], pins: [], publicCalls: [] }
+const EMPTY: LandingData = {
+  total: 0,
+  places: 0,
+  preview: [],
+  pins: [],
+  publicCalls: [],
+  callCount: 0,
+  sample: null,
+}
+
+const CALLS_SHOWN = 3
 
 /** Real figures for the landing page; a backend failure gives zeros, never an error page. */
 export async function getLandingData(client: BackendClient): Promise<LandingData> {
@@ -34,12 +49,15 @@ export async function getLandingData(client: BackendClient): Promise<LandingData
       ),
       searchOpportunities(client, parseSearchParams(new URLSearchParams('radius=100'))),
     ])
+    const calls = wide.filter((r) => r.source_url)
     return {
       total: places.reduce((n, p) => n + p.total, 0),
       places: places.filter((p) => p.city).length,
       preview: near.slice(0, 4),
       pins: near,
-      publicCalls: wide.filter((r) => r.source_url),
+      publicCalls: calls.slice(0, CALLS_SHOWN),
+      callCount: calls.length,
+      sample: near.find((r) => r.is_sample) ?? null,
     }
   } catch {
     return EMPTY

@@ -88,7 +88,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                 </h1>
                 <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8">
                   <p className="text-lg leading-[1.5] lg:text-xl">
-                    {t('lead', { calls: data.publicCalls.length })}
+                    {t('lead', { calls: data.callCount })}
                   </p>
                   <div className="flex flex-col gap-3 sm:flex-row">
                     <Link href="/buscar" className="btn btn-primary">
@@ -292,31 +292,33 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
               <h2 style={display} className={h2}>
                 {t('faqTitle')}
               </h2>
-              <div
-                role="img"
-                data-ui
-                aria-label={t('badgesLabel')}
-                className="flex flex-col gap-3 rounded-[20px] bg-current/[0.04] p-6"
-              >
-                <span className="flex flex-col gap-1 rounded-xl border border-current/12 bg-background p-4">
-                  <span className="text-[13px] font-medium">
-                    <span className="rounded bg-sun/40 px-1.5">{ts('sample')}</span>
+              {data.sample && firstCall && (
+                <div
+                  role="img"
+                  data-ui
+                  aria-label={t('badgesLabel')}
+                  className="flex flex-col gap-3 rounded-[20px] bg-current/[0.04] p-6"
+                >
+                  <span className="flex flex-col gap-1 rounded-xl border border-current/12 bg-background p-4">
+                    <span className="text-[13px] font-medium">
+                      <span className="rounded bg-sun/40 px-1.5">{ts('sample')}</span>
+                    </span>
+                    <span style={display} className="font-medium">
+                      {data.sample.title}
+                    </span>
+                    <span className="text-sm opacity-80">{data.sample.org_name}</span>
                   </span>
-                  <span style={display} className="font-medium">
-                    {data.preview[0]?.title}
+                  <span className="flex flex-col gap-1 rounded-xl border border-current/12 bg-background p-4">
+                    <span className="text-[13px] font-medium">
+                      <span className="rounded bg-flag px-1.5 text-white">{ts('publicCall')}</span>
+                    </span>
+                    <span style={display} className="font-medium">
+                      {firstCall.title}
+                    </span>
+                    <span className="text-sm opacity-80">{firstCall.org_name}</span>
                   </span>
-                  <span className="text-sm opacity-80">{data.preview[0]?.org_name}</span>
-                </span>
-                <span className="flex flex-col gap-1 rounded-xl border border-current/12 bg-background p-4">
-                  <span className="text-[13px] font-medium">
-                    <span className="rounded bg-flag px-1.5 text-white">{ts('publicCall')}</span>
-                  </span>
-                  <span style={display} className="font-medium">
-                    {firstCall?.title}
-                  </span>
-                  <span className="text-sm opacity-80">{firstCall?.org_name}</span>
-                </span>
-              </div>
+                </div>
+              )}
             </div>
             <dl className="flex flex-col divide-y divide-current/12 lg:col-span-5 lg:col-start-8">
               {(

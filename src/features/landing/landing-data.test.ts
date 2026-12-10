@@ -4,7 +4,12 @@ import { getLandingData, projectPin } from './landing-data'
 
 import type { BackendClient } from '@/lib/backend/browser'
 
-const row = (id: string, source_url: string | null = null) => ({ id, source_url, title: id })
+const row = (id: string, source_url: string | null = null, is_sample = !source_url) => ({
+  id,
+  source_url,
+  is_sample,
+  title: id,
+})
 
 function fakeClient(fail = false) {
   const client = {
@@ -21,8 +26,15 @@ function fakeClient(fail = false) {
       const wide = (args?.p_radius_km ?? 10) >= 100
       return Promise.resolve({
         data: wide
-          ? [row('a'), row('pub1', 'https://x.org'), row('b'), row('pub2', 'https://y.org')]
-          : [row('a'), row('b'), row('c'), row('d'), row('e')],
+          ? [
+              row('a'),
+              row('pub1', 'https://x.org'),
+              row('b'),
+              row('pub2', 'https://y.org'),
+              row('pub3', 'https://z.org'),
+              row('pub4', 'https://w.org'),
+            ]
+          : [row('real', 'https://x.org'), row('b'), row('c'), row('d'), row('e')],
         error: null,
       })
     },
@@ -34,9 +46,13 @@ test('counts opportunities and places, keeps 4 nearby and the public calls', asy
   const d = await getLandingData(fakeClient())
   expect(d.total).toBe(50)
   expect(d.places).toBe(1) // the remote row has no place
-  expect(d.preview.map((r) => r.id)).toEqual(['a', 'b', 'c', 'd'])
+  expect(d.preview.map((r) => r.id)).toEqual(['real', 'b', 'c', 'd'])
   expect(d.pins).toHaveLength(5)
-  expect(d.publicCalls.map((r) => r.id)).toEqual(['pub1', 'pub2'])
+  // At most 3 cards fit the section; the count still says how many there are.
+  expect(d.publicCalls.map((r) => r.id)).toEqual(['pub1', 'pub2', 'pub3'])
+  expect(d.callCount).toBe(4)
+  // The "Sample" legend never lands on a real row, even when a real one is the nearest.
+  expect(d.sample?.id).toBe('b')
 })
 
 test('returns zeros instead of throwing when the backend fails', async () => {
@@ -46,6 +62,8 @@ test('returns zeros instead of throwing when the backend fails', async () => {
     preview: [],
     pins: [],
     publicCalls: [],
+    callCount: 0,
+    sample: null,
   })
 })
 
