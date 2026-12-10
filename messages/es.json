@@ -26,7 +26,11 @@
   "header": {
     "signIn": "Ingresar",
     "signOut": "Salir",
-    "favorites": "Favoritos"
+    "favorites": "Favoritos",
+    "sections": "Secciones",
+    "how": "Cómo funciona",
+    "calls": "Convocatorias",
+    "faq": "Preguntas"
   },
   "auth": {
     "name": "Nombre",
@@ -177,7 +181,7 @@
     "how3Body": "Con una cuenta gratuita los encuentras en Favoritos desde cualquier dispositivo.",
     "callsTitle": "Convocatorias reales, con su fuente",
     "callsLead": "Cada convocatoria pública enlaza a la página de su organización. Las revisamos a mano antes de publicarlas.",
-    "callsPhotoAlt": "Personas voluntarias trabajando juntas al aire libre",
+    "callsPhotoAlt": "Personas voluntarias sembrando árboles en una ladera",
     "trustTitle": "Organizaciones verificadas y datos protegidos",
     "trust1Title": "Solo ves organizaciones verificadas",
     "trust1Body": "Un voluntariado aparece cuando su organización ya pasó la verificación de Una Mano.",
@@ -186,7 +190,7 @@
     "trust3Title": "Tus datos, según la Ley 1581",
     "trust3Body": "El aviso de privacidad explica qué guardamos, para qué y cómo pedir que lo borremos.",
     "trustLink": "Leer el aviso de privacidad",
-    "trustPhotoAlt": "Voluntarios clasificando alimentos en un banco de alimentos",
+    "trustPhotoAlt": "Personas trabajando juntas en un taller comunitario en Bogotá",
     "faqTitle": "Preguntas frecuentes",
     "faq1Q": "¿Cuesta algo?",
     "faq1A": "No. Buscar, ver fichas y guardar favoritos es gratis.",
@@ -199,6 +203,13 @@
     "closeTitle": "El mapa de voluntariados de Una Mano",
     "closeLead": "Gratis y sin cuenta para buscar.",
     "footerProduct": "Una Mano",
-    "footerLegal": "Legal"
+    "footerLegal": "Legal",
+    "how3Saved": "Guardado",
+    "how3Favorites": "Favoritos",
+    "credits": "Fotografías vía Wikimedia Commons",
+    "faq5Q": "¿Las convocatorias reales son oficiales?",
+    "faq5A": "Sí. Cada una enlaza a la página de su organización y revisamos su fecha y su lugar contra esa fuente.",
+    "creditsTitle": "Créditos de las fotografías",
+    "badgesLabel": "Dos fichas: una de ejemplo, con la etiqueta Ejemplo, y una real, con la etiqueta Convocatoria pública"
   }
 }

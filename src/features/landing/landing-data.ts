@@ -1,4 +1,4 @@
-import { parseSearchParams } from '@/features/search/filters'
+import { DEFAULT_CENTER, parseSearchParams } from '@/features/search/filters'
 import {
   listPlaces,
   searchOpportunities,
@@ -10,23 +10,35 @@ export interface LandingData {
   total: number
   places: number
   preview: SearchResult[]
+  /** Every onsite result near central Bogotá, for the pins on the hero's map. */
+  pins: SearchResult[]
   publicCalls: SearchResult[]
 }
 
-const EMPTY: LandingData = { total: 0, places: 0, preview: [], publicCalls: [] }
+const EMPTY: LandingData = { total: 0, places: 0, preview: [], pins: [], publicCalls: [] }
 
 /** Real figures for the landing page; a backend failure gives zeros, never an error page. */
 export async function getLandingData(client: BackendClient): Promise<LandingData> {
   try {
     const [places, near, wide] = await Promise.all([
       listPlaces(client),
-      searchOpportunities(client, parseSearchParams(new URLSearchParams('mode=onsite'))),
+      searchOpportunities(
+        client,
+        parseSearchParams(
+          new URLSearchParams({
+            mode: 'onsite',
+            lat: String(DEFAULT_CENTER.lat),
+            lng: String(DEFAULT_CENTER.lng),
+          }),
+        ),
+      ),
       searchOpportunities(client, parseSearchParams(new URLSearchParams('radius=100'))),
     ])
     return {
       total: places.reduce((n, p) => n + p.total, 0),
       places: places.filter((p) => p.city).length,
       preview: near.slice(0, 4),
+      pins: near,
       publicCalls: wide.filter((r) => r.source_url),
     }
   } catch {

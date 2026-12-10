@@ -35,6 +35,7 @@ test('counts opportunities and places, keeps 4 nearby and the public calls', asy
   expect(d.total).toBe(50)
   expect(d.places).toBe(1) // the remote row has no place
   expect(d.preview.map((r) => r.id)).toEqual(['a', 'b', 'c', 'd'])
+  expect(d.pins).toHaveLength(5)
   expect(d.publicCalls.map((r) => r.id)).toEqual(['pub1', 'pub2'])
 })
 
@@ -43,6 +44,7 @@ test('returns zeros instead of throwing when the backend fails', async () => {
     total: 0,
     places: 0,
     preview: [],
+    pins: [],
     publicCalls: [],
   })
 })

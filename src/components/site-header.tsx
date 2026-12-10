@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
-import { Link } from '@/i18n/navigation'
+import { Link, usePathname } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import { BRAND } from '@/lib/brand'
 
@@ -12,6 +12,8 @@ export function SiteHeader() {
   const t = useTranslations('header')
   const locale = useLocale() as 'es' | 'en'
   const { status, user } = useSession()
+  const tl = useTranslations('landing')
+  const onLanding = usePathname() === '/'
 
   async function signOut() {
     await backend(locale).auth.signOut()
@@ -21,36 +23,63 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-      <Link
-        href="/"
-        className="whitespace-nowrap text-xl font-bold"
-        style={{ fontFamily: 'var(--font-display)' }}
-      >
-        {BRAND}
-        <span className="text-flag">.</span>
-      </Link>
-      <nav className="flex items-center gap-3 sm:gap-4">
-        <LocaleSwitcher />
-        {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
-        {status === 'signedOut' && (
-          <Link className="underline" href="/ingresar">
-            {t('signIn')}
-          </Link>
+    <header
+      className={`nav border-b border-current/12 ${onLanding ? 'fixed inset-x-0 top-0 z-10 bg-background' : ''}`}
+    >
+      <div className="wrap flex h-(--nav) items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="whitespace-nowrap text-xl font-bold"
+          style={{ fontFamily: 'var(--font-display)' }}
+        >
+          {BRAND}
+          <span className="text-flag">.</span>
+        </Link>
+        {onLanding && (
+          <nav
+            aria-label={t('sections')}
+            className="hidden items-center gap-8 text-[15px] font-medium whitespace-nowrap xl:flex"
+          >
+            <a className="underline-offset-4 hover:underline" href="#como-funciona">
+              {t('how')}
+            </a>
+            <a className="underline-offset-4 hover:underline" href="#convocatorias">
+              {t('calls')}
+            </a>
+            <a className="underline-offset-4 hover:underline" href="#preguntas">
+              {t('faq')}
+            </a>
+          </nav>
         )}
-        {status === 'signedIn' && (
-          <>
-            <Link className="underline" href="/favoritos">
-              {t('favorites')}
+        <nav className="flex items-center gap-3 sm:gap-4">
+          <LocaleSwitcher />
+          {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
+          {status === 'signedOut' && (
+            <Link className="underline" href="/ingresar">
+              {t('signIn')}
             </Link>
-            {/* No room for the name on phones; from sm up it truncates instead of pushing the page wide. */}
-            <span className="hidden max-w-40 truncate sm:inline">{user?.name ?? user?.email}</span>
-            <button type="button" className="underline" onClick={() => void signOut()}>
-              {t('signOut')}
-            </button>
-          </>
-        )}
-      </nav>
+          )}
+          {status === 'signedIn' && (
+            <>
+              <Link className="underline" href="/favoritos">
+                {t('favorites')}
+              </Link>
+              {/* No room for the name on phones; from sm up it truncates instead of pushing the page wide. */}
+              <span className="hidden max-w-40 truncate sm:inline">
+                {user?.name ?? user?.email}
+              </span>
+              <button type="button" className="underline" onClick={() => void signOut()}>
+                {t('signOut')}
+              </button>
+            </>
+          )}
+          {onLanding && (
+            <Link href="/buscar" className="btn btn-primary hidden md:inline-flex">
+              {tl('primary')}
+            </Link>
+          )}
+        </nav>
+      </div>
     </header>
   )
 }

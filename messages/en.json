@@ -26,7 +26,11 @@
   "header": {
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "sections": "Sections",
+    "how": "How it works",
+    "calls": "Calls",
+    "faq": "Questions"
   },
   "auth": {
     "name": "Name",
@@ -177,7 +181,7 @@
     "how3Body": "With a free account you find them in Favorites on any device.",
     "callsTitle": "Real calls, with their source",
     "callsLead": "Each public call links to its organization's own page. We review them by hand before publishing.",
-    "callsPhotoAlt": "Volunteers working together outdoors",
+    "callsPhotoAlt": "Volunteers planting trees on a hillside",
     "trustTitle": "Verified organizations and protected data",
     "trust1Title": "You only see verified organizations",
     "trust1Body": "An opportunity appears once its organization has passed Una Mano's verification.",
@@ -186,7 +190,7 @@
     "trust3Title": "Your data, under Law 1581",
     "trust3Body": "The privacy notice says what we keep, why, and how to ask us to delete it.",
     "trustLink": "Read the privacy notice",
-    "trustPhotoAlt": "Volunteers sorting food at a food bank",
+    "trustPhotoAlt": "People working together at a community workshop in Bogotá",
     "faqTitle": "Questions",
     "faq1Q": "Does it cost anything?",
     "faq1A": "No. Searching, reading details and saving favorites is free.",
@@ -199,6 +203,13 @@
     "closeTitle": "Una Mano's volunteering map",
     "closeLead": "Free, with no account needed to search.",
     "footerProduct": "Una Mano",
-    "footerLegal": "Legal"
+    "footerLegal": "Legal",
+    "how3Saved": "Saved",
+    "how3Favorites": "Favorites",
+    "credits": "Photographs via Wikimedia Commons",
+    "faq5Q": "Are the real calls official?",
+    "faq5A": "Yes. Each links to its organization's own page, and we check its date and place against that source.",
+    "creditsTitle": "Photograph credits",
+    "badgesLabel": "Two listings: a sample one, marked Sample, and a real one, marked Public call"
   }
 }
