@@ -1,0 +1,27 @@
+{
+  "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+  "photos": [
+    {
+      "file": "photo-f131313301-960.jpg",
+      "files": ["photo-f131313301-500.jpg", "photo-f131313301-960.jpg"],
+      "id": "f131313301",
+      "alt": "DUSAFO planting trees",
+      "by": "Christian Anold Mosha",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:DUSAFO_planting_trees.jpg",
+      "source": "Wikimedia Commons"
+    },
+    {
+      "file": "photo-f153475486.jpg",
+      "files": ["photo-f153475486-500.jpg", "photo-f153475486-960.jpg", "photo-f153475486.jpg"],
+      "id": "f153475486",
+      "alt": "Wikidia 2024 Bogotá. Foto Daniela Moreno7",
+      "by": "Juan Vargas (WMCO)",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Wikidia_2024_Bogot%C3%A1._Foto_Daniela_Moreno7.jpg",
+      "source": "Wikimedia Commons"
+    }
+  ]
+}

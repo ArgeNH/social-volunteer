@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 
+import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
-import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 
 import '../globals.css'
@@ -35,18 +35,13 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
-  const t = await getTranslations({ locale, namespace: 'footer' })
   return (
     <html lang={locale} className={`${display.variable} ${body.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <SiteHeader />
           {children}
-          <footer className="mx-auto w-full max-w-6xl px-4 py-6 text-sm sm:px-6">
-            <Link href="/privacidad" className="underline underline-offset-2">
-              {t('privacy')}
-            </Link>
-          </footer>
+          <SiteFooter />
         </NextIntlClientProvider>
       </body>
     </html>

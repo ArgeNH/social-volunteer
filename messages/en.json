@@ -26,7 +26,11 @@
   "header": {
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "sections": "Sections",
+    "how": "How it works",
+    "calls": "Calls",
+    "faq": "Questions"
   },
   "auth": {
     "name": "Name",
@@ -93,7 +97,8 @@
     "views": "View",
     "viewList": "List",
     "viewMap": "Map",
-    "mapUnavailable": "The map isn't available right now. The list still works."
+    "mapUnavailable": "The map isn't available right now. The list still works.",
+    "title": "Find volunteering"
   },
   "opportunity": {
     "back": "Back to search",
@@ -155,5 +160,57 @@
   },
   "footer": {
     "privacy": "Privacy notice"
+  },
+  "landing": {
+    "metaTitle": "Una Mano: volunteering near you, on a map",
+    "metaDescription": "Find volunteering by distance, cause and date, with the organization that posts it. Free, no account needed to search.",
+    "h1": "Volunteering near you, on a map",
+    "lead": "Una Mano finds volunteering by distance, cause and date, and shows who runs each one. {calls, plural, =0 {For now, all of them are samples.} one {Today it has # real call from Bogotá; the rest are samples.} other {Today it has # real calls from Bogotá; the rest are samples.}}",
+    "primary": "Find volunteering",
+    "secondary": "See the real calls",
+    "mockLabel": "Una Mano's search showing {n} results near central Bogotá and their pins on the map",
+    "mockSearch": "Central Bogotá · 10 km",
+    "mapAlt": "Map of central Bogotá",
+    "howTitle": "How Una Mano works",
+    "howLead": "Pick the radius and the cause, open the details and save what fits you. You need no account to search.",
+    "how1Title": "Filter by radius, cause and date",
+    "how1Body": "From 1 to 100 km around you. The link keeps the search so you can share it.",
+    "how2Title": "Open the full details",
+    "how2Body": "The place on the map, the dates, the requirements and the organization that posts it.",
+    "how3Title": "Save your favorites",
+    "how3Body": "With a free account you find them in Favorites on any device.",
+    "callsTitle": "Real calls, with their source",
+    "callsLead": "Each public call links to its organization's own page. We review them by hand before publishing.",
+    "callsPhotoAlt": "Volunteers planting trees on a hillside",
+    "trustTitle": "Verified organizations and protected data",
+    "trust1Title": "You only see verified organizations",
+    "trust1Body": "An opportunity appears once its organization has passed Una Mano's verification.",
+    "trust2Title": "Your favorites are yours alone",
+    "trust2Body": "Nobody else sees what you save, organizations included.",
+    "trust3Title": "Your data, under Law 1581",
+    "trust3Body": "The privacy notice says what we keep, why, and how to ask us to delete it.",
+    "trustLink": "Read the privacy notice",
+    "trustPhotoAlt": "People working together at a community workshop in Bogotá",
+    "faqTitle": "Questions",
+    "faq1Q": "Does it cost anything?",
+    "faq1A": "No. Searching, reading details and saving favorites is free.",
+    "faq2Q": "Do I need an account?",
+    "faq2A": "Not to search or read details. To save favorites, yes: sign up with your email or with Google.",
+    "faq3Q": "Is it only Bogotá?",
+    "faq3A": "We started in Bogotá. The search takes any place in Colombia and the world, and remote volunteering.",
+    "faq4Q": "Why is there sample data?",
+    "faq4A": "Until more organizations join, most opportunities are fictitious and marked Sample. The real ones say Public call.",
+    "closeTitle": "Una Mano's volunteering map",
+    "closeLead": "Free, with no account needed to search.",
+    "footerProduct": "Una Mano",
+    "footerLegal": "Legal",
+    "how3Saved": "Saved",
+    "how3Favorites": "Favorites",
+    "credits": "Photographs via Wikimedia Commons",
+    "faq5Q": "Are the real calls official?",
+    "faq5A": "Yes. Each links to its organization's own page, and we check its date and place against that source.",
+    "creditsTitle": "Photograph credits",
+    "badgesLabel": "Two listings: a sample one, marked Sample, and a real one, marked Public call",
+    "creditsChanged": "Cropped and resized for this page."
   }
 }
