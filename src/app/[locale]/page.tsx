@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Suspense } from 'react'
 
-import { SearchView } from '@/features/search/search-view'
+import { SearchWithMap } from '@/features/search/search-with-map'
 
 export default function Home() {
   const t = useTranslations('home')
@@ -18,7 +18,7 @@ export default function Home() {
       </header>
       {/* useSearchParams needs a Suspense boundary for static rendering. */}
       <Suspense>
-        <SearchView />
+        <SearchWithMap />
       </Suspense>
     </main>
   )
