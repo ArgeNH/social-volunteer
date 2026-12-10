@@ -1,6 +1,17 @@
+import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import credits from '../../../../public/landing/credits.json'
+
+import { BRAND } from '@/lib/brand'
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/creditos'>): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'landing' })
+  return { title: `${t('creditsTitle')} · ${BRAND}` }
+}
 
 export default async function CreditsPage({ params }: PageProps<'/[locale]/creditos'>) {
   const { locale } = await params
@@ -22,6 +33,7 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
             >
               {p.licence}
             </a>
+            . {t('creditsChanged')}
           </li>
         ))}
       </ul>

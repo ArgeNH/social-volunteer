@@ -210,6 +210,7 @@
     "faq5Q": "Are the real calls official?",
     "faq5A": "Yes. Each links to its organization's own page, and we check its date and place against that source.",
     "creditsTitle": "Photograph credits",
-    "badgesLabel": "Two listings: a sample one, marked Sample, and a real one, marked Public call"
+    "badgesLabel": "Two listings: a sample one, marked Sample, and a real one, marked Public call",
+    "creditsChanged": "Cropped and resized for this page."
   }
 }
