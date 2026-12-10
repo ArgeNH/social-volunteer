@@ -54,7 +54,9 @@
       "network": "No connection. Try again.",
       "unknown": "Something went wrong. Try again."
     },
-    "checkEmail": "Check your email: we sent you a link to confirm your account."
+    "checkEmail": "Check your email: we sent you a link to confirm your account.",
+    "privacyConsent": "I accept the <link>privacy notice</link> and confirm I'm over 18.",
+    "googleConsent": "By continuing with Google you accept the <link>privacy notice</link>."
   },
   "search": {
     "nearMe": "Near me",
@@ -129,5 +131,28 @@
     "search": "Find opportunities",
     "loading": "Loading your favorites…",
     "loadError": "We couldn't load your favorites."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "effective": "Effective from December 10, 2026.",
+    "intro": "This notice explains how Cerca handles your personal data under Colombia's Law 1581 of 2012 and Decree 1377 of 2013.",
+    "controllerTitle": "Data controller",
+    "controller": "Arge Niño, responsible for Cerca. Contact for anything about your data: <mail>{email}</mail>.",
+    "dataTitle": "What data we handle",
+    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours.",
+    "purposeTitle": "What we use it for",
+    "purpose": "To create and keep your account, manage your applications to opportunities and email you about them. We don't sell or share your data for commercial purposes.",
+    "rightsTitle": "Your rights",
+    "rights": "You can access, update and correct your data, ask us to delete it, and withdraw this authorization at any time, unless the law requires us to keep it.",
+    "channelTitle": "How to exercise them",
+    "channel": "Write to <mail>{email}</mail> from your account's email. We answer inquiries within 10 business days and complaints within 15 business days.",
+    "ageTitle": "Minimum age",
+    "age": "Cerca is only for people over 18.",
+    "transferTitle": "International transfer",
+    "transfer": "Your data is hosted on Amazon Web Services (AWS), in the us-east-2 region (Ohio, United States). By accepting this notice you authorize that international transfer.",
+    "contactEmail": "darley1054@gmail.com"
+  },
+  "footer": {
+    "privacy": "Privacy notice"
   }
 }

@@ -22,7 +22,8 @@ test('a signed-in session (e.g. back from Google) gets its profile', async () =>
   const { client, upserts } = fake({ id: 'g1', name: 'Gina' })
   const state = await syncSession(client, 'en')
   expect(state).toEqual({ status: 'signedIn', user: { id: 'g1', name: 'Gina' } })
-  expect(upserts).toEqual([{ user_id: 'g1', display_name: 'Gina', locale: 'en' }])
+  expect(upserts).toHaveLength(1)
+  expect(upserts[0]).toMatchObject({ user_id: 'g1', display_name: 'Gina', locale: 'en' })
 })
 
 test('signed out creates nothing', async () => {

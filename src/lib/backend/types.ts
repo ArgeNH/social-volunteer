@@ -253,6 +253,7 @@ export type Database = {
           home_lng: number | null
           is_admin: boolean
           locale: string
+          privacy_accepted_at: string | null
           user_id: string
         }
         Insert: {
@@ -266,6 +267,7 @@ export type Database = {
           home_lng?: number | null
           is_admin?: boolean
           locale?: string
+          privacy_accepted_at?: string | null
           user_id?: string
         }
         Update: {
@@ -279,6 +281,7 @@ export type Database = {
           home_lng?: number | null
           is_admin?: boolean
           locale?: string
+          privacy_accepted_at?: string | null
           user_id?: string
         }
         Relationships: []

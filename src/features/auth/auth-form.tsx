@@ -99,6 +99,20 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
           />
           {mode === 'signUp' && <span className="text-sm opacity-75">{t('passwordHint')}</span>}
         </label>
+        {mode === 'signUp' && (
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-flag" />
+            <span>
+              {t.rich('privacyConsent', {
+                link: (chunks) => (
+                  <Link href="/privacidad" target="_blank" className="underline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </span>
+          </label>
+        )}
         {checkEmail && <p role="status">{t('checkEmail')}</p>}
         {error && (
           <p role="alert" className="text-flag">
@@ -120,6 +134,15 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
       >
         {t('google')}
       </button>
+      <p className="-mt-2 text-sm opacity-80">
+        {t.rich('googleConsent', {
+          link: (chunks) => (
+            <Link href="/privacidad" target="_blank" className="underline">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
       <p className="text-sm">
         {t(`${mode}.switchPrompt`)}{' '}
         <Link className="underline" href={mode === 'signIn' ? '/registro' : '/ingresar'}>
