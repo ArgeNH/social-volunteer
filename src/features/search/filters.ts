@@ -67,6 +67,15 @@ export function parseSearchParams(params: URLSearchParams): SearchFilters {
   return f
 }
 
+/** Returns a copy of `f` with the patch applied; `undefined` removes a key. */
+export function patchFilters(
+  f: SearchFilters,
+  patch: { [K in keyof SearchFilters]?: SearchFilters[K] | undefined },
+): SearchFilters {
+  const merged = Object.entries({ ...f, ...patch }).filter(([, v]) => v !== undefined)
+  return Object.fromEntries(merged) as unknown as SearchFilters
+}
+
 export function toSearchParams(f: SearchFilters): URLSearchParams {
   const p = new URLSearchParams()
   if (f.lat !== undefined && f.lng !== undefined) {

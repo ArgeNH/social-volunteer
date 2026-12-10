@@ -5,7 +5,6 @@
   },
   "home": {
     "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza.",
-    "count": "{count, plural, =0 {Aún no hay voluntariados publicados} one {# voluntariado publicado} other {# voluntariados publicados}}",
     "sampleNotice": "Datos de ejemplo: las organizaciones y voluntariados son ficticios."
   },
   "localeSwitcher": {
@@ -55,5 +54,41 @@
       "unknown": "Algo salió mal. Intenta de nuevo."
     },
     "checkEmail": "Revisa tu correo: te enviamos un enlace para confirmar tu cuenta."
+  },
+  "search": {
+    "nearMe": "Cerca de mí",
+    "locating": "Buscando tu ubicación…",
+    "geoDenied": "No pudimos usar tu ubicación. Mostramos resultados cerca del centro de Bogotá.",
+    "filters": "Filtros",
+    "radius": "Radio",
+    "radiusValue": "{km} km",
+    "cause": "Causa",
+    "anyCause": "Todas las causas",
+    "place": "Lugar",
+    "anyPlace": "Cualquier lugar",
+    "mode": "Modalidad",
+    "modes": {
+      "any": "Presencial y remoto",
+      "onsite": "Presencial",
+      "remote": "Remoto"
+    },
+    "from": "Desde",
+    "to": "Hasta",
+    "clear": "Limpiar filtros",
+    "results": "{count, plural, =0 {Sin resultados} one {# voluntariado} other {# voluntariados}}",
+    "loading": "Buscando voluntariados…",
+    "empty": "No encontramos voluntariados con estos filtros.",
+    "widen": "Ampliar a 25 km",
+    "error": "No pudimos cargar los resultados.",
+    "retry": "Reintentar",
+    "remote": "Remoto",
+    "distance": "a {km} km",
+    "next": "Próxima fecha: {date}",
+    "sample": "Ejemplo",
+    "publicCall": "Convocatoria pública",
+    "views": "Vista",
+    "viewList": "Lista",
+    "viewMap": "Mapa",
+    "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona."
   }
 }

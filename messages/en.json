@@ -5,7 +5,6 @@
   },
   "home": {
     "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it.",
-    "count": "{count, plural, =0 {No volunteering published yet} one {# volunteering opportunity published} other {# volunteering opportunities published}}",
     "sampleNotice": "Sample data: the organizations and opportunities are fictitious."
   },
   "localeSwitcher": {
@@ -55,5 +54,41 @@
       "unknown": "Something went wrong. Try again."
     },
     "checkEmail": "Check your email: we sent you a link to confirm your account."
+  },
+  "search": {
+    "nearMe": "Near me",
+    "locating": "Finding your location…",
+    "geoDenied": "We couldn't use your location. Showing results near central Bogotá.",
+    "filters": "Filters",
+    "radius": "Radius",
+    "radiusValue": "{km} km",
+    "cause": "Cause",
+    "anyCause": "All causes",
+    "place": "Place",
+    "anyPlace": "Anywhere",
+    "mode": "Format",
+    "modes": {
+      "any": "In person and remote",
+      "onsite": "In person",
+      "remote": "Remote"
+    },
+    "from": "From",
+    "to": "To",
+    "clear": "Clear filters",
+    "results": "{count, plural, =0 {No results} one {# opportunity} other {# opportunities}}",
+    "loading": "Looking for opportunities…",
+    "empty": "We found no opportunities with these filters.",
+    "widen": "Widen to 25 km",
+    "error": "We couldn't load the results.",
+    "retry": "Try again",
+    "remote": "Remote",
+    "distance": "{km} km away",
+    "next": "Next date: {date}",
+    "sample": "Sample",
+    "publicCall": "Public call",
+    "views": "View",
+    "viewList": "List",
+    "viewMap": "Map",
+    "mapUnavailable": "The map isn't available right now. The list still works."
   }
 }

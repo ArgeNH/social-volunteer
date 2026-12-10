@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest'
 
-import { DEFAULT_RADIUS_KM, parseSearchParams, toRpcArgs, toSearchParams } from './filters'
+import {
+  DEFAULT_RADIUS_KM,
+  parseSearchParams,
+  patchFilters,
+  toRpcArgs,
+  toSearchParams,
+} from './filters'
 
 const full =
   'lat=4.65&lng=-74.06&radius=5&cause=animals&city=Bogot%C3%A1&mode=onsite&from=2026-12-20&to=2026-12-31'
@@ -60,5 +66,15 @@ describe('toRpcArgs', () => {
       p_radius_km: DEFAULT_RADIUS_KM,
       p_mode: 'any',
     })
+  })
+})
+
+describe('patchFilters', () => {
+  test('sets values and removes keys patched with undefined', () => {
+    const f = parseSearchParams(new URLSearchParams('cause=health&city=Bogotá'))
+    const next = patchFilters(f, { cause: undefined, radiusKm: 25 })
+    expect(next).toEqual({ radiusKm: 25, mode: 'any', city: 'Bogotá' })
+    expect('cause' in next).toBe(false)
+    expect(f.cause).toBe('health')
   })
 })
