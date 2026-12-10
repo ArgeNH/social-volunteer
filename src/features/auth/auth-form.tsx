@@ -16,6 +16,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
   const locale = useLocale() as 'es' | 'en'
   const [error, setError] = useState<AuthErrorKey | null>(null)
   const [pending, setPending] = useState(false)
+  const [checkEmail, setCheckEmail] = useState(false)
 
   async function onSubmit(form: FormData) {
     setPending(true)
@@ -26,9 +27,20 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
     const client = backend(locale)
     const res =
       mode === 'signUp'
-        ? await client.auth.signUp.email({ email, password, name })
+        ? await client.auth.signUp.email({
+            email,
+            password,
+            name,
+            callbackURL: `${window.location.origin}/${locale}/ingresar`,
+          })
         : await client.auth.signIn.email({ email, password })
     const user = res.error ? null : res.data.user
+    // With email verification on, a sign-up answers without a user until the link is opened.
+    if (!user && !res.error && mode === 'signUp') {
+      setCheckEmail(true)
+      setPending(false)
+      return
+    }
     if (!user) {
       setError(authErrorKey(res.error ?? {}))
       setPending(false)
@@ -87,6 +99,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
           />
           {mode === 'signUp' && <span className="text-sm opacity-75">{t('passwordHint')}</span>}
         </label>
+        {checkEmail && <p role="status">{t('checkEmail')}</p>}
         {error && (
           <p role="alert" className="text-flag">
             {t(`errors.${error}`)}

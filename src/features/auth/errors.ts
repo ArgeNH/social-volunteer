@@ -1,10 +1,16 @@
 export type AuthErrorKey =
-  'invalidCredentials' | 'passwordTooShort' | 'userExists' | 'network' | 'unknown'
+  | 'invalidCredentials'
+  | 'passwordTooShort'
+  | 'userExists'
+  | 'emailNotVerified'
+  | 'network'
+  | 'unknown'
 
 const BY_CODE: Record<string, AuthErrorKey> = {
   INVALID_EMAIL_OR_PASSWORD: 'invalidCredentials',
   PASSWORD_TOO_SHORT: 'passwordTooShort',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'userExists',
+  EMAIL_NOT_VERIFIED: 'emailNotVerified',
 }
 
 export function authErrorKey(

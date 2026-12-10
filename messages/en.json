@@ -50,8 +50,10 @@
       "invalidCredentials": "Wrong email or password.",
       "passwordTooShort": "The password needs at least 10 characters.",
       "userExists": "An account with that email already exists.",
+      "emailNotVerified": "Confirm your email before signing in. We sent you a new link.",
       "network": "No connection. Try again.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "checkEmail": "Check your email: we sent you a link to confirm your account."
   }
 }
