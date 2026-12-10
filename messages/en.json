@@ -1,0 +1,17 @@
+{
+  "meta": { "title": "Cerca", "description": "Volunteering near you in Bogotá" },
+  "home": {
+    "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it."
+  },
+  "localeSwitcher": { "label": "Language", "es": "Español", "en": "English" },
+  "causes": {
+    "environment": "Environment",
+    "animals": "Animals",
+    "education": "Education",
+    "health": "Health",
+    "hunger_poverty": "Hunger and poverty",
+    "equality_inclusion": "Equality and inclusion",
+    "children_elderly": "Children and older people",
+    "emergencies": "Emergencies"
+  }
+}

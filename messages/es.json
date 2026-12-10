@@ -1,0 +1,17 @@
+{
+  "meta": { "title": "Cerca", "description": "Voluntariados cerca de ti en Bogotá" },
+  "home": {
+    "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza."
+  },
+  "localeSwitcher": { "label": "Idioma", "es": "Español", "en": "English" },
+  "causes": {
+    "environment": "Ambiente",
+    "animals": "Animales",
+    "education": "Educación",
+    "health": "Salud",
+    "hunger_poverty": "Hambre y pobreza",
+    "equality_inclusion": "Igualdad e inclusión",
+    "children_elderly": "Niñez y personas mayores",
+    "emergencies": "Emergencias"
+  }
+}

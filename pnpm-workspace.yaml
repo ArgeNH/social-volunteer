@@ -2,3 +2,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   lefthook: true
+  '@parcel/watcher': false
+  '@swc/core': false
