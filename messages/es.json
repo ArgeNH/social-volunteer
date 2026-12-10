@@ -93,7 +93,8 @@
     "views": "Vista",
     "viewList": "Lista",
     "viewMap": "Mapa",
-    "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona."
+    "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona.",
+    "title": "Buscar voluntariados"
   },
   "opportunity": {
     "back": "Volver a la búsqueda",

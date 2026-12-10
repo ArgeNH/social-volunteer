@@ -93,7 +93,8 @@
     "views": "View",
     "viewList": "List",
     "viewMap": "Map",
-    "mapUnavailable": "The map isn't available right now. The list still works."
+    "mapUnavailable": "The map isn't available right now. The list still works.",
+    "title": "Find volunteering"
   },
   "opportunity": {
     "back": "Back to search",

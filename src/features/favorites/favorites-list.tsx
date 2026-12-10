@@ -60,7 +60,7 @@ export function FavoritesList() {
     return (
       <div className="flex flex-col items-start gap-2">
         <p>{t('empty')}</p>
-        <Link href="/" className="underline underline-offset-2">
+        <Link href="/buscar" className="underline underline-offset-2">
           {t('search')}
         </Link>
       </div>

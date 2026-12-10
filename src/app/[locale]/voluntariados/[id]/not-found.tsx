@@ -8,7 +8,7 @@ export default function OpportunityNotFound() {
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold">{t('notFoundTitle')}</h1>
       <p>{t('notFoundBody')}</p>
-      <Link href="/" className="self-start underline underline-offset-2">
+      <Link href="/buscar" className="self-start underline underline-offset-2">
         {t('back')}
       </Link>
     </main>
