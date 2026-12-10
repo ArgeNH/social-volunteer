@@ -18,7 +18,10 @@ export type PublicCall = SeedOpp & {
 }
 
 /** Ids the author reviewed and approved for publishing. */
-export const APPROVED_BY_AUTHOR: string[] = []
+export const APPROVED_BY_AUTHOR: string[] = [
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1001', // Banco de Alimentos, approved 2026-12-10
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1002', // Cruz Roja ciclo 1, approved 2026-12-10
+]
 
 const BANCO = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0001'
 const CRUZ_ROJA = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0002'
@@ -90,7 +93,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     languages: ['es'],
     contact: 'Gestión social: +57 312 501 4578',
     sourceUrl: 'https://www.bancodealimentos.org.co/ayudanos-a-ayudar/voluntariado-corporativo/',
-    status: 'draft',
+    status: 'published',
     is_sample: false,
     sessions: saturdays('2026-12-19', '2027-02-27', 10),
   },
@@ -117,7 +120,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     languages: ['es'],
     contact: 'Teléfono (601) 746 09 09, opción 1 · WhatsApp 317 363 8993',
     sourceUrl: 'https://www.cruzrojabogota.org.co/haztevoluntario',
-    status: 'draft',
+    status: 'published',
     is_sample: false,
     // The source gives the course start window but no hours: the first day, as a full day.
     sessions: [
