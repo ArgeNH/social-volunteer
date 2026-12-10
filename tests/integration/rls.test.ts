@@ -110,6 +110,16 @@ describe('opportunities', () => {
   })
 })
 
+describe('verification', () => {
+  test('verified org owner cannot change name or legal_id', async () => {
+    adminSql(`update public.organizations set status = 'verified' where id = '${orgA}'`)
+    const legal = await A.client.from('organizations').update({ legal_id: '1' }).eq('id', orgA)
+    expect(legal.error?.code).toBe('42501')
+    const name = await A.client.from('organizations').update({ name: 'Otra' }).eq('id', orgA)
+    expect(name.error?.code).toBe('42501')
+  })
+})
+
 describe('profiles', () => {
   test('profiles are private', async () => {
     const ins = await A.client.from('profiles').insert({ display_name: 'A' })
