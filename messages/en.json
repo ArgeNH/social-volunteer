@@ -24,7 +24,8 @@
   },
   "header": {
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "favorites": "Favorites"
   },
   "auth": {
     "name": "Name",
@@ -118,5 +119,15 @@
     "shareFailed": "We couldn't share. Copy the address from the browser bar.",
     "notFoundTitle": "This opportunity doesn't exist or is no longer published",
     "notFoundBody": "It may have been closed, or the link may be incomplete."
+  },
+  "favorites": {
+    "title": "My favorites",
+    "save": "Save",
+    "saved": "Saved",
+    "error": "Couldn't save. Try again.",
+    "empty": "No favorites yet. Save opportunities from the search.",
+    "search": "Find opportunities",
+    "loading": "Loading your favorites…",
+    "loadError": "We couldn't load your favorites."
   }
 }

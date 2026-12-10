@@ -20,6 +20,8 @@ import {
   type SearchResult,
 } from './search-opportunities'
 
+import { useSession } from '@/features/auth/use-session'
+import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
 
 type Status = 'loading' | 'ready' | 'error'
@@ -51,6 +53,10 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
+  const session = useSession().status
+  const favoriteIds = useFavoriteIds(session)
+  // Render the toggles once their state is known, so they never flip after showing.
+  const favoritesReady = session === 'signedOut' || favoriteIds !== null
 
   const center = {
     lat: filters.lat ?? DEFAULT_CENTER.lat,
@@ -230,6 +236,15 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
                     onSelect={() => {
                       select(r.id)
                     }}
+                    action={
+                      favoritesReady && (
+                        <FavoriteButton
+                          opportunityId={r.id}
+                          initial={favoriteIds?.has(r.id) ?? false}
+                          signedIn={session === 'signedIn'}
+                        />
+                      )
+                    }
                   />
                 </li>
               ))}

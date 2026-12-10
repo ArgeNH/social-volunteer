@@ -1,6 +1,7 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 
 import type { SearchResult } from './search-opportunities'
 
@@ -10,10 +11,12 @@ export function ResultCard({
   result,
   selected,
   onSelect,
+  action,
 }: {
   result: SearchResult
   selected: boolean
   onSelect: () => void
+  action?: ReactNode
 }) {
   const t = useTranslations('search')
   const tc = useTranslations('causes')
@@ -58,6 +61,7 @@ export function ResultCard({
           }),
         })}
       </p>
+      {action && <div className="mt-3">{action}</div>}
     </article>
   )
 }

@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 import { cache } from 'react'
 
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
+import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
 import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
@@ -81,7 +82,10 @@ export default async function OpportunityPage({
             </span>
           )}
         </p>
-        <ShareButton title={opp.title} />
+        <div className="flex flex-wrap items-center gap-3">
+          <OpportunityFavorite opportunityId={opp.id} />
+          <ShareButton title={opp.title} />
+        </div>
       </header>
 
       <p className="max-w-prose whitespace-pre-line">{opp.description}</p>

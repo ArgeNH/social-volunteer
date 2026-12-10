@@ -24,7 +24,8 @@
   },
   "header": {
     "signIn": "Ingresar",
-    "signOut": "Salir"
+    "signOut": "Salir",
+    "favorites": "Favoritos"
   },
   "auth": {
     "name": "Nombre",
@@ -118,5 +119,15 @@
     "shareFailed": "No pudimos compartir. Copia la dirección de la barra del navegador.",
     "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
     "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto."
+  },
+  "favorites": {
+    "title": "Mis favoritos",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
+    "search": "Buscar voluntariados",
+    "loading": "Cargando tus favoritos…",
+    "loadError": "No pudimos cargar tus favoritos."
   }
 }
