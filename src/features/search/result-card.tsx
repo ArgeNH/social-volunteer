@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { SearchResult } from './search-opportunities'
 
 import { Link } from '@/i18n/navigation'
+import { startsAtMidnight } from '@/lib/dates'
 
 export function ResultCard({
   result,
@@ -56,7 +57,7 @@ export function ResultCard({
         {t('next', {
           date: format.dateTime(new Date(result.next_session_at), {
             dateStyle: 'medium',
-            timeStyle: 'short',
+            ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
             timeZone: 'America/Bogota',
           }),
         })}

@@ -8,6 +8,7 @@ import {
   DEFAULT_CENTER,
   parseSearchParams,
   patchFilters,
+  searchCenter,
   toSearchParams,
   type SearchFilters,
 } from './filters'
@@ -73,9 +74,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
 
   useEffect(() => {
     let live = true
-    // Without a centre in the URL the search is still around central Bogotá.
-    const withCenter = filters.lat === undefined ? { ...filters, ...DEFAULT_CENTER } : filters
-    searchOpportunities(backend(locale), withCenter).then(
+    searchOpportunities(backend(locale), { ...filters, ...searchCenter(filters) }).then(
       (rows) => {
         if (live) setAnswer({ key, rows })
       },

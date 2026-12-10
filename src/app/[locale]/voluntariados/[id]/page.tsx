@@ -9,6 +9,7 @@ import { ShareButton } from '@/features/opportunities/share-button'
 import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
+import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 
 // One backend call per request, shared by generateMetadata and the page.
@@ -55,7 +56,7 @@ export default async function OpportunityPage({
   const range = (s: { starts_at: string; ends_at: string }) =>
     format.dateTimeRange(new Date(s.starts_at), new Date(s.ends_at), {
       dateStyle: 'full',
-      timeStyle: 'short',
+      ...(isAllDay(s.starts_at, s.ends_at) ? {} : { timeStyle: 'short' }),
       timeZone: 'America/Bogota',
     })
 
@@ -120,14 +121,17 @@ export default async function OpportunityPage({
       <section className="flex flex-col gap-2">
         <h2 className="text-xl font-bold">{t('when')}</h2>
         {opp.recurrence_text && <p>{opp.recurrence_text}</p>}
-        <p>{t('duration', { hours: opp.duration_hours })}</p>
+        {/* For real calls the source's own wording (recurrence text) carries hours and spots. */}
+        {!opp.source_url && <p>{t('duration', { hours: opp.duration_hours })}</p>}
         {opp.sessions.length === 0 ? (
           <p>{t('noSessions')}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {opp.sessions.map((s) => (
               <li key={s.id}>
-                {range(s)} · {t('spots', { n: s.spots_total })}
+                {range(s)}
+                {/* Real calls manage their own spots; ours would only be a guess. */}
+                {!opp.source_url && <> · {t('spots', { n: s.spots_total })}</>}
               </li>
             ))}
           </ul>

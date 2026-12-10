@@ -39,3 +39,11 @@ test('ensureProfile sends privacy_accepted_at as an ISO timestamp', async () => 
   expect(row.privacy_accepted_at).toMatch(/^\d{4}-\d{2}-\d{2}T.*Z$/)
   expect(Date.parse(row.privacy_accepted_at ?? '')).toBeGreaterThanOrEqual(before)
 })
+
+test('ensureProfile records the 18+ confirmation made with the privacy consent', async () => {
+  const { client, calls } = fakeClient(null)
+  await ensureProfile(client, { id: 'u1' }, 'es')
+  const row = calls[0]?.row as { privacy_accepted_at?: string; adult_confirmed_at?: string }
+  expect(row.adult_confirmed_at).toBe(row.privacy_accepted_at)
+  expect(row.adult_confirmed_at).toMatch(/Z$/)
+})

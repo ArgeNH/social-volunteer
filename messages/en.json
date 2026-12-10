@@ -56,7 +56,7 @@
     },
     "checkEmail": "Check your email: we sent you a link to confirm your account.",
     "privacyConsent": "I accept the <link>privacy notice</link> and confirm I'm over 18.",
-    "googleConsent": "By continuing with Google you accept the <link>privacy notice</link>."
+    "googleConsent": "By continuing with Google you accept the <link>privacy notice</link> and confirm you are over 18."
   },
   "search": {
     "nearMe": "Near me",

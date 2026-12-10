@@ -56,7 +56,7 @@
     },
     "checkEmail": "Revisa tu correo: te enviamos un enlace para confirmar tu cuenta.",
     "privacyConsent": "Acepto el <link>aviso de privacidad</link> y confirmo que soy mayor de 18 años.",
-    "googleConsent": "Al continuar con Google aceptas el <link>aviso de privacidad</link>."
+    "googleConsent": "Al continuar con Google aceptas el <link>aviso de privacidad</link> y confirmas que eres mayor de 18 años."
   },
   "search": {
     "nearMe": "Cerca de mí",

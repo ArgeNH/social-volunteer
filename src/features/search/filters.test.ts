@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  DEFAULT_CENTER,
   DEFAULT_RADIUS_KM,
+  searchCenter,
   parseSearchParams,
   patchFilters,
   toRpcArgs,
@@ -77,4 +79,14 @@ describe('patchFilters', () => {
     expect('cause' in next).toBe(false)
     expect(f.cause).toBe('health')
   })
+})
+
+test('searchCenter: default centre only when neither a centre nor a place is chosen', () => {
+  expect(searchCenter(parseSearchParams(new URLSearchParams('')))).toEqual(DEFAULT_CENTER)
+  expect(searchCenter(parseSearchParams(new URLSearchParams('lat=6.25&lng=-75.56')))).toEqual({
+    lat: 6.25,
+    lng: -75.56,
+  })
+  // A chosen place searches the whole place, not 10 km around Bogotá.
+  expect(searchCenter(parseSearchParams(new URLSearchParams('city=Medellín')))).toBeUndefined()
 })

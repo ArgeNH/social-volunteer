@@ -111,6 +111,8 @@ test('excludes drafts and opportunities of unverified organizations', async () =
 
 test('excludes opportunities whose sessions are all in the past', async () => {
   expect(idsOf(await search())).not.toContain(ids.expired)
+  // A "from" date in the past never brings back past sessions.
+  expect(idsOf(await search({ p_from: '2020-01-01T00:00:00-05:00' }))).not.toContain(ids.expired)
 })
 
 test('remote: included with any regardless of radius, excluded with onsite, alone with remote', async () => {

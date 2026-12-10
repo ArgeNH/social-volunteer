@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { afterAll, beforeAll, expect, test } from 'vitest'
 
 import { adminSql, anon, deleteCreatedUsers, newUser } from './helpers'
@@ -49,4 +51,11 @@ test('anon cannot read favorites', async () => {
   const { data, error } = await anon().from('favorites').select('opportunity_id')
   expect(data ?? []).toEqual([])
   expect(error?.code).toBe('42501')
+})
+
+test('a favorite survives re-running the seed', async () => {
+  const u = await newUser('favSeed')
+  await setFavorite(u.client, opp, true)
+  adminSql(readFileSync('seed/bogota.sql', 'utf8'))
+  expect(await listFavoriteIds(u.client)).toEqual(new Set([opp]))
 })

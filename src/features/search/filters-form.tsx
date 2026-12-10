@@ -77,6 +77,9 @@ export function FiltersForm({
             const p = places.find((x) => placeKey(x) === e.target.value)
             onChange(
               patchFilters(filters, {
+                // A place replaces the point: search the whole place, not a radius around it.
+                lat: p ? undefined : filters.lat,
+                lng: p ? undefined : filters.lng,
                 country: p?.country ?? undefined,
                 region: p?.region ?? undefined,
                 city: p?.city ?? undefined,

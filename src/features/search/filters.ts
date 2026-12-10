@@ -93,6 +93,13 @@ export function toSearchParams(f: SearchFilters): URLSearchParams {
   return p
 }
 
+/** Where the search is centred: the chosen point, nothing when a place is chosen, else central Bogotá. */
+export function searchCenter(f: SearchFilters): { lat: number; lng: number } | undefined {
+  if (f.lat !== undefined && f.lng !== undefined) return { lat: f.lat, lng: f.lng }
+  if (f.city ?? f.region ?? f.country) return undefined
+  return DEFAULT_CENTER
+}
+
 // Colombia keeps UTC-5 all year (no daylight saving), so a fixed offset is exact.
 const BOGOTA_OFFSET = '-05:00'
 

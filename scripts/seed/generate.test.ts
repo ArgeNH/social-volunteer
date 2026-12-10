@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { generateSeed } from './generate'
-import { PUBLIC_CALLS, PUBLIC_ORGS } from './public-calls'
+import { PUBLIC_CALLS } from './public-calls'
 import { toSql } from './to-sql'
 
 import { CAUSES } from '@/lib/causes'
@@ -78,19 +78,19 @@ describe('toSql', () => {
     expect(toSql(d)).toContain("'Café d''Ana'")
   })
 
-  test('marks every row as sample and only touches sample rows', () => {
+  test('only touches sample rows and the public calls', () => {
     const sql = toSql(data)
-    expect(sql).toContain('delete from public.organizations where is_sample')
     expect(sql).not.toMatch(/owner_user_id/)
+    expect(sql).toContain('delete from public.organizations where is_sample and id not in (')
+    for (const c of PUBLIC_CALLS) expect(sql).toContain(`'${c.sourceUrl}'`)
   })
 
-  test('re-running the seed deletes public calls by id before inserting', () => {
+  test('re-running upserts by id, so rows users point at (favorites) survive', () => {
     const sql = toSql(data)
-    for (const o of PUBLIC_ORGS) {
-      const del = sql.indexOf(`delete from public.organizations where id in (`)
-      expect(del).toBeGreaterThan(-1)
-      expect(sql.indexOf(`'${o.id}'`)).toBeGreaterThan(del)
-    }
-    for (const c of PUBLIC_CALLS) expect(sql).toContain(`'${c.sourceUrl}'`)
+    // A delete of a current org or opportunity would cascade into favorites.
+    expect(sql).not.toContain('delete from public.organizations where is_sample;')
+    expect(sql).not.toContain('delete from public.organizations where id in (')
+    expect(sql.match(/on conflict \(id\) do update set/g)?.length).toBe(3)
+    expect(sql).toContain('delete from public.opportunity_sessions where opportunity_id in (')
   })
 })

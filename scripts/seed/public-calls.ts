@@ -113,7 +113,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     country: 'CO',
     schedule_type: 'one_off',
     recurrence_text:
-      'Curso de formación del 22 al 30 de enero (horario por confirmar con la Cruz Roja).',
+      'El curso empieza entre el 22 y el 30 de enero; el horario lo confirma la Cruz Roja.',
     duration_hours: 8,
     min_age: 14,
     skills: ['empatía para trabajar con comunidades'],
@@ -122,12 +122,13 @@ export const PUBLIC_CALLS: PublicCall[] = [
     sourceUrl: 'https://www.cruzrojabogota.org.co/haztevoluntario',
     status: 'published',
     is_sample: false,
-    // The source gives the course start window but no hours: the first day, as a full day.
+    // The source gives the course start window ("22 al 30 de enero") but no hours or spots:
+    // an all-day window, shown as dates only; spots are hidden for public calls.
     sessions: [
       {
-        starts_at: '2027-01-22T08:00:00-05:00',
-        ends_at: '2027-01-22T16:00:00-05:00',
-        spots_total: 30,
+        starts_at: '2027-01-22T00:00:00-05:00',
+        ends_at: '2027-01-30T23:59:00-05:00',
+        spots_total: 1,
       },
     ],
   },
