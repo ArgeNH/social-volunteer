@@ -1,0 +1,421 @@
+// This file was auto-generated. Do not edit.
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      opportunities: {
+        Row: {
+          address: string | null
+          auto_approve: boolean
+          cause: Database["public"]["Enums"]["cause"]
+          city: string | null
+          contact: string | null
+          country: string | null
+          created_at: string
+          description: string
+          duration_hours: number
+          id: string
+          includes: Json
+          is_remote: boolean
+          is_sample: boolean
+          languages: string[]
+          lat: number | null
+          lng: number | null
+          min_age: number
+          org_id: string
+          recurrence_text: string | null
+          region: string | null
+          schedule_type: Database["public"]["Enums"]["schedule_type"]
+          skills: string[]
+          status: Database["public"]["Enums"]["opp_status"]
+          title: string
+        }
+        Insert: {
+          address?: string | null
+          auto_approve?: boolean
+          cause: Database["public"]["Enums"]["cause"]
+          city?: string | null
+          contact?: string | null
+          country?: string | null
+          created_at?: string
+          description: string
+          duration_hours: number
+          id?: string
+          includes?: Json
+          is_remote?: boolean
+          is_sample?: boolean
+          languages?: string[]
+          lat?: number | null
+          lng?: number | null
+          min_age?: number
+          org_id: string
+          recurrence_text?: string | null
+          region?: string | null
+          schedule_type: Database["public"]["Enums"]["schedule_type"]
+          skills?: string[]
+          status?: Database["public"]["Enums"]["opp_status"]
+          title: string
+        }
+        Update: {
+          address?: string | null
+          auto_approve?: boolean
+          cause?: Database["public"]["Enums"]["cause"]
+          city?: string | null
+          contact?: string | null
+          country?: string | null
+          created_at?: string
+          description?: string
+          duration_hours?: number
+          id?: string
+          includes?: Json
+          is_remote?: boolean
+          is_sample?: boolean
+          languages?: string[]
+          lat?: number | null
+          lng?: number | null
+          min_age?: number
+          org_id?: string
+          recurrence_text?: string | null
+          region?: string | null
+          schedule_type?: Database["public"]["Enums"]["schedule_type"]
+          skills?: string[]
+          status?: Database["public"]["Enums"]["opp_status"]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      opportunity_sessions: {
+        Row: {
+          ends_at: string
+          id: string
+          opportunity_id: string
+          spots_total: number
+          starts_at: string
+        }
+        Insert: {
+          ends_at: string
+          id?: string
+          opportunity_id: string
+          spots_total: number
+          starts_at: string
+        }
+        Update: {
+          ends_at?: string
+          id?: string
+          opportunity_id?: string
+          spots_total?: number
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_sessions_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_members: {
+        Row: {
+          org_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }
+        Insert: {
+          org_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          user_id?: string
+        }
+        Update: {
+          org_id?: string
+          role?: Database["public"]["Enums"]["member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          city: string
+          country: string
+          created_at: string
+          description: string
+          id: string
+          is_sample: boolean
+          legal_id: string
+          name: string
+          owner_user_id: string | null
+          region: string
+          rejection_reason: string | null
+          socials: Json
+          status: Database["public"]["Enums"]["org_status"]
+          verified_at: string | null
+          website: string | null
+        }
+        Insert: {
+          city: string
+          country?: string
+          created_at?: string
+          description: string
+          id?: string
+          is_sample?: boolean
+          legal_id: string
+          name: string
+          owner_user_id?: string | null
+          region: string
+          rejection_reason?: string | null
+          socials?: Json
+          status?: Database["public"]["Enums"]["org_status"]
+          verified_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          city?: string
+          country?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_sample?: boolean
+          legal_id?: string
+          name?: string
+          owner_user_id?: string | null
+          region?: string
+          rejection_reason?: string | null
+          socials?: Json
+          status?: Database["public"]["Enums"]["org_status"]
+          verified_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          adult_confirmed_at: string | null
+          created_at: string
+          digest_opt_in: boolean
+          display_name: string | null
+          favorite_causes: Database["public"]["Enums"]["cause"][]
+          home_city: string | null
+          home_lat: number | null
+          home_lng: number | null
+          is_admin: boolean
+          locale: string
+          user_id: string
+        }
+        Insert: {
+          adult_confirmed_at?: string | null
+          created_at?: string
+          digest_opt_in?: boolean
+          display_name?: string | null
+          favorite_causes?: Database["public"]["Enums"]["cause"][]
+          home_city?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          is_admin?: boolean
+          locale?: string
+          user_id?: string
+        }
+        Update: {
+          adult_confirmed_at?: string | null
+          created_at?: string
+          digest_opt_in?: boolean
+          display_name?: string | null
+          favorite_causes?: Database["public"]["Enums"]["cause"][]
+          home_city?: string | null
+          home_lat?: number | null
+          home_lng?: number | null
+          is_admin?: boolean
+          locale?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      cause:
+        | "environment"
+        | "animals"
+        | "education"
+        | "health"
+        | "hunger_poverty"
+        | "equality_inclusion"
+        | "children_elderly"
+        | "emergencies"
+      member_role: "owner" | "member"
+      opp_status: "draft" | "published" | "closed"
+      org_status: "pending" | "verified" | "rejected"
+      schedule_type: "one_off" | "recurring"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalAmplify">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      cause: [
+        "environment",
+        "animals",
+        "education",
+        "health",
+        "hunger_poverty",
+        "equality_inclusion",
+        "children_elderly",
+        "emergencies",
+      ],
+      member_role: ["owner", "member"],
+      opp_status: ["draft", "published", "closed"],
+      org_status: ["pending", "verified", "rejected"],
+      schedule_type: ["one_off", "recurring"],
+    },
+  },
+} as const

@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "title": "Cerca",
+    "description": "Voluntariados cerca de ti en Bogotá"
+  },
+  "home": {
+    "lead": "Encuentra voluntariados cerca de ti en Bogotá: qué hacer, dónde, cuándo y quién lo organiza.",
+    "count": "{count, plural, =0 {Aún no hay voluntariados publicados} one {# voluntariado publicado} other {# voluntariados publicados}}",
+    "sampleNotice": "Datos de ejemplo: las organizaciones y voluntariados son ficticios."
+  },
+  "localeSwitcher": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "causes": {
+    "environment": "Ambiente",
+    "animals": "Animales",
+    "education": "Educación",
+    "health": "Salud",
+    "hunger_poverty": "Hambre y pobreza",
+    "equality_inclusion": "Igualdad e inclusión",
+    "children_elderly": "Niñez y personas mayores",
+    "emergencies": "Emergencias"
+  },
+  "header": {
+    "signIn": "Ingresar",
+    "signOut": "Salir"
+  },
+  "auth": {
+    "name": "Nombre",
+    "email": "Correo",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 10 caracteres.",
+    "submitting": "Enviando…",
+    "google": "Continuar con Google",
+    "signIn": {
+      "title": "Ingresar",
+      "submit": "Ingresar",
+      "switchPrompt": "¿No tienes cuenta?",
+      "switchLink": "Regístrate"
+    },
+    "signUp": {
+      "title": "Crear cuenta",
+      "submit": "Crear cuenta",
+      "switchPrompt": "¿Ya tienes cuenta?",
+      "switchLink": "Ingresa"
+    },
+    "errors": {
+      "invalidCredentials": "Correo o contraseña incorrectos.",
+      "passwordTooShort": "La contraseña debe tener al menos 10 caracteres.",
+      "userExists": "Ya existe una cuenta con ese correo.",
+      "network": "No hay conexión. Intenta de nuevo.",
+      "unknown": "Algo salió mal. Intenta de nuevo."
+    }
+  }
+}

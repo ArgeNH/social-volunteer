@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "title": "Cerca",
+    "description": "Volunteering near you in Bogotá"
+  },
+  "home": {
+    "lead": "Find volunteering near you in Bogotá: what to do, where, when and who runs it.",
+    "count": "{count, plural, =0 {No volunteering published yet} one {# volunteering opportunity published} other {# volunteering opportunities published}}",
+    "sampleNotice": "Sample data: the organizations and opportunities are fictitious."
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "causes": {
+    "environment": "Environment",
+    "animals": "Animals",
+    "education": "Education",
+    "health": "Health",
+    "hunger_poverty": "Hunger and poverty",
+    "equality_inclusion": "Equality and inclusion",
+    "children_elderly": "Children and older people",
+    "emergencies": "Emergencies"
+  },
+  "header": {
+    "signIn": "Sign in",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "submitting": "Sending…",
+    "google": "Continue with Google",
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "switchPrompt": "No account yet?",
+      "switchLink": "Sign up"
+    },
+    "signUp": {
+      "title": "Create account",
+      "submit": "Create account",
+      "switchPrompt": "Already have an account?",
+      "switchLink": "Sign in"
+    },
+    "errors": {
+      "invalidCredentials": "Wrong email or password.",
+      "passwordTooShort": "The password needs at least 10 characters.",
+      "userExists": "An account with that email already exists.",
+      "network": "No connection. Try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  }
+}
