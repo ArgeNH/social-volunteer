@@ -158,7 +158,9 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                 >
                   <span className="flex flex-wrap gap-2 text-[13px] font-medium">
                     {firstCall && <span>{tc(firstCall.cause)}</span>}
-                    <span className="rounded bg-danger px-1.5 text-white">{ts('publicCall')}</span>
+                    <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
+                      {ts('publicCall')}
+                    </span>
                   </span>
                   <span style={display} className="text-base leading-snug font-medium">
                     {firstCall?.title ?? t('how2Title')}
@@ -178,7 +180,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                   aria-label={t('how3Title')}
                   className="flex h-40 items-center justify-center gap-4 rounded-xl bg-current/[0.04] p-5 text-sm"
                 >
-                  <span className="inline-flex items-center gap-1 rounded bg-danger px-2 py-0.5 text-[13px] font-medium text-white">
+                  <span className="inline-flex items-center gap-1 rounded bg-danger px-2 py-0.5 text-[13px] font-medium text-white dark:text-ink">
                     ♥ {t('how3Saved')}
                   </span>
                   <span className="underline underline-offset-2">{t('how3Favorites')}</span>
@@ -215,7 +217,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                           style={{ background: CAUSE_COLORS[c.cause] }}
                         />
                         {tc(c.cause)}
-                        <span className="rounded bg-danger px-1.5 text-white">
+                        <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
                           {ts('publicCall')}
                         </span>
                       </span>
@@ -310,7 +312,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
                   </span>
                   <span className="flex flex-col gap-1 rounded-xl border border-current/12 bg-background p-4">
                     <span className="text-[13px] font-medium">
-                      <span className="rounded bg-danger px-1.5 text-white">
+                      <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
                         {ts('publicCall')}
                       </span>
                     </span>

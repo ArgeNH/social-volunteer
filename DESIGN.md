@@ -29,19 +29,20 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) no cambian.
 
 ### Pares permitidos (contraste WCAG medido)
 
-| Texto sobre fondo          | Ratio  | Nivel |
-| -------------------------- | ------ | ----- |
-| `ink` / `paper`            | 16.3:1 | AAA   |
-| blanco / `indigo`          | 12.7:1 | AAA   |
-| `sun` / `indigo`           | 8.7:1  | AAA   |
-| `ink` / `sun`              | 12.0:1 | AAA   |
-| `link` / `paper`           | 6.9:1  | AA    |
-| `danger` / `paper`         | 4.7:1  | AA    |
-| blanco / `danger`          | 5.0:1  | AA    |
-| `muted` / `paper`          | 7.2:1  | AAA   |
-| Oscuro: `ink` / `paper`    | 16.1:1 | AAA   |
-| Oscuro: `link` / `paper`   | 8.2:1  | AAA   |
-| Oscuro: `danger` / `paper` | 8.0:1  | AAA   |
+| Texto sobre fondo                         | Ratio  | Nivel |
+| ----------------------------------------- | ------ | ----- |
+| `ink` / `paper`                           | 16.3:1 | AAA   |
+| blanco / `indigo`                         | 12.7:1 | AAA   |
+| `sun` / `indigo`                          | 8.7:1  | AAA   |
+| `ink` / `sun`                             | 12.0:1 | AAA   |
+| `link` / `paper`                          | 6.9:1  | AA    |
+| `danger` / `paper`                        | 4.7:1  | AA    |
+| blanco / `danger`                         | 5.0:1  | AA    |
+| `muted` / `paper`                         | 7.2:1  | AAA   |
+| Oscuro: `ink` / `paper`                   | 16.1:1 | AAA   |
+| Oscuro: `link` / `paper`                  | 8.2:1  | AAA   |
+| Oscuro: `danger` / `paper`                | 8.0:1  | AAA   |
+| Oscuro: `ink` fijo / `danger` (insignias) | 7.6:1  | AAA   |
 
 **Nunca:** `sun` como texto o ícono sobre `paper` (1.4:1). El amarillo es siempre fondo con `ink` encima, o color sobre `indigo`.
 
@@ -87,7 +88,7 @@ No se usan sombras difusas ni gradientes.
   5. Etiquetas de condiciones.
   6. Botón "Postularme" y corazón de favorito (44 × 44).
   7. La tarjeta seleccionada en el mapa recibe la sombra sticker en lugar del borde rojo.
-- **Etiquetas:** píldora con fondo `soft`, texto 13–14 px en 600. "Ejemplo" usa fondo `sun` con texto `ink`; "Convocatoria pública" usa fondo `danger` con texto blanco.
+- **Etiquetas:** píldora con fondo `soft`, texto 13–14 px en 600. "Ejemplo" usa fondo `sun` con texto `ink`; "Convocatoria pública" usa fondo `danger` con texto blanco en claro y `text-ink` en oscuro (blanco sobre el rojo claro da 2.3:1).
 - **Encabezado de búsqueda** (`search-view.tsx`):
   - Pregunta de entrada ("¿Qué quieres hacer este fin de semana?").
   - Campo, distancia (5, 10, 25 km, Todo el país) y botón "Buscar".

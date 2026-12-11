@@ -37,7 +37,9 @@ export function ResultCard({
         <span>{tc(result.cause)}</span>
         {result.is_sample && <span className="rounded bg-sun/40 px-1.5">{t('sample')}</span>}
         {result.source_url && (
-          <span className="rounded bg-danger px-1.5 text-white">{t('publicCall')}</span>
+          <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
+            {t('publicCall')}
+          </span>
         )}
       </p>
       <h2 className="mt-1 text-lg font-bold leading-snug">

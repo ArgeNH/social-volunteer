@@ -74,7 +74,9 @@ export default async function OpportunityPage({
           <span>{tc(opp.cause)}</span>
           {opp.is_sample && <span className="rounded bg-sun/40 px-1.5">{ts('sample')}</span>}
           {opp.source_url && (
-            <span className="rounded bg-danger px-1.5 text-white">{ts('publicCall')}</span>
+            <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
+              {ts('publicCall')}
+            </span>
           )}
         </p>
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{opp.title}</h1>
