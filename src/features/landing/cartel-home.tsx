@@ -52,7 +52,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
     <>
       <main id="top" className="landing">
         <section
-          className={`bg-indigo pt-[calc(var(--nav)+88px)] text-white md:pt-[calc(var(--nav)+72px)] ${cards.length ? 'pb-[200px]' : 'pb-16'}`}
+          className={`bg-indigo pt-[calc(var(--nav)+88px)] text-white xl:pt-[calc(var(--nav)+72px)] ${cards.length ? 'pb-[200px]' : 'pb-16'}`}
           data-enter
         >
           <div className="wrap flex flex-col gap-9">
@@ -246,7 +246,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
           <p
             aria-hidden
             style={display}
-            className="text-[21.5vw] leading-[0.85] font-bold tracking-[-0.05em] whitespace-nowrap lg:text-[20.6vw] xl:text-[210px]"
+            className="text-[19vw] leading-[0.85] font-bold tracking-[-0.05em] whitespace-nowrap lg:text-[18.5vw] xl:text-[210px]"
           >
             {BRAND}
             <span className="text-sun">.</span>

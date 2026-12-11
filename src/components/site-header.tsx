@@ -66,7 +66,7 @@ export function SiteHeader() {
       className={`nav ${onLanding ? 'absolute inset-x-0 top-0 z-10 bg-indigo text-white' : 'border-b border-current/12'}`}
     >
       <div
-        className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 md:h-(--nav) md:flex-nowrap md:py-0' : 'h-(--nav)'}`}
+        className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
       >
         <Link
           href="/"
@@ -77,10 +77,10 @@ export function SiteHeader() {
           <span className={onLanding ? 'text-sun' : 'text-indigo dark:text-sun'}>.</span>
         </Link>
         {onLanding && (
-          // Phones: the switch takes its own row so org mode stays reachable.
+          // Below xl the switch takes its own row: inline, the header would scroll sideways.
           <nav
             aria-label={t('audience')}
-            className="order-last flex w-full rounded-full border border-white/20 bg-white/10 p-1 md:order-none md:w-auto"
+            className="order-last flex w-full rounded-full border border-white/20 bg-white/10 p-1 xl:order-none xl:w-auto"
           >
             {(
               [
@@ -127,7 +127,8 @@ export function SiteHeader() {
               </div>
             </>
           )}
-          {onLanding && (
+          {/* Signed in, the user links take this room; the hero carries the same action. */}
+          {onLanding && status !== 'signedIn' && (
             <Link
               href={forOrgs ? '/organizacion/registro' : '/buscar'}
               className="btn btn-sun hidden md:inline-flex"
