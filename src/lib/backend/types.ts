@@ -52,6 +52,44 @@ export type Database = {
           },
         ]
       }
+      email_log: {
+        Row: {
+          application_id: string
+          cycle: string
+          error: string | null
+          id: number
+          kind: string
+          recipient: string
+          sent_at: string | null
+        }
+        Insert: {
+          application_id: string
+          cycle: string
+          error?: string | null
+          id?: never
+          kind: string
+          recipient: string
+          sent_at?: string | null
+        }
+        Update: {
+          application_id?: string
+          cycle?: string
+          error?: string | null
+          id?: never
+          kind?: string
+          recipient?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string

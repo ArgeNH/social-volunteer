@@ -37,3 +37,22 @@ function load(): PublicEnv {
   })
   return cached
 }
+
+const serverSchema = z
+  .object({
+    EMAIL_FROM: z.string().min(1).default('Una Mano <no-reply@social-volunteer.argenh.dev>'),
+    EMAIL_TRANSPORT: z.enum(['smtp', 'log']).default('log'),
+    APP_SMTP_USERNAME: z.string().min(1).optional(),
+    APP_SMTP_PASSWORD: z.string().min(1).optional(),
+    // Optional here: only the reminders job requires it, and it rejects when missing.
+    JOB_SECRET: z.string().min(1).optional(),
+  })
+  .refine((e) => e.EMAIL_TRANSPORT !== 'smtp' || (e.APP_SMTP_USERNAME && e.APP_SMTP_PASSWORD), {
+    error: 'APP_SMTP_USERNAME and APP_SMTP_PASSWORD are required when EMAIL_TRANSPORT=smtp',
+  })
+
+export type ServerEnv = z.infer<typeof serverSchema>
+
+export function parseServerEnv(src: Record<string, string | undefined>): ServerEnv {
+  return serverSchema.parse(src)
+}

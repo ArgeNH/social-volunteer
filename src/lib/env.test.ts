@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { ZodError } from 'zod'
 
-import { parsePublicEnv } from './env'
+import { parsePublicEnv, parseServerEnv } from './env'
 
 test('returns both values when valid', () => {
   expect(
@@ -35,4 +35,13 @@ test('parsePublicEnv accepts an empty LOCATION_API_KEY and keeps a given one', (
   expect(parsePublicEnv({ ...base, LOCATION_API_KEY: 'v1.public.abc' }).LOCATION_API_KEY).toBe(
     'v1.public.abc',
   )
+})
+
+test('server env defaults to the log transport and requires SMTP credentials for smtp', () => {
+  expect(parseServerEnv({})).toMatchObject({ EMAIL_TRANSPORT: 'log' })
+  expect(() => parseServerEnv({ EMAIL_TRANSPORT: 'smtp' })).toThrow(ZodError)
+  expect(
+    parseServerEnv({ EMAIL_TRANSPORT: 'smtp', APP_SMTP_USERNAME: 'u', APP_SMTP_PASSWORD: 'p' })
+      .EMAIL_TRANSPORT,
+  ).toBe('smtp')
 })
