@@ -263,5 +263,19 @@
     "submit": "Send for review",
     "resubmit": "Resend for review",
     "submitting": "Sending…"
+  },
+  "admin": {
+    "title": "Pending organizations",
+    "empty": "No organizations are waiting for review.",
+    "legalId": "Legal ID",
+    "place": "Location",
+    "website": "Website",
+    "socials": "Social links",
+    "description": "Description",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmReject": "Confirm rejection",
+    "reason": "Reason for rejection (the organization will see it)",
+    "error": "We could not save the decision. Please try again."
   }
 }

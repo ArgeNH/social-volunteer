@@ -263,5 +263,19 @@
     "submit": "Enviar a revisión",
     "resubmit": "Reenviar a revisión",
     "submitting": "Enviando…"
+  },
+  "admin": {
+    "title": "Organizaciones pendientes",
+    "empty": "No hay organizaciones pendientes de revisión.",
+    "legalId": "NIT o identificación legal",
+    "place": "Ubicación",
+    "website": "Sitio web",
+    "socials": "Redes",
+    "description": "Descripción",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "confirmReject": "Confirmar rechazo",
+    "reason": "Motivo del rechazo (lo verá la organización)",
+    "error": "No pudimos guardar la decisión. Inténtalo de nuevo."
   }
 }
