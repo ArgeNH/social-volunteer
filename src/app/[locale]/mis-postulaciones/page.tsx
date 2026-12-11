@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { MyApplications } from '@/features/applications/my-applications'
+import { MineTabs } from '@/components/mine-tabs'
+import { PageShell } from '@/components/page-shell'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
@@ -27,8 +29,7 @@ export default async function MyApplicationsPage({
   if (error) throw new Error(`my applications failed: ${error.code}`)
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold">{t('mineTitle')}</h1>
+    <PageShell narrow title={t('mineTitle')} actions={<MineTabs current="applications" />}>
       <MyApplications
         rows={data.map((a) => ({
           id: a.id,
@@ -43,6 +44,6 @@ export default async function MyApplicationsPage({
           org: a.org_name,
         }))}
       />
-    </main>
+    </PageShell>
   )
 }

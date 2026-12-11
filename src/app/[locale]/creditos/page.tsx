@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 
 import credits from '../../../../public/landing/credits.json'
 
+import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
 
 export async function generateMetadata({
@@ -17,11 +18,10 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'landing' })
   return (
-    <main className="wrap flex flex-1 flex-col gap-6 py-12">
-      <h1 className="text-3xl font-medium">{t('creditsTitle')}</h1>
-      <ul className="flex flex-col gap-3">
+    <PageShell narrow big title={t('creditsTitle')}>
+      <ul className="sticker flex flex-col gap-0 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
         {credits.photos.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="border-t-2 border-foreground py-4 first:border-t-0 first:pt-0">
             <a href={p.page} rel="noopener noreferrer" className="underline underline-offset-2">
               {p.alt}
             </a>{' '}
@@ -37,6 +37,6 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
           </li>
         ))}
       </ul>
-    </main>
+    </PageShell>
   )
 }

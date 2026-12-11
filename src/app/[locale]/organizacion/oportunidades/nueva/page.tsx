@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
+import { PageShell } from '@/components/page-shell'
 import { OpportunityForm } from '@/features/opportunities/opportunity-form'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
@@ -21,14 +22,14 @@ export default async function NewOpportunityPage({
 }: PageProps<'/[locale]/organizacion/oportunidades/nueva'>) {
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'opportunityForm' })
+  const to = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
   if (!client) return redirect({ href: '/ingresar', locale })
   if (!(await getMyOrganization(client))) return redirect({ href: '/organizacion', locale })
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold">{t('newTitle')}</h1>
+    <PageShell back={{ href: '/organizacion', label: to('panelTitle') }} title={t('newTitle')}>
       <OpportunityForm />
-    </main>
+    </PageShell>
   )
 }

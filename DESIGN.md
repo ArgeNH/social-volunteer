@@ -64,22 +64,22 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) no cambian.
 
 ## Formas
 
-| Token          | Valor                              | Uso                                    |
-| -------------- | ---------------------------------- | -------------------------------------- |
-| Radio pequeño  | 12 px                              | Inputs, selects                        |
-| Radio medio    | 16 px                              | Paneles, tarjetas pequeñas             |
-| Radio grande   | 20–22 px                           | Tarjetas de resultado, stickers        |
-| Píldora        | 9999 px                            | Botones, etiquetas, pestañas           |
-| Borde          | 2 px `ink`                         | Tarjetas destacadas, inputs, botones   |
-| Borde suave    | 1 px `ink` al 13 %                 | Tarjetas de lista, divisores           |
-| Sombra sticker | `5px 5px 0 ink` (3 px en teléfono) | Solo la pieza principal de la pantalla |
+| Token          | Valor                              | Uso                                                                                                                  |
+| -------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Radio pequeño  | 12 px                              | Inputs, selects                                                                                                      |
+| Radio medio    | 16 px                              | Paneles, tarjetas pequeñas                                                                                           |
+| Radio grande   | 20–22 px                           | Tarjetas de resultado, stickers                                                                                      |
+| Píldora        | 9999 px                            | Botones, etiquetas, pestañas                                                                                         |
+| Borde          | 2 px `ink`                         | Tarjetas destacadas, inputs, botones                                                                                 |
+| Borde suave    | 1 px `ink` al 13 %                 | Tarjetas de lista, divisores                                                                                         |
+| Sombra sticker | `5px 5px 0 ink` (3 px en teléfono) | La pieza principal de la pantalla; en la home, las tarjetas de la fila (6 px), y la banda y el panel del mapa (8 px) |
 
 No se usan sombras difusas ni gradientes.
 
 ## Componentes
 
 - **Botón primario** (`btn btn-primary`): píldora, alto 44 px, fondo `indigo`, texto blanco, borde 2 px `ink`. Al pasar el mouse sube 1 px; al presionar baja con `scale(.98)`.
-- **Botón sol** (`btn-sun`): píldora con fondo `sun`, texto y borde `ink`. Solo para "Buscar voluntariados" sobre la banda índigo de la landing; es el único botón amarillo del sitio.
+- **Botón sol** (`btn-sun`): píldora con fondo `sun`, texto y borde `ink`. Es la acción principal sobre superficies índigo: el CTA de la navbar de la home, los buscadores del hero y del mapa, el CTA del pie, "Cerca de mí", "+ Nueva oportunidad", "Ver la convocatoria oficial" y el envío de ingresar o crear cuenta. Fuera del índigo, o de una tarjeta sobre la página índigo de ingresar, no se usa.
 - **Botón secundario:** píldora, fondo `card`, borde 2 px `ink`, texto `ink`.
 - **Tarjeta de resultado** (`result-card.tsx`), en este orden:
   1. Franja superior con la causa (tinte de `CAUSE_COLORS`) y la distancia.
@@ -90,6 +90,11 @@ No se usan sombras difusas ni gradientes.
   6. La tarjeta seleccionada en el mapa recibe borde `foreground` y la sombra sticker.
   - Pendiente, necesita datos que hoy no existen: una línea de "para quién" y etiquetas de condiciones ("Apto para familias", "Incluye refrigerio").
 - **Etiquetas:** píldora con fondo `soft`, texto 13–14 px en 600. "Ejemplo" usa fondo `sun` con texto `ink`; "Convocatoria pública" usa fondo `danger` con texto blanco en claro y `text-ink` en oscuro (blanco sobre el rojo claro da 2.3:1).
+- **Navbar de la home** (`site-header.tsx`): sobre el hero, en `bg-indigo`, sin borde y no fija. En el centro va el selector Voluntarios / Organizaciones: dos enlaces a `/` y `/para-organizaciones`, con `aria-current` en el activo (píldora blanca, texto `ink`). El CTA sol cambia con el modo: "Buscar voluntariados" o "Registrar organización". En teléfono el selector va en una segunda fila, nunca oculto.
+- **Navbar interior** (`site-header.tsx`, fuera de la home): `bg-indigo`, logo con punto sol, enlaces Buscar / Favoritos / Mis postulaciones / Mi organización (el activo con `aria-current` y subrayado), idioma, iniciales en un círculo sol con borde `ink` y el nombre, y "Salir". En teléfono los enlaces de usuario van en el menú `<details>`.
+- **Pie interior** (`site-footer.tsx`): `bg-indigo`, "Una Mano." en Outfit 800 de 28 px con punto sol, y los enlaces Buscar voluntariados, Aviso de privacidad y Créditos.
+- **`PageShell`** (`page-shell.tsx`): toda página interior abre con una banda `bg-indigo` (enlace de vuelta, una línea sobre el título, `h1` Outfit 800 de `clamp(40px, 6vw, 72px)`, o de hasta 104 px con `big`, acciones a la derecha). El contenido se monta 72 px sobre el borde de la banda. Todo lo que queda sobre la banda va en blanco o dentro de una tarjeta.
+- **`.sticker`** (`globals.css`): tarjeta con fondo `card`, borde 2 px `foreground`, radio 24 y sombra `6px 6px 0 foreground` (3 px en teléfono). Es la tarjeta principal de cada página interior.
 - **Encabezado de búsqueda** (`search-view.tsx`):
   - Pregunta de entrada como `h1` ("¿Qué quieres hacer este fin de semana?").
   - Pestañas por causa: píldoras en una fila con scroll horizontal; reemplazan el select de causa.
@@ -122,8 +127,9 @@ Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con 
 - **Siempre:** respira (escala 1.5 %, 3.2 s) y parpadea (4.6 s).
 - **Dónde aparece:** estados vacíos (búsqueda, favoritos, mis postulaciones), confirmaciones, la página 404 y la bienvenida.
 - **Dónde nunca:**
-  - Sobre formularios, sobre el mapa o junto a errores de datos.
-  - Más de una vez por pantalla.
+  - Sobre formularios, sobre el mapa o junto a errores de datos, salvo en la home.
+  - Más de una vez por pantalla, salvo en la home.
+- **En la home** aparece tres veces: en el hero (`saluda`, en lugar de la palabra "mano", que queda para lectores de pantalla), en la esquina del panel del mapa sin tapar pines (`senala`) y en la banda de organizaciones (`celebra`).
   - Como ícono de botón.
 - **Accesibilidad:** el SVG es decorativo (`aria-hidden="true"`). El mensaje va en HTML al lado.
 - **Pendiente:** versión final de ilustrador; el boceto del tablero es la referencia de proporciones.

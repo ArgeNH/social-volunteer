@@ -1,6 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import type { ReactNode } from 'react'
 
 import { SearchView } from './search-view'
 
@@ -9,6 +10,6 @@ const OpportunityMap = dynamic(() => import('./opportunity-map').then((m) => m.O
   ssr: false,
 })
 
-export function SearchWithMap() {
-  return <SearchView renderMap={(p) => <OpportunityMap {...p} />} />
+export function SearchWithMap({ title, notice }: { title: ReactNode; notice: ReactNode }) {
+  return <SearchView title={title} notice={notice} renderMap={(p) => <OpportunityMap {...p} />} />
 }

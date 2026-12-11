@@ -21,15 +21,17 @@ export function FiltersForm({
   onChange: (f: SearchFilters) => void
 }) {
   const t = useTranslations('search')
+  // Borderless inside the white pill (DESIGN.md › Buscar): the pill is the field's frame.
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-link'
-  const label = 'flex flex-col gap-1 text-sm font-bold'
+    'w-full min-w-0 rounded-lg bg-transparent py-1 text-base font-medium focus-visible:outline-2 focus-visible:outline-link'
+  const label =
+    'flex min-w-0 flex-col gap-0.5 rounded-2xl px-3.5 py-2 text-[13px] font-semibold text-muted'
   const radii = RADII.includes(filters.radiusKm as (typeof RADII)[number])
     ? RADII
     : [...RADII, filters.radiusKm].sort((a, b) => a - b)
   const currentPlace = filters.city ? placeKey(filters) : ''
   return (
-    <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
+    <fieldset className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
       <legend className="sr-only">{t('filters')}</legend>
       <label className={label}>
         {t('radius')}

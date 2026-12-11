@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
+import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
 
 const SECTIONS = ['controller', 'data', 'purpose', 'rights', 'channel', 'age', 'transfer'] as const
@@ -24,18 +25,21 @@ export default async function PrivacyPage({ params }: PageProps<'/[locale]/priva
     </a>
   )
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <p className="text-sm opacity-80">{t('effective')}</p>
-        <p className="max-w-prose">{t('intro')}</p>
-      </header>
-      {SECTIONS.map((s) => (
-        <section key={s} className="flex max-w-prose flex-col gap-1">
-          <h2 className="text-xl font-bold">{t(`${s}Title`)}</h2>
-          <p>{t.rich(s, { email, mail })}</p>
-        </section>
-      ))}
-    </main>
+    <PageShell
+      narrow
+      big
+      title={t('title')}
+      band={<p className="text-lg text-white/85">{t('effective')}</p>}
+    >
+      <article className="sticker flex flex-col gap-5 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
+        <p className="text-xl leading-[1.6]">{t('intro')}</p>
+        {SECTIONS.map((s) => (
+          <section key={s} className="flex flex-col gap-2 border-t-2 border-foreground pt-5">
+            <h2 className="text-2xl font-extrabold">{t(`${s}Title`)}</h2>
+            <p>{t.rich(s, { email, mail })}</p>
+          </section>
+        ))}
+      </article>
+    </PageShell>
   )
 }

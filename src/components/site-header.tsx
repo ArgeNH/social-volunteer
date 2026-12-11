@@ -3,8 +3,11 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
+import { initials, isActive } from './nav-helpers'
+
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
+import { isLanding, ORG_PATH } from '@/features/landing/audience'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { Link, usePathname } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -16,7 +19,8 @@ export function SiteHeader() {
   const { status, user } = useSession()
   const tl = useTranslations('landing')
   const pathname = usePathname()
-  const onLanding = pathname === '/'
+  const onLanding = isLanding(pathname)
+  const forOrgs = pathname === ORG_PATH
   const [hasOrg, setHasOrg] = useState(false)
 
   useEffect(() => {
@@ -40,19 +44,29 @@ export function SiteHeader() {
     window.location.assign(`/${locale}`)
   }
 
+  const navLink = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={isActive(pathname, href) ? 'page' : undefined}
+      className="whitespace-nowrap decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+    >
+      {label}
+    </Link>
+  )
   const userLinks = (
     <>
-      <Link className="underline" href="/favoritos">
-        {t('favorites')}
-      </Link>
-      <Link className="underline" href="/mis-postulaciones">
-        {t('myApplications')}
-      </Link>
-      <Link className="underline" href={hasOrg ? '/organizacion' : '/organizacion/registro'}>
-        {t(hasOrg ? 'myOrganization' : 'registerOrganization')}
-      </Link>
+      {navLink('/favoritos', t('favorites'))}
+      {navLink('/mis-postulaciones', t('myApplications'))}
+      {hasOrg
+        ? navLink('/organizacion', t('myOrganization'))
+        : navLink('/organizacion/registro', t('registerOrganization'))}
     </>
   )
+  const who = user?.name ?? user?.email ?? ''
+  // The landing also holds the audience switch: its user links need more room before going inline.
+  const wide = onLanding ? '2xl:flex' : 'xl:flex'
+  const narrow = onLanding ? '2xl:hidden' : 'xl:hidden'
   const signOutButton = (
     <button type="button" className="underline" onClick={() => void signOut()}>
       {t('signOut')}
@@ -61,34 +75,48 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`nav border-b border-current/12 ${onLanding ? 'fixed inset-x-0 top-0 z-10 bg-indigo text-white' : ''}`}
+      className={`nav bg-indigo text-white ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
     >
-      <div className="wrap flex h-(--nav) items-center justify-between gap-4">
+      <div
+        className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
+      >
         <Link
           href="/"
           className="whitespace-nowrap text-xl font-bold"
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {BRAND}
-          <span className={onLanding ? 'text-sun' : 'text-indigo dark:text-sun'}>.</span>
+          <span className="text-sun">.</span>
         </Link>
         {onLanding && (
+          // Below xl the switch takes its own row: inline, the header would scroll sideways.
           <nav
-            aria-label={t('sections')}
-            className="hidden items-center gap-8 text-[15px] font-medium whitespace-nowrap xl:flex"
+            aria-label={t('audience')}
+            className="order-last flex w-full rounded-full border border-white/20 bg-white/10 p-1 xl:order-none xl:w-auto"
           >
-            <a className="underline-offset-4 hover:underline" href="#como-funciona">
-              {t('how')}
-            </a>
-            <a className="underline-offset-4 hover:underline" href="#convocatorias">
-              {t('calls')}
-            </a>
-            <a className="underline-offset-4 hover:underline" href="#preguntas">
-              {t('faq')}
-            </a>
+            {(
+              [
+                ['/', 'volunteers', !forOrgs],
+                [ORG_PATH, 'organizations', forOrgs],
+              ] as const
+            ).map(([href, label, active]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex h-10 flex-1 items-center justify-center rounded-full px-[18px] text-[15px] font-semibold whitespace-nowrap ${active ? 'bg-white text-ink' : ''}`}
+              >
+                {t(label)}
+              </Link>
+            ))}
           </nav>
         )}
-        <nav className="flex items-center gap-3 sm:gap-4">
+        <nav className="flex items-center gap-3 text-[15px] font-medium sm:gap-5">
+          {!onLanding && navLink('/buscar', t('search'))}
+          {status === 'signedIn' && (
+            <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
+          )}
+          <span aria-hidden className="hidden h-7 w-px bg-white/35 sm:block" />
           <LocaleSwitcher />
           {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
           {status === 'signedOut' && (
@@ -98,27 +126,38 @@ export function SiteHeader() {
           )}
           {status === 'signedIn' && (
             <>
-              {/* Phones: a menu keeps the fixed-height header from scrolling sideways; keyed by route so it closes after a pick. */}
-              <details key={pathname} className="relative lg:hidden">
-                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+              {/* Below xl: a menu keeps the fixed-height header from wrapping or scrolling sideways; keyed by route so it closes after a pick. The panel is light, so its ring goes back to link blue. */}
+              <details key={pathname} className={`relative ${narrow}`}>
+                <summary className="cursor-pointer list-none rounded px-1 underline">
                   {t('menu')}
                 </summary>
-                <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground">
+                <div className="absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground [&_:focus-visible]:outline-link">
                   {userLinks}
                   {signOutButton}
                 </div>
               </details>
-              <div className="hidden items-center gap-4 lg:flex">
-                {userLinks}
-                {/* From lg up the name truncates instead of pushing the page wide. */}
-                <span className="max-w-40 truncate">{user?.name ?? user?.email}</span>
+              <div className={`hidden items-center gap-4 ${wide}`}>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <span
+                    aria-hidden
+                    className="grid size-8 place-items-center rounded-full border-2 border-ink bg-sun text-[13px] font-bold text-ink"
+                  >
+                    {initials(who)}
+                  </span>
+                  {/* From lg up the name truncates instead of pushing the page wide. */}
+                  <span className="max-w-40 truncate">{who}</span>
+                </span>
                 {signOutButton}
               </div>
             </>
           )}
-          {onLanding && (
-            <Link href="/buscar" className="btn btn-sun hidden md:inline-flex">
-              {tl('primary')}
+          {/* Signed in, the user links take this room; the hero carries the same action. */}
+          {onLanding && status !== 'signedIn' && (
+            <Link
+              href={forOrgs ? '/organizacion/registro' : '/buscar'}
+              className="btn btn-sun hidden md:inline-flex"
+            >
+              {forOrgs ? t('registerOrganization') : tl('primary')}
             </Link>
           )}
         </nav>

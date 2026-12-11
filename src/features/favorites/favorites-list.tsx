@@ -68,9 +68,9 @@ export function FavoritesList() {
       </div>
     )
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col">
       {rows.map((r) => (
-        <li key={r.id} className="rounded border-2 border-current/15 p-4">
+        <li key={r.id} className="border-t-2 border-foreground py-4 first:border-t-0 first:pt-0">
           <p className="text-xs font-bold uppercase tracking-wide">{tc(r.cause)}</p>
           <h2 className="mt-1 text-lg font-bold leading-snug">
             <Link href={`/voluntariados/${r.id}`} className="underline-offset-2 hover:underline">

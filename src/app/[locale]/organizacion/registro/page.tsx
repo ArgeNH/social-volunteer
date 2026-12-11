@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
+import { PageShell } from '@/components/page-shell'
 import { registerOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrganizationForm } from '@/features/organizations/organization-form'
@@ -28,12 +29,15 @@ export default async function RegisterOrganizationPage({
   if (await getMyOrganization(client)) return redirect({ href: '/organizacion', locale })
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">{t('registerTitle')}</h1>
-        <p className="max-w-prose">{t('registerIntro')}</p>
-      </header>
-      <OrganizationForm action={registerOrganization} />
-    </main>
+    <PageShell
+      narrow
+      back={{ href: '/organizacion', label: t('panelTitle') }}
+      title={t('registerTitle')}
+      band={<p className="max-w-prose text-lg text-white/85">{t('registerIntro')}</p>}
+    >
+      <div className="sticker px-6 pt-6 pb-7 md:px-7">
+        <OrganizationForm action={registerOrganization} />
+      </div>
+    </PageShell>
   )
 }
