@@ -78,25 +78,25 @@ No se usan sombras difusas ni gradientes.
 
 ## Componentes
 
-- **Botón primario:** píldora, alto 44 px, fondo `indigo`, texto blanco, borde 2 px `ink`. Al pasar el mouse sube 1 px; al presionar baja con `scale(.98)`.
+- **Botón primario** (`btn btn-primary`): píldora, alto 44 px, fondo `indigo`, texto blanco, borde 2 px `ink`. Al pasar el mouse sube 1 px; al presionar baja con `scale(.98)`.
 - **Botón sol** (`btn-sun`): píldora con fondo `sun`, texto y borde `ink`. Solo para "Buscar voluntariados" sobre la banda índigo de la landing; es el único botón amarillo del sitio.
 - **Botón secundario:** píldora, fondo `card`, borde 2 px `ink`, texto `ink`.
 - **Tarjeta de resultado** (`result-card.tsx`), en este orden:
   1. Franja superior con la causa (tinte de `CAUSE_COLORS`) y la distancia.
-  2. Título Outfit 22.
-  3. Organización y fecha en `muted`.
-  4. Una línea de "para quién".
-  5. Etiquetas de condiciones.
-  6. Botón "Postularme" y corazón de favorito (44 × 44).
-  7. La tarjeta seleccionada en el mapa recibe la sombra sticker en lugar del borde rojo.
+  2. Insignias "Ejemplo" o "Convocatoria pública", si aplican.
+  3. Título Outfit 22.
+  4. Organización y próxima fecha en `muted`.
+  5. Botón "Guardar" (favorito) en píldora.
+  6. La tarjeta seleccionada en el mapa recibe borde `foreground` y la sombra sticker.
+  - Pendiente, necesita datos que hoy no existen: una línea de "para quién" y etiquetas de condiciones ("Apto para familias", "Incluye refrigerio").
 - **Etiquetas:** píldora con fondo `soft`, texto 13–14 px en 600. "Ejemplo" usa fondo `sun` con texto `ink`; "Convocatoria pública" usa fondo `danger` con texto blanco en claro y `text-ink` en oscuro (blanco sobre el rojo claro da 2.3:1).
 - **Encabezado de búsqueda** (`search-view.tsx`):
-  - Pregunta de entrada ("¿Qué quieres hacer este fin de semana?").
-  - Campo, distancia (5, 10, 25 km, Todo el país) y botón "Buscar".
-  - Pestañas por causa, en píldoras con scroll horizontal.
-  - Conteo "1–20 de N".
-- **Inputs:** 48 px de alto, texto de 16 px, borde 2 px `ink`, radio 12 px. El error va debajo del campo en `danger`, con `aria-describedby`.
-- **Foco:** `outline: 3px solid link; outline-offset: 2px` en todo elemento interactivo. Reemplaza al `outline-flag` actual. Dentro de una banda `bg-indigo` el anillo pasa a `sun` (el azul de enlace da 1.7:1 sobre índigo).
+  - Pregunta de entrada como `h1` ("¿Qué quieres hacer este fin de semana?").
+  - Pestañas por causa: píldoras en una fila con scroll horizontal; reemplazan el select de causa.
+  - Filtros existentes (radio, lugar, modalidad, fechas) y el conteo "N voluntariados".
+  - Pendiente: búsqueda por texto, "Todo el país" como radio, paginación "1–20 de N" y "Guardar búsqueda".
+- **Inputs** (pendiente; hoy tienen borde de 1 px y radio de 4 px): 48 px de alto, texto de 16 px, borde 2 px `ink`, radio 12 px. El error va debajo del campo en `danger`, con `aria-describedby`.
+- **Foco:** anillo `outline-2 outline-link` con separación de 2 px en todo elemento interactivo; reemplazó al `outline-flag`. Dentro de una banda `bg-indigo` el anillo pasa a `sun` (el azul de enlace da 1.7:1 sobre índigo).
 - **Íconos:** SVG de línea con trazo 2–2.2 y extremos redondeados. Nunca emoji.
 
 ## Movimiento
