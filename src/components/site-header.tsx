@@ -49,7 +49,7 @@ export function SiteHeader() {
       key={href}
       href={href}
       aria-current={isActive(pathname, href) ? 'page' : undefined}
-      className="decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+      className="whitespace-nowrap decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
     >
       {label}
     </Link>
@@ -64,6 +64,9 @@ export function SiteHeader() {
     </>
   )
   const who = user?.name ?? user?.email ?? ''
+  // The landing also holds the audience switch: its user links need more room before going inline.
+  const wide = onLanding ? '2xl:flex' : 'xl:flex'
+  const narrow = onLanding ? '2xl:hidden' : 'xl:hidden'
   const signOutButton = (
     <button type="button" className="underline" onClick={() => void signOut()}>
       {t('signOut')}
@@ -111,7 +114,7 @@ export function SiteHeader() {
         <nav className="flex items-center gap-3 text-[15px] font-medium sm:gap-5">
           {!onLanding && navLink('/buscar', t('search'))}
           {status === 'signedIn' && (
-            <div className="hidden items-center gap-5 lg:flex">{userLinks}</div>
+            <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
           )}
           <span aria-hidden className="hidden h-7 w-px bg-white/35 sm:block" />
           <LocaleSwitcher />
@@ -123,17 +126,17 @@ export function SiteHeader() {
           )}
           {status === 'signedIn' && (
             <>
-              {/* Phones: a menu keeps the fixed-height header from scrolling sideways; keyed by route so it closes after a pick. */}
-              <details key={pathname} className="relative lg:hidden">
-                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+              {/* Below xl: a menu keeps the fixed-height header from wrapping or scrolling sideways; keyed by route so it closes after a pick. The panel is light, so its ring goes back to link blue. */}
+              <details key={pathname} className={`relative ${narrow}`}>
+                <summary className="cursor-pointer list-none rounded px-1 underline">
                   {t('menu')}
                 </summary>
-                <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground">
+                <div className="absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground [&_:focus-visible]:outline-link">
                   {userLinks}
                   {signOutButton}
                 </div>
               </details>
-              <div className="hidden items-center gap-4 lg:flex">
+              <div className={`hidden items-center gap-4 ${wide}`}>
                 <span className="inline-flex items-center gap-2 font-semibold">
                   <span
                     aria-hidden

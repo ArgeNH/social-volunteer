@@ -216,29 +216,35 @@ export function SearchView({
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className="flex flex-col gap-4" aria-labelledby="results-heading">
-          {map !== undefined && (
-            <div role="group" aria-label={t('views')} className="flex gap-2 text-white lg:hidden">
-              {(['list', 'map'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={view === v}
-                  onClick={() => {
-                    setView(v)
-                  }}
-                  className="h-10 rounded-full border-2 border-white/30 bg-indigo px-4 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
-                >
-                  {v === 'list' ? t('viewList') : t('viewMap')}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className={view === 'map' ? 'hidden lg:block' : ''} aria-busy={status === 'loading'}>
-            {/* Over the band's lower edge: white on indigo. */}
-            <h2 id="results-heading" className="mb-3 font-semibold text-white" aria-live="polite">
+          {/* One row over the band's lower edge, white on indigo: it fits the 72px overlap on phones too. */}
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+            <h2 id="results-heading" className="font-semibold text-white" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
             </h2>
+            {map !== undefined && (
+              <div
+                role="group"
+                aria-label={t('views')}
+                className="flex gap-2 rounded-full bg-indigo text-white lg:hidden"
+              >
+                {(['list', 'map'] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={view === v}
+                    onClick={() => {
+                      setView(v)
+                    }}
+                    className="h-10 rounded-full border-2 border-white/30 bg-indigo px-4 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                  >
+                    {v === 'list' ? t('viewList') : t('viewMap')}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className={view === 'map' ? 'hidden lg:block' : ''} aria-busy={status === 'loading'}>
             {status === 'loading' && (
               <ul className="flex flex-col gap-3" aria-hidden>
                 {[0, 1, 2].map((i) => (
@@ -247,7 +253,7 @@ export function SearchView({
               </ul>
             )}
             {status === 'error' && (
-              <div role="alert" className="flex flex-col items-start gap-2">
+              <div role="alert" className="sticker flex flex-col items-start gap-2 p-6">
                 <p>{t('error')}</p>
                 <button
                   type="button"
@@ -261,7 +267,7 @@ export function SearchView({
               </div>
             )}
             {status === 'ready' && results.length === 0 && (
-              <div className="flex flex-col items-start gap-2">
+              <div className="sticker flex flex-col items-start gap-2 p-6">
                 <Manito pose="saluda" className="w-40" />
                 <p>{t('empty')}</p>
                 {filters.radiusKm < 25 && (
