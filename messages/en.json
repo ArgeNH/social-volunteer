@@ -47,13 +47,17 @@
       "title": "Sign in",
       "submit": "Sign in",
       "switchPrompt": "No account yet?",
-      "switchLink": "Sign up"
+      "switchLink": "Sign up",
+      "hero": "Welcome back.",
+      "lead": "Sign in to save favourites, apply for a date and get the reminder by email."
     },
     "signUp": {
       "title": "Create account",
       "submit": "Create account",
       "switchPrompt": "Already have an account?",
-      "switchLink": "Sign in"
+      "switchLink": "Sign in",
+      "hero": "Welcome.",
+      "lead": "Create your account to save favourites and apply. You don't need one to search."
     },
     "errors": {
       "invalidCredentials": "Wrong email or password.",

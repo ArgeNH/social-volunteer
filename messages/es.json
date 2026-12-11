@@ -47,13 +47,17 @@
       "title": "Ingresar",
       "submit": "Ingresar",
       "switchPrompt": "¿No tienes cuenta?",
-      "switchLink": "Regístrate"
+      "switchLink": "Regístrate",
+      "hero": "Hola de nuevo.",
+      "lead": "Ingresa para guardar favoritos, postularte a una fecha y recibir el recordatorio por correo."
     },
     "signUp": {
       "title": "Crear cuenta",
       "submit": "Crear cuenta",
       "switchPrompt": "¿Ya tienes cuenta?",
-      "switchLink": "Ingresa"
+      "switchLink": "Ingresa",
+      "hero": "Te damos la bienvenida.",
+      "lead": "Crea tu cuenta para guardar favoritos y postularte. Para buscar no la necesitas."
     },
     "errors": {
       "invalidCredentials": "Correo o contraseña incorrectos.",

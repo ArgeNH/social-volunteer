@@ -72,22 +72,23 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
   }
 
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link'
+    'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base focus-visible:outline-2 focus-visible:outline-link'
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-3xl font-bold">{t(`${mode}.title`)}</h1>
+    // Sits on the indigo page: its own blue focus ring, since sun on white is invisible.
+    <div className="flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-6 text-foreground shadow-[8px_8px_0_#ffd21f] md:p-8 [&_:focus-visible]:outline-link">
+      <h2 className="text-[32px] font-extrabold">{t(`${mode}.title`)}</h2>
       <form className="flex flex-col gap-3" action={onSubmit}>
         {mode === 'signUp' && (
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
             <span>{t('name')}</span>
             <input className={field} name="name" autoComplete="name" required />
           </label>
         )}
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
           <span>{t('email')}</span>
           <input className={field} name="email" type="email" autoComplete="email" required />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
           <span>{t('password')}</span>
           <input
             className={field}
@@ -97,7 +98,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
             required
           />
-          {mode === 'signUp' && <span className="text-sm opacity-75">{t('passwordHint')}</span>}
+          {mode === 'signUp' && <span className="font-normal text-muted">{t('passwordHint')}</span>}
         </label>
         {mode === 'signUp' && (
           <label className="flex items-start gap-2 text-sm">
@@ -119,19 +120,11 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
             {t(`errors.${error}`)}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className="btn btn-sun disabled:opacity-60">
           {pending ? t('submitting') : t(`${mode}.submit`)}
         </button>
       </form>
-      <button
-        type="button"
-        onClick={() => void onGoogle()}
-        className="rounded border border-current px-4 py-2 focus-visible:outline-2 focus-visible:outline-link"
-      >
+      <button type="button" onClick={() => void onGoogle()} className="btn btn-secondary">
         {t('google')}
       </button>
       <p className="-mt-2 text-sm opacity-80">
