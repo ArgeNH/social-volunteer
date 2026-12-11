@@ -22,10 +22,11 @@ import {
 } from './search-opportunities'
 
 import { Manito } from '@/components/manito'
+import { PageShell } from '@/components/page-shell'
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
-import { CAUSES } from '@/lib/causes'
+import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -37,7 +38,15 @@ export interface MapSlotProps {
   onSelect: (id: string) => void
 }
 
-export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => ReactNode }) {
+export function SearchView({
+  renderMap,
+  title,
+  notice,
+}: {
+  renderMap?: (p: MapSlotProps) => ReactNode
+  title: ReactNode
+  notice: ReactNode
+}) {
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
@@ -141,145 +150,167 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
   })
 
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
-      <section className="flex flex-col gap-4" aria-labelledby="results-heading">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={nearMe}
-            disabled={geo === 'locating'}
-            className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
-          >
-            {geo === 'locating' ? t('locating') : t('nearMe')}
-          </button>
-          <button
-            type="button"
-            className="text-sm underline"
-            onClick={() => {
-              update({ radiusKm: filters.radiusKm, mode: 'any' })
-            }}
-          >
-            {t('clear')}
-          </button>
-        </div>
-        {geo === 'denied' && (
-          <p
-            role="status"
-            className="rounded border-l-4 border-danger bg-danger/10 px-3 py-2 text-sm"
-          >
-            {t('geoDenied')}
-          </p>
-        )}
-        <div
-          role="group"
-          aria-label={t('cause')}
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
-        >
-          {([undefined, ...CAUSES] as const).map((c) => (
+    <PageShell
+      title={title}
+      band={
+        <div className="flex flex-col gap-4">
+          <p className="max-w-prose text-sm text-white/85">{notice}</p>
+          <div className="flex flex-wrap items-center gap-4">
             <button
-              key={c ?? 'all'}
               type="button"
-              aria-pressed={filters.cause === c}
-              onClick={() => {
-                update(patchFilters(filters, { cause: c }))
-              }}
-              className="h-10 flex-none rounded-full border-2 border-current/15 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+              onClick={nearMe}
+              disabled={geo === 'locating'}
+              className="btn btn-sun disabled:opacity-60"
             >
-              {c ? tc(c) : t('anyCause')}
+              {geo === 'locating' ? t('locating') : t('nearMe')}
             </button>
-          ))}
-        </div>
-        <FiltersForm filters={filters} places={places} onChange={update} />
-
-        {map !== undefined && (
-          <div role="group" aria-label={t('views')} className="flex gap-2 lg:hidden">
-            {(['list', 'map'] as const).map((v) => (
+            <button
+              type="button"
+              className="text-sm font-semibold underline underline-offset-4"
+              onClick={() => {
+                update({ radiusKm: filters.radiusKm, mode: 'any' })
+              }}
+            >
+              {t('clear')}
+            </button>
+          </div>
+          {geo === 'denied' && (
+            <p
+              role="status"
+              className="rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+            >
+              {t('geoDenied')}
+            </p>
+          )}
+          <div
+            role="group"
+            aria-label={t('cause')}
+            className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0"
+          >
+            {([undefined, ...CAUSES] as const).map((c) => (
               <button
-                key={v}
+                key={c ?? 'all'}
                 type="button"
-                aria-pressed={view === v}
+                aria-pressed={filters.cause === c}
                 onClick={() => {
-                  setView(v)
+                  update(patchFilters(filters, { cause: c }))
                 }}
-                className="h-10 rounded-full border-2 border-current/15 px-4 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                className="inline-flex h-10 flex-none items-center gap-2 rounded-full border-2 border-white/20 bg-white/10 px-3.5 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
               >
-                {v === 'list' ? t('viewList') : t('viewMap')}
+                {c && (
+                  <span
+                    aria-hidden
+                    className="size-2.5 rounded-full shadow-[0_0_0_2px_#ffffff]"
+                    style={{ background: CAUSE_COLORS[c] }}
+                  />
+                )}
+                {c ? tc(c) : t('anyCause')}
               </button>
             ))}
           </div>
-        )}
-
-        <div className={view === 'map' ? 'hidden lg:block' : ''} aria-busy={status === 'loading'}>
-          <h2 id="results-heading" className="mb-2 font-bold" aria-live="polite">
-            {status === 'loading' ? t('loading') : t('results', { count: results.length })}
-          </h2>
-          {status === 'loading' && (
-            <ul className="flex flex-col gap-3" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
+          <div className="rounded-[28px] bg-card p-2 text-foreground">
+            <FiltersForm filters={filters} places={places} onChange={update} />
+          </div>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
+        <section className="flex flex-col gap-4" aria-labelledby="results-heading">
+          {map !== undefined && (
+            <div role="group" aria-label={t('views')} className="flex gap-2 text-white lg:hidden">
+              {(['list', 'map'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => {
+                    setView(v)
+                  }}
+                  className="h-10 rounded-full border-2 border-white/30 bg-indigo px-4 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                >
+                  {v === 'list' ? t('viewList') : t('viewMap')}
+                </button>
               ))}
-            </ul>
-          )}
-          {status === 'error' && (
-            <div role="alert" className="flex flex-col items-start gap-2">
-              <p>{t('error')}</p>
-              <button
-                type="button"
-                className="underline"
-                onClick={() => {
-                  setAttempt((a) => a + 1)
-                }}
-              >
-                {t('retry')}
-              </button>
             </div>
           )}
-          {status === 'ready' && results.length === 0 && (
-            <div className="flex flex-col items-start gap-2">
-              <Manito pose="saluda" className="w-40" />
-              <p>{t('empty')}</p>
-              {filters.radiusKm < 25 && (
+
+          <div className={view === 'map' ? 'hidden lg:block' : ''} aria-busy={status === 'loading'}>
+            {/* Over the band's lower edge: white on indigo. */}
+            <h2 id="results-heading" className="mb-3 font-semibold text-white" aria-live="polite">
+              {status === 'loading' ? t('loading') : t('results', { count: results.length })}
+            </h2>
+            {status === 'loading' && (
+              <ul className="flex flex-col gap-3" aria-hidden>
+                {[0, 1, 2].map((i) => (
+                  <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
+                ))}
+              </ul>
+            )}
+            {status === 'error' && (
+              <div role="alert" className="flex flex-col items-start gap-2">
+                <p>{t('error')}</p>
                 <button
                   type="button"
                   className="underline"
                   onClick={() => {
-                    update(patchFilters(filters, { radiusKm: 25 }))
+                    setAttempt((a) => a + 1)
                   }}
                 >
-                  {t('widen')}
+                  {t('retry')}
                 </button>
-              )}
-            </div>
-          )}
-          {status === 'ready' && results.length > 0 && (
-            <ul className="flex flex-col gap-3">
-              {results.map((r) => (
-                <li key={r.id}>
-                  <ResultCard
-                    result={r}
-                    selected={r.id === selectedId}
-                    onSelect={() => {
-                      select(r.id)
+              </div>
+            )}
+            {status === 'ready' && results.length === 0 && (
+              <div className="flex flex-col items-start gap-2">
+                <Manito pose="saluda" className="w-40" />
+                <p>{t('empty')}</p>
+                {filters.radiusKm < 25 && (
+                  <button
+                    type="button"
+                    className="underline"
+                    onClick={() => {
+                      update(patchFilters(filters, { radiusKm: 25 }))
                     }}
-                    action={
-                      favoritesReady && (
-                        <FavoriteButton
-                          opportunityId={r.id}
-                          initial={favoriteIds?.has(r.id) ?? false}
-                          signedIn={session === 'signedIn'}
-                        />
-                      )
-                    }
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-      {map !== undefined && (
-        <div className={`${view === 'map' ? '' : 'hidden'} lg:sticky lg:top-4 lg:block`}>{map}</div>
-      )}
-    </div>
+                  >
+                    {t('widen')}
+                  </button>
+                )}
+              </div>
+            )}
+            {status === 'ready' && results.length > 0 && (
+              <ul className="flex flex-col gap-3">
+                {results.map((r) => (
+                  <li key={r.id}>
+                    <ResultCard
+                      result={r}
+                      selected={r.id === selectedId}
+                      onSelect={() => {
+                        select(r.id)
+                      }}
+                      action={
+                        favoritesReady && (
+                          <FavoriteButton
+                            opportunityId={r.id}
+                            initial={favoriteIds?.has(r.id) ?? false}
+                            signedIn={session === 'signedIn'}
+                          />
+                        )
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+        {map !== undefined && (
+          <div
+            className={`${view === 'map' ? '' : 'hidden'} overflow-hidden rounded-[28px] border-2 border-ink shadow-[8px_8px_0_#ffd21f] lg:sticky lg:top-4 lg:block`}
+          >
+            {map}
+          </div>
+        )}
+      </div>
+    </PageShell>
   )
 }
