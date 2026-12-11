@@ -408,6 +408,19 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["application_status"]
       }
+      due_reminders: {
+        Args: never
+        Returns: {
+          application_id: string
+          cycle: string
+          email: string
+          locale: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          starts_at: string
+        }[]
+      }
       my_applications: {
         Args: never
         Returns: {

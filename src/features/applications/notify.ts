@@ -5,7 +5,7 @@ import { adminBackend } from '@/lib/backend/admin'
 import { type EmailKind, sendApplicationEmail } from '@/lib/email'
 import { parseServerEnv } from '@/lib/env'
 
-const asLocale = (l: string): Locale =>
+export const asLocale = (l: string): Locale =>
   routing.locales.find((x) => x === l) ?? routing.defaultLocale
 
 /** Sends the given emails for an application. Never throws and never changes the caller's result. */
