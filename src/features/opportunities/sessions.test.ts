@@ -56,4 +56,16 @@ describe('recurrenceText', () => {
     expect(recurrenceText(s, 'es')).toBe('Sábados, 9:00–12:00')
     expect(recurrenceText(s, 'en')).toBe('Saturdays, 9:00–12:00')
   })
+  it('keeps weekdays that are already plural and joins several', () => {
+    const r = (weekdays: number[]): Schedule => ({
+      type: 'recurring',
+      weekdays,
+      start: '09:00',
+      end: '12:00',
+      spots: 3,
+    })
+    expect(recurrenceText(r([1]), 'es')).toBe('Lunes, 9:00–12:00')
+    expect(recurrenceText(r([3]), 'es')).toBe('Miércoles, 9:00–12:00')
+    expect(recurrenceText(r([6, 0]), 'es')).toBe('Sábados y domingos, 9:00–12:00')
+  })
 })

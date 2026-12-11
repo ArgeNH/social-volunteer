@@ -38,9 +38,10 @@ export function buildSessions(schedule: Schedule, now: Date): SessionInput[] {
 
 export function recurrenceText(schedule: Schedule, locale: Locale): string {
   const fmt = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
-  const name = (d: number) => {
+  const name = (d: number, i: number) => {
     const n = fmt.format(new Date(Date.UTC(2024, 0, 7 + d))) // 2024-01-07 is a Sunday
-    return n.charAt(0).toUpperCase() + n.slice(1) + 's'
+    const plural = n.endsWith('s') ? n : n + 's' // es: lunes..viernes are already plural
+    return i === 0 ? plural.charAt(0).toUpperCase() + plural.slice(1) : plural
   }
   const days =
     schedule.type === 'recurring'
