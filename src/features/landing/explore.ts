@@ -34,7 +34,7 @@ export function dateRange(when: When, now: Date): { from?: string; to?: string }
 
 /** The /buscar query for the map's three-part search: always onsite, like the pins it shows. */
 export function exploreQuery(
-  s: { cause?: Cause; radiusKm: number; when: When },
+  s: { cause?: Cause | undefined; radiusKm: number; when: When },
   now: Date,
 ): string {
   const base = { radiusKm: DEFAULT_RADIUS_KM, mode: 'any' as const }
