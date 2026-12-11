@@ -291,6 +291,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_decide_organization: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["org_status"]
+          p_org_id: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
       opportunity_places: {
         Args: never
         Returns: {
@@ -299,6 +307,45 @@ export type Database = {
           region: string
           total: number
         }[]
+      }
+      pending_organizations: {
+        Args: never
+        Returns: {
+          city: string
+          country: string
+          created_at: string
+          description: string
+          id: string
+          is_sample: boolean
+          legal_id: string
+          name: string
+          owner_user_id: string | null
+          region: string
+          rejection_reason: string | null
+          socials: Json
+          status: Database["public"]["Enums"]["org_status"]
+          verified_at: string | null
+          website: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "organizations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      resubmit_organization: {
+        Args: {
+          p_city: string
+          p_description: string
+          p_legal_id: string
+          p_name: string
+          p_org_id: string
+          p_region: string
+          p_socials: Json
+          p_website: string
+        }
+        Returns: undefined
       }
       search_opportunities: {
         Args: {
