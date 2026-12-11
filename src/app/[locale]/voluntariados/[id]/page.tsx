@@ -130,6 +130,7 @@ export default async function OpportunityPage({
           <p>{t('noSessions')}</p>
         ) : opp.is_sample || opp.source_url ? (
           <>
+            {/* No apply button: samples take none; public calls take them at their source link. */}
             <ul className="flex flex-col gap-1">
               {opp.sessions.map((s) => (
                 <li key={s.id}>
@@ -139,7 +140,6 @@ export default async function OpportunityPage({
                 </li>
               ))}
             </ul>
-            {/* Public calls have no owner on Una Mano: they take applications at the source link. */}
             {opp.is_sample && <p className="font-bold">{ta('sample')}</p>}
           </>
         ) : (

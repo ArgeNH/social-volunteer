@@ -19,16 +19,21 @@ const secondary = `${btn} border border-current`
 type Mine = Pick<Tables<'applications'>, 'id' | 'session_id' | 'status'>
 
 /** The user's applications to these sessions and whether they already confirmed being 18+. */
-function useMine(signedIn: boolean, sessionIds: string[], version: number) {
+function useMine(userId: string | undefined, sessionIds: string[], version: number) {
   const locale = useLocale() as 'es' | 'en'
   const [state, setState] = useState<{ apps: Map<string, Mine>; adult: boolean } | null>(null)
   const key = sessionIds.join(',')
   useEffect(() => {
-    if (!signedIn) return
+    if (!userId) return
     let active = true
     const client = backend(locale)
     void Promise.all([
-      client.from('applications').select('id, session_id, status').in('session_id', key.split(',')),
+      // Members of the organization can read every application to its sessions: keep only ours.
+      client
+        .from('applications')
+        .select('id, session_id, status')
+        .eq('volunteer_id', userId)
+        .in('session_id', key.split(',')),
       client.from('profiles').select('adult_confirmed_at').maybeSingle(),
     ]).then(([apps, profile]) => {
       if (!active) return
@@ -40,8 +45,8 @@ function useMine(signedIn: boolean, sessionIds: string[], version: number) {
     return () => {
       active = false
     }
-  }, [signedIn, key, locale, version])
-  return signedIn ? state : null
+  }, [userId, key, locale, version])
+  return userId ? state : null
 }
 
 /** Per-session apply controls for the server-rendered opportunity page. */
@@ -51,12 +56,12 @@ export function ApplySessions({
   sessions: { id: string; when: string; spots: string | null }[]
 }) {
   const t = useTranslations('apply')
-  const { status } = useSession()
+  const { status, user } = useSession()
   const pathname = usePathname()
   const router = useRouter()
   const [version, setVersion] = useState(0)
   const mine = useMine(
-    status === 'signedIn',
+    status === 'signedIn' ? user?.id : undefined,
     sessions.map((s) => s.id),
     version,
   )
