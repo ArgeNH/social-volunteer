@@ -81,6 +81,9 @@ export function SiteHeader() {
               <Link className="underline" href="/favoritos">
                 {t('favorites')}
               </Link>
+              <Link className="underline" href="/mis-postulaciones">
+                {t('myApplications')}
+              </Link>
               <Link
                 className="underline"
                 href={hasOrg ? '/organizacion' : '/organizacion/registro'}

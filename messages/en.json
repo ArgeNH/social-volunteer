@@ -32,7 +32,8 @@
     "calls": "Calls",
     "faq": "Questions",
     "myOrganization": "My organization",
-    "registerOrganization": "Register organization"
+    "registerOrganization": "Register organization",
+    "myApplications": "My applications"
   },
   "auth": {
     "name": "Name",
@@ -368,7 +369,8 @@
     "status": {
       "pending": "Pending",
       "approved": "Approved",
-      "rejected": "Not approved"
+      "rejected": "Not approved",
+      "cancelled": "Cancelled"
     },
     "errors": {
       "login": "Your session ended. Sign in again to apply.",
@@ -379,5 +381,20 @@
       "unknown": "We couldn't send your application. Please try again.",
       "cancel": "We couldn't cancel your application. Please try again."
     }
+  },
+  "applications": {
+    "title": "Applications",
+    "pending": "Pending",
+    "approved": "Approved",
+    "none": "No applications yet.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "errors": {
+      "no_spots": "There are no spots left on this date.",
+      "unknown": "We couldn't save the decision. Please try again."
+    },
+    "mineTitle": "My applications",
+    "mineEmpty": "You haven't applied to any opportunity yet.",
+    "search": "Find opportunities"
   }
 }

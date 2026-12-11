@@ -1,0 +1,48 @@
+import type { Metadata } from 'next'
+import { getFormatter, getTranslations } from 'next-intl/server'
+
+import { MyApplications } from '@/features/applications/my-applications'
+import { redirect } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { userBackend } from '@/lib/backend/server'
+import { BRAND } from '@/lib/brand'
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/mis-postulaciones'>): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'applications' })
+  return { title: `${t('mineTitle')} · ${BRAND}` }
+}
+
+export default async function MyApplicationsPage({
+  params,
+}: PageProps<'/[locale]/mis-postulaciones'>) {
+  const locale = (await params).locale as Locale
+  const t = await getTranslations({ locale, namespace: 'applications' })
+  const client = await userBackend(locale)
+  if (!client) return redirect({ href: '/ingresar', locale })
+  const format = await getFormatter({ locale })
+  const { data, error } = await client.rpc('my_applications')
+  if (error) throw new Error(`my applications failed: ${error.code}`)
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+      <h1 className="text-3xl font-bold">{t('mineTitle')}</h1>
+      <MyApplications
+        rows={data.map((a) => ({
+          id: a.id,
+          status: a.status,
+          when: format.dateTime(new Date(a.starts_at), {
+            dateStyle: 'full',
+            timeStyle: 'short',
+            timeZone: 'America/Bogota',
+          }),
+          opportunityId: a.opportunity_id,
+          opportunity: a.opportunity_title,
+          org: a.org_name,
+        }))}
+      />
+    </main>
+  )
+}

@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { applyErrorKey, type ApplyErrorKey } from './errors'
@@ -50,4 +51,25 @@ export async function cancelApplication(id: string): Promise<{ ok: boolean }> {
   if (!client) return { ok: false }
   const { error } = await client.rpc('cancel_application', { p_id: id })
   return { ok: !error }
+}
+
+const decideInput = z.object({ id: z.uuid(), decision: z.enum(['approved', 'rejected']) })
+
+export async function decideApplication(
+  id: string,
+  decision: 'approved' | 'rejected',
+): Promise<{ ok: boolean; error?: 'no_spots' | 'unknown' }> {
+  const parsed = decideInput.safeParse({ id, decision })
+  if (!parsed.success) return { ok: false, error: 'unknown' }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false, error: 'unknown' }
+  const { error } = await client.rpc('decide_application', {
+    p_id: parsed.data.id,
+    p_decision: parsed.data.decision,
+  })
+  // Also on failure: a row the volunteer cancelled meanwhile must leave the pending list.
+  revalidatePath('/[locale]/organizacion', 'page')
+  if (error)
+    return { ok: false, error: applyErrorKey(error) === 'no_spots' ? 'no_spots' : 'unknown' }
+  return { ok: true }
 }

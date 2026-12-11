@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { OrgApplications } from '@/features/applications/org-applications'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
@@ -43,6 +44,11 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
         .order('created_at', { ascending: false })
     : { data: [], error: null }
   if (error) throw new Error(`organization opportunities failed: ${error.code}`)
+  const { data: apps, error: appsError } = org
+    ? await client.rpc('org_applications', { p_org_id: org.id })
+    : { data: [], error: null }
+  if (appsError) throw new Error(`organization applications failed: ${appsError.code}`)
+  const ta = await getTranslations({ locale, namespace: 'applications' })
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
@@ -109,6 +115,30 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 </section>
               )
             })}
+          </section>
+          <section className="flex flex-col gap-4">
+            <h2 className="text-xl font-bold">{ta('title')}</h2>
+            <OrgApplications
+              rows={apps.flatMap((a) =>
+                a.status === 'pending' || a.status === 'approved'
+                  ? [
+                      {
+                        id: a.id,
+                        status: a.status,
+                        when: format.dateTime(new Date(a.starts_at), {
+                          dateStyle: 'full',
+                          timeStyle: 'short',
+                          timeZone: 'America/Bogota',
+                        }),
+                        opportunity: a.opportunity_title,
+                        name: a.volunteer_name,
+                        message: a.message,
+                        email: a.volunteer_email,
+                      },
+                    ]
+                  : [],
+              )}
+            />
           </section>
           {org.status === 'rejected' && (
             <section className="flex flex-col gap-3">

@@ -32,7 +32,8 @@
     "calls": "Convocatorias",
     "faq": "Preguntas",
     "myOrganization": "Mi organización",
-    "registerOrganization": "Registrar organización"
+    "registerOrganization": "Registrar organización",
+    "myApplications": "Mis postulaciones"
   },
   "auth": {
     "name": "Nombre",
@@ -368,7 +369,8 @@
     "status": {
       "pending": "Pendiente",
       "approved": "Aprobada",
-      "rejected": "No aprobada"
+      "rejected": "No aprobada",
+      "cancelled": "Cancelada"
     },
     "errors": {
       "login": "Tu sesión terminó. Ingresa de nuevo para postularte.",
@@ -379,5 +381,20 @@
       "unknown": "No pudimos enviar tu postulación. Inténtalo de nuevo.",
       "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo."
     }
+  },
+  "applications": {
+    "title": "Postulaciones",
+    "pending": "Pendientes",
+    "approved": "Aprobadas",
+    "none": "Aún no hay postulaciones.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "errors": {
+      "no_spots": "Ya no quedan cupos en esta fecha.",
+      "unknown": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    },
+    "mineTitle": "Mis postulaciones",
+    "mineEmpty": "Aún no te has postulado a ningún voluntariado.",
+    "search": "Buscar voluntariados"
   }
 }
