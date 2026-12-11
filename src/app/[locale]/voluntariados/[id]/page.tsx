@@ -7,10 +7,11 @@ import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
-import { Link } from '@/i18n/navigation'
+import { PageShell } from '@/components/page-shell'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
+import { CAUSE_COLORS } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 
@@ -63,137 +64,150 @@ export default async function OpportunityPage({
       timeZone: 'America/Bogota',
     })
 
+  const card = 'flex flex-col gap-2 rounded-3xl border-2 border-foreground bg-card p-6'
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <Link href="/buscar" className="self-start text-sm underline underline-offset-2">
-        ← {t('back')}
-      </Link>
-
-      <header className="flex flex-col gap-2">
-        <p className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
-          <span>{tc(opp.cause)}</span>
-          {opp.is_sample && <span className="rounded bg-sun/40 px-1.5">{ts('sample')}</span>}
+    <PageShell
+      back={{ href: '/buscar', label: t('back') }}
+      title={opp.title}
+      eyebrow={
+        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-white/20 bg-white/10 px-3 py-1">
+            <span
+              aria-hidden
+              className="size-2.5 rounded-full shadow-[0_0_0_2px_#ffffff]"
+              style={{ background: CAUSE_COLORS[opp.cause] }}
+            />
+            {tc(opp.cause)}
+          </span>
+          {opp.is_sample && (
+            <span className="rounded-full bg-sun px-3 py-1 text-ink">{ts('sample')}</span>
+          )}
           {opp.source_url && (
-            <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
+            <span className="rounded-full bg-danger px-3 py-1 text-white dark:text-ink">
               {ts('publicCall')}
             </span>
           )}
         </p>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{opp.title}</h1>
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-bold">{opp.organization.name}</span>
+      }
+      band={
+        <p className="flex flex-wrap items-center gap-2 text-lg text-white/85">
+          <span>{opp.organization.name}</span>
           {opp.organization.status === 'verified' && (
-            <span className="rounded border border-current px-1.5 text-xs font-bold">
-              ✓ {t('verified')}
-            </span>
+            <span className="font-semibold text-sun">✓ {t('verified')}</span>
           )}
         </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <OpportunityFavorite opportunityId={opp.id} />
-          <ShareButton title={opp.title} />
-        </div>
-      </header>
+      }
+    >
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-6">
+          <p className="sticker p-6 leading-[1.7] whitespace-pre-line md:p-7">{opp.description}</p>
 
-      <p className="max-w-prose whitespace-pre-line">{opp.description}</p>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold">{t('where')}</h2>
-        {opp.is_remote ? (
-          <p>{t('remote')}</p>
-        ) : (
-          <>
-            {place && <p>{place}</p>}
-            {staticMap && (
-              <div className="relative overflow-hidden rounded border border-current/15">
-                {/* eslint-disable-next-line @next/next/no-img-element -- external static map; next/image would proxy the key */}
-                <img
-                  src={staticMap}
-                  alt={t('mapAlt', { place: place || opp.title })}
-                  width={640}
-                  height={320}
-                  className="h-auto w-full"
-                />
-                <span
-                  aria-hidden
-                  className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-danger"
-                />
-              </div>
+          <section className="sticker flex flex-col gap-3 p-6 md:p-7">
+            <h2 className="text-[28px] font-extrabold">{t('when')}</h2>
+            {opp.recurrence_text && <p>{opp.recurrence_text}</p>}
+            {/* For real calls the source's own wording (recurrence text) carries hours and spots. */}
+            {!opp.source_url && (
+              <p className="text-muted">{t('duration', { hours: opp.duration_hours })}</p>
             )}
-          </>
-        )}
-      </section>
+            {opp.sessions.length === 0 ? (
+              <p>{t('noSessions')}</p>
+            ) : opp.is_sample || opp.source_url ? (
+              <>
+                {/* No apply button: samples take none; public calls take them at their source link. */}
+                <ul className="flex flex-col">
+                  {opp.sessions.map((s) => (
+                    <li key={s.id} className="border-t-2 border-foreground py-3">
+                      {range(s)}
+                      {/* Real calls manage their own spots; ours would only be a guess. */}
+                      {!opp.source_url && <> · {t('spots', { n: s.spots_left })}</>}
+                    </li>
+                  ))}
+                </ul>
+                {opp.is_sample && <p className="font-bold">{ta('sample')}</p>}
+              </>
+            ) : (
+              <ApplySessions
+                sessions={opp.sessions.map((s) => ({
+                  id: s.id,
+                  when: range(s),
+                  spots: t('spots', { n: s.spots_left }),
+                }))}
+              />
+            )}
+          </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="text-xl font-bold">{t('when')}</h2>
-        {opp.recurrence_text && <p>{opp.recurrence_text}</p>}
-        {/* For real calls the source's own wording (recurrence text) carries hours and spots. */}
-        {!opp.source_url && <p>{t('duration', { hours: opp.duration_hours })}</p>}
-        {opp.sessions.length === 0 ? (
-          <p>{t('noSessions')}</p>
-        ) : opp.is_sample || opp.source_url ? (
-          <>
-            {/* No apply button: samples take none; public calls take them at their source link. */}
-            <ul className="flex flex-col gap-1">
-              {opp.sessions.map((s) => (
-                <li key={s.id}>
-                  {range(s)}
-                  {/* Real calls manage their own spots; ours would only be a guess. */}
-                  {!opp.source_url && <> · {t('spots', { n: s.spots_left })}</>}
-                </li>
-              ))}
-            </ul>
-            {opp.is_sample && <p className="font-bold">{ta('sample')}</p>}
-          </>
-        ) : (
-          <ApplySessions
-            sessions={opp.sessions.map((s) => ({
-              id: s.id,
-              when: range(s),
-              spots: t('spots', { n: s.spots_left }),
-            }))}
-          />
-        )}
-      </section>
+          <div className="flex flex-wrap gap-6">
+            <section className={`flex-[1_1_260px] ${card}`}>
+              <h2 className="text-[22px] font-bold">{t('requirements')}</h2>
+              <p>{t('minAge', { age: opp.min_age })}</p>
+              {opp.skills.length > 0 && <p>{t('skills', { list: format.list(opp.skills) })}</p>}
+              {opp.languages.length > 0 && (
+                <p>
+                  {t('languages', {
+                    list: format.list(opp.languages.map((l) => languageName.of(l) ?? l)),
+                  })}
+                </p>
+              )}
+            </section>
+            {included.length > 0 && (
+              <section className={`flex-[1_1_260px] ${card}`}>
+                <h2 className="text-[22px] font-bold">{t('includes')}</h2>
+                <p className="flex flex-wrap gap-2">
+                  {included.map((k) => (
+                    <span key={k} className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
+                      {t(`include.${k}`)}
+                    </span>
+                  ))}
+                </p>
+              </section>
+            )}
+          </div>
 
-      <section className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold">{t('requirements')}</h2>
-        <p>{t('minAge', { age: opp.min_age })}</p>
-        {opp.skills.length > 0 && <p>{t('skills', { list: format.list(opp.skills) })}</p>}
-        {opp.languages.length > 0 && (
-          <p>
-            {t('languages', {
-              list: format.list(opp.languages.map((l) => languageName.of(l) ?? l)),
-            })}
-          </p>
-        )}
-      </section>
+          {opp.contact && (
+            <section className={card}>
+              <h2 className="text-[22px] font-bold">{t('contact')}</h2>
+              <p className="break-words">{opp.contact}</p>
+            </section>
+          )}
+        </div>
 
-      {included.length > 0 && (
-        <section className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold">{t('includes')}</h2>
-          <p>{format.list(included.map((k) => t(`include.${k}`)))}</p>
-        </section>
-      )}
-
-      {opp.contact && (
-        <section className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold">{t('contact')}</h2>
-          <p className="break-words">{opp.contact}</p>
-        </section>
-      )}
-
-      {opp.source_url && (
-        <p>
-          <a
-            href={opp.source_url}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="font-bold underline underline-offset-2"
-          >
-            {t('source')} ↗
-          </a>
-        </p>
-      )}
-    </main>
+        <aside className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden rounded-3xl border-2 border-foreground bg-card">
+          {staticMap && (
+            <div className="relative border-b-2 border-foreground">
+              {/* eslint-disable-next-line @next/next/no-img-element -- external static map; next/image would proxy the key */}
+              <img
+                src={staticMap}
+                alt={t('mapAlt', { place: place || opp.title })}
+                width={640}
+                height={320}
+                className="h-auto w-full"
+              />
+              <span
+                aria-hidden
+                className="absolute top-1/2 left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-danger"
+              />
+            </div>
+          )}
+          <div className="flex flex-col gap-3 p-6">
+            <h2 className="text-[22px] font-bold">{t('where')}</h2>
+            <p>{opp.is_remote ? t('remote') : place}</p>
+            {opp.source_url && (
+              <a
+                href={opp.source_url}
+                rel="noopener noreferrer"
+                target="_blank"
+                className="btn btn-sun w-full"
+              >
+                {t('source')} ↗
+              </a>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <OpportunityFavorite opportunityId={opp.id} />
+              <ShareButton title={opp.title} />
+            </div>
+          </div>
+        </aside>
+      </div>
+    </PageShell>
   )
 }
