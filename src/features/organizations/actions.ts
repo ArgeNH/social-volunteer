@@ -1,0 +1,94 @@
+'use server'
+
+import { hasLocale } from 'next-intl'
+
+import { organizationSchema } from './schema'
+
+import { redirect } from '@/i18n/navigation'
+import { routing, type Locale } from '@/i18n/routing'
+import { userBackend } from '@/lib/backend/server'
+
+/** `errors` maps a field name (or `form`) to a key under `organization.errors`. */
+export interface FormState {
+  ok: boolean
+  errors?: Record<string, string>
+}
+
+const str = (form: FormData, key: string): string => {
+  const v = form.get(key)
+  return typeof v === 'string' ? v : ''
+}
+
+// next-intl's getLocale() is not available inside Server Actions, so the form sends it.
+const localeOf = (form: FormData): Locale => {
+  const v = str(form, 'locale')
+  return hasLocale(routing.locales, v) ? v : routing.defaultLocale
+}
+
+function parse(form: FormData) {
+  return organizationSchema.safeParse({
+    name: str(form, 'name'),
+    legal_id: str(form, 'legal_id'),
+    website: str(form, 'website'),
+    socials: {
+      instagram: str(form, 'instagram'),
+      facebook: str(form, 'facebook'),
+      x: str(form, 'x'),
+    },
+    description: str(form, 'description'),
+    city: str(form, 'city'),
+    region: str(form, 'region'),
+  })
+}
+
+function fieldErrors(issues: { path: PropertyKey[] }[]): FormState {
+  const errors: Record<string, string> = {}
+  for (const { path } of issues) {
+    // socials.instagram is shown under the instagram input.
+    const field = String(path.at(-1))
+    errors[field] = field
+  }
+  return { ok: false, errors }
+}
+
+export async function registerOrganization(_prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = parse(form)
+  if (!parsed.success) return fieldErrors(parsed.error.issues)
+  const locale = localeOf(form)
+  const client = await userBackend(locale)
+  if (!client) return { ok: false, errors: { form: 'session' } }
+  const { website, ...rest } = parsed.data
+  const { error } = await client.from('organizations').insert({ ...rest, website: website ?? null })
+  // unique(owner_user_id): this user already registered one.
+  if (error)
+    return {
+      ok: false,
+      errors: { form: error.code === 'WRITE_CONFLICT' ? 'duplicate' : 'unknown' },
+    }
+  redirect({ href: '/organizacion', locale })
+  return { ok: true }
+}
+
+export async function resubmitOrganization(_prev: FormState, form: FormData): Promise<FormState> {
+  const parsed = parse(form)
+  if (!parsed.success) return fieldErrors(parsed.error.issues)
+  const locale = localeOf(form)
+  const client = await userBackend(locale)
+  if (!client) return { ok: false, errors: { form: 'session' } }
+  const d = parsed.data
+  // The SQL function checks ownership and the rejected status; the id is not trusted.
+  const { error } = await client.rpc('resubmit_organization', {
+    p_org_id: str(form, 'org_id'),
+    p_name: d.name,
+    p_legal_id: d.legal_id,
+    // shortcut: generated Args type p_website as non-null, so "no website" is stored as ''.
+    p_website: d.website ?? '',
+    p_socials: d.socials,
+    p_description: d.description,
+    p_city: d.city,
+    p_region: d.region,
+  })
+  if (error) return { ok: false, errors: { form: 'unknown' } }
+  redirect({ href: '/organizacion', locale })
+  return { ok: true }
+}

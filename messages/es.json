@@ -30,7 +30,9 @@
     "sections": "Secciones",
     "how": "Cómo funciona",
     "calls": "Convocatorias",
-    "faq": "Preguntas"
+    "faq": "Preguntas",
+    "myOrganization": "Mi organización",
+    "registerOrganization": "Registrar organización"
   },
   "auth": {
     "name": "Nombre",
@@ -212,5 +214,54 @@
     "creditsTitle": "Créditos de las fotografías",
     "badgesLabel": "Dos fichas: una de ejemplo, con la etiqueta Ejemplo, y una real, con la etiqueta Convocatoria pública",
     "creditsChanged": "Recortada y redimensionada para esta página."
+  },
+  "organization": {
+    "panelTitle": "Mi organización",
+    "registerTitle": "Registrar organización",
+    "registerIntro": "Cuéntanos quiénes son. Revisamos cada organización antes de que pueda publicar voluntariados; te avisaremos por correo.",
+    "none": "Aún no has registrado una organización. Regístrala para publicar voluntariados.",
+    "registerCta": "Registrar organización",
+    "statusTitle": "Estado",
+    "status": {
+      "pending": "Pendiente",
+      "verified": "Verificada",
+      "rejected": "Rechazada"
+    },
+    "statusHelp": {
+      "pending": "estamos revisando los datos de tu organización.",
+      "verified": "ya puedes publicar voluntariados.",
+      "rejected": "corrige los datos y envíala de nuevo a revisión."
+    },
+    "reason": "Motivo",
+    "resubmitTitle": "Corregir y reenviar",
+    "optional": "(opcional)",
+    "fields": {
+      "name": "Nombre de la organización",
+      "legal_id": "NIT o identificación legal",
+      "website": "Sitio web",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "x": "X",
+      "description": "Descripción",
+      "city": "Ciudad",
+      "region": "Departamento"
+    },
+    "errors": {
+      "name": "Escribe un nombre de 3 a 120 caracteres.",
+      "legal_id": "Usa de 5 a 30 caracteres: números, letras, puntos o guiones.",
+      "website": "Escribe una dirección que empiece por https://.",
+      "instagram": "Escribe una dirección que empiece por https://.",
+      "facebook": "Escribe una dirección que empiece por https://.",
+      "x": "Escribe una dirección que empiece por https://.",
+      "description": "Escribe una descripción de 30 a 2000 caracteres.",
+      "city": "Escribe una ciudad de 2 a 80 caracteres.",
+      "region": "Escribe un departamento de 2 a 80 caracteres.",
+      "duplicate": "Ya registraste una organización. Solo se permite una por cuenta.",
+      "session": "Tu sesión terminó. Ingresa de nuevo para continuar.",
+      "unknown": "No pudimos guardar la organización. Inténtalo de nuevo."
+    },
+    "submit": "Enviar a revisión",
+    "resubmit": "Reenviar a revisión",
+    "submitting": "Enviando…"
   }
 }

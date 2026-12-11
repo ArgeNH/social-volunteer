@@ -30,7 +30,9 @@
     "sections": "Sections",
     "how": "How it works",
     "calls": "Calls",
-    "faq": "Questions"
+    "faq": "Questions",
+    "myOrganization": "My organization",
+    "registerOrganization": "Register organization"
   },
   "auth": {
     "name": "Name",
@@ -212,5 +214,54 @@
     "creditsTitle": "Photograph credits",
     "badgesLabel": "Two listings: a sample one, marked Sample, and a real one, marked Public call",
     "creditsChanged": "Cropped and resized for this page."
+  },
+  "organization": {
+    "panelTitle": "My organization",
+    "registerTitle": "Register organization",
+    "registerIntro": "Tell us who you are. We review every organization before it can publish volunteering; we will let you know by email.",
+    "none": "You have not registered an organization yet. Register it to publish volunteering.",
+    "registerCta": "Register organization",
+    "statusTitle": "Status",
+    "status": {
+      "pending": "Pending",
+      "verified": "Verified",
+      "rejected": "Rejected"
+    },
+    "statusHelp": {
+      "pending": "we are reviewing your organization's details.",
+      "verified": "you can now publish volunteering.",
+      "rejected": "fix the details and send it back for review."
+    },
+    "reason": "Reason",
+    "resubmitTitle": "Fix and resubmit",
+    "optional": "(optional)",
+    "fields": {
+      "name": "Organization name",
+      "legal_id": "Tax ID (NIT) or legal ID",
+      "website": "Website",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "x": "X",
+      "description": "Description",
+      "city": "City",
+      "region": "Department"
+    },
+    "errors": {
+      "name": "Enter a name of 3 to 120 characters.",
+      "legal_id": "Use 5 to 30 characters: digits, letters, dots or hyphens.",
+      "website": "Enter an address that starts with https://.",
+      "instagram": "Enter an address that starts with https://.",
+      "facebook": "Enter an address that starts with https://.",
+      "x": "Enter an address that starts with https://.",
+      "description": "Enter a description of 30 to 2000 characters.",
+      "city": "Enter a city of 2 to 80 characters.",
+      "region": "Enter a department of 2 to 80 characters.",
+      "duplicate": "You already registered an organization. Only one per account is allowed.",
+      "session": "Your session ended. Sign in again to continue.",
+      "unknown": "We could not save the organization. Please try again."
+    },
+    "submit": "Send for review",
+    "resubmit": "Resend for review",
+    "submitting": "Sending…"
   }
 }
