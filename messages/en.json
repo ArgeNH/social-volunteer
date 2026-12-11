@@ -33,7 +33,8 @@
     "faq": "Questions",
     "myOrganization": "My organization",
     "registerOrganization": "Register organization",
-    "myApplications": "My applications"
+    "myApplications": "My applications",
+    "menu": "Menu"
   },
   "auth": {
     "name": "Name",

@@ -15,7 +15,8 @@ export function SiteHeader() {
   const locale = useLocale() as 'es' | 'en'
   const { status, user } = useSession()
   const tl = useTranslations('landing')
-  const onLanding = usePathname() === '/'
+  const pathname = usePathname()
+  const onLanding = pathname === '/'
   const [hasOrg, setHasOrg] = useState(false)
 
   useEffect(() => {
@@ -38,6 +39,25 @@ export function SiteHeader() {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(`/${locale}`)
   }
+
+  const userLinks = (
+    <>
+      <Link className="underline" href="/favoritos">
+        {t('favorites')}
+      </Link>
+      <Link className="underline" href="/mis-postulaciones">
+        {t('myApplications')}
+      </Link>
+      <Link className="underline" href={hasOrg ? '/organizacion' : '/organizacion/registro'}>
+        {t(hasOrg ? 'myOrganization' : 'registerOrganization')}
+      </Link>
+    </>
+  )
+  const signOutButton = (
+    <button type="button" className="underline" onClick={() => void signOut()}>
+      {t('signOut')}
+    </button>
+  )
 
   return (
     <header
@@ -78,25 +98,22 @@ export function SiteHeader() {
           )}
           {status === 'signedIn' && (
             <>
-              <Link className="underline" href="/favoritos">
-                {t('favorites')}
-              </Link>
-              <Link className="underline" href="/mis-postulaciones">
-                {t('myApplications')}
-              </Link>
-              <Link
-                className="underline"
-                href={hasOrg ? '/organizacion' : '/organizacion/registro'}
-              >
-                {t(hasOrg ? 'myOrganization' : 'registerOrganization')}
-              </Link>
-              {/* No room for the name on phones; from sm up it truncates instead of pushing the page wide. */}
-              <span className="hidden max-w-40 truncate sm:inline">
-                {user?.name ?? user?.email}
-              </span>
-              <button type="button" className="underline" onClick={() => void signOut()}>
-                {t('signOut')}
-              </button>
+              {/* Phones: a menu keeps the fixed-height header from scrolling sideways; keyed by route so it closes after a pick. */}
+              <details key={pathname} className="relative lg:hidden">
+                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag">
+                  {t('menu')}
+                </summary>
+                <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded border border-current/20 bg-background p-4">
+                  {userLinks}
+                  {signOutButton}
+                </div>
+              </details>
+              <div className="hidden items-center gap-4 lg:flex">
+                {userLinks}
+                {/* From lg up the name truncates instead of pushing the page wide. */}
+                <span className="max-w-40 truncate">{user?.name ?? user?.email}</span>
+                {signOutButton}
+              </div>
             </>
           )}
           {onLanding && (

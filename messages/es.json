@@ -33,7 +33,8 @@
     "faq": "Preguntas",
     "myOrganization": "Mi organización",
     "registerOrganization": "Registrar organización",
-    "myApplications": "Mis postulaciones"
+    "myApplications": "Mis postulaciones",
+    "menu": "Menú"
   },
   "auth": {
     "name": "Nombre",
