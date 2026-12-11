@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
+import { isLanding, ORG_PATH } from '@/features/landing/audience'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { Link, usePathname } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -16,7 +17,8 @@ export function SiteHeader() {
   const { status, user } = useSession()
   const tl = useTranslations('landing')
   const pathname = usePathname()
-  const onLanding = pathname === '/'
+  const onLanding = isLanding(pathname)
+  const forOrgs = pathname === ORG_PATH
   const [hasOrg, setHasOrg] = useState(false)
 
   useEffect(() => {
@@ -61,9 +63,11 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`nav border-b border-current/12 ${onLanding ? 'fixed inset-x-0 top-0 z-10 bg-indigo text-white' : ''}`}
+      className={`nav ${onLanding ? 'absolute inset-x-0 top-0 z-10 bg-indigo text-white' : 'border-b border-current/12'}`}
     >
-      <div className="wrap flex h-(--nav) items-center justify-between gap-4">
+      <div
+        className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 md:h-(--nav) md:flex-nowrap md:py-0' : 'h-(--nav)'}`}
+      >
         <Link
           href="/"
           className="whitespace-nowrap text-xl font-bold"
@@ -73,19 +77,26 @@ export function SiteHeader() {
           <span className={onLanding ? 'text-sun' : 'text-indigo dark:text-sun'}>.</span>
         </Link>
         {onLanding && (
+          // Phones: the switch takes its own row so org mode stays reachable.
           <nav
-            aria-label={t('sections')}
-            className="hidden items-center gap-8 text-[15px] font-medium whitespace-nowrap xl:flex"
+            aria-label={t('audience')}
+            className="order-last flex w-full rounded-full border border-white/20 bg-white/10 p-1 md:order-none md:w-auto"
           >
-            <a className="underline-offset-4 hover:underline" href="#como-funciona">
-              {t('how')}
-            </a>
-            <a className="underline-offset-4 hover:underline" href="#convocatorias">
-              {t('calls')}
-            </a>
-            <a className="underline-offset-4 hover:underline" href="#preguntas">
-              {t('faq')}
-            </a>
+            {(
+              [
+                ['/', 'volunteers', !forOrgs],
+                [ORG_PATH, 'organizations', forOrgs],
+              ] as const
+            ).map(([href, label, active]) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex h-10 flex-1 items-center justify-center rounded-full px-[18px] text-[15px] font-semibold whitespace-nowrap ${active ? 'bg-white text-ink' : ''}`}
+              >
+                {t(label)}
+              </Link>
+            ))}
           </nav>
         )}
         <nav className="flex items-center gap-3 sm:gap-4">
@@ -117,8 +128,11 @@ export function SiteHeader() {
             </>
           )}
           {onLanding && (
-            <Link href="/buscar" className="btn btn-sun hidden md:inline-flex">
-              {tl('primary')}
+            <Link
+              href={forOrgs ? '/organizacion/registro' : '/buscar'}
+              className="btn btn-sun hidden md:inline-flex"
+            >
+              {forOrgs ? t('registerOrganization') : tl('primary')}
             </Link>
           )}
         </nav>

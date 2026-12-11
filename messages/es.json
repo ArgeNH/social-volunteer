@@ -27,14 +27,13 @@
     "signIn": "Ingresar",
     "signOut": "Salir",
     "favorites": "Favoritos",
-    "sections": "Secciones",
-    "how": "Cómo funciona",
-    "calls": "Convocatorias",
-    "faq": "Preguntas",
     "myOrganization": "Mi organización",
     "registerOrganization": "Registrar organización",
     "myApplications": "Mis postulaciones",
-    "menu": "Menú"
+    "menu": "Menú",
+    "audience": "Soy",
+    "volunteers": "Voluntarios",
+    "organizations": "Organizaciones"
   },
   "auth": {
     "name": "Nombre",

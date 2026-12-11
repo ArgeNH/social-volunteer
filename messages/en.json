@@ -27,14 +27,13 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "favorites": "Favorites",
-    "sections": "Sections",
-    "how": "How it works",
-    "calls": "Calls",
-    "faq": "Questions",
     "myOrganization": "My organization",
     "registerOrganization": "Register organization",
     "myApplications": "My applications",
-    "menu": "Menu"
+    "menu": "Menu",
+    "audience": "I am",
+    "volunteers": "Volunteers",
+    "organizations": "Organizations"
   },
   "auth": {
     "name": "Name",
