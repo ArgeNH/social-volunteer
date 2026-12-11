@@ -49,3 +49,5 @@ playwright-report
 
 /amplify.local.json
 .taste-skill/
+
+ui-examples/
