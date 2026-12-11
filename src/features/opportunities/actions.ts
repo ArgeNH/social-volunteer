@@ -87,27 +87,25 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
       .eq('org_id', org.id)
       .select('id')
     if (error || data.length === 0) return failed
-    // Past sessions are never touched.
+    // Past sessions are never touched. Members can read their sessions' applications (RLS).
     const { data: existing, error: e1 } = await client
       .from('opportunity_sessions')
-      .select('id, starts_at')
+      .select('id, starts_at, applications(status)')
       .eq('opportunity_id', id)
       .gt('starts_at', now.toISOString())
     if (e1) return failed
-    const diff = diffSessions(existing, next)
+    const diff = diffSessions(
+      existing.map((s) => ({
+        id: s.id,
+        starts_at: s.starts_at,
+        applied: s.applications.length,
+        approved: s.applications.filter((a) => a.status === 'approved').length,
+      })),
+      next,
+    )
     // shortcut: these writes are not one transaction; a failure midway leaves a partial set
     // that the next save repairs. Move into a SQL function if that is ever not enough.
-    if (diff.remove.length > 0) {
-      const { error: e } = await client.from('opportunity_sessions').delete().in('id', diff.remove)
-      if (e) return failed
-    }
-    for (const u of diff.update) {
-      const { error: e } = await client
-        .from('opportunity_sessions')
-        .update({ spots_total: u.spots, ends_at: u.endsAt })
-        .eq('id', u.id)
-      if (e) return failed
-    }
+    // Insert and update first, delete last: a failure never leaves fewer sessions than before.
     if (diff.insert.length > 0) {
       const { error: e } = await client.from('opportunity_sessions').insert(
         diff.insert.map((s) => ({
@@ -117,6 +115,17 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
           spots_total: s.spots,
         })),
       )
+      if (e) return failed
+    }
+    for (const u of diff.update) {
+      const { error: e } = await client
+        .from('opportunity_sessions')
+        .update({ spots_total: u.spots, ...(u.endsAt ? { ends_at: u.endsAt } : {}) })
+        .eq('id', u.id)
+      if (e) return failed
+    }
+    if (diff.remove.length > 0) {
+      const { error: e } = await client.from('opportunity_sessions').delete().in('id', diff.remove)
       if (e) return failed
     }
   }

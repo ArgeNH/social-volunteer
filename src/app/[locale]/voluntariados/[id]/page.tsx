@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { cache } from 'react'
 
+import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
@@ -44,6 +45,7 @@ export default async function OpportunityPage({
   const t = await getTranslations({ locale, namespace: 'opportunity' })
   const ts = await getTranslations({ locale, namespace: 'search' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
+  const ta = await getTranslations({ locale, namespace: 'apply' })
   const format = await getFormatter({ locale })
   const languageName = new Intl.DisplayNames([locale], { type: 'language' })
   const includes = opp.includes as Record<string, unknown>
@@ -126,16 +128,28 @@ export default async function OpportunityPage({
         {!opp.source_url && <p>{t('duration', { hours: opp.duration_hours })}</p>}
         {opp.sessions.length === 0 ? (
           <p>{t('noSessions')}</p>
+        ) : opp.is_sample || opp.source_url ? (
+          <>
+            <ul className="flex flex-col gap-1">
+              {opp.sessions.map((s) => (
+                <li key={s.id}>
+                  {range(s)}
+                  {/* Real calls manage their own spots; ours would only be a guess. */}
+                  {!opp.source_url && <> · {t('spots', { n: s.spots_left })}</>}
+                </li>
+              ))}
+            </ul>
+            {/* Public calls have no owner on Una Mano: they take applications at the source link. */}
+            {opp.is_sample && <p className="font-bold">{ta('sample')}</p>}
+          </>
         ) : (
-          <ul className="flex flex-col gap-1">
-            {opp.sessions.map((s) => (
-              <li key={s.id}>
-                {range(s)}
-                {/* Real calls manage their own spots; ours would only be a guess. */}
-                {!opp.source_url && <> · {t('spots', { n: s.spots_total })}</>}
-              </li>
-            ))}
-          </ul>
+          <ApplySessions
+            sessions={opp.sessions.map((s) => ({
+              id: s.id,
+              when: range(s),
+              spots: t('spots', { n: s.spots_left }),
+            }))}
+          />
         )}
       </section>
 

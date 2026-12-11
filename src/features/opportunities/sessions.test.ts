@@ -80,8 +80,8 @@ describe('diffSessions', () => {
   it('keeps matching sessions, inserts new ones and removes the rest', () => {
     const existing = [
       // The backend answers "+00:00", buildSessions "Z": same instant.
-      { id: 'keep', starts_at: '2026-12-26T14:00:00+00:00' },
-      { id: 'gone', starts_at: '2026-12-27T14:00:00+00:00' },
+      { id: 'keep', starts_at: '2026-12-26T14:00:00+00:00', applied: 0, approved: 0 },
+      { id: 'gone', starts_at: '2026-12-27T14:00:00+00:00', applied: 0, approved: 0 },
     ]
     const next = [
       { startsAt: '2026-12-26T14:00:00.000Z', endsAt: '2026-12-26T17:00:00.000Z', spots: 8 },
@@ -91,6 +91,28 @@ describe('diffSessions', () => {
       update: [{ id: 'keep', spots: 8, endsAt: '2026-12-26T17:00:00.000Z' }],
       insert: [next[1]],
       remove: ['gone'],
+    })
+  })
+})
+
+describe('diffSessions with applications', () => {
+  const next = [
+    { startsAt: '2026-12-26T14:00:00.000Z', endsAt: '2026-12-26T18:00:00.000Z', spots: 2 },
+  ]
+  it('never removes a session that has applications', () => {
+    const existing = [
+      { id: 'taken', starts_at: '2026-12-27T14:00:00+00:00', applied: 1, approved: 0 },
+    ]
+    expect(diffSessions(existing, next).remove).toEqual([])
+  })
+  it('keeps its end time and never sets spots below the approved count', () => {
+    const existing = [
+      { id: 'taken', starts_at: '2026-12-26T14:00:00+00:00', applied: 4, approved: 3 },
+    ]
+    expect(diffSessions(existing, next)).toEqual({
+      update: [{ id: 'taken', spots: 3 }],
+      insert: [],
+      remove: [],
     })
   })
 })

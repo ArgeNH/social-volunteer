@@ -354,5 +354,30 @@
     },
     "nextSession": "Próxima sesión: {date}",
     "noNextSession": "Sin sesiones próximas."
+  },
+  "apply": {
+    "button": "Postularme",
+    "login": "Ingresa para postularte",
+    "dialogTitle": "Postularme a esta fecha",
+    "message": "Mensaje para la organización (opcional)",
+    "adult": "Confirmo que soy mayor de 18 años",
+    "send": "Enviar postulación",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "sample": "Oportunidad de ejemplo, no recibe postulaciones",
+    "status": {
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "No aprobada"
+    },
+    "errors": {
+      "login": "Tu sesión terminó. Ingresa de nuevo para postularte.",
+      "adult_required": "Confirma que eres mayor de 18 años para postularte.",
+      "no_spots": "Ya no quedan cupos en esta fecha.",
+      "closed": "Esta fecha ya no recibe postulaciones.",
+      "already": "Ya te postulaste a esta fecha.",
+      "unknown": "No pudimos enviar tu postulación. Inténtalo de nuevo.",
+      "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo."
+    }
   }
 }
