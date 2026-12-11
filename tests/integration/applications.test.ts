@@ -136,6 +136,19 @@ describe('applying', () => {
     expect(count).toBe('0')
   })
 
+  test('rejects sessions of a verified organization without an owner', async () => {
+    // Like the seeded public calls: nobody could review the application.
+    const ownerless = one(
+      `insert into public.organizations (owner_user_id, name, legal_id, description, city, region, status, verified_at)
+       values (null, 'Org sin dueño', '900123456-7', 'Prueba', 'Bogotá', 'Bogotá D.C.', 'verified', now())
+       returning id`,
+    )
+    orgIds.push(ownerless)
+    const v = await volunteer('ownerless')
+    const { error } = await apply(v, makeSession(2, { org: ownerless }))
+    expect(error?.message).toContain('session_not_open')
+  })
+
   test('a rejected volunteer cannot re-apply', async () => {
     const s = makeSession(2, { auto: false })
     const v = await volunteer('rejected')
