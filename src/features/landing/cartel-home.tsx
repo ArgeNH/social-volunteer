@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import type { Audience } from './audience'
-import { getLandingData, mapPins, mapUrl, stickerCards } from './landing-data'
+import { getLandingData, mapPins, stickerCards } from './landing-data'
 import { MapExplorer } from './map-explorer'
 
 import { Manito } from '@/components/manito'
@@ -10,7 +10,6 @@ import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
-import { publicEnv } from '@/lib/env'
 
 export const asLocale = (l: string): Locale =>
   routing.locales.includes(l as Locale) ? (l as Locale) : 'es'
@@ -200,7 +199,6 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
           <div className="flex flex-wrap items-center gap-12 rounded-[40px] bg-indigo p-6 pt-10 text-white md:p-14">
             <MapExplorer
               pins={mapPins(data.pins)}
-              mapSrc={mapUrl(publicEnv.LOCATION_API_KEY)}
               call={
                 call
                   ? { id: call.id, title: call.title, org_name: call.org_name, cause: call.cause }
