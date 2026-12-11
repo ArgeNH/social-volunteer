@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition, type SubmitEvent } f
 import { applyToSession, cancelApplication } from './actions'
 import type { ApplyErrorKey } from './errors'
 
+import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -71,6 +72,7 @@ export function ApplySessions({
   const [target, setTarget] = useState<string | null>(null)
   const [error, setError] = useState<ApplyErrorKey | 'cancel' | null>(null)
   const [pending, startTransition] = useTransition()
+  const [sent, setSent] = useState(false)
 
   const refresh = () => {
     setVersion((v) => v + 1)
@@ -81,6 +83,7 @@ export function ApplySessions({
     triggerRef.current = trigger
     setTarget(sessionId)
     setError(null)
+    setSent(false)
     dialogRef.current?.showModal()
   }
 
@@ -103,12 +106,14 @@ export function ApplySessions({
       }
       el.reset()
       dialogRef.current?.close()
+      setSent(true)
       refresh()
     })
   }
 
   const cancel = (id: string) => {
     setError(null)
+    setSent(false)
     startTransition(async () => {
       const r = await cancelApplication(id)
       if (!r.ok) setError('cancel')
@@ -171,6 +176,12 @@ export function ApplySessions({
           </li>
         ))}
       </ul>
+      {sent && (
+        <div role="status" className="flex items-center gap-3">
+          <Manito pose="celebra" className="w-28 flex-none" />
+          <p className="font-semibold">{t('sent')}</p>
+        </div>
+      )}
       {error && !target && (
         <p role="alert" className="text-sm text-danger">
           {t(`errors.${error}`)}

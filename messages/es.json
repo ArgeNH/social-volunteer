@@ -365,6 +365,7 @@
     "message": "Mensaje para la organización (opcional)",
     "adult": "Confirmo que soy mayor de 18 años",
     "send": "Enviar postulación",
+    "sent": "¡Listo! Enviamos tu postulación. La organización la revisará.",
     "close": "Cerrar",
     "cancel": "Cancelar",
     "sample": "Oportunidad de ejemplo, no recibe postulaciones",

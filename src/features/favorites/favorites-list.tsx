@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { FavoriteButton } from './favorite-button'
 
+import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -59,6 +60,7 @@ export function FavoritesList() {
   if (rows.length === 0)
     return (
       <div className="flex flex-col items-start gap-2">
+        <Manito pose="saluda" className="w-40" />
         <p>{t('empty')}</p>
         <Link href="/buscar" className="underline underline-offset-2">
           {t('search')}

@@ -141,7 +141,7 @@ Una sola Manito por pantalla. El texto sigue en HTML al lado.
 - Modify: `src/features/search/search-view.tsx` (estado vacío, `saluda`)
 - Modify: `src/features/favorites/favorites-list.tsx` (vacío, `saluda`)
 - Modify: `src/features/applications/my-applications.tsx` (vacío, `senala`, con enlace a `/buscar`)
-- Modify: `src/features/applications/apply-button.tsx` (postulación enviada, `celebra`)
+- Modify: `src/features/applications/apply-button.tsx` (postulación enviada, `celebra`): no había confirmación, así que se agrega un aviso `role="status"` con la clave nueva `apply.sent` en es y en
 - Modify: `src/app/[locale]/voluntariados/[id]/not-found.tsx` (`saluda`)
 
 - [ ] **Paso 1.** Agregar `<Manito pose=… className="mx-auto w-40" />` en cada lugar, sobre el mensaje que ya existe. No cambia el texto.

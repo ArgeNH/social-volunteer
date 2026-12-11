@@ -21,6 +21,7 @@ import {
   type SearchResult,
 } from './search-opportunities'
 
+import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
@@ -235,6 +236,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           )}
           {status === 'ready' && results.length === 0 && (
             <div className="flex flex-col items-start gap-2">
+              <Manito pose="saluda" className="w-40" />
               <p>{t('empty')}</p>
               {filters.radiusKm < 25 && (
                 <button
