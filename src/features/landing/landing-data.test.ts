@@ -43,28 +43,18 @@ function fakeClient(fail = false) {
   return client
 }
 
-test('counts opportunities and places, keeps 4 nearby and the public calls', async () => {
+test('keeps 4 nearby rows, every pin and the first 3 public calls', async () => {
   const d = await getLandingData(fakeClient())
-  expect(d.total).toBe(50)
-  expect(d.places).toBe(1) // the remote row has no place
   expect(d.preview.map((r) => r.id)).toEqual(['real', 'b', 'c', 'd'])
   expect(d.pins).toHaveLength(5)
-  // At most 3 cards fit the section; the count still says how many there are.
   expect(d.publicCalls.map((r) => r.id)).toEqual(['pub1', 'pub2', 'pub3'])
-  expect(d.callCount).toBe(4)
-  // The "Sample" legend never lands on a real row, even when a real one is the nearest.
-  expect(d.sample?.id).toBe('b')
 })
 
-test('returns zeros instead of throwing when the backend fails', async () => {
+test('returns empty lists instead of throwing when the backend fails', async () => {
   await expect(getLandingData(fakeClient(true))).resolves.toEqual({
-    total: 0,
-    places: 0,
     preview: [],
     pins: [],
     publicCalls: [],
-    callCount: 0,
-    sample: null,
   })
 })
 

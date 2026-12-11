@@ -54,12 +54,10 @@ h3 {
 }
 
 @layer components {
-  /* Layout primitives (taste-skill rules: one wrap, sections one or two screens tall). */
+  /* Layout primitives: one wrap, the gutter and the header's height. */
   :root {
     --gut: 24px;
     --nav: 64px;
-    --padt: 96px;
-    --padb: 48px;
   }
   @media (min-width: 640px) {
     :root {
@@ -70,52 +68,12 @@ h3 {
     :root {
       --gut: 80px;
       --nav: 72px;
-      --padt: 120px;
-      --padb: 72px;
     }
   }
 
   .wrap {
     width: min(100% - 2 * var(--gut), 1280px);
     margin-inline: auto;
-  }
-
-  /* The landing's sections: the hero fills what the header leaves of the first screen. */
-  .landing > section,
-  .landing + footer.closing {
-    height: calc(var(--h, 1) * 100svh);
-    padding-top: var(--padt);
-    padding-bottom: var(--padb);
-    overflow: hidden;
-  }
-  /* The header is fixed over the landing: the hero is the whole first screen. */
-  .landing > section.hero {
-    padding-top: calc(var(--nav) + 48px);
-    padding-bottom: 32px;
-  }
-  /* Phones and the upright tablet: sections grow with what they hold rather than overlap. */
-  @media (max-width: 1023px) {
-    .landing > section,
-    .landing + footer.closing {
-      height: auto;
-      min-height: 100svh;
-      overflow: visible;
-    }
-    .landing > section.hero {
-      padding-top: calc(var(--nav) + 32px);
-    }
-  }
-  /* The upright tablet: a section that stacks past one screen takes two (--ht). */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .landing > section {
-      min-height: calc(var(--ht, 1) * 100svh);
-    }
-  }
-  /* Phones: a section that stacks taller than the screen takes two (--hm). */
-  @media (max-width: 639px) {
-    .landing > section {
-      min-height: calc(var(--hm, 1) * 100svh);
-    }
   }
 
   /* Motion: the hero enters once; linked cards lift; buttons step and press. */

@@ -1,43 +1,25 @@
 import { DEFAULT_CENTER, parseSearchParams } from '@/features/search/filters'
-import {
-  listPlaces,
-  searchOpportunities,
-  type SearchResult,
-} from '@/features/search/search-opportunities'
+import { searchOpportunities, type SearchResult } from '@/features/search/search-opportunities'
 import type { BackendClient } from '@/lib/backend/browser'
 import type { Cause } from '@/lib/causes'
 
 export interface LandingData {
-  total: number
-  places: number
+  /** The nearest results to central Bogotá. */
   preview: SearchResult[]
-  /** Every onsite result near central Bogotá, for the pins on the hero's map. */
+  /** Every onsite result near central Bogotá, for the map's pins. */
   pins: SearchResult[]
-  /** The first public calls, as many as the section shows. */
+  /** The first public calls, as many as the sticker row leads with. */
   publicCalls: SearchResult[]
-  /** How many public calls there are (within the search's own row limit). */
-  callCount: number
-  /** A sample row for the "Sample" legend: never a real call. */
-  sample: SearchResult | null
 }
 
-const EMPTY: LandingData = {
-  total: 0,
-  places: 0,
-  preview: [],
-  pins: [],
-  publicCalls: [],
-  callCount: 0,
-  sample: null,
-}
+const EMPTY: LandingData = { preview: [], pins: [], publicCalls: [] }
 
 const CALLS_SHOWN = 3
 
-/** Real figures for the landing page; a backend failure gives zeros, never an error page. */
+/** Real rows for the landing page; a backend failure gives empty lists, never an error page. */
 export async function getLandingData(client: BackendClient): Promise<LandingData> {
   try {
-    const [places, near, wide] = await Promise.all([
-      listPlaces(client),
+    const [near, wide] = await Promise.all([
       searchOpportunities(
         client,
         parseSearchParams(
@@ -50,15 +32,10 @@ export async function getLandingData(client: BackendClient): Promise<LandingData
       ),
       searchOpportunities(client, parseSearchParams(new URLSearchParams('radius=100'))),
     ])
-    const calls = wide.filter((r) => r.source_url)
     return {
-      total: places.reduce((n, p) => n + p.total, 0),
-      places: places.filter((p) => p.city).length,
       preview: near.slice(0, 4),
       pins: near,
-      publicCalls: calls.slice(0, CALLS_SHOWN),
-      callCount: calls.length,
-      sample: near.find((r) => r.is_sample) ?? null,
+      publicCalls: wide.filter((r) => r.source_url).slice(0, CALLS_SHOWN),
     }
   } catch {
     return EMPTY
