@@ -1,6 +1,8 @@
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { adminSql, anon, deleteCreatedUsers, newUser, serviceRole } from './helpers'
+
+vi.mock('server-only', () => ({}))
 
 type User = Awaited<ReturnType<typeof newUser>>
 
@@ -332,5 +334,30 @@ describe('organization side', () => {
         org_name: 'Org postulaciones',
       }),
     ])
+  })
+})
+
+describe('application emails', () => {
+  test('a repeated kind/application/cycle is a duplicate and sends once', async () => {
+    const { sendApplicationEmail } = await import('@/lib/email')
+    const row = await applyOk(await volunteer('mail'), makeSession(2))
+    const send = vi.fn(() => Promise.resolve())
+    const input = {
+      kind: 'received' as const,
+      applicationId: row.application_id,
+      cycle: '2026-01-01T00:00:00.000Z',
+      to: 'owner@cerca.test',
+      locale: 'es' as const,
+      vars: {
+        opportunityTitle: 'T',
+        orgName: 'O',
+        startsAt: '2026-01-01T10:00:00Z',
+        url: 'http://x/es',
+      },
+    }
+    const deps = { db: serviceRole(), send }
+    expect(await sendApplicationEmail(input, deps)).toBe('sent')
+    expect(await sendApplicationEmail(input, deps)).toBe('duplicate')
+    expect(send).toHaveBeenCalledTimes(1)
   })
 })
