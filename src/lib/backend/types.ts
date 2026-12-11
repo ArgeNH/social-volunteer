@@ -11,6 +11,47 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      applications: {
+        Row: {
+          applied_at: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          message: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["application_status"]
+          volunteer_id: string
+        }
+        Insert: {
+          applied_at?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string | null
+          session_id: string
+          status: Database["public"]["Enums"]["application_status"]
+          volunteer_id?: string
+        }
+        Update: {
+          applied_at?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          message?: string | null
+          session_id?: string
+          status?: Database["public"]["Enums"]["application_status"]
+          volunteer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string
@@ -299,6 +340,40 @@ export type Database = {
         }
         Returns: undefined
       }
+      apply_to_session: {
+        Args: { p_message?: string; p_session_id: string }
+        Returns: {
+          application_id: string
+          notify_email: string
+          notify_locale: string
+          status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
+      cancel_application: { Args: { p_id: string }; Returns: undefined }
+      decide_application: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["application_status"]
+          p_id: string
+        }
+        Returns: {
+          notify_email: string
+          notify_locale: string
+          status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
+      my_applications: {
+        Args: never
+        Returns: {
+          applied_at: string
+          ends_at: string
+          id: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          starts_at: string
+          status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
       opportunity_places: {
         Args: never
         Returns: {
@@ -306,6 +381,21 @@ export type Database = {
           country: string
           region: string
           total: number
+        }[]
+      }
+      org_applications: {
+        Args: { p_org_id: string }
+        Returns: {
+          applied_at: string
+          id: string
+          message: string
+          opportunity_id: string
+          opportunity_title: string
+          session_id: string
+          starts_at: string
+          status: Database["public"]["Enums"]["application_status"]
+          volunteer_email: string
+          volunteer_name: string
         }[]
       }
       pending_organizations: {
@@ -376,8 +466,16 @@ export type Database = {
           title: string
         }[]
       }
+      session_spots: {
+        Args: { p_session_ids: string[] }
+        Returns: {
+          approved: number
+          session_id: string
+        }[]
+      }
     }
     Enums: {
+      application_status: "pending" | "approved" | "rejected" | "cancelled"
       cause:
         | "environment"
         | "animals"
@@ -518,6 +616,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      application_status: ["pending", "approved", "rejected", "cancelled"],
       cause: [
         "environment",
         "animals",

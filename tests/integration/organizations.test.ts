@@ -139,4 +139,19 @@ describe('admin review', () => {
     expect(data?.verified_at).not.toBeNull()
     expect(data?.rejection_reason).toBeNull()
   })
+
+  test('admins decide only pending organizations', async () => {
+    const { error } = await admin.client.rpc('admin_decide_organization', {
+      p_org_id: orgId,
+      p_decision: 'rejected',
+      p_reason: 'Ya estaba verificada',
+    })
+    expect(error).not.toBeNull()
+    const { data } = await owner.client
+      .from('organizations')
+      .select('status, rejection_reason')
+      .eq('id', orgId)
+      .single()
+    expect(data).toEqual({ status: 'verified', rejection_reason: null })
+  })
 })
