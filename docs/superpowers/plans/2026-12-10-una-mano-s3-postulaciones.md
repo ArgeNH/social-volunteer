@@ -24,7 +24,7 @@ Cada paso dispara su correo por SES, y el voluntario aprobado recibe un recordat
 **Tech Stack:**
 
 - Next.js 16.5, next-intl, Zod 4, Vitest y Amplify Gen 3 (Postgres + Data API), `maplibre-gl`.
-- Nuevas: `@aws-sdk/client-sesv2` y `@aws-sdk/credential-providers`.
+- Nueva: `@aws-sdk/client-sesv2`. Las credenciales salen de `defaultChainCredentialsProvider`, que ya exporta `@aws-amplifygen3/auth-js/server`.
 
 **Spec:** `docs/superpowers/specs/2026-12-10-una-mano-s3-postulaciones-design.md` (aprobado). Se apoya en el general `docs/superpowers/specs/2026-12-09-cerca-design.md`.
 
@@ -77,14 +77,14 @@ Es el riesgo del spec (§9) y se resuelve antes de escribir código de correo. N
 
 **Files:**
 - Create: `migrations/<ts>_organizations_registration.sql` (`--description "organizations registration and review"`)
-- Modify: `src/lib/backend/types.ts` (regenerado), `tests/integration/rls.test.ts` (`createOrg` ya no inserta en `org_members`)
+- Modify: `src/lib/backend/types.ts` (regenerado), y todo insert en `org_members` dentro de `tests/` y `scripts/seed/`, que ahora chocaría con el trigger. Hoy solo es `createOrg` en `tests/integration/rls.test.ts` (verificar con `grep -rn org_members tests scripts seed`). Las pruebas de Task 7 y siguientes tampoco insertan en `org_members`.
 - Test: `tests/integration/organizations.test.ts`
 
 **Interfaces:**
 - Consumes: `organizations`, `org_members`, `profiles.is_admin` (S1); `anon`, `newUser` y `adminSql` de `tests/integration/helpers.ts`.
 - Produces:
   - `unique (owner_user_id)` en `organizations`.
-  - Trigger `after insert on organizations`: inserta `org_members(org_id, owner_user_id, 'owner')`. Es una función `security definer` `public.add_organization_owner()`.
+  - Trigger `after insert on organizations`: inserta `org_members(org_id, owner_user_id, 'owner')`, **salvo si `owner_user_id` es nulo** (las organizaciones de ejemplo). Es una función `security definer` `public.add_organization_owner()`.
   - `revoke insert on org_members from authenticated`: la única vía es el trigger.
   - `public.admin_decide_organization(p_org_id uuid, p_decision public.org_status, p_reason text default null) returns void`:
     - Exige `is_admin` y que `p_decision` sea `verified` o `rejected`. Con `rejected`, el motivo es obligatorio y no puede estar vacío.
@@ -114,24 +114,28 @@ Es el riesgo del spec (§9) y se resuelve antes de escribir código de correo. N
 **Files:**
 - Modify: `src/lib/backend/server.ts`
 - Create: `src/lib/backend/admin.ts`, `scripts/make-admin.ts`
-- Modify: `package.json` (dependencia `@aws-sdk/credential-providers`; script `"make-admin": "tsx scripts/make-admin.ts"`)
+- Modify: `package.json` (dependencia `@aws-sdk/client-sesv2`; script `"make-admin": "tsx scripts/make-admin.ts"`)
 
 **Interfaces:**
 - Produces:
   - En `server.ts`: `userBackend(locale: Locale): Promise<BackendClient | null>`. Es el cliente con `webTokenProvider` que devuelve el `access_token` de `createServerAuth(...).getSession()`. Si no hay sesión, devuelve `null`.
-  - En `admin.ts` (`server-only`): `adminBackend(): BackendClient`, que llama `createClient<Database>(AMPLIFY_BACKEND_URL, { awsCredentialsProvider: fromNodeProviderChain() })` y se memoiza.
-  - Script: `pnpm make-admin <email>` busca el usuario por email y pone `profiles.is_admin = true`.
-    - En local usa `aws amplifygen3 local db query`.
-    - En la nube usa `adminBackend()` con `AMPLIFY_BACKEND_URL` del entorno y el perfil `volunteer`.
-    - Imprime `ok` o `no existe ese usuario`.
+  - En `admin.ts` (`server-only`): `adminBackend(): BackendClient`, que llama `createClient<Database>(AMPLIFY_BACKEND_URL, { awsCredentialsProvider: defaultChainCredentialsProvider('adminBackend') })` y se memoiza.
+  - Script: `pnpm make-admin <email>` (con `AMPLIFY_BACKEND_URL` del entorno elegido y `AWS_PROFILE=volunteer`).
+    - **No importa `admin.ts`**: `server-only` falla bajo `tsx`. Arma su propio cliente igual al de `admin.ts`.
+    - Busca el id con `createServerAdmin({ baseUrl: <url>/auth }).listUsers(...)` filtrando por email (la Data API no expone `auth."user"`).
+    - Hace `update profiles set is_admin = true` con `.select()`. Si actualiza 0 filas (el autor aún no entró en ese entorno), imprime `entra una vez a la app y vuelve a correrlo` y sale con código 1.
+    - Imprime `ok` solo si actualizó 1 fila.
 
 - [ ] **Step 1:** Implementar las piezas de *Produces*.
 - [ ] **Step 2:** Verificar `userBackend` con una prueba de integración en `tests/integration/server-backend.test.ts`: con el cookie de un `newUser` simulado, `userBackend` lee el perfil propio.
   - Si simular `cookies()` de Next resulta caro, verificarlo a mano en local leyendo `/es/organizacion` con sesión (Task 3) y anotarlo en el commit.
 - [ ] **Step 3:** `pnpm make-admin <email local del autor>` en local → `ok`. `adminSql("select is_admin from profiles ...")` → `t`.
-- [ ] **Step 4:** Agregar `GET /api/jobs/ping` en `src/app/api/jobs/ping/route.ts`. Responde `401` sin el header `x-job-secret` correcto y, con él, `200 { profiles: <count> }` usando `adminBackend()`. Task 12 la borra.
+- [ ] **Step 4:** Agregar `GET /api/jobs/ping` en `src/app/api/jobs/ping/route.ts`, que lee `process.env.JOB_SECRET` directo porque `parseServerEnv` llega en Task 10.
+  - Sin el header `x-job-secret` correcto responde `401`.
+  - Con él, cuenta `profiles` con `adminBackend()` y llama SES v2 `SendEmail` a `success@simulator.amazonses.com` (el simulador de SES, sin buzón real). Responde `200 { profiles: <count>, ses: 'ok' | <error> }`.
+  - Task 12 la borra.
 - [ ] **Step 5: Commit** `feat(backend): user-scoped server client, service client and make-admin`.
-- [ ] **Step 6 (tras el merge de PR 1):** `curl -H "x-job-secret: $(cat .secrets/job-secret)" https://preview.social-volunteer.argenh.dev/api/jobs/ping` debe dar `200` con un número.
+- [ ] **Step 6 (tras el merge de PR 1):** `curl -H "x-job-secret: $(cat .secrets/job-secret)" https://preview.social-volunteer.argenh.dev/api/jobs/ping` debe dar `200` con un número y `ses: 'ok'`.
   - Con `401` o `403` del backend, o con un error de credenciales, se aplica el **plan B** del spec, y Task 10 y Task 12 se reescriben antes de empezar PR 3:
     - SMTP con `SES_SMTP_USERNAME/PASSWORD`;
     - `email_log` escrito dentro de las funciones SQL;
@@ -395,7 +399,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
 
 **Files:**
 - Create: `migrations/<ts>_email_log.sql` (`--description "email log for idempotent sends"`), `src/lib/email.ts`, `src/lib/email-templates.ts`
-- Modify: `package.json` (`@aws-sdk/client-sesv2`), `src/lib/env.ts` (`parseServerEnv`), `messages/*.json` (namespace `email`)
+- Modify: `src/lib/env.ts` (`parseServerEnv`), `messages/*.json` (namespace `email`)
 - Test: `src/lib/email.test.ts`, `src/lib/email-templates.test.ts`
 
 **Interfaces:**

@@ -93,7 +93,7 @@ Todas `security definer` con `search_path` fijo; validan `auth.uid()` dentro.
 
 - **Server actions** en `src/features/applications/` y `src/features/organizations/`: llaman las funciones con el cliente del usuario y, si salen bien, envían el correo.
 - **Cliente service role** (`src/lib/backend/admin.ts`, `server-only`): `createClient(url, { awsCredentialsProvider })`. Se usa para escribir `email_log`, en el job y en `make-admin`. Nunca para decidir reglas. Los destinatarios de los correos en el momento salen de las funciones SQL, no de este cliente.
-- **Dependencias nuevas**: `@aws-sdk/client-sesv2` y `@aws-sdk/credential-providers`.
+- **Dependencia nueva**: `@aws-sdk/client-sesv2`. Las credenciales salen de `defaultChainCredentialsProvider` de `@aws-amplifygen3/auth-js/server`, que ya está instalado.
 - **Destinatario del correo a la organización** (decisión mía): el email de la cuenta del dueño, en el idioma de su perfil.
 - **Correo** (`src/lib/email.ts`): SES v2 `SendEmail` con las mismas credenciales AWS del servidor. Antes de enviar inserta en `email_log`; si la fila ya existe, no envía. Si SES falla, registra el error y la acción responde éxito (la postulación ya quedó guardada). En local, sin credenciales de SES, el correo se escribe en consola (decisión mía: evita mandar correos reales a direcciones de prueba).
 - **Job** `POST /api/jobs/reminders`: rechaza con 401 sin el header `x-job-secret` correcto (comparación en tiempo constante). Busca postulaciones `approved` con sesión tal que `now < starts_at ≤ now + 24 h` y sin recordatorio registrado, y envía el recordatorio (así un job atrasado o una aprobación de último momento no se lo saltan); `email_log` evita duplicados si el job corre dos veces.
