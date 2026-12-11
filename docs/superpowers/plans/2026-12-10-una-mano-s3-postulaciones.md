@@ -302,7 +302,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
     Grant de `select` a `authenticated`, **sin** grants de insert, update ni delete.
   - Trigger `before update` en `opportunity_sessions`: si la sesión tiene postulaciones, rechaza el cambio de `starts_at` o `ends_at` y rechaza `spots_total` menor que las aprobadas. El borrado ya lo impide `restrict`.
   - Funciones `security definer`:
-    - `apply_to_session(p_session_id uuid, p_message text default null) returns table (application_id uuid, status application_status, notify_email text, notify_locale text)`.
+    - `apply_to_session(p_session_id uuid, p_message text default null) returns table (application_id uuid, status application_status)`.
       - **Rechaza** si:
         - no hay `auth.uid()`;
         - la sesión ya empezó;
@@ -312,8 +312,8 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
         - ya existe una postulación `pending`, `approved` o `rejected` para esa sesión.
       - Hace `select … for update` sobre la sesión. Si existe una postulación `cancelled`, la reabre poniendo `applied_at = now()` y `decided_at = null`.
       - Queda `approved` si `auto_approve` y las aprobadas son menos que `spots_total`; si no, `pending`.
-      - `notify_*` son el email y el idioma del dueño de la organización.
-    - `decide_application(p_id uuid, p_decision application_status) returns table (status application_status, notify_email text, notify_locale text)`. Solo miembros, solo desde `pending` y solo hacia `approved` o `rejected`. Aprobar bloquea la sesión y exige cupo (mensaje `no_spots`). `notify_*` son el email y el idioma del voluntario.
+    - `decide_application(p_id uuid, p_decision application_status) returns application_status`. Solo miembros, solo desde `pending` y solo hacia `approved` o `rejected`. Aprobar bloquea la sesión y exige cupo (mensaje `no_spots`).
+    - `application_recipients(p_application_id uuid) returns table (applied_at timestamptz, owner_email text, owner_locale text, volunteer_email text, volunteer_locale text, volunteer_name text, opportunity_id uuid, opportunity_title text, org_name text, starts_at timestamptz)`: `security definer` con `execute` **solo** para `service_role` (corrección de la revisión de Task 7: ningún email de otra persona sale por una RPC que el navegador puede llamar).
     - `cancel_application(p_id uuid) returns void`: solo el voluntario, desde `pending` o `approved`.
     - `org_applications(p_org_id uuid) returns table (id uuid, status application_status, message text, applied_at timestamptz, session_id uuid, starts_at timestamptz, opportunity_id uuid, opportunity_title text, volunteer_name text, volunteer_email text)`. Solo miembros. `volunteer_email` es `null` salvo `approved`; `volunteer_name` sale de `profiles.display_name` o de `auth."user".name`.
     - `session_spots(p_session_ids uuid[]) returns table (session_id uuid, approved bigint)`, para `anon` y `authenticated`. Es `security definer` porque `anon` no ve `applications` y solo devuelve conteos.
@@ -331,7 +331,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
   - `a rejected volunteer cannot re-apply`.
   - `sessions with applications cannot be deleted, moved or shrunk below approved` (Review Focus 3).
   - `session_spots counts approved only, for anon`.
-  - `apply returns the owner's email and locale; decide returns the volunteer's`.
+  - `application_recipients is denied to authenticated and returns owner and volunteer email and locale to service_role`.
 - [ ] **Step 2:** `pnpm test:integration -- applications` → FAIL.
 - [ ] **Step 3:** Escribir la migración, aplicarla, correr el lint y regenerar los tipos.
 - [ ] **Step 4:** `pnpm test:integration` → PASS (todas).
@@ -448,7 +448,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
 - Modify: `src/features/applications/actions.ts`
 
 **Interfaces:**
-- Consumes: `sendApplicationEmail` (Task 10); los `notify_*` que devuelven `apply_to_session` y `decide_application` (Task 7).
+- Consumes: `sendApplicationEmail` (Task 10); `application_recipients` (Task 7), llamada con `adminBackend()` después de la RPC.
 - Comportamiento:
   - `applyToSession`:
     - `pending` → `received` al dueño;

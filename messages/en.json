@@ -32,7 +32,9 @@
     "calls": "Calls",
     "faq": "Questions",
     "myOrganization": "My organization",
-    "registerOrganization": "Register organization"
+    "registerOrganization": "Register organization",
+    "myApplications": "My applications",
+    "menu": "Menu"
   },
   "auth": {
     "name": "Name",
@@ -354,5 +356,46 @@
     },
     "nextSession": "Next session: {date}",
     "noNextSession": "No upcoming sessions."
+  },
+  "apply": {
+    "button": "Apply",
+    "login": "Sign in to apply",
+    "dialogTitle": "Apply for this date",
+    "message": "Message for the organization (optional)",
+    "adult": "I confirm I am 18 or older",
+    "send": "Send application",
+    "close": "Close",
+    "cancel": "Cancel",
+    "sample": "Sample opportunity, not accepting applications",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Not approved",
+      "cancelled": "Cancelled"
+    },
+    "errors": {
+      "login": "Your session ended. Sign in again to apply.",
+      "adult_required": "Confirm you are 18 or older to apply.",
+      "no_spots": "There are no spots left on this date.",
+      "closed": "This date is no longer accepting applications.",
+      "already": "You already applied for this date.",
+      "unknown": "We couldn't send your application. Please try again.",
+      "cancel": "We couldn't cancel your application. Please try again."
+    }
+  },
+  "applications": {
+    "title": "Applications",
+    "pending": "Pending",
+    "approved": "Approved",
+    "none": "No applications yet.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "errors": {
+      "no_spots": "There are no spots left on this date.",
+      "unknown": "We couldn't save the decision. Please try again."
+    },
+    "mineTitle": "My applications",
+    "mineEmpty": "You haven't applied to any opportunity yet.",
+    "search": "Find opportunities"
   }
 }

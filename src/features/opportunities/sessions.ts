@@ -53,29 +53,36 @@ export function recurrenceText(schedule: Schedule, locale: Locale): string {
 
 /**
  * How to move a future session set to `next` without touching past sessions (the caller passes
- * only future ones). Sessions are matched by start instant.
+ * only future ones). Sessions are matched by start instant. A session with any application
+ * (`applied`) keeps its dates and is never removed, and its spots never drop below `approved`:
+ * volunteers signed up for it, and the database rejects those changes anyway.
  */
 export function diffSessions(
-  existing: { id: string; starts_at: string }[],
+  existing: { id: string; starts_at: string; applied: number; approved: number }[],
   next: SessionInput[],
 ): {
-  update: { id: string; spots: number; endsAt: string }[]
+  update: { id: string; spots: number; endsAt?: string }[]
   insert: SessionInput[]
   remove: string[]
 } {
   // Timestamps come back as "+00:00" and buildSessions writes "Z": compare instants.
-  const byStart = new Map(existing.map((e) => [Date.parse(e.starts_at), e.id]))
-  const update: { id: string; spots: number; endsAt: string }[] = []
+  const byStart = new Map(existing.map((e) => [Date.parse(e.starts_at), e]))
+  const update: { id: string; spots: number; endsAt?: string }[] = []
   const insert: SessionInput[] = []
   for (const s of next) {
-    const id = byStart.get(Date.parse(s.startsAt))
-    if (id === undefined) insert.push(s)
+    const e = byStart.get(Date.parse(s.startsAt))
+    if (e === undefined) insert.push(s)
     else {
-      update.push({ id, spots: s.spots, endsAt: s.endsAt })
+      update.push(
+        e.applied > 0
+          ? { id: e.id, spots: Math.max(s.spots, e.approved) }
+          : { id: e.id, spots: s.spots, endsAt: s.endsAt },
+      )
       byStart.delete(Date.parse(s.startsAt))
     }
   }
-  return { update, insert, remove: [...byStart.values()] }
+  const remove = [...byStart.values()].filter((e) => e.applied === 0).map((e) => e.id)
+  return { update, insert, remove }
 }
 
 /** The schedule behind a set of future sessions, to prefill the edit form; null without sessions. */

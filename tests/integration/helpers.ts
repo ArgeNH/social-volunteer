@@ -20,6 +20,14 @@ export function anon(): Client {
   return createClient<Database>(URL, KEY)
 }
 
+/** service_role client; locally the SDK signs with placeholder credentials. */
+export function serviceRole(): Client {
+  return createClient<Database>(URL, {
+    awsCredentialsProvider: () =>
+      Promise.resolve({ accessKeyId: 'local', secretAccessKey: 'local' }),
+  })
+}
+
 export async function newUser(tag: string): Promise<{ client: Client; id: string; email: string }> {
   const client = anon()
   const email = `rls-${tag}-${randomUUID().slice(0, 8)}@cerca.test`
