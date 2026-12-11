@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
+import { initials, isActive } from './nav-helpers'
+
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
 import { isLanding, ORG_PATH } from '@/features/landing/audience'
@@ -42,19 +44,26 @@ export function SiteHeader() {
     window.location.assign(`/${locale}`)
   }
 
+  const navLink = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={isActive(pathname, href) ? 'page' : undefined}
+      className="decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+    >
+      {label}
+    </Link>
+  )
   const userLinks = (
     <>
-      <Link className="underline" href="/favoritos">
-        {t('favorites')}
-      </Link>
-      <Link className="underline" href="/mis-postulaciones">
-        {t('myApplications')}
-      </Link>
-      <Link className="underline" href={hasOrg ? '/organizacion' : '/organizacion/registro'}>
-        {t(hasOrg ? 'myOrganization' : 'registerOrganization')}
-      </Link>
+      {navLink('/favoritos', t('favorites'))}
+      {navLink('/mis-postulaciones', t('myApplications'))}
+      {hasOrg
+        ? navLink('/organizacion', t('myOrganization'))
+        : navLink('/organizacion/registro', t('registerOrganization'))}
     </>
   )
+  const who = user?.name ?? user?.email ?? ''
   const signOutButton = (
     <button type="button" className="underline" onClick={() => void signOut()}>
       {t('signOut')}
@@ -63,7 +72,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`nav ${onLanding ? 'absolute inset-x-0 top-0 z-10 bg-indigo text-white' : 'border-b border-current/12'}`}
+      className={`nav bg-indigo text-white ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
     >
       <div
         className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
@@ -74,7 +83,7 @@ export function SiteHeader() {
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {BRAND}
-          <span className={onLanding ? 'text-sun' : 'text-indigo dark:text-sun'}>.</span>
+          <span className="text-sun">.</span>
         </Link>
         {onLanding && (
           // Below xl the switch takes its own row: inline, the header would scroll sideways.
@@ -99,7 +108,12 @@ export function SiteHeader() {
             ))}
           </nav>
         )}
-        <nav className="flex items-center gap-3 sm:gap-4">
+        <nav className="flex items-center gap-3 text-[15px] font-medium sm:gap-5">
+          {!onLanding && navLink('/buscar', t('search'))}
+          {status === 'signedIn' && (
+            <div className="hidden items-center gap-5 lg:flex">{userLinks}</div>
+          )}
+          <span aria-hidden className="hidden h-7 w-px bg-white/35 sm:block" />
           <LocaleSwitcher />
           {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
           {status === 'signedOut' && (
@@ -120,9 +134,16 @@ export function SiteHeader() {
                 </div>
               </details>
               <div className="hidden items-center gap-4 lg:flex">
-                {userLinks}
-                {/* From lg up the name truncates instead of pushing the page wide. */}
-                <span className="max-w-40 truncate">{user?.name ?? user?.email}</span>
+                <span className="inline-flex items-center gap-2 font-semibold">
+                  <span
+                    aria-hidden
+                    className="grid size-8 place-items-center rounded-full border-2 border-ink bg-sun text-[13px] font-bold text-ink"
+                  >
+                    {initials(who)}
+                  </span>
+                  {/* From lg up the name truncates instead of pushing the page wide. */}
+                  <span className="max-w-40 truncate">{who}</span>
+                </span>
                 {signOutButton}
               </div>
             </>

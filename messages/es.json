@@ -33,7 +33,8 @@
     "menu": "Menú",
     "audience": "Soy",
     "volunteers": "Voluntarios",
-    "organizations": "Organizaciones"
+    "organizations": "Organizaciones",
+    "search": "Buscar"
   },
   "auth": {
     "name": "Nombre",
