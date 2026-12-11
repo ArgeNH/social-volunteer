@@ -41,6 +41,8 @@ function load(): PublicEnv {
 const serverSchema = z
   .object({
     EMAIL_FROM: z.string().min(1).default('Una Mano <no-reply@social-volunteer.argenh.dev>'),
+    // Origin of the links in emails; never derived from request headers.
+    SITE_URL: z.url().default('http://localhost:3000'),
     EMAIL_TRANSPORT: z.enum(['smtp', 'log']).default('log'),
     APP_SMTP_USERNAME: z.string().min(1).optional(),
     APP_SMTP_PASSWORD: z.string().min(1).optional(),

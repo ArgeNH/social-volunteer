@@ -1,10 +1,9 @@
 import 'server-only'
 
-import { headers } from 'next/headers'
-
 import { routing, type Locale } from '@/i18n/routing'
 import { adminBackend } from '@/lib/backend/admin'
 import { type EmailKind, sendApplicationEmail } from '@/lib/email'
+import { parseServerEnv } from '@/lib/env'
 
 const asLocale = (l: string): Locale =>
   routing.locales.find((x) => x === l) ?? routing.defaultLocale
@@ -17,8 +16,7 @@ export async function notifyApplication(applicationId: string, kinds: EmailKind[
     })
     const r = data?.[0]
     if (error || !r) throw new Error(error?.message ?? 'no recipients')
-    const h = await headers()
-    const origin = `${h.get('x-forwarded-proto') ?? 'https'}://${h.get('x-forwarded-host') ?? h.get('host') ?? ''}`
+    const origin = parseServerEnv(process.env).SITE_URL.replace(/\/$/, '')
     for (const kind of kinds) {
       const received = kind === 'received'
       const locale = asLocale(received ? r.owner_locale : r.volunteer_locale)

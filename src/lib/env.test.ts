@@ -45,3 +45,9 @@ test('server env defaults to the log transport and requires SMTP credentials for
       .EMAIL_TRANSPORT,
   ).toBe('smtp')
 })
+
+test('SITE_URL defaults to localhost and must be a URL', () => {
+  expect(parseServerEnv({}).SITE_URL).toBe('http://localhost:3000')
+  expect(parseServerEnv({ SITE_URL: 'https://x.example' }).SITE_URL).toBe('https://x.example')
+  expect(() => parseServerEnv({ SITE_URL: 'nope' })).toThrow(ZodError)
+})
