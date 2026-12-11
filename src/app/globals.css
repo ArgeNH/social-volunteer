@@ -175,6 +175,110 @@ h3 {
     }
   }
 
+  /* Manito (DESIGN.md › Mascota): breathes and blinks; its pose gesture plays once on mount. */
+  @keyframes m-breathe {
+    50% {
+      transform: scale(1.015, 0.985);
+    }
+  }
+  @keyframes m-blink {
+    0%,
+    92%,
+    100% {
+      transform: scaleY(1);
+    }
+    95% {
+      transform: scaleY(0.1);
+    }
+  }
+  @keyframes m-wave {
+    15%,
+    55% {
+      transform: rotate(-12deg);
+    }
+    35%,
+    75% {
+      transform: rotate(9deg);
+    }
+  }
+  @keyframes m-tap {
+    20%,
+    60% {
+      transform: translate(10px, -6px);
+    }
+    40%,
+    80% {
+      transform: translate(0, 0);
+    }
+  }
+  @keyframes m-jump {
+    12% {
+      transform: translateY(6px) scale(1.04, 0.94);
+    }
+    40% {
+      transform: translateY(-34px) rotate(-6deg);
+    }
+    62% {
+      transform: translateY(0) rotate(4deg);
+    }
+    74% {
+      transform: translateY(3px) scale(1.03, 0.97);
+    }
+  }
+  @keyframes m-shadow {
+    40% {
+      transform: scaleX(0.6);
+      opacity: 0.07;
+    }
+  }
+  @keyframes m-pop {
+    0% {
+      transform: scale(0) rotate(-40deg);
+      opacity: 0;
+    }
+    45% {
+      transform: scale(1.25) rotate(10deg);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .manito .m-body {
+      transform-origin: 150px 240px;
+      animation: m-breathe 3.2s ease-in-out infinite;
+    }
+    .manito .m-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: m-blink 4.6s infinite;
+    }
+    .m-saluda .m-gesture {
+      transform-origin: 150px 200px;
+      animation: m-wave 1.6s ease-in-out;
+    }
+    .m-senala .m-gesture {
+      animation: m-tap 1.4s ease-in-out;
+    }
+    .m-celebra .m-gesture {
+      animation: m-jump 1.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+    }
+    .m-celebra .m-shadow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: m-shadow 1.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+    }
+    .manito .m-fx > * {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: m-pop 0.9s ease-out both;
+    }
+    .manito .m-fx > :nth-child(2n) {
+      animation-delay: 0.12s;
+    }
+    .manito .m-fx > :nth-child(3n) {
+      animation-delay: 0.24s;
+    }
+  }
+
   /* Buttons: pill with an ink edge (DESIGN.md › Componentes). One primary per screen. */
   .btn {
     display: inline-flex;

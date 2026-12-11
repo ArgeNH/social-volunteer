@@ -112,10 +112,10 @@ No cambian datos, rutas ni permisos.
 **Files:**
 
 - Create: `src/components/manito.tsx`
-- Create: `src/components/manito.test.tsx`
+- Create: `src/components/manito.test.ts`
 - Modify: `src/app/globals.css` (bloque `@layer components`, animaciones `m-*`)
 
-- [ ] **Paso 1 (test primero).** Escribir `manito.test.tsx`. Por cada pose (`saluda`, `senala`, `celebra`), el render:
+- [ ] **Paso 1 (test primero).** Escribir `manito.test.ts` (con `renderToStaticMarkup`; Vitest solo incluye `*.test.ts`). Por cada pose (`saluda`, `senala`, `celebra`), el render:
   - devuelve un `<svg>` con `aria-hidden="true"`;
   - lleva la clase `m-<pose>`.
   - Correr `npm test`: debe fallar.
