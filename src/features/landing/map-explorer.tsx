@@ -19,7 +19,9 @@ const WHEN_KEY = {
   month: 'whenMonth',
 } as const
 
-const field = 'flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-3.5 py-2.5'
+// The selects draw no ring of their own (sun on white is invisible): the focused field shades instead.
+const field =
+  'flex min-w-0 flex-1 flex-col gap-0.5 rounded-full px-3.5 py-2.5 has-[select:focus-visible]:bg-[#dfe3ff] has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-[#1e2a78]'
 const label = 'text-[13px] font-semibold text-[#4b5079]'
 const select = 'min-w-0 truncate bg-transparent text-base font-medium outline-none'
 

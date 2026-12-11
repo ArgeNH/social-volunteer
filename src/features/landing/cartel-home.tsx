@@ -77,7 +77,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
                 <form
                   action={`/${locale}/buscar`}
                   role="search"
-                  className="flex h-[68px] w-full max-w-[560px] min-w-0 flex-[1_1_460px] items-center gap-2.5 rounded-full bg-white py-0 pr-2 pl-6 text-ink [color-scheme:light]"
+                  className="flex h-[68px] w-full max-w-[560px] min-w-0 flex-[1_1_460px] items-center gap-2.5 rounded-full bg-white py-0 pr-2 pl-6 text-ink [color-scheme:light] has-[select:focus-visible]:outline-3 has-[select:focus-visible]:outline-offset-2 has-[select:focus-visible]:outline-sun"
                 >
                   <label className="sr-only" htmlFor="hero-cause">
                     {t('heroCauseLabel')}
