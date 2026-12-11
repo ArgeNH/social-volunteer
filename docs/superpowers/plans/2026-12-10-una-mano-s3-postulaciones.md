@@ -18,7 +18,7 @@ Cada paso dispara su correo por SES, y el voluntario aprobado recibe un recordat
   - Tabla `applications` con RLS y funciones `security definer` que bloquean la sesión antes de contar cupos.
   - Next.js usa server actions que llaman esas funciones con la sesión del usuario: un cliente del backend en el servidor con el JWT de `getSession()`.
 - **Correos:**
-  - Salen en el momento por SES v2 y se registran en `email_log`, escrito con un cliente `service_role` (SigV4).
+  - Salen en el momento por SES (SMTP) y se registran en `email_log`, escrito con un cliente `service_role` (SigV4).
   - Un job horario, `/api/jobs/reminders`, envía los recordatorios. Lo dispara EventBridge Scheduler → bus → regla → API destination.
 
 **Tech Stack:**
