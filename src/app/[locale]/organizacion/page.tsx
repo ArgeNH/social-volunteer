@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
+import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrganizationForm } from '@/features/organizations/organization-form'
@@ -8,6 +9,15 @@ import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
 import { BRAND } from '@/lib/brand'
+
+// Timestamps come as "+00:00", not "Z": compare as dates, not strings.
+function nextSession(sessions: { starts_at: string }[]): number | undefined {
+  const now = Date.now()
+  return sessions
+    .map((s) => Date.parse(s.starts_at))
+    .filter((ms) => ms > now)
+    .sort((a, b) => a - b)[0]
+}
 
 export async function generateMetadata({
   params,
@@ -23,6 +33,16 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   const client = await userBackend(locale)
   if (!client) return redirect({ href: '/ingresar', locale })
   const org = await getMyOrganization(client)
+  const to = await getTranslations({ locale, namespace: 'opportunityForm' })
+  const format = await getFormatter({ locale })
+  const { data: opps, error } = org
+    ? await client
+        .from('opportunities')
+        .select('id, title, status, sessions:opportunity_sessions(starts_at)')
+        .eq('org_id', org.id)
+        .order('created_at', { ascending: false })
+    : { data: [], error: null }
+  if (error) throw new Error(`organization opportunities failed: ${error.code}`)
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
@@ -46,6 +66,49 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 {t('reason')}: {org.rejection_reason}
               </p>
             )}
+          </section>
+          <section className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">{to('listTitle')}</h2>
+              <Link href="/organizacion/oportunidades/nueva" className="btn btn-primary">
+                {to('newTitle')}
+              </Link>
+            </div>
+            {opps.length === 0 && <p>{to('empty')}</p>}
+            {(['draft', 'published', 'closed'] as const).map((status) => {
+              const group = opps.filter((o) => o.status === status)
+              if (group.length === 0) return null
+              return (
+                <section key={status} className="flex flex-col gap-2">
+                  <h3 className="font-bold">{to(`status.${status}`)}</h3>
+                  <ul className="flex flex-col gap-3">
+                    {group.map((o) => {
+                      const next = nextSession(o.sessions)
+                      return (
+                        <li
+                          key={o.id}
+                          className="flex flex-col gap-2 rounded border border-current/40 p-4"
+                        >
+                          <p className="font-bold">{o.title}</p>
+                          <p className="text-sm">
+                            {next === undefined
+                              ? to('noNextSession')
+                              : to('nextSession', {
+                                  date: format.dateTime(new Date(next), {
+                                    dateStyle: 'full',
+                                    timeStyle: 'short',
+                                    timeZone: 'America/Bogota',
+                                  }),
+                                })}
+                          </p>
+                          <StatusButtons id={o.id} status={o.status} />
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              )
+            })}
           </section>
           {org.status === 'rejected' && (
             <section className="flex flex-col gap-3">

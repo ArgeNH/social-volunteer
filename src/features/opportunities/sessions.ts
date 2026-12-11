@@ -50,3 +50,48 @@ export function recurrenceText(schedule: Schedule, locale: Locale): string {
   const t = (h: string) => h.replace(/^0/, '')
   return `${days}, ${t(schedule.start)}–${t(schedule.end)}`
 }
+
+/**
+ * How to move a future session set to `next` without touching past sessions (the caller passes
+ * only future ones). Sessions are matched by start instant.
+ */
+export function diffSessions(
+  existing: { id: string; starts_at: string }[],
+  next: SessionInput[],
+): {
+  update: { id: string; spots: number; endsAt: string }[]
+  insert: SessionInput[]
+  remove: string[]
+} {
+  // Timestamps come back as "+00:00" and buildSessions writes "Z": compare instants.
+  const byStart = new Map(existing.map((e) => [Date.parse(e.starts_at), e.id]))
+  const update: { id: string; spots: number; endsAt: string }[] = []
+  const insert: SessionInput[] = []
+  for (const s of next) {
+    const id = byStart.get(Date.parse(s.startsAt))
+    if (id === undefined) insert.push(s)
+    else {
+      update.push({ id, spots: s.spots, endsAt: s.endsAt })
+      byStart.delete(Date.parse(s.startsAt))
+    }
+  }
+  return { update, insert, remove: [...byStart.values()] }
+}
+
+/** The schedule behind a set of future sessions, to prefill the edit form; null without sessions. */
+export function scheduleFrom(
+  type: Schedule['type'],
+  sessions: { starts_at: string; ends_at: string; spots_total: number }[],
+): Schedule | null {
+  const first = sessions[0]
+  if (!first) return null
+  const local = (iso: string) => new Date(Date.parse(iso) - 5 * 3_600_000).toISOString()
+  const base = {
+    start: local(first.starts_at).slice(11, 16),
+    end: local(first.ends_at).slice(11, 16),
+    spots: first.spots_total,
+  }
+  if (type === 'one_off') return { type, date: local(first.starts_at).slice(0, 10), ...base }
+  const weekdays = [...new Set(sessions.map((s) => new Date(local(s.starts_at)).getUTCDay()))]
+  return { type, weekdays, ...base }
+}
