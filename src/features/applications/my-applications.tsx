@@ -36,7 +36,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   if (rows.length === 0)
     return (
-      <section className="flex flex-col items-start gap-3">
+      <section className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
         <Manito pose="senala" className="w-40" />
         <p>{ta('mineEmpty')}</p>
         <Link href="/buscar" className="btn btn-primary">
@@ -45,20 +45,32 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
       </section>
     )
 
+  const pill = (status: MyApplication['status']) =>
+    status === 'approved'
+      ? 'bg-[#1b7f3b] text-white'
+      : status === 'pending'
+        ? 'bg-sun text-ink'
+        : 'bg-soft text-foreground'
   return (
     <ul className="flex flex-col gap-3">
-      {rows.map((r) => (
-        <li key={r.id} className="flex flex-col gap-2 rounded border border-current/40 p-4">
-          <div id={`app-${r.id}`}>
-            <Link href={`/voluntariados/${r.opportunityId}`} className="font-bold underline">
-              {r.opportunity}
-            </Link>
-            <p className="text-sm">
-              {r.org} · {r.when}
+      {rows.map((r, i) => (
+        <li
+          key={r.id}
+          className={`flex flex-col gap-2 rounded-[20px] border-2 border-foreground bg-card px-5 py-4 ${i === 0 ? 'shadow-[5px_5px_0_var(--foreground)]' : ''}`}
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <p style={{ fontFamily: 'var(--font-display)' }} className="flex-[0_0_180px] font-bold">
+              {r.when}
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-bold">{t(`status.${r.status}`)}</span>
+            <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_260px]">
+              <Link href={`/voluntariados/${r.opportunityId}`} className="font-semibold underline">
+                {r.opportunity}
+              </Link>
+              <p className="text-sm text-muted">{r.org}</p>
+            </div>
+            <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${pill(r.status)}`}>
+              {t(`status.${r.status}`)}
+            </span>
             {(r.status === 'pending' || r.status === 'approved') && (
               <button
                 type="button"
@@ -67,7 +79,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                 onClick={() => {
                   cancel(r.id)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
+                className="btn btn-secondary h-10 disabled:opacity-60"
               >
                 {t('cancel')}
               </button>
