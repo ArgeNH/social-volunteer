@@ -299,6 +299,19 @@ h3 {
   .btn-primary:hover {
     background: #323f8f;
   }
+  /* The link-blue focus ring vanishes on indigo (1.7:1): use sun there (8.7:1). */
+  .bg-indigo :focus-visible {
+    outline: 3px solid #ffd21f;
+    outline-offset: 2px;
+  }
+  .btn-sun {
+    background: #ffd21f;
+    color: #141833;
+    border-color: #141833;
+  }
+  .btn-sun:hover {
+    background: #ffdc4d;
+  }
   .btn-secondary {
     background: var(--card);
     color: var(--foreground);

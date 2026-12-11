@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { Manito } from '@/components/manito'
 import { AppMock } from '@/features/landing/app-mock'
 import { getLandingData } from '@/features/landing/landing-data'
 import { Link } from '@/i18n/navigation'
@@ -32,8 +33,8 @@ export async function generateMetadata({ params }: PageProps<'/[locale]'>): Prom
 }
 
 const display = { fontFamily: 'var(--font-display)' }
-const h2 = 'text-[30px] leading-[1.1] font-medium tracking-[-0.02em] lg:text-[48px]'
-const cardTitle = 'text-lg leading-snug font-medium lg:text-xl'
+const h2 = 'text-[30px] leading-[1.1] font-bold tracking-[-0.02em] lg:text-[48px]'
+const cardTitle = 'text-lg leading-snug font-bold lg:text-xl'
 const card = 'rounded-[20px] border border-current/12 bg-background p-6'
 
 function Photo({
@@ -76,22 +77,25 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
   return (
     <>
       <main id="top" className="landing">
-        <section className="hero" data-enter>
+        <section className="hero bg-indigo text-white" data-enter>
           <div className="wrap h-full">
             <div className="hero-text flex h-full flex-col gap-8">
               <div className="grid gap-x-6 gap-y-6 lg:grid-cols-12 lg:items-end">
                 <h1
                   style={display}
-                  className="text-[40px] leading-[1.02] font-medium tracking-[-0.035em] lg:col-span-7 lg:text-[72px]"
+                  className="text-[40px] leading-[1.02] font-bold tracking-[-0.035em] lg:col-span-7 lg:text-[72px]"
                 >
                   {t('h1')}
                 </h1>
                 <div className="flex flex-col gap-5 lg:col-span-5 lg:col-start-8">
-                  <p className="text-lg leading-[1.5] lg:text-xl">
-                    {t('lead', { calls: data.callCount })}
-                  </p>
+                  <div className="flex items-end gap-4">
+                    <p className="text-lg leading-[1.5] lg:text-xl">
+                      {t('lead', { calls: data.callCount })}
+                    </p>
+                    <Manito pose="saluda" className="hidden w-28 flex-none sm:block lg:w-32" />
+                  </div>
                   <div className="flex flex-col gap-3 sm:flex-row">
-                    <Link href="/buscar" className="btn btn-primary">
+                    <Link href="/buscar" className="btn btn-sun">
                       {t('primary')}
                     </Link>
                     <a href="#convocatorias" className="btn btn-secondary">
@@ -367,7 +371,7 @@ export default async function Home({ params }: PageProps<'/[locale]'>) {
             <p
               aria-hidden
               style={display}
-              className="text-[21.5vw] leading-[0.85] font-medium tracking-[-0.05em] whitespace-nowrap lg:text-[20.6vw] xl:text-[296px]"
+              className="text-[21.5vw] leading-[0.85] font-bold tracking-[-0.05em] whitespace-nowrap lg:text-[20.6vw] xl:text-[296px]"
             >
               {BRAND}
               <span className="text-indigo dark:text-sun">.</span>

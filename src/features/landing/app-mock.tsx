@@ -47,7 +47,7 @@ export async function AppMock({
       role="img"
       data-ui
       aria-label={t('mockLabel', { n: preview.length })}
-      className="flex h-full flex-col overflow-hidden rounded-[20px] border border-current/12 bg-background"
+      className="flex h-full flex-col overflow-hidden rounded-[20px] border border-current/12 bg-background text-foreground"
     >
       <div
         aria-hidden

@@ -79,6 +79,7 @@ No se usan sombras difusas ni gradientes.
 ## Componentes
 
 - **Botón primario:** píldora, alto 44 px, fondo `indigo`, texto blanco, borde 2 px `ink`. Al pasar el mouse sube 1 px; al presionar baja con `scale(.98)`.
+- **Botón sol** (`btn-sun`): píldora con fondo `sun`, texto y borde `ink`. Solo para "Buscar voluntariados" sobre la banda índigo de la landing; es el único botón amarillo del sitio.
 - **Botón secundario:** píldora, fondo `card`, borde 2 px `ink`, texto `ink`.
 - **Tarjeta de resultado** (`result-card.tsx`), en este orden:
   1. Franja superior con la causa (tinte de `CAUSE_COLORS`) y la distancia.
@@ -95,7 +96,7 @@ No se usan sombras difusas ni gradientes.
   - Pestañas por causa, en píldoras con scroll horizontal.
   - Conteo "1–20 de N".
 - **Inputs:** 48 px de alto, texto de 16 px, borde 2 px `ink`, radio 12 px. El error va debajo del campo en `danger`, con `aria-describedby`.
-- **Foco:** `outline: 3px solid link; outline-offset: 2px` en todo elemento interactivo. Reemplaza al `outline-flag` actual.
+- **Foco:** `outline: 3px solid link; outline-offset: 2px` en todo elemento interactivo. Reemplaza al `outline-flag` actual. Dentro de una banda `bg-indigo` el anillo pasa a `sun` (el azul de enlace da 1.7:1 sobre índigo).
 - **Íconos:** SVG de línea con trazo 2–2.2 y extremos redondeados. Nunca emoji.
 
 ## Movimiento
