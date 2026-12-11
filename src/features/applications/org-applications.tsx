@@ -42,7 +42,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
           <section key={status} className="flex flex-col gap-2">
             <h3 className="font-bold">{t(status)}</h3>
             {/* Wide on purpose: on phones it scrolls inside its own box, never the page. */}
-            <div className="overflow-x-auto rounded-[20px] border-2 border-foreground">
+            <div className="relative overflow-x-auto rounded-[20px] border-2 border-foreground">
               <table className="w-full min-w-[640px] border-collapse text-[15px]">
                 <thead>
                   <tr className="bg-soft text-left">

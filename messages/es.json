@@ -352,7 +352,9 @@
       "closed": "Cerradas"
     },
     "nextSession": "Próxima sesión: {date}",
-    "noNextSession": "Sin sesiones próximas."
+    "noNextSession": "Sin sesiones próximas.",
+    "preview": "Vista previa",
+    "previewLabel": "Así se verá en la búsqueda"
   },
   "apply": {
     "button": "Postularme",

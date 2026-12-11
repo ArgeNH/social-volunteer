@@ -44,11 +44,11 @@ export function OrganizationForm({
   const [state, formAction, pending] = useActionState(action, { ok: false })
   const errors = state.errors ?? {}
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link'
+    'w-full rounded-xl border-2 border-foreground bg-card px-3.5 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-link'
 
   return (
     <form
-      className="flex max-w-xl flex-col gap-4"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         // Submitting through a transition keeps the typed values when the server answers with errors.
         e.preventDefault()

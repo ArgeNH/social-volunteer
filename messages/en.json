@@ -352,7 +352,9 @@
       "closed": "Closed"
     },
     "nextSession": "Next session: {date}",
-    "noNextSession": "No upcoming sessions."
+    "noNextSession": "No upcoming sessions.",
+    "preview": "Preview",
+    "previewLabel": "How it will look in search"
   },
   "apply": {
     "button": "Apply",

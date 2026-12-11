@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
+import { PageShell } from '@/components/page-shell'
 import { OpportunityForm } from '@/features/opportunities/opportunity-form'
 import { scheduleFrom } from '@/features/opportunities/sessions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
@@ -25,6 +26,7 @@ export default async function EditOpportunityPage({
   const { locale: l, id } = await params
   const locale = l as Locale
   const t = await getTranslations({ locale, namespace: 'opportunityForm' })
+  const to = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
   if (!client) return redirect({ href: '/ingresar', locale })
   const [org, opp] = await Promise.all([getMyOrganization(client), getOpportunity(client, id)])
@@ -32,9 +34,8 @@ export default async function EditOpportunityPage({
   if (!org || opp?.org_id !== org.id) notFound()
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold">{t('editTitle')}</h1>
+    <PageShell back={{ href: '/organizacion', label: to('panelTitle') }} title={t('editTitle')}>
       <OpportunityForm opportunity={opp} schedule={scheduleFrom(opp.schedule_type, opp.sessions)} />
-    </main>
+    </PageShell>
   )
 }
