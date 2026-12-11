@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && lefthook install || true",
+    "make-admin": "tsx scripts/make-admin.ts",
     "seed:local": "tsx scripts/seed/run.ts > seed/bogota.sql && aws amplifygen3 local backend seed --file seed/bogota.sql"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "maplibre-gl": "^6.21.0",
     "next": "16.5.1",
     "next-intl": "^4.17.1",
+    "nodemailer": "^10.6.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
@@ -33,6 +35,7 @@
     "@tailwindcss/turbopack": "4.3.3",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

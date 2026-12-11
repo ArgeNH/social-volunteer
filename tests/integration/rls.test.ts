@@ -24,8 +24,6 @@ const opp = (org_id: string, status: 'draft' | 'published') => ({
 async function createOrg(c: Client, name: string): Promise<string> {
   const { data, error } = await c.from('organizations').insert(org(name)).select('id').single()
   if (error) throw new Error(JSON.stringify(error))
-  const m = await c.from('org_members').insert({ org_id: data.id, role: 'owner' })
-  if (m.error) throw new Error(JSON.stringify(m.error))
   return data.id
 }
 

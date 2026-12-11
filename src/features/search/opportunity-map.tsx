@@ -12,7 +12,13 @@ import type { MapSlotProps } from './search-view'
 import { CAUSE_COLORS } from '@/lib/causes'
 import { publicEnv } from '@/lib/env'
 
-const REGION = 'us-east-2'
+export const REGION = 'us-east-2'
+
+/** Amazon Location's standard style, following the system color scheme. */
+export function mapStyle(key: string): string {
+  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+  return `https://maps.geo.${REGION}.amazonaws.com/v2/styles/Standard/descriptor?key=${encodeURIComponent(key)}&color-scheme=${dark ? 'Dark' : 'Light'}`
+}
 
 // Bundled, maplibre derives the worker URL from the page; point it at the emitted worker file.
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
@@ -60,10 +66,9 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
 
   useEffect(() => {
     if (!key || !el.current) return
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const m = new MlMap({
       container: el.current,
-      style: `https://maps.geo.${REGION}.amazonaws.com/v2/styles/Standard/descriptor?key=${encodeURIComponent(key)}&color-scheme=${dark ? 'Dark' : 'Light'}`,
+      style: mapStyle(key),
       center: [center.lng, center.lat],
       zoom: 11,
       attributionControl: { compact: true },

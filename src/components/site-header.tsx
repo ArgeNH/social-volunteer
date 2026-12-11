@@ -1,9 +1,11 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import { useEffect, useState } from 'react'
 
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
+import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { Link, usePathname } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import { BRAND } from '@/lib/brand'
@@ -14,6 +16,21 @@ export function SiteHeader() {
   const { status, user } = useSession()
   const tl = useTranslations('landing')
   const onLanding = usePathname() === '/'
+  const [hasOrg, setHasOrg] = useState(false)
+
+  useEffect(() => {
+    if (status !== 'signedIn') return
+    let active = true
+    // A failed lookup just leaves the register link; the panel shows the truth.
+    getMyOrganization(backend(locale))
+      .then((org) => {
+        if (active) setHasOrg(org !== null)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [status, locale])
 
   async function signOut() {
     await backend(locale).auth.signOut()
@@ -63,6 +80,12 @@ export function SiteHeader() {
             <>
               <Link className="underline" href="/favoritos">
                 {t('favorites')}
+              </Link>
+              <Link
+                className="underline"
+                href={hasOrg ? '/organizacion' : '/organizacion/registro'}
+              >
+                {t(hasOrg ? 'myOrganization' : 'registerOrganization')}
               </Link>
               {/* No room for the name on phones; from sm up it truncates instead of pushing the page wide. */}
               <span className="hidden max-w-40 truncate sm:inline">
