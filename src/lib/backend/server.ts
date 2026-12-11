@@ -17,10 +17,11 @@ export interface ServerUser {
 }
 
 export async function getServerUser(): Promise<ServerUser | null> {
+  const store = await cookies() // first: opts into dynamic rendering before env is read
   const auth = createServerAuth({
     baseUrl: `${publicEnv.AMPLIFY_BACKEND_URL}/auth`,
     publishableKey: publicEnv.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
-    cookies: await cookies(),
+    cookies: store,
   })
   const { data } = await auth.getUser()
   const user = data.user
@@ -30,10 +31,11 @@ export async function getServerUser(): Promise<ServerUser | null> {
 
 /** Client acting as the signed-in user (RLS applies), or null without a session. */
 export async function userBackend(locale: Locale): Promise<BackendClient | null> {
+  const store = await cookies() // first: opts into dynamic rendering before env is read
   const auth = createServerAuth({
     baseUrl: `${publicEnv.AMPLIFY_BACKEND_URL}/auth`,
     publishableKey: publicEnv.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
-    cookies: await cookies(),
+    cookies: store,
   })
   const { data } = await auth.getSession()
   const token = data.session?.access_token
