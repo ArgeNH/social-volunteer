@@ -180,6 +180,9 @@ export default async function OpportunityPage({
                 alt={t('mapAlt', { place: place || opp.title })}
                 width={640}
                 height={320}
+                // Each load is billed by Amazon Location: fetch it only once it nears the screen.
+                loading="lazy"
+                decoding="async"
                 className="h-auto w-full"
               />
               <span
