@@ -24,7 +24,7 @@ Cada paso dispara su correo por SES, y el voluntario aprobado recibe un recordat
 **Tech Stack:**
 
 - Next.js 16.5, next-intl, Zod 4, Vitest y Amplify Gen 3 (Postgres + Data API), `maplibre-gl`.
-- Nueva: `@aws-sdk/client-sesv2`. Las credenciales salen de `defaultChainCredentialsProvider`, que ya exporta `@aws-amplifygen3/auth-js/server`.
+- Nueva: `nodemailer` (+ `@types/nodemailer`). SES se usa por SMTP (decisión del autor 2026-12-10): en modo `scoped` el SSR no puede llamar la API de SES, y pasar a `full` expone el rol. El `service_role` sí funciona en `scoped` y usa `defaultChainCredentialsProvider` de `@aws-amplifygen3/auth-js/server`.
 
 **Spec:** `docs/superpowers/specs/2026-12-10-una-mano-s3-postulaciones-design.md` (aprobado). Se apoya en el general `docs/superpowers/specs/2026-12-09-cerca-design.md`.
 
@@ -62,16 +62,22 @@ Cada paso dispara su correo por SES, y el voluntario aprobado recibe un recordat
 
 ## PR 1 · Organizaciones (`feat/s3-organizaciones`)
 
-### Task 0: Verificar `service_role` y SES desde el cómputo de Amplify (⚠️ con el autor)
+### Task 0: Permisos del cómputo y credenciales SMTP (⚠️ con el autor)
 
-Es el riesgo del spec (§9) y se resuelve antes de escribir código de correo. No produce código del producto.
+- [x] **Step 1:** Resuelto con la skill `aws-amplify` el 2026-12-10:
+  - en modo `scoped`, la política de sesión de cada despliegue ya incluye `amplifygen3:Connect`, así que el `service_role` desde el SSR funciona sin cambios;
+  - SES por API necesitaría una integración `custom` y modo `full`;
+  - `SES_SMTP_*` tiene scope `BACKEND` y la app no la lee.
 
-- [ ] **Step 1:** Cargar la skill `aws-amplify` (por CLAUDE.md, primero `aws___search_documentation` con el tema `agent_skills`). Averiguar:
-  - con qué credenciales corre el SSR de Gen 3;
-  - cómo se le conceden `amplifygen3:Connect`, que el backend necesita para tratar una firma SigV4 como `service_role` (ver `ServerAdminOptions` en `@aws-amplifygen3/auth-js/server`), y `ses:SendEmail` sobre la identidad `social-volunteer.argenh.dev`.
-- [ ] **Step 2: ⚠️ Con el "sí" del autor, conceder esos permisos en `preview`** como diga la skill. Anotar en `docs/evidencias/README.md` una fila "Cómputo con service_role y SES" con la fecha.
+  El autor eligió SMTP con secreto propio.
+- [ ] **Step 2: ⚠️ Con el "sí" del autor, usar `aws-mcp` (IAM) para:**
+  - crear el usuario `una-mano-app-smtp`, con una política inline que solo permite `ses:SendRawEmail` sobre `arn:aws:ses:us-east-2:<cuenta>:identity/social-volunteer.argenh.dev` y la condición `ses:FromAddress = no-reply@social-volunteer.argenh.dev`;
+  - crear su access key y derivar la contraseña SMTP de SigV4 para us-east-2 (algoritmo documentado por SES);
+  - guardarlas con `printf %s … | aws amplifygen3 var set APP_SMTP_USERNAME|APP_SMTP_PASSWORD --secret -e preview` (scope `ALL`) y en `.secrets/app-smtp.env`.
+
+  La access key no se guarda en ningún otro lugar.
 - [ ] **Step 3: ⚠️ Secreto del job.** Generar 32 bytes aleatorios y guardarlos con `aws amplifygen3 var set --secret JOB_SECRET … -e preview`. Copiarlos en `.secrets/job-secret` (ignorado) para Task 13.
-- [ ] **Step 4:** La prueba real queda en Task 2 Step 6: el SSR solo se puede probar tras un despliegue, y los PR previews están apagados. Commit de la evidencia: `docs(evidencias): compute permissions for service role and SES`.
+- [ ] **Step 4:** Commit de la evidencia en `docs/evidencias/README.md`, fila "Correo de la app por SMTP (usuario IAM solo-envío)": `docs(evidencias): app SMTP sender and job secret`. La prueba real queda en Task 2 Step 6.
 
 ### Task 1: Organizaciones en SQL (dueño único, alta atómica, decisión del admin, reenvío)
 
@@ -114,7 +120,7 @@ Es el riesgo del spec (§9) y se resuelve antes de escribir código de correo. N
 **Files:**
 - Modify: `src/lib/backend/server.ts`
 - Create: `src/lib/backend/admin.ts`, `scripts/make-admin.ts`
-- Modify: `package.json` (dependencia `@aws-sdk/client-sesv2`; script `"make-admin": "tsx scripts/make-admin.ts"`)
+- Modify: `package.json` (dependencias `nodemailer` y `@types/nodemailer`; script `"make-admin": "tsx scripts/make-admin.ts"`)
 
 **Interfaces:**
 - Produces:
@@ -132,14 +138,13 @@ Es el riesgo del spec (§9) y se resuelve antes de escribir código de correo. N
 - [ ] **Step 3:** `pnpm make-admin <email local del autor>` en local → `ok`. `adminSql("select is_admin from profiles ...")` → `t`.
 - [ ] **Step 4:** Agregar `GET /api/jobs/ping` en `src/app/api/jobs/ping/route.ts`, que lee `process.env.JOB_SECRET` directo porque `parseServerEnv` llega en Task 10.
   - Sin el header `x-job-secret` correcto responde `401`.
-  - Con él, cuenta `profiles` con `adminBackend()` y llama SES v2 `SendEmail` a `success@simulator.amazonses.com` (el simulador de SES, sin buzón real). Responde `200 { profiles: <count>, ses: 'ok' | <error> }`.
+  - Con él, cuenta `profiles` con `adminBackend()` y envía por SMTP (`nodemailer`, `email-smtp.us-east-2.amazonaws.com:587`, `APP_SMTP_*`) a `success@simulator.amazonses.com` (el simulador de SES, sin buzón real). Responde `200 { profiles: <count>, ses: 'ok' | <error> }`.
   - Task 12 la borra.
 - [ ] **Step 5: Commit** `feat(backend): user-scoped server client, service client and make-admin`.
 - [ ] **Step 6 (tras el merge de PR 1):** `curl -H "x-job-secret: $(cat .secrets/job-secret)" https://preview.social-volunteer.argenh.dev/api/jobs/ping` debe dar `200` con un número y `ses: 'ok'`.
   - Con `401` o `403` del backend, o con un error de credenciales, se aplica el **plan B** del spec, y Task 10 y Task 12 se reescriben antes de empezar PR 3:
-    - SMTP con `SES_SMTP_USERNAME/PASSWORD`;
-    - `email_log` escrito dentro de las funciones SQL;
-    - el job llama una función `security definer` protegida por el secreto.
+    - si falla `profiles`: `email_log` se escribe dentro de las funciones SQL y el job llama una función `security definer` protegida por el secreto;
+    - si falla `ses`: revisar la política IAM y las credenciales SMTP de Task 0.
   - Avisar al autor del resultado.
 
 ### Task 3: Registro de organización y panel básico
@@ -417,7 +422,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
     | `error` | `text` |
 
     Lleva `unique (kind, application_id, cycle)`, RLS activada, sin políticas y sin grants a `anon` ni `authenticated`: solo `service_role`.
-  - `parseServerEnv(src)` → `{ EMAIL_FROM: string; EMAIL_TRANSPORT: 'ses' | 'log'; JOB_SECRET: string }`. `EMAIL_TRANSPORT` vale `log` por defecto en local y `ses` en la nube.
+  - `parseServerEnv(src)` → `{ EMAIL_FROM: string; EMAIL_TRANSPORT: 'smtp' | 'log'; APP_SMTP_USERNAME?: string; APP_SMTP_PASSWORD?: string; JOB_SECRET: string }` (las credenciales SMTP son obligatorias si `EMAIL_TRANSPORT = 'smtp'`). `EMAIL_TRANSPORT` vale `log` por defecto en local y `smtp` en la nube. El envío usa `nodemailer` contra `email-smtp.us-east-2.amazonaws.com:587` (STARTTLS).
   - `type EmailKind = 'received' | 'approved' | 'rejected' | 'reminder'`.
   - `sendApplicationEmail(input: { kind: EmailKind; applicationId: string; cycle: string; to: string; locale: Locale; vars: EmailVars }, deps?: { db?: BackendClient; send?: (msg: { to: string; subject: string; text: string; html: string }) => Promise<void> }): Promise<'sent' | 'duplicate' | 'failed'>`:
     1. inserta en `email_log`; un `23505` → `'duplicate'`, sin enviar;
@@ -483,7 +488,7 @@ Bogotá es UTC−5 todo el año (sin horario de verano): la conversión es `+05:
 
 ### Task 13: Secretos, Scheduler y evidencia (⚠️ con el autor)
 
-- [ ] **Step 1: ⚠️ Con el "sí" del autor, configurar en `preview` `EMAIL_FROM` y `EMAIL_TRANSPORT=ses`.** `JOB_SECRET` ya existe desde Task 0.
+- [ ] **Step 1: ⚠️ Con el "sí" del autor, configurar en `preview` `EMAIL_FROM` y `EMAIL_TRANSPORT=smtp`.** `JOB_SECRET` ya existe desde Task 0.
 - [ ] **Step 2: ⚠️ Con `aws-mcp`, en us-east-2 y con el "sí" del autor, crear:**
   - una conexión de EventBridge `una-mano-jobs`, con autorización `API_KEY`, header `x-job-secret` y el valor del secreto;
   - una API destination `una-mano-reminders` (`POST https://preview.social-volunteer.argenh.dev/api/jobs/reminders`, 1 invocación por segundo);
