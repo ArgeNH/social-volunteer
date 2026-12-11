@@ -52,6 +52,7 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
   if (next.length === 0) return { ok: false, errors: { date: 'date' } }
   const row = {
     ...fields,
+    country: fields.is_remote ? null : 'CO',
     schedule_type: schedule.type,
     recurrence_text: recurrenceText(schedule, locale),
   }
