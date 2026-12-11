@@ -24,6 +24,7 @@ import {
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
+import { CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -37,6 +38,7 @@ export interface MapSlotProps {
 
 export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => ReactNode }) {
   const t = useTranslations('search')
+  const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
   const pathname = usePathname()
@@ -167,6 +169,25 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
             {t('geoDenied')}
           </p>
         )}
+        <div
+          role="group"
+          aria-label={t('cause')}
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+        >
+          {([undefined, ...CAUSES] as const).map((c) => (
+            <button
+              key={c ?? 'all'}
+              type="button"
+              aria-pressed={filters.cause === c}
+              onClick={() => {
+                update(patchFilters(filters, { cause: c }))
+              }}
+              className="h-10 flex-none rounded-full border-2 border-current/15 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            >
+              {c ? tc(c) : t('anyCause')}
+            </button>
+          ))}
+        </div>
         <FiltersForm filters={filters} places={places} onChange={update} />
 
         {map !== undefined && (
@@ -179,7 +200,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
                 onClick={() => {
                   setView(v)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm aria-pressed:bg-indigo aria-pressed:text-white"
+                className="h-10 rounded-full border-2 border-current/15 px-4 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {v === 'list' ? t('viewList') : t('viewMap')}
               </button>
@@ -194,7 +215,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           {status === 'loading' && (
             <ul className="flex flex-col gap-3" aria-hidden>
               {[0, 1, 2].map((i) => (
-                <li key={i} className="h-28 animate-pulse rounded bg-current/10" />
+                <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
               ))}
             </ul>
           )}

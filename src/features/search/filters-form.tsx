@@ -5,8 +5,6 @@ import { useTranslations } from 'next-intl'
 import { patchFilters, type SearchFilters, type SearchMode } from './filters'
 import type { Place } from './search-opportunities'
 
-import { CAUSES, isCause } from '@/lib/causes'
-
 const RADII = [1, 2, 5, 10, 25, 50, 100] as const
 const MODES: SearchMode[] = ['any', 'onsite', 'remote']
 
@@ -23,7 +21,6 @@ export function FiltersForm({
   onChange: (f: SearchFilters) => void
 }) {
   const t = useTranslations('search')
-  const tc = useTranslations('causes')
   const field =
     'w-full rounded border border-current/40 bg-transparent px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-link'
   const label = 'flex flex-col gap-1 text-sm font-bold'
@@ -46,24 +43,6 @@ export function FiltersForm({
           {radii.map((km) => (
             <option key={km} value={km}>
               {t('radiusValue', { km })}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={label}>
-        {t('cause')}
-        <select
-          className={field}
-          value={filters.cause ?? ''}
-          onChange={(e) => {
-            const v = e.target.value
-            onChange(patchFilters(filters, { cause: isCause(v) ? v : undefined }))
-          }}
-        >
-          <option value="">{t('anyCause')}</option>
-          {CAUSES.map((c) => (
-            <option key={c} value={c}>
-              {tc(c)}
             </option>
           ))}
         </select>

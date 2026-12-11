@@ -100,8 +100,8 @@ No cambian datos, rutas ni permisos.
   - Seleccionada: borde 2 px `ink` y `shadow-[5px_5px_0_var(--color-ink)]`, en lugar de `border-flag`.
   - Insignias en píldora.
   - Quitar `uppercase tracking-wide`.
-- [ ] **Paso 2.** Agregar a `search` la clave `question` en es y en (`"¿Qué quieres hacer este fin de semana?"` / `"What do you want to do this weekend?"`). Agregar también `count` con ICU plural (`"{n, plural, one {# voluntariado} other {# voluntariados}}"`), contando con el largo de la lista que ya llega. No es paginación.
-- [ ] **Paso 3.** Encabezado: la pregunta como `h1` y el conteo sobre la lista. Las causas pasan a pestañas en píldora con scroll horizontal, usando el mismo parámetro `cause` que ya parsea `filters.ts`. No se crea un filtro nuevo.
+- [ ] **Paso 2.** Agregar a `search` la clave `question` en es y en (`"¿Qué quieres hacer este fin de semana?"` / `"What do you want to do this weekend?"`). El conteo ya existe (`results`, con plural) y se reusa.
+- [ ] **Paso 3.** Encabezado: la pregunta como `h1` y el conteo sobre la lista. Las causas pasan a pestañas en píldora con scroll horizontal, usando el mismo parámetro `cause` que ya parsea `filters.ts`. Las píldoras reemplazan el select de causa de `filters-form.tsx`, para no tener dos controles del mismo filtro.
 - [ ] **Paso 4.** Verificar:
   - Los tests de `filters.test.ts` y `search-opportunities.test.ts` siguen pasando sin cambios.
   - En local, `/es/buscar` a 375 px, 768 px y 1280 px no tiene scroll horizontal de página.

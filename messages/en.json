@@ -102,6 +102,7 @@
     "viewList": "List",
     "viewMap": "Map",
     "mapUnavailable": "The map isn't available right now. The list still works.",
+    "question": "What do you want to do this weekend?",
     "title": "Find volunteering"
   },
   "opportunity": {

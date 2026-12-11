@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { SearchResult } from './search-opportunities'
 
 import { Link } from '@/i18n/navigation'
+import { CAUSE_COLORS } from '@/lib/causes'
 import { startsAtMidnight } from '@/lib/dates'
 
 export function ResultCard({
@@ -31,40 +32,54 @@ export function ResultCard({
       id={`result-${result.id}`}
       onMouseEnter={onSelect}
       onFocus={onSelect}
-      className={`rounded border-2 p-4 transition-colors ${selected ? 'border-indigo dark:border-sun' : 'border-current/15'}`}
+      className={`overflow-hidden rounded-[20px] border-2 bg-card transition-[border-color,box-shadow] ${selected ? 'border-foreground shadow-[5px_5px_0_var(--foreground)]' : 'border-current/15'}`}
     >
-      <p className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
+      <p
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm font-semibold"
+        style={{
+          backgroundColor: `color-mix(in srgb, ${CAUSE_COLORS[result.cause]} 14%, var(--card))`,
+        }}
+      >
         <span>{tc(result.cause)}</span>
-        {result.is_sample && <span className="rounded bg-sun/40 px-1.5">{t('sample')}</span>}
-        {result.source_url && (
-          <span className="rounded bg-danger px-1.5 text-white dark:text-ink">
-            {t('publicCall')}
-          </span>
+        <span className="text-muted">
+          {where}
+          {result.city && !result.is_remote ? ` · ${result.city}` : ''}
+        </span>
+      </p>
+      <div className="flex flex-col gap-1 p-4">
+        {(result.is_sample || result.source_url) && (
+          <p className="flex flex-wrap gap-2 text-xs font-semibold">
+            {result.is_sample && (
+              <span className="rounded-full bg-sun px-2 py-0.5 text-ink">{t('sample')}</span>
+            )}
+            {result.source_url && (
+              <span className="rounded-full bg-danger px-2 py-0.5 text-white dark:text-ink">
+                {t('publicCall')}
+              </span>
+            )}
+          </p>
         )}
-      </p>
-      <h2 className="mt-1 text-lg font-bold leading-snug">
-        <Link
-          href={`/voluntariados/${result.id}`}
-          className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-link"
-        >
-          {result.title}
-        </Link>
-      </h2>
-      <p className="text-sm">{result.org_name}</p>
-      <p className="mt-2 text-sm opacity-80">
-        {where}
-        {result.city && !result.is_remote ? ` · ${result.city}` : ''}
-      </p>
-      <p className="text-sm opacity-80">
-        {t('next', {
-          date: format.dateTime(new Date(result.next_session_at), {
-            dateStyle: 'medium',
-            ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
-            timeZone: 'America/Bogota',
-          }),
-        })}
-      </p>
-      {action && <div className="mt-3">{action}</div>}
+        <h2 className="text-[22px] font-bold leading-tight">
+          <Link
+            href={`/voluntariados/${result.id}`}
+            className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-link"
+          >
+            {result.title}
+          </Link>
+        </h2>
+        <p className="text-sm text-muted">
+          {result.org_name}
+          {' · '}
+          {t('next', {
+            date: format.dateTime(new Date(result.next_session_at), {
+              dateStyle: 'medium',
+              ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
+              timeZone: 'America/Bogota',
+            }),
+          })}
+        </p>
+        {action && <div className="mt-2">{action}</div>}
+      </div>
     </article>
   )
 }
