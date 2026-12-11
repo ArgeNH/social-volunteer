@@ -5,6 +5,7 @@ import {
   type SearchResult,
 } from '@/features/search/search-opportunities'
 import type { BackendClient } from '@/lib/backend/browser'
+import type { Cause } from '@/lib/causes'
 
 export interface LandingData {
   total: number
@@ -85,4 +86,43 @@ export function projectPin(
   const c = world(center, zoom)
   const p = world(point, zoom)
   return { x: size.width / 2 + (p.x - c.x), y: size.height / 2 + (p.y - c.y) }
+}
+
+const CARDS_SHOWN = 6
+
+/** The sticker row: public calls first, then the nearest rows, each once. */
+export function stickerCards(d: Pick<LandingData, 'publicCalls' | 'preview'>): SearchResult[] {
+  const seen = new Set<string>()
+  return [...d.publicCalls, ...d.preview]
+    .filter((r) => !seen.has(r.id) && seen.add(r.id))
+    .slice(0, CARDS_SHOWN)
+}
+
+// The static map image's own size: the panel keeps this ratio so projected pins stay on their streets.
+export const MAP = { width: 880, height: 540 }
+export const MAP_ZOOM = 12
+
+export interface MapPin {
+  id: string
+  cause: Cause
+  /** Percent of the image width. */
+  x: number
+  /** Percent of the image height. */
+  y: number
+}
+
+/** Real, placed rows as pins on the static map; samples stay off it so the map shows only real things. */
+export function mapPins(rows: SearchResult[]): MapPin[] {
+  return rows.flatMap((r) => {
+    if (r.is_sample || r.lat === null || r.lng === null) return []
+    const p = projectPin(DEFAULT_CENTER, MAP_ZOOM, MAP, { lat: r.lat, lng: r.lng })
+    if (p.x <= 8 || p.x >= MAP.width - 8 || p.y <= 8 || p.y >= MAP.height - 8) return []
+    return [{ id: r.id, cause: r.cause, x: (p.x / MAP.width) * 100, y: (p.y / MAP.height) * 100 }]
+  })
+}
+
+/** The Amazon Location static map around central Bogotá, or null without an API key. */
+export function mapUrl(key: string | undefined): string | null {
+  if (!key) return null
+  return `https://maps.geo.us-east-2.amazonaws.com/v2/static/map?style=Standard&width=${String(MAP.width)}&height=${String(MAP.height)}&zoom=${String(MAP_ZOOM)}&center=${String(DEFAULT_CENTER.lng)},${String(DEFAULT_CENTER.lat)}&key=${encodeURIComponent(key)}`
 }
