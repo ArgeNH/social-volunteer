@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
-import { adminSql, anon, deleteCreatedUsers, newUser } from './helpers'
+import { adminSql, anon, deleteCreatedUsers, newUser, serviceRole } from './helpers'
 
 type User = Awaited<ReturnType<typeof newUser>>
 
@@ -42,10 +42,10 @@ function makeSession(
   )
 }
 
-function makeOrg(ownerId: string, name: string): string {
+function makeOrg(ownerId: string, name: string, status = 'verified'): string {
   return one(
     `insert into public.organizations (owner_user_id, name, legal_id, description, city, region, status, verified_at)
-     values ('${ownerId}', '${name}', '900123456-7', 'Prueba', 'Bogotá', 'Bogotá D.C.', 'verified', now())
+     values ('${ownerId}', '${name}', '900123456-7', 'Prueba', 'Bogotá', 'Bogotá D.C.', '${status}', now())
      returning id`,
   )
 }
@@ -115,18 +115,21 @@ describe('applying', () => {
     expect(error?.message).toContain('adult_required')
   })
 
-  test('rejects sample, draft, past and own-organization sessions', async () => {
+  test('rejects sample, draft, past, unverified and own-organization sessions', async () => {
     const v = await volunteer('rej')
+    const pendingOrg = makeOrg((await newUser('pendingowner')).id, 'Org pendiente', 'pending')
+    orgIds.push(pendingOrg)
     for (const s of [
       makeSession(2, { sample: true }),
       makeSession(2, { status: 'draft' }),
       makeSession(2, { past: true }),
+      makeSession(2, { org: pendingOrg }),
     ]) {
       const { error } = await apply(v, s)
-      expect(error).not.toBeNull()
+      expect(error?.message).toContain('session_not_open')
     }
     const own = await apply(owner, makeSession(2))
-    expect(own.error).not.toBeNull()
+    expect(own.error?.message).toContain('own_organization')
     const count = one(
       `select count(*)::int as n from public.applications where volunteer_id in ('${v.id}', '${owner.id}')`,
     )
@@ -268,17 +271,40 @@ describe('organization side', () => {
     expect(data).toEqual([{ session_id: mainSession, approved: 2 }])
   })
 
-  test("apply returns the owner's email and locale; decide returns the volunteer's", async () => {
+  test('application_recipients is denied to authenticated and returns owner and volunteer email and locale to service_role', async () => {
     const s = makeSession(2, { auto: false })
     const v = await volunteer('notify')
     const app = await applyOk(v, s)
-    expect(app).toMatchObject({ notify_email: owner.email, notify_locale: 'en' })
-    const { data, error } = await owner.client.rpc('decide_application', {
+    expect(app).toEqual({ application_id: app.application_id, status: 'pending' })
+    const decided = await owner.client.rpc('decide_application', {
       p_id: app.application_id,
-      p_decision: 'approved',
+      p_decision: 'rejected',
+    })
+    expect(decided.error).toBeNull()
+    expect(decided.data).toBe('rejected')
+
+    for (const u of [owner, v]) {
+      const denied = await u.client.rpc('application_recipients', {
+        p_application_id: app.application_id,
+      })
+      expect(denied.data).toBeNull()
+      expect(denied.error).not.toBeNull()
+    }
+    const { data, error } = await serviceRole().rpc('application_recipients', {
+      p_application_id: app.application_id,
     })
     expect(error).toBeNull()
-    expect(data?.[0]).toEqual({ status: 'approved', notify_email: v.email, notify_locale: 'es' })
+    expect(data).toEqual([
+      expect.objectContaining({
+        owner_email: owner.email,
+        owner_locale: 'en',
+        volunteer_email: v.email,
+        volunteer_locale: 'es',
+        volunteer_name: 'Test notify',
+        opportunity_title: 'Jornada de prueba',
+        org_name: 'Org postulaciones',
+      }),
+    ])
   })
 
   test('my_applications lists my own applications', async () => {

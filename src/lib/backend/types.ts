@@ -340,12 +340,25 @@ export type Database = {
         }
         Returns: undefined
       }
+      application_recipients: {
+        Args: { p_application_id: string }
+        Returns: {
+          applied_at: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          owner_email: string
+          owner_locale: string
+          starts_at: string
+          volunteer_email: string
+          volunteer_locale: string
+          volunteer_name: string
+        }[]
+      }
       apply_to_session: {
         Args: { p_message?: string; p_session_id: string }
         Returns: {
           application_id: string
-          notify_email: string
-          notify_locale: string
           status: Database["public"]["Enums"]["application_status"]
         }[]
       }
@@ -355,11 +368,7 @@ export type Database = {
           p_decision: Database["public"]["Enums"]["application_status"]
           p_id: string
         }
-        Returns: {
-          notify_email: string
-          notify_locale: string
-          status: Database["public"]["Enums"]["application_status"]
-        }[]
+        Returns: Database["public"]["Enums"]["application_status"]
       }
       my_applications: {
         Args: never
