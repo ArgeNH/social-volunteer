@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 
 import { cancelApplication } from './actions'
 
+import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
 import type { Enums } from '@/lib/backend/types'
 
@@ -36,6 +37,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   if (rows.length === 0)
     return (
       <section className="flex flex-col items-start gap-3">
+        <Manito pose="senala" className="w-40" />
         <p>{ta('mineEmpty')}</p>
         <Link href="/buscar" className="btn btn-primary">
           {ta('search')}
@@ -65,14 +67,14 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                 onClick={() => {
                   cancel(r.id)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60"
+                className="rounded border border-current px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
               >
                 {t('cancel')}
               </button>
             )}
           </div>
           {failed === r.id && (
-            <p role="alert" className="text-sm text-flag">
+            <p role="alert" className="text-sm text-danger">
               {t('errors.cancel')}
             </p>
           )}

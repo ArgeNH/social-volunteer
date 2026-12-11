@@ -28,7 +28,7 @@ export function ShareButton({ title }: { title: string }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag dark:bg-sun dark:text-ink"
+        className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
       >
         {t('share')}
       </button>

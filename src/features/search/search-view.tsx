@@ -21,9 +21,11 @@ import {
   type SearchResult,
 } from './search-opportunities'
 
+import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
+import { CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -37,6 +39,7 @@ export interface MapSlotProps {
 
 export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => ReactNode }) {
   const t = useTranslations('search')
+  const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
   const pathname = usePathname()
@@ -145,7 +148,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
             type="button"
             onClick={nearMe}
             disabled={geo === 'locating'}
-            className="rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60 dark:bg-sun dark:text-ink"
+            className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
           >
             {geo === 'locating' ? t('locating') : t('nearMe')}
           </button>
@@ -160,10 +163,32 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           </button>
         </div>
         {geo === 'denied' && (
-          <p role="status" className="rounded border-l-4 border-flag bg-flag/10 px-3 py-2 text-sm">
+          <p
+            role="status"
+            className="rounded border-l-4 border-danger bg-danger/10 px-3 py-2 text-sm"
+          >
             {t('geoDenied')}
           </p>
         )}
+        <div
+          role="group"
+          aria-label={t('cause')}
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
+        >
+          {([undefined, ...CAUSES] as const).map((c) => (
+            <button
+              key={c ?? 'all'}
+              type="button"
+              aria-pressed={filters.cause === c}
+              onClick={() => {
+                update(patchFilters(filters, { cause: c }))
+              }}
+              className="h-10 flex-none rounded-full border-2 border-current/15 px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+            >
+              {c ? tc(c) : t('anyCause')}
+            </button>
+          ))}
+        </div>
         <FiltersForm filters={filters} places={places} onChange={update} />
 
         {map !== undefined && (
@@ -176,7 +201,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
                 onClick={() => {
                   setView(v)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm aria-pressed:bg-ink aria-pressed:text-sun dark:aria-pressed:bg-sun dark:aria-pressed:text-ink"
+                className="h-10 rounded-full border-2 border-current/15 px-4 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {v === 'list' ? t('viewList') : t('viewMap')}
               </button>
@@ -191,7 +216,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           {status === 'loading' && (
             <ul className="flex flex-col gap-3" aria-hidden>
               {[0, 1, 2].map((i) => (
-                <li key={i} className="h-28 animate-pulse rounded bg-current/10" />
+                <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
               ))}
             </ul>
           )}
@@ -211,6 +236,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           )}
           {status === 'ready' && results.length === 0 && (
             <div className="flex flex-col items-start gap-2">
+              <Manito pose="saluda" className="w-40" />
               <p>{t('empty')}</p>
               {filters.radiusKm < 25 && (
                 <button

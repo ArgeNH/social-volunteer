@@ -61,7 +61,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`nav border-b border-current/12 ${onLanding ? 'fixed inset-x-0 top-0 z-10 bg-background' : ''}`}
+      className={`nav border-b border-current/12 ${onLanding ? 'fixed inset-x-0 top-0 z-10 bg-indigo text-white' : ''}`}
     >
       <div className="wrap flex h-(--nav) items-center justify-between gap-4">
         <Link
@@ -70,7 +70,7 @@ export function SiteHeader() {
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {BRAND}
-          <span className="text-flag">.</span>
+          <span className={onLanding ? 'text-sun' : 'text-indigo dark:text-sun'}>.</span>
         </Link>
         {onLanding && (
           <nav
@@ -100,10 +100,10 @@ export function SiteHeader() {
             <>
               {/* Phones: a menu keeps the fixed-height header from scrolling sideways; keyed by route so it closes after a pick. */}
               <details key={pathname} className="relative lg:hidden">
-                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag">
+                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
                   {t('menu')}
                 </summary>
-                <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded border border-current/20 bg-background p-4">
+                <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground">
                   {userLinks}
                   {signOutButton}
                 </div>
@@ -117,7 +117,7 @@ export function SiteHeader() {
             </>
           )}
           {onLanding && (
-            <Link href="/buscar" className="btn btn-primary hidden md:inline-flex">
+            <Link href="/buscar" className="btn btn-sun hidden md:inline-flex">
               {tl('primary')}
             </Link>
           )}

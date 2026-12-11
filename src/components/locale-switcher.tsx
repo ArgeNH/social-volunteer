@@ -15,7 +15,7 @@ export function LocaleSwitcher() {
       {/* Visible from sm up; on phones the select keeps its accessible name. */}
       <span className="sr-only sm:not-sr-only">{t('label')}</span>
       <select
-        className="rounded border border-current bg-transparent px-2 py-1 focus-visible:outline-2 focus-visible:outline-flag"
+        className="rounded-xl border border-current bg-transparent px-2 py-1 focus-visible:outline-2 focus-visible:outline-link *:bg-background *:text-foreground"
         value={locale}
         onChange={(e) => {
           router.replace(pathname, { locale: e.target.value })

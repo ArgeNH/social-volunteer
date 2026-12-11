@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Atkinson_Hyperlegible, Familjen_Grotesk } from 'next/font/google'
+import { Outfit, Work_Sans } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
@@ -10,16 +10,14 @@ import { routing } from '@/i18n/routing'
 
 import '../globals.css'
 
-const display = Familjen_Grotesk({
+const display = Outfit({
   variable: '--font-display',
   subsets: ['latin'],
-  weight: ['500', '700'],
 })
 
-const body = Atkinson_Hyperlegible({
+const body = Work_Sans({
   variable: '--font-body',
   subsets: ['latin'],
-  weight: ['400', '700'],
 })
 
 export function generateStaticParams() {

@@ -1,6 +1,6 @@
 # Brand Guidelines v1.0
 
-> Last updated: 2026-12-10
+> Last updated: 2026-12-10 (rediseño: color y tipografía pasan a DESIGN.md)
 > Status: Active
 
 ## Quick Reference
@@ -9,9 +9,10 @@
 | --------------- | ------------------------------------------------ |
 | Name            | Una Mano                                         |
 | Tagline         | Voluntariado cerca de ti · Volunteering near you |
-| Primary Color   | #D52B1E                                          |
+| Primary Color   | #1E2A78 (índigo, paleta Noche andina)            |
 | Secondary Color | #FFD21F                                          |
-| Primary Font    | Familjen Grotesk                                 |
+| Fonts           | Outfit (títulos) + Work Sans (texto)             |
+| Mascota         | Manito                                           |
 | Voice           | Cercana, directa, concreta                       |
 
 **Por qué "Una Mano":** "echar una mano" y "lend a hand" significan lo mismo en los dos idiomas. El nombre dice qué hace quien llega (ayudar), y el lema dice dónde lo encuentra (cerca, con la palabra "voluntariado" que la gente busca). En inglés el nombre no se traduce; solo el lema.
@@ -22,41 +23,9 @@
 
 ---
 
-## 1. Color Palette
+## 1. Color y 2. Tipografía
 
-### Primary Colors
-
-| Name       | Hex     | RGB             | Usage                                                                       |
-| ---------- | ------- | --------------- | --------------------------------------------------------------------------- |
-| Flag Red   | #D52B1E | rgb(213,43,30)  | Punto del wordmark, insignia "Convocatoria pública", foco, favorito marcado |
-| Sun Yellow | #FFD21F | rgb(255,210,31) | Texto de botones primarios sobre tinta, avisos, insignia "Ejemplo"          |
-
-### Neutral Palette
-
-| Name            | Hex     | RGB              | Usage                     |
-| --------------- | ------- | ---------------- | ------------------------- |
-| Background      | #FBF8F1 | rgb(251,248,241) | Fondo claro               |
-| Background Dark | #15120E | rgb(21,18,14)    | Fondo oscuro              |
-| Ink             | #1B1712 | rgb(27,23,18)    | Texto y botones primarios |
-| Paper           | #F4EFE4 | rgb(244,239,228) | Texto en modo oscuro      |
-
-### Accessibility
-
-- Ink sobre Background: contraste AAA.
-- Sun sobre Ink en botones: contraste AAA.
-- Los colores por causa del mapa (`src/lib/causes.ts`) tienen ≥ 3:1 contra el fondo del mapa (probado).
-
----
-
-## 2. Typography
-
-### Font Stack
-
-```css
---font-heading:
-  'Familjen Grotesk', system-ui, sans-serif; /* títulos y wordmark (variable CSS del proyecto: --font-display) */
---font-body: 'Atkinson Hyperlegible', system-ui, sans-serif; /* texto */
-```
+Viven en [`DESIGN.md`](../DESIGN.md), junto con formas, componentes, movimiento y la mascota Manito. Esta guía conserva el nombre, el logo y la voz.
 
 ---
 
@@ -64,8 +33,8 @@
 
 ### Variants
 
-- Wordmark: "Una Mano" en Familjen Grotesk bold, seguido de un punto en Flag Red: **Una Mano.**
-- Sin isotipo por ahora (una mano gráfica y el favicon quedan para una decisión aparte).
+- Wordmark: "Una Mano" en Outfit 700, seguido de un punto en sol sobre índigo, o en índigo sobre fondo claro: **Una Mano.**
+- Mascota: Manito (ver `DESIGN.md`). El favicon con Manito queda para una decisión aparte.
 
 ### Don'ts
 
