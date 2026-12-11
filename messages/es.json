@@ -395,6 +395,10 @@
     "mineTitle": "Mis postulaciones",
     "mineEmpty": "Aún no te has postulado a ningún voluntariado.",
     "search": "Buscar voluntariados",
-    "mineNav": "Mis cosas"
+    "mineNav": "Mis cosas",
+    "person": "Persona",
+    "when": "Oportunidad y fecha",
+    "message": "Mensaje",
+    "decision": "Decisión"
   }
 }

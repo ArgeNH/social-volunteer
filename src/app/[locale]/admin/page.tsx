@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import { PageShell } from '@/components/page-shell'
 import { ReviewCard } from '@/features/admin/review-card'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -32,17 +33,16 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
   if (error) throw new Error(`pending organizations failed: ${error.code}`)
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold">{t('title')}</h1>
+    <PageShell narrow title={t('title')}>
       {orgs.length === 0 ? (
-        <p>{t('empty')}</p>
+        <p className="sticker p-6">{t('empty')}</p>
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-6">
           {orgs.map((org) => (
             <ReviewCard key={org.id} org={org} />
           ))}
         </ul>
       )}
-    </main>
+    </PageShell>
   )
 }

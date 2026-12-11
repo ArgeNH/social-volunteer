@@ -30,8 +30,7 @@ export function ReviewCard({ org }: { org: Org }) {
   const socials = Object.entries(s && typeof s === 'object' && !Array.isArray(s) ? s : {}).filter(
     (e): e is [string, string] => typeof e[1] === 'string',
   )
-  const btn =
-    'rounded-full px-4 py-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
+  const btn = 'btn disabled:opacity-60'
 
   const decide = (decision: 'verified' | 'rejected') => {
     startTransition(async () => {
@@ -41,7 +40,7 @@ export function ReviewCard({ org }: { org: Org }) {
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded border border-current/40 p-4">
+    <li className="sticker flex flex-col gap-3 p-6">
       <h2 className="text-xl font-bold">{org.name}</h2>
       <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
         <dt className="font-bold">{t('legalId')}</dt>
@@ -88,7 +87,7 @@ export function ReviewCard({ org }: { org: Org }) {
             onClick={() => {
               decide('verified')
             }}
-            className={`${btn} bg-indigo text-white`}
+            className={`${btn} btn-primary`}
           >
             {t('approve')}
           </button>
@@ -100,7 +99,7 @@ export function ReviewCard({ org }: { org: Org }) {
             if (rejecting) decide('rejected')
             else setRejecting(true)
           }}
-          className={`${btn} border border-current`}
+          className={`${btn} btn-secondary`}
         >
           {rejecting ? t('confirmReject') : t('reject')}
         </button>

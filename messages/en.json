@@ -395,6 +395,10 @@
     "mineTitle": "My applications",
     "mineEmpty": "You haven't applied to any opportunity yet.",
     "search": "Find opportunities",
-    "mineNav": "My things"
+    "mineNav": "My things",
+    "person": "Person",
+    "when": "Opportunity and date",
+    "message": "Message",
+    "decision": "Decision"
   }
 }
