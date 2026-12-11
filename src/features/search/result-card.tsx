@@ -31,19 +31,19 @@ export function ResultCard({
       id={`result-${result.id}`}
       onMouseEnter={onSelect}
       onFocus={onSelect}
-      className={`rounded border-2 p-4 transition-colors ${selected ? 'border-flag' : 'border-current/15'}`}
+      className={`rounded border-2 p-4 transition-colors ${selected ? 'border-indigo dark:border-sun' : 'border-current/15'}`}
     >
       <p className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide">
         <span>{tc(result.cause)}</span>
         {result.is_sample && <span className="rounded bg-sun/40 px-1.5">{t('sample')}</span>}
         {result.source_url && (
-          <span className="rounded bg-flag px-1.5 text-white">{t('publicCall')}</span>
+          <span className="rounded bg-danger px-1.5 text-white">{t('publicCall')}</span>
         )}
       </p>
       <h2 className="mt-1 text-lg font-bold leading-snug">
         <Link
           href={`/voluntariados/${result.id}`}
-          className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-flag"
+          className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-link"
         >
           {result.title}
         </Link>

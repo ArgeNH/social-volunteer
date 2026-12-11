@@ -9,7 +9,7 @@ import { Link } from '@/i18n/navigation'
 import type { Tables } from '@/lib/backend/types'
 
 const btn =
-  'rounded px-3 py-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60'
+  'rounded-full px-3 py-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
 
 export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id' | 'status'>) {
   const t = useTranslations('opportunityForm')
@@ -35,7 +35,7 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
             onClick={() => {
               set('published')
             }}
-            className={`${btn} bg-ink text-sun dark:bg-sun dark:text-ink`}
+            className={`${btn} bg-indigo text-white`}
           >
             {t('publish')}
           </button>
@@ -54,7 +54,7 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
         )}
       </div>
       {error && (
-        <p role="alert" className="text-sm text-flag">
+        <p role="alert" className="text-sm text-danger">
           {t(`errors.${error}`)}
         </p>
       )}

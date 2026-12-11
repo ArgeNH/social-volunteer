@@ -65,14 +65,14 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                 onClick={() => {
                   cancel(r.id)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60"
+                className="rounded border border-current px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
               >
                 {t('cancel')}
               </button>
             )}
           </div>
           {failed === r.id && (
-            <p role="alert" className="text-sm text-flag">
+            <p role="alert" className="text-sm text-danger">
               {t('errors.cancel')}
             </p>
           )}

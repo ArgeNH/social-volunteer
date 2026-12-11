@@ -12,7 +12,7 @@ import type { Schedule } from './sessions'
 import { CAUSES } from '@/lib/causes'
 
 const field =
-  'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-flag'
+  'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link'
 const WEEK = [1, 2, 3, 4, 5, 6, 0] // Monday first, as in Colombia
 
 export function OpportunityForm({
@@ -43,7 +43,7 @@ export function OpportunityForm({
 
   const err = (name: string) =>
     errors[name] && (
-      <p id={`opp-${name}-error`} className="text-sm text-flag">
+      <p id={`opp-${name}-error`} className="text-sm text-danger">
         {t(`errors.${name}`)}
       </p>
     )
@@ -332,14 +332,14 @@ export function OpportunityForm({
       </fieldset>
 
       {errors.form && (
-        <p role="alert" className="text-flag">
+        <p role="alert" className="text-danger">
           {t(`errors.${errors.form}`)}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60 dark:bg-sun dark:text-ink"
+        className="self-start btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
       >
         {pending ? t('saving') : t('save')}
       </button>

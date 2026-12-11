@@ -31,7 +31,7 @@ export function ReviewCard({ org }: { org: Org }) {
     (e): e is [string, string] => typeof e[1] === 'string',
   )
   const btn =
-    'rounded px-4 py-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60'
+    'rounded-full px-4 py-2 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
 
   const decide = (decision: 'verified' | 'rejected') => {
     startTransition(async () => {
@@ -71,12 +71,12 @@ export function ReviewCard({ org }: { org: Org }) {
             onChange={(e) => {
               setReason(e.target.value)
             }}
-            className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-flag"
+            className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link"
           />
         </div>
       )}
       {failed && (
-        <p role="alert" className="text-flag">
+        <p role="alert" className="text-danger">
           {t('error')}
         </p>
       )}
@@ -88,7 +88,7 @@ export function ReviewCard({ org }: { org: Org }) {
             onClick={() => {
               decide('verified')
             }}
-            className={`${btn} bg-ink text-sun dark:bg-sun dark:text-ink`}
+            className={`${btn} bg-indigo text-white`}
           >
             {t('approve')}
           </button>

@@ -70,7 +70,7 @@ export function SiteHeader() {
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {BRAND}
-          <span className="text-flag">.</span>
+          <span className="text-indigo dark:text-sun">.</span>
         </Link>
         {onLanding && (
           <nav
@@ -100,7 +100,7 @@ export function SiteHeader() {
             <>
               {/* Phones: a menu keeps the fixed-height header from scrolling sideways; keyed by route so it closes after a pick. */}
               <details key={pathname} className="relative lg:hidden">
-                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag">
+                <summary className="cursor-pointer list-none rounded px-1 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
                   {t('menu')}
                 </summary>
                 <div className="absolute right-0 top-full z-20 mt-2 flex w-max flex-col items-start gap-3 rounded border border-current/20 bg-background p-4">

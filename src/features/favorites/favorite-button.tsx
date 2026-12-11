@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 
 const STYLE =
-  'inline-flex items-center gap-1 rounded border border-current px-3 py-1 text-sm font-bold aria-pressed:bg-flag aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag'
+  'inline-flex items-center gap-1 rounded border border-current px-3 py-1 text-sm font-bold aria-pressed:bg-danger aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link'
 
 /** The signed-in user's favorite ids; null while loading or signed out. Call once per page. */
 export function useFavoriteIds(status: SessionState['status']): Set<string> | null {

@@ -25,7 +25,7 @@ export function FiltersForm({
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-flag'
+    'w-full rounded border border-current/40 bg-transparent px-2 py-1.5 focus-visible:outline-2 focus-visible:outline-link'
   const label = 'flex flex-col gap-1 text-sm font-bold'
   const radii = RADII.includes(filters.radiusKm as (typeof RADII)[number])
     ? RADII

@@ -145,7 +145,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
             type="button"
             onClick={nearMe}
             disabled={geo === 'locating'}
-            className="rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60 dark:bg-sun dark:text-ink"
+            className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
           >
             {geo === 'locating' ? t('locating') : t('nearMe')}
           </button>
@@ -160,7 +160,10 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
           </button>
         </div>
         {geo === 'denied' && (
-          <p role="status" className="rounded border-l-4 border-flag bg-flag/10 px-3 py-2 text-sm">
+          <p
+            role="status"
+            className="rounded border-l-4 border-danger bg-danger/10 px-3 py-2 text-sm"
+          >
             {t('geoDenied')}
           </p>
         )}
@@ -176,7 +179,7 @@ export function SearchView({ renderMap }: { renderMap?: (p: MapSlotProps) => Rea
                 onClick={() => {
                   setView(v)
                 }}
-                className="rounded border border-current px-3 py-1 text-sm aria-pressed:bg-ink aria-pressed:text-sun dark:aria-pressed:bg-sun dark:aria-pressed:text-ink"
+                className="rounded border border-current px-3 py-1 text-sm aria-pressed:bg-indigo aria-pressed:text-white"
               >
                 {v === 'list' ? t('viewList') : t('viewMap')}
               </button>

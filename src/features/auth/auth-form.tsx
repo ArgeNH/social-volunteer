@@ -72,7 +72,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
   }
 
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-flag'
+    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link'
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
       <h1 className="text-3xl font-bold">{t(`${mode}.title`)}</h1>
@@ -101,7 +101,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
         </label>
         {mode === 'signUp' && (
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-flag" />
+            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-indigo" />
             <span>
               {t.rich('privacyConsent', {
                 link: (chunks) => (
@@ -115,14 +115,14 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
         )}
         {checkEmail && <p role="status">{t('checkEmail')}</p>}
         {error && (
-          <p role="alert" className="text-flag">
+          <p role="alert" className="text-danger">
             {t(`errors.${error}`)}
           </p>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60 dark:bg-sun dark:text-ink"
+          className="btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
         >
           {pending ? t('submitting') : t(`${mode}.submit`)}
         </button>
@@ -130,7 +130,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
       <button
         type="button"
         onClick={() => void onGoogle()}
-        className="rounded border border-current px-4 py-2 focus-visible:outline-2 focus-visible:outline-flag"
+        className="rounded border border-current px-4 py-2 focus-visible:outline-2 focus-visible:outline-link"
       >
         {t('google')}
       </button>

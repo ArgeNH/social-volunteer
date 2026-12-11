@@ -12,8 +12,8 @@ import { backend } from '@/lib/backend/browser'
 import type { Tables } from '@/lib/backend/types'
 
 const btn =
-  'rounded px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60'
-const primary = `${btn} bg-ink text-sun dark:bg-sun dark:text-ink`
+  'rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
+const primary = `${btn} bg-indigo text-white`
 const secondary = `${btn} border border-current`
 
 type Mine = Pick<Tables<'applications'>, 'id' | 'session_id' | 'status'>
@@ -172,7 +172,7 @@ export function ApplySessions({
         ))}
       </ul>
       {error && !target && (
-        <p role="alert" className="text-sm text-flag">
+        <p role="alert" className="text-sm text-danger">
           {t(`errors.${error}`)}
         </p>
       )}
@@ -198,7 +198,7 @@ export function ApplySessions({
               name="message"
               maxLength={1000}
               rows={4}
-              className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-flag"
+              className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link"
             />
           </label>
           {mine && !mine.adult && (
@@ -208,7 +208,7 @@ export function ApplySessions({
             </label>
           )}
           {error && (
-            <p role="alert" className="text-sm text-flag">
+            <p role="alert" className="text-sm text-danger">
               {t(`errors.${error}`)}
             </p>
           )}

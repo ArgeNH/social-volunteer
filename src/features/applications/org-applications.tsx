@@ -6,7 +6,7 @@ import { useState, useTransition } from 'react'
 import { decideApplication } from './actions'
 
 const btn =
-  'rounded px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60'
+  'rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
 
 export interface OrgApplication {
   id: string
@@ -67,7 +67,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
                         onClick={() => {
                           decide(r.id, 'approved')
                         }}
-                        className={`${btn} bg-ink text-sun dark:bg-sun dark:text-ink`}
+                        className={`${btn} bg-indigo text-white`}
                       >
                         {t('approve')}
                       </button>
@@ -85,7 +85,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
                     </div>
                   )}
                   {error?.id === r.id && (
-                    <p role="alert" className="text-sm text-flag">
+                    <p role="alert" className="text-sm text-danger">
                       {t(`errors.${error.key}`)}
                     </p>
                   )}

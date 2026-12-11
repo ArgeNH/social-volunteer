@@ -1,24 +1,40 @@
 @import 'tailwindcss';
 
+/* Noche andina palette; values and allowed pairs live in DESIGN.md. */
 :root {
-  --background: #fbf8f1;
-  --foreground: #1b1712;
+  --background: #f7f7fb;
+  --foreground: #141833;
+  --card: #ffffff;
+  --muted: #4b5079;
+  --soft: #e9ebf7;
+  --link: #3346c9;
+  --danger: #d52b1e;
 }
 
 @theme inline {
+  --color-indigo: #1e2a78;
   --color-sun: #ffd21f;
-  --color-flag: #d52b1e;
-  --color-ink: #1b1712;
+  --color-ink: #141833;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-link: var(--link);
+  --color-danger: var(--danger);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #15120e;
-    --foreground: #f4efe4;
+    --background: #0e1230;
+    --foreground: #eef0fa;
+    --card: #171c45;
+    --muted: #a9aecb;
+    --soft: #1a2050;
+    --link: #9aa8ff;
+    --danger: #ff8a80;
   }
 }
 
@@ -32,6 +48,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display), system-ui, sans-serif;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 @layer components {
@@ -156,7 +175,7 @@ h3 {
     }
   }
 
-  /* Buttons (dealt look: tonal). One primary for the main action, one secondary. */
+  /* Buttons: pill with an ink edge (DESIGN.md › Componentes). One primary per screen. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -164,37 +183,23 @@ h3 {
     gap: 8px;
     height: 44px;
     padding-inline: 24px;
-    border-radius: 8px;
-    font-weight: 500;
+    border-radius: 9999px;
+    border: 2px solid var(--foreground);
+    font-weight: 600;
     white-space: nowrap;
   }
-  /* Tonal, opaque: the brand red and the ink mixed into the ground (14% and 7%). */
   .btn-primary {
-    background: #f6dbd3;
-    color: #9e2018;
+    background: #1e2a78;
+    color: #ffffff;
   }
   .btn-primary:hover {
-    background: #f3cbc3;
+    background: #323f8f;
   }
   .btn-secondary {
-    background: #ebe8e1;
+    background: var(--card);
+    color: var(--foreground);
   }
   .btn-secondary:hover {
-    background: #e0ddd6;
-  }
-  @media (prefers-color-scheme: dark) {
-    .btn-primary {
-      background: #401812;
-      color: #ffa59d;
-    }
-    .btn-primary:hover {
-      background: #52201a;
-    }
-    .btn-secondary {
-      background: #2b2823;
-    }
-    .btn-secondary:hover {
-      background: #36322c;
-    }
+    background: var(--soft);
   }
 }

@@ -44,7 +44,7 @@ export function OrganizationForm({
   const [state, formAction, pending] = useActionState(action, { ok: false })
   const errors = state.errors ?? {}
   const field =
-    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-flag'
+    'w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link'
 
   return (
     <form
@@ -91,7 +91,7 @@ export function OrganizationForm({
               />
             )}
             {error && (
-              <p id={`org-${f.name}-error`} className="text-sm text-flag">
+              <p id={`org-${f.name}-error`} className="text-sm text-danger">
                 {t(`errors.${f.name}`)}
               </p>
             )}
@@ -99,14 +99,14 @@ export function OrganizationForm({
         )
       })}
       {errors.form && (
-        <p role="alert" className="text-flag">
+        <p role="alert" className="text-danger">
           {t(`errors.${errors.form}`)}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="self-start rounded bg-ink px-4 py-2 font-bold text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flag disabled:opacity-60 dark:bg-sun dark:text-ink"
+        className="self-start btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
       >
         {pending ? t('submitting') : t(organization ? 'resubmit' : 'submit')}
       </button>
