@@ -11,7 +11,7 @@ import { backend } from '@/lib/backend/browser'
 
 const text = (v: FormDataEntryValue | null): string => (typeof v === 'string' ? v : '')
 
-export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
+export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?: string }) {
   const t = useTranslations('auth')
   const locale = useLocale() as 'es' | 'en'
   const [error, setError] = useState<AuthErrorKey | null>(null)
@@ -31,7 +31,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
             email,
             password,
             name,
-            callbackURL: `${window.location.origin}/${locale}/ingresar`,
+            callbackURL: `${window.location.origin}/${locale}/ingresar${next ? `?next=${encodeURIComponent(next)}` : ''}`,
           })
         : await client.auth.signIn.email({ email, password })
     const user = res.error ? null : res.data.user
@@ -59,14 +59,14 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
     }
     // Full reload on purpose: every server and client component must see the new session.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign(`/${locale}`)
+    window.location.assign(`/${locale}${next}`)
   }
 
   async function onGoogle() {
     setError(null)
     const { error: err } = await backend(locale).auth.signIn.social({
       provider: 'google',
-      callbackURL: `/${locale}`,
+      callbackURL: `/${locale}${next}`,
     })
     if (err) setError(authErrorKey(err))
   }
@@ -138,7 +138,13 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
       </p>
       <p className="text-sm">
         {t(`${mode}.switchPrompt`)}{' '}
-        <Link className="underline" href={mode === 'signIn' ? '/registro' : '/ingresar'}>
+        <Link
+          className="underline"
+          href={{
+            pathname: mode === 'signIn' ? '/registro' : '/ingresar',
+            ...(next ? { query: { next } } : {}),
+          }}
+        >
           {t(`${mode}.switchLink`)}
         </Link>
       </p>

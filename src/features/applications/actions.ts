@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { applyErrorKey, type ApplyErrorKey } from './errors'
+import { notifyApplication } from './notify'
 
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
@@ -41,7 +42,13 @@ export async function applyToSession(
   })
   if (error) return { ok: false, error: applyErrorKey(error) }
   const status = data[0]?.status
-  if (status !== 'approved' && status !== 'pending') return { ok: false, error: 'unknown' }
+  const applicationId = data[0]?.application_id
+  if (!applicationId || (status !== 'approved' && status !== 'pending'))
+    return { ok: false, error: 'unknown' }
+  await notifyApplication(
+    applicationId,
+    status === 'approved' ? ['received', 'approved'] : ['received'],
+  )
   return { ok: true, status }
 }
 
@@ -71,5 +78,6 @@ export async function decideApplication(
   revalidatePath('/[locale]/organizacion', 'page')
   if (error)
     return { ok: false, error: applyErrorKey(error) === 'no_spots' ? 'no_spots' : 'unknown' }
+  await notifyApplication(parsed.data.id, [parsed.data.decision])
   return { ok: true }
 }

@@ -1,6 +1,8 @@
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { adminSql, anon, deleteCreatedUsers, newUser, serviceRole } from './helpers'
+
+vi.mock('server-only', () => ({}))
 
 type User = Awaited<ReturnType<typeof newUser>>
 
@@ -332,5 +334,68 @@ describe('organization side', () => {
         org_name: 'Org postulaciones',
       }),
     ])
+  })
+})
+
+describe('application emails', () => {
+  test('a repeated kind/application/cycle is a duplicate and sends once', async () => {
+    const { sendApplicationEmail } = await import('@/lib/email')
+    const row = await applyOk(await volunteer('mail'), makeSession(2))
+    const send = vi.fn(() => Promise.resolve())
+    const input = {
+      kind: 'received' as const,
+      applicationId: row.application_id,
+      cycle: '2026-01-01T00:00:00.000Z',
+      to: 'owner@cerca.test',
+      locale: 'es' as const,
+      vars: {
+        opportunityTitle: 'T',
+        orgName: 'O',
+        startsAt: '2026-01-01T10:00:00Z',
+        url: 'http://x/es',
+      },
+    }
+    const deps = { db: serviceRole(), send }
+    expect(await sendApplicationEmail(input, deps)).toBe('sent')
+    expect(await sendApplicationEmail(input, deps)).toBe('duplicate')
+    expect(send).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('due reminders', () => {
+  test('due_reminders includes a session starting in 2 hours and one in 23.5 hours, not one in 25 hours or past ones', async () => {
+    const at = (interval: string) =>
+      one(
+        `with o as (
+           insert into public.opportunities
+             (org_id, title, description, cause, is_remote, schedule_type, duration_hours, auto_approve, status, is_sample)
+           values ('${orgId}', 'Recordatorio', 'Prueba', 'environment', true, 'one_off', 1, true, 'published', false)
+           returning id)
+         insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+         select id, now() + interval '${interval}', now() + interval '${interval}' + interval '1 hour', 5 from o returning id`,
+      )
+    const v = await volunteer('remind')
+    const ids = new Map<string, string>()
+    for (const interval of ['2 hours', '23.5 hours', '25 hours']) {
+      ids.set(interval, (await applyOk(v, at(interval))).application_id)
+    }
+    // Past session: sessions with applications are locked, so insert the application directly.
+    ids.set(
+      'past',
+      one(
+        `insert into public.applications (session_id, volunteer_id, status)
+         values ('${at('-1 hour')}', '${v.id}', 'approved') returning id`,
+      ),
+    )
+    const { data, error } = await serviceRole().rpc('due_reminders')
+    expect(error).toBeNull()
+    const due = (data ?? []).map((r) => r.application_id)
+    expect(due).toContain(ids.get('2 hours'))
+    expect(due).toContain(ids.get('23.5 hours'))
+    expect(due).not.toContain(ids.get('25 hours'))
+    expect(due).not.toContain(ids.get('past'))
+
+    const denied = await v.client.rpc('due_reminders')
+    expect(denied.error).not.toBeNull()
   })
 })

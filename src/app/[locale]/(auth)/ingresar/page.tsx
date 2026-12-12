@@ -1,10 +1,16 @@
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
 import { AuthForm } from '@/features/auth/auth-form'
+import { safeNext } from '@/features/auth/next-path'
 
-export default function SignInPage() {
-  const t = useTranslations('auth')
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>
+}) {
+  const t = await getTranslations('auth')
+  const next = safeNext((await searchParams).next)
   return (
     <main className="flex-1 bg-indigo text-white">
       <div className="wrap flex flex-wrap items-center gap-12 py-14">
@@ -18,7 +24,7 @@ export default function SignInPage() {
           </h1>
           <p className="max-w-[26em] text-xl leading-[1.5] text-white/85">{t('signIn.lead')}</p>
         </div>
-        <AuthForm mode="signIn" />
+        <AuthForm mode="signIn" next={next} />
       </div>
     </main>
   )
