@@ -7,14 +7,14 @@ import { ReviewCard } from '@/features/admin/review-card'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getServerUser, userBackend } from '@/lib/backend/server'
-import { BRAND } from '@/lib/brand'
+import { buildPrivateMetadata } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/admin'>): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'admin' })
-  return { title: `${t('title')} · ${BRAND}` }
+  return buildPrivateMetadata(t('title'))
 }
 
 export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>) {

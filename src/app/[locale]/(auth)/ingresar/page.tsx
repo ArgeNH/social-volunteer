@@ -1,8 +1,18 @@
+import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
 import { AuthForm } from '@/features/auth/auth-form'
 import { safeNext } from '@/features/auth/next-path'
+import { buildPrivateMetadata, resolveLocale } from '@/lib/seo'
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/[locale]/ingresar'>): Promise<Metadata> {
+  const locale = resolveLocale((await params).locale)
+  const t = await getTranslations({ locale, namespace: 'auth' })
+  return buildPrivateMetadata(t('signIn.title'))
+}
 
 export default async function SignInPage({
   searchParams,

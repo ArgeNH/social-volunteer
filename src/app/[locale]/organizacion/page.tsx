@@ -10,7 +10,7 @@ import { PageShell } from '@/components/page-shell'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
-import { BRAND } from '@/lib/brand'
+import { buildPrivateMetadata } from '@/lib/seo'
 
 // Timestamps come as "+00:00", not "Z": compare as dates, not strings.
 function nextSession(sessions: { starts_at: string }[]): number | undefined {
@@ -26,7 +26,7 @@ export async function generateMetadata({
 }: PageProps<'/[locale]/organizacion'>): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'organization' })
-  return { title: `${t('panelTitle')} · ${BRAND}` }
+  return buildPrivateMetadata(t('panelTitle'))
 }
 
 export default async function OrganizationPage({ params }: PageProps<'/[locale]/organizacion'>) {

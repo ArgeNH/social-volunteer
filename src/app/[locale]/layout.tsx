@@ -8,6 +8,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { pickClientMessages } from '@/i18n/client-messages'
 import { routing } from '@/i18n/routing'
+import { buildRootMetadata, resolveLocale } from '@/lib/seo'
 
 import '../globals.css'
 
@@ -26,9 +27,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'meta' })
-  return { title: t('title'), description: t('description') }
+  return buildRootMetadata({ locale, title: t('title'), description: t('description') })
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {

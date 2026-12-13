@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { ZodError } from 'zod'
 
-import { parsePublicEnv, parseServerEnv } from './env'
+import { getSiteUrl, parsePublicEnv, parseServerEnv } from './env'
 
 test('returns both values when valid', () => {
   expect(
@@ -50,4 +50,13 @@ test('SITE_URL defaults to localhost and must be a URL', () => {
   expect(parseServerEnv({}).SITE_URL).toBe('http://localhost:3000')
   expect(parseServerEnv({ SITE_URL: 'https://x.example' }).SITE_URL).toBe('https://x.example')
   expect(() => parseServerEnv({ SITE_URL: 'nope' })).toThrow(ZodError)
+})
+
+test('getSiteUrl normalizes trailing slashes and ignores unrelated server env vars', () => {
+  expect(getSiteUrl({})).toBe('http://localhost:3000')
+  expect(getSiteUrl({ SITE_URL: 'https://cerca.example///' })).toBe('https://cerca.example')
+  expect(getSiteUrl({ SITE_URL: 'https://cerca.example/', EMAIL_TRANSPORT: 'smtp' })).toBe(
+    'https://cerca.example',
+  )
+  expect(() => getSiteUrl({ SITE_URL: 'not-a-url' })).toThrow(ZodError)
 })

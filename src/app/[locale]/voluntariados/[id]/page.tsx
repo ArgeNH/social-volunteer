@@ -10,10 +10,10 @@ import { ShareButton } from '@/features/opportunities/share-button'
 import { PageShell } from '@/components/page-shell'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
-import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
+import { buildOpportunityMetadata } from '@/lib/seo'
 
 // One backend call per request, shared by generateMetadata and the page.
 const load = cache((locale: Locale, id: string) => getOpportunity(publicBackend(locale), id))
@@ -31,9 +31,13 @@ export async function generateMetadata({
   const { locale, id } = await params(p)
   const opp = await load(locale, id)
   if (!opp) return {}
-  const title = `${opp.title} · ${BRAND}`
-  const description = opp.description.slice(0, 160)
-  return { title, description, openGraph: { title, description, locale, type: 'article' } }
+  return buildOpportunityMetadata({
+    locale,
+    id,
+    title: opp.title,
+    description: opp.description,
+    isSample: opp.is_sample,
+  })
 }
 
 export default async function OpportunityPage({
