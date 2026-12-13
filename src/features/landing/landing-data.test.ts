@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { getLandingData, mapPins, mapUrl, projectPin, stickerCards } from './landing-data'
+import { getLandingData, mapPins, projectPin, stickerCards } from './landing-data'
 
 import type { SearchResult } from '@/features/search/search-opportunities'
 import type { BackendClient } from '@/lib/backend/browser'
@@ -97,9 +97,4 @@ test('map pins: centre at 50/50, samples and far or unplaced rows left out', () 
   ])
   expect(pins).toEqual([{ id: 'c', cause: 'animals', x: 50, y: 50 }])
   expect(mapPins([])).toEqual([])
-})
-
-test('map url needs a key', () => {
-  expect(mapUrl(undefined)).toBeNull()
-  expect(mapUrl('k')).toContain('zoom=12')
 })

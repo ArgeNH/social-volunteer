@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode, type SyntheticEvent } from 'react'
 
+import { CityBackdrop } from './city-backdrop'
 import { exploreQuery, type When } from './explore'
 import { MAP, type MapPin } from './landing-data'
 
@@ -28,12 +29,10 @@ const select = 'min-w-0 truncate bg-transparent text-base font-medium outline-no
 /** "Explore on the map": cause pills dim the other pins; the three-part search opens /buscar. */
 export function MapExplorer({
   pins,
-  mapSrc,
   call,
   mascot,
 }: {
   pins: MapPin[]
-  mapSrc: string | null
   call: { id: string; title: string; org_name: string; cause: Cause } | null
   mascot: ReactNode
 }) {
@@ -169,7 +168,7 @@ export function MapExplorer({
       <div className="relative min-w-0 flex-[1_1_400px] pt-9">
         <div className="absolute -top-10 right-[-6px] z-[2] w-[100px] md:w-[140px]">{mascot}</div>
         <div className="relative h-80 overflow-hidden rounded-[28px] border-2 border-ink bg-[#eef0f6] text-ink shadow-[8px_8px_0_#ffd21f] md:h-[460px]">
-          {/* The cover box keeps the image's ratio so the pins projected in its pixels stay on their streets. */}
+          {/* The cover box keeps the drawing's ratio so the projected pins keep their relative places. */}
           <div aria-hidden className="absolute inset-0 overflow-hidden [container-type:size]">
             <div
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -178,16 +177,8 @@ export function MapExplorer({
                 aspectRatio: `${String(MAP.width)} / ${String(MAP.height)}`,
               }}
             >
-              {mapSrc && (
-                // eslint-disable-next-line @next/next/no-img-element -- external static map; next/image would proxy the key
-                <img
-                  src={mapSrc}
-                  alt=""
-                  width={MAP.width}
-                  height={MAP.height}
-                  className="size-full"
-                />
-              )}
+              {/* Drawn here, not requested from a map service: the home costs nothing per visit. */}
+              <CityBackdrop />
               <svg viewBox="0 0 100 100" className="absolute inset-0 size-full">
                 <circle
                   cx="50"
