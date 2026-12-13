@@ -1,0 +1,76 @@
+import 'server-only'
+
+import nodemailer from 'nodemailer'
+
+import type { BackendClient } from '@/lib/backend/browser'
+import type { Locale } from '@/i18n/routing'
+import { type EmailKind, type EmailVars, renderEmail } from '@/lib/email-templates'
+import { parseServerEnv } from '@/lib/env'
+
+export type { EmailKind, EmailVars }
+
+interface Message {
+  to: string
+  subject: string
+  text: string
+  html: string
+}
+
+async function defaultSend(msg: Message): Promise<void> {
+  const env = parseServerEnv(process.env)
+  if (env.EMAIL_TRANSPORT === 'log') {
+    console.info(`[email] to=${msg.to} subject=${msg.subject}`) // never the body
+    return
+  }
+  await nodemailer
+    .createTransport({
+      host: 'email-smtp.us-east-2.amazonaws.com',
+      port: 587,
+      requireTLS: true,
+      auth: { user: env.APP_SMTP_USERNAME, pass: env.APP_SMTP_PASSWORD },
+    })
+    .sendMail({ from: env.EMAIL_FROM, ...msg })
+}
+
+/** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
+export async function sendApplicationEmail(
+  input: {
+    kind: EmailKind
+    applicationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: EmailVars
+  },
+  deps: { db?: BackendClient; send?: (msg: Message) => Promise<void> } = {},
+): Promise<'sent' | 'duplicate' | 'failed'> {
+  try {
+    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
+    const send = deps.send ?? defaultSend
+    const { kind, applicationId, cycle, to } = input
+    const { error: insertError } = await db
+      .from('email_log')
+      .insert({ kind, application_id: applicationId, cycle, recipient: to })
+    if (insertError) {
+      return insertError.code === '23505' || insertError.code === 'WRITE_CONFLICT'
+        ? 'duplicate'
+        : 'failed'
+    }
+    let patch: { sent_at: string } | { error: string }
+    try {
+      await send({ to, ...renderEmail(kind, input.locale, input.vars) })
+      patch = { sent_at: new Date().toISOString() }
+    } catch (e) {
+      patch = { error: e instanceof Error ? e.message : 'send failed' }
+    }
+    await db
+      .from('email_log')
+      .update(patch)
+      .eq('kind', kind)
+      .eq('application_id', applicationId)
+      .eq('cycle', cycle)
+    return 'error' in patch ? 'failed' : 'sent'
+  } catch {
+    return 'failed'
+  }
+}

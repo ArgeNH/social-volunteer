@@ -402,5 +402,25 @@
     "when": "Opportunity and date",
     "message": "Message",
     "decision": "Decision"
+  },
+  "email": {
+    "received": {
+      "subject": "New application to {title}",
+      "body": "{org}, you received a new application to \"{title}\" for {date}."
+    },
+    "approved": {
+      "subject": "Your application to {title} was approved",
+      "body": "Hi {name}, {org} approved your application to \"{title}\" for {date}."
+    },
+    "rejected": {
+      "subject": "Your application to {title} was not approved",
+      "body": "Hi {name}, {org} could not approve your application to \"{title}\" for {date}. There are more opportunities on Una Mano."
+    },
+    "reminder": {
+      "subject": "Reminder: {title}",
+      "body": "Hi {name}, a reminder that \"{title}\" with {org} is on {date}."
+    },
+    "link": "View details",
+    "fallbackName": "volunteer"
   }
 }

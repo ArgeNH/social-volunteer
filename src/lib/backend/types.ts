@@ -52,6 +52,44 @@ export type Database = {
           },
         ]
       }
+      email_log: {
+        Row: {
+          application_id: string
+          cycle: string
+          error: string | null
+          id: number
+          kind: string
+          recipient: string
+          sent_at: string | null
+        }
+        Insert: {
+          application_id: string
+          cycle: string
+          error?: string | null
+          id?: never
+          kind: string
+          recipient: string
+          sent_at?: string | null
+        }
+        Update: {
+          application_id?: string
+          cycle?: string
+          error?: string | null
+          id?: never
+          kind?: string
+          recipient?: string
+          sent_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_log_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           created_at: string
@@ -369,6 +407,19 @@ export type Database = {
           p_id: string
         }
         Returns: Database["public"]["Enums"]["application_status"]
+      }
+      due_reminders: {
+        Args: never
+        Returns: {
+          application_id: string
+          cycle: string
+          email: string
+          locale: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          starts_at: string
+        }[]
       }
       my_applications: {
         Args: never

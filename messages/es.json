@@ -402,5 +402,25 @@
     "when": "Oportunidad y fecha",
     "message": "Mensaje",
     "decision": "Decisión"
+  },
+  "email": {
+    "received": {
+      "subject": "Nueva postulación a {title}",
+      "body": "{org}, recibieron una nueva postulación a «{title}» para el {date}."
+    },
+    "approved": {
+      "subject": "Tu postulación a {title} fue aprobada",
+      "body": "Hola {name}, {org} aprobó tu postulación a «{title}» para el {date}."
+    },
+    "rejected": {
+      "subject": "Tu postulación a {title} no fue aprobada",
+      "body": "Hola {name}, {org} no pudo aprobar tu postulación a «{title}» para el {date}. Hay más oportunidades en Una Mano."
+    },
+    "reminder": {
+      "subject": "Recordatorio: {title}",
+      "body": "Hola {name}, te recordamos que «{title}» con {org} es el {date}."
+    },
+    "link": "Ver detalles",
+    "fallbackName": "voluntario"
   }
 }
