@@ -6,6 +6,8 @@ import {
   buildPrivateMetadata,
   buildPublicMetadata,
   buildRootMetadata,
+  buildSearchMetadata,
+  hasSearchQueryParams,
 } from './seo'
 
 const SITE_URL = 'https://cerca.example'
@@ -153,6 +155,69 @@ describe('buildPrivateMetadata', () => {
     expect(buildPrivateMetadata('Ingresar')).toEqual({
       title: 'Ingresar · Una Mano',
       robots: { index: false, follow: false },
+    })
+  })
+})
+
+describe('hasSearchQueryParams', () => {
+  test('returns false when searchParams is empty or contains only undefined values', () => {
+    expect(hasSearchQueryParams(undefined)).toBe(false)
+    expect(hasSearchQueryParams({})).toBe(false)
+    expect(hasSearchQueryParams({ cause: undefined })).toBe(false)
+    expect(hasSearchQueryParams({ cause: [] })).toBe(false)
+  })
+
+  test('returns true when any query parameter is present', () => {
+    expect(hasSearchQueryParams({ cause: 'animals' })).toBe(true)
+    expect(hasSearchQueryParams({ cause: '' })).toBe(true)
+    expect(hasSearchQueryParams({ city: ['Bogotá', 'Medellín'] })).toBe(true)
+  })
+})
+
+describe('buildSearchMetadata', () => {
+  test('keeps unfiltered search indexable with self-referencing canonical and hreflang', () => {
+    const metadata = buildSearchMetadata({
+      locale: 'es',
+      title: 'Buscar voluntariados · Una Mano',
+      description: 'Encuentra oportunidades cerca de ti.',
+      isFiltered: false,
+      siteUrl: SITE_URL,
+    })
+
+    expect(metadata.robots).toBeUndefined()
+    expect(metadata.alternates).toEqual({
+      canonical: 'https://cerca.example/es/buscar',
+      languages: {
+        es: 'https://cerca.example/es/buscar',
+        en: 'https://cerca.example/en/buscar',
+        'x-default': 'https://cerca.example/es/buscar',
+      },
+    })
+    expect(metadata.openGraph).toMatchObject({
+      url: 'https://cerca.example/es/buscar',
+      siteName: 'Una Mano',
+      locale: 'es_CO',
+    })
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' })
+  })
+
+  test('canonicalizes filtered search to clean localized route and emits noindex, follow', () => {
+    const metadata = buildSearchMetadata({
+      locale: 'en',
+      title: 'Browse opportunities · Una Mano',
+      description: 'Find opportunities near you.',
+      isFiltered: true,
+      siteUrl: SITE_URL,
+    })
+
+    expect(metadata.robots).toEqual({ index: false, follow: true })
+    expect(metadata.alternates).toEqual({
+      canonical: 'https://cerca.example/en/buscar',
+      languages: {
+        es: 'https://cerca.example/es/buscar',
+        en: 'https://cerca.example/en/buscar',
+        'x-default': 'https://cerca.example/es/buscar',
+      },
     })
   })
 })
