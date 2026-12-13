@@ -90,11 +90,20 @@ describe('buildPublicMetadata', () => {
         locale: 'en_US',
         alternateLocale: ['es_CO'],
         type: 'website',
+        images: [
+          {
+            url: 'https://cerca.example/en/opengraph-image',
+            width: 1200,
+            height: 630,
+            alt: 'Una Mano',
+          },
+        ],
       },
       twitter: {
         card: 'summary_large_image',
         title: 'Una Mano for organizations',
         description: 'Post volunteering near your community.',
+        images: ['https://cerca.example/en/opengraph-image'],
       },
       other: { 'page-type': 'software' },
     })
@@ -130,7 +139,9 @@ describe('buildOpportunityMetadata', () => {
       siteName: 'Una Mano',
       locale: 'es_CO',
     })
+    expect(metadata.openGraph && 'images' in metadata.openGraph).toBe(false)
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' })
+    expect(metadata.twitter && 'images' in metadata.twitter).toBe(false)
   })
 
   test('marks Sample Opportunities as noindex, follow', () => {

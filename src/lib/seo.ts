@@ -101,6 +101,7 @@ export interface PublicMetadataInput {
   type?: 'website' | 'article'
   robots?: Metadata['robots']
   other?: Metadata['other']
+  colocatedOgImage?: boolean
   siteUrl?: string
 }
 
@@ -112,9 +113,16 @@ export function buildPublicMetadata({
   type = 'website',
   robots,
   other,
+  colocatedOgImage = false,
   siteUrl = getSiteUrl(),
 }: PublicMetadataInput): Metadata {
   const alternates = buildAlternates(locale, pathname, siteUrl)
+  // Next.js shallow-merges openGraph/twitter in child routes, dropping parent opengraph-image.tsx.
+  // Child routes without a colocated opengraph-image.tsx explicitly reference the locale card.
+  const defaultOgImageUrl =
+    !colocatedOgImage && normalizePathname(pathname) !== ''
+      ? localizedUrl(locale, '/opengraph-image', siteUrl)
+      : null
   return {
     title,
     ...(description ? { description } : {}),
@@ -127,11 +135,17 @@ export function buildPublicMetadata({
       locale: OPEN_GRAPH_LOCALE[locale],
       alternateLocale: alternateOgLocales(locale),
       type,
+      ...(defaultOgImageUrl
+        ? {
+            images: [{ url: defaultOgImageUrl, width: 1200, height: 630, alt: BRAND }],
+          }
+        : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       ...(description ? { description } : {}),
+      ...(defaultOgImageUrl ? { images: [defaultOgImageUrl] } : {}),
     },
     ...(robots ? { robots } : {}),
     ...(other ? { other } : {}),
@@ -162,6 +176,7 @@ export function buildOpportunityMetadata({
     description: description.slice(0, 160),
     type: 'article',
     robots: isSample ? NOINDEX_FOLLOW_ROBOTS : undefined,
+    colocatedOgImage: true,
     siteUrl,
   })
 }
