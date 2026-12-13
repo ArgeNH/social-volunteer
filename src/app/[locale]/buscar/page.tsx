@@ -5,13 +5,20 @@ import { Suspense } from 'react'
 
 import { SearchWithMap } from '@/features/search/search-with-map'
 import { BRAND } from '@/lib/brand'
+import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/buscar'>): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'search' })
-  return { title: `${t('title')} · ${BRAND}` }
+  const th = await getTranslations({ locale, namespace: 'home' })
+  return buildPublicMetadata({
+    locale,
+    pathname: '/buscar',
+    title: `${t('title')} · ${BRAND}`,
+    description: th('lead'),
+  })
 }
 
 export default function SearchPage() {
