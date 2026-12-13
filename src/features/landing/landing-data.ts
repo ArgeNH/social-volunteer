@@ -17,8 +17,11 @@ const EMPTY: LandingData = { preview: [], pins: [], publicCalls: [] }
 const CALLS_SHOWN = 3
 
 /** Real rows for the landing page; a backend failure gives empty lists, never an error page. */
-export async function getLandingData(client: BackendClient): Promise<LandingData> {
+export async function getLandingData(
+  clientOrFactory: BackendClient | (() => BackendClient),
+): Promise<LandingData> {
   try {
+    const client = typeof clientOrFactory === 'function' ? clientOrFactory() : clientOrFactory
     const [near, wide] = await Promise.all([
       searchOpportunities(
         client,

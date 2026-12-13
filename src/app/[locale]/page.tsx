@@ -4,8 +4,8 @@ import { getTranslations } from 'next-intl/server'
 import { asLocale, CartelHome } from '@/features/landing/cartel-home'
 import { buildPublicMetadata } from '@/lib/seo'
 
-// Real counts on every request.
-export const dynamic = 'force-dynamic'
+// Revalidate landing counts and featured listings every 5 minutes.
+export const revalidate = 300
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
   const locale = asLocale((await params).locale)
