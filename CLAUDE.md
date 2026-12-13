@@ -77,3 +77,17 @@ Constraints for each level:
 Project-specific settings (Region, CLI profile, help_level) live in a local, git-ignored file:
 @docs/aws-local.md
 <!-- END AWS Agent Toolkit rules -->
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues on `ArgeNH/social-volunteer` via `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
