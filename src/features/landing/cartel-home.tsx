@@ -42,7 +42,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
   const ts = await getTranslations({ locale, namespace: 'search' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
   const tp = await getTranslations({ locale, namespace: 'footer' })
-  const data = await getLandingData(publicBackend(locale))
+  const data = await getLandingData(() => publicBackend(locale))
   const cards = stickerCards(data)
   const org = audience === 'org'
   const call = data.publicCalls[0]

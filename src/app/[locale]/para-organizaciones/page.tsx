@@ -3,8 +3,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { asLocale, CartelHome } from '@/features/landing/cartel-home'
 
-// Real data on every request, like the volunteers' home.
-export const dynamic = 'force-dynamic'
+// Revalidate landing counts and featured listings every 5 minutes.
+export const revalidate = 300
 
 export async function generateMetadata({
   params,
