@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
+import { ReviewList } from '@/features/reviews/review-list'
 import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
@@ -35,9 +36,12 @@ async function loadOrganization(locale: Locale, id: string) {
     .eq('org_id', org.id)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
+  const { data: reviews, error } = await client.rpc('organization_reviews', { p_org_id: org.id })
+  if (error) throw new Error(`organization reviews failed: ${error.code}`)
   const now = Date.now()
   return {
     org,
+    reviews,
     opps: (opps ?? []).map((o) => ({
       ...o,
       nextMs: o.sessions
@@ -69,7 +73,7 @@ export default async function PublicOrganizationPage({
   const data = await loadOrganization(locale, id)
   if (!data) notFound()
 
-  const { org, opps } = data
+  const { org, opps, reviews } = data
   const t = await getTranslations({ locale, namespace: 'organization' })
   const to = await getTranslations({ locale, namespace: 'opportunity' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
@@ -175,10 +179,7 @@ export default async function PublicOrganizationPage({
             )
           })}
 
-          <div className="flex flex-col justify-center rounded-[20px] border border-foreground/15 bg-soft p-5">
-            <h3 className="text-lg font-bold">{t('reviewsComingSoonTitle')}</h3>
-            <p className="mt-1 text-sm text-muted">{t('reviewsComingSoonBody')}</p>
-          </div>
+          <ReviewList locale={locale} reviews={reviews} />
         </div>
       </div>
     </PageShell>

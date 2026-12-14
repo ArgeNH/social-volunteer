@@ -272,8 +272,6 @@
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
-    "reviewsComingSoonTitle": "Volunteer reviews",
-    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon.",
     "viewPublic": "View listing",
     "spotsOccupied": "{used} / {total} spots",
     "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
@@ -504,5 +502,17 @@
     "mine": "Confirmed hours: {hours} h",
     "mineNoShow": "Marked as did not attend (0 h)",
     "minePending": "The organization has not confirmed your hours yet"
+  },
+  "reviews": {
+    "title": "Volunteer reviews",
+    "empty": "No reviews yet. Only volunteers with confirmed hours can write them.",
+    "summary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "stars": "{n, plural, one {# star} other {# stars}}",
+    "mineTitle": "Review the organizations you volunteered with",
+    "commentLabel": "Comment (optional)",
+    "publish": "Publish review",
+    "update": "Save changes",
+    "saved": "Review saved.",
+    "error": "We couldn't save your review. Please try again."
   }
 }

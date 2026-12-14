@@ -272,8 +272,6 @@
     "publicProfile": "Ver perfil público",
     "publicProfileTitle": "Perfil de organización",
     "activeOpportunities": "{count, plural, =0 {Sin voluntariados activos} one {# voluntariado activo} other {# voluntariados activos}}",
-    "reviewsComingSoonTitle": "Reseñas de voluntarios",
-    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas.",
     "viewPublic": "Ver ficha",
     "spotsOccupied": "{used} / {total} cupos",
     "pendingBanner": "Mientras verificamos tu organización puedes crear borradores, pero aún no podrás publicar voluntariados.",
@@ -504,5 +502,17 @@
     "mine": "Horas confirmadas: {hours} h",
     "mineNoShow": "Marcado como no asistió (0 h)",
     "minePending": "La organización aún no confirma tus horas"
+  },
+  "reviews": {
+    "title": "Reseñas de voluntarios",
+    "empty": "Todavía no hay reseñas. Solo pueden escribirlas voluntarios con horas confirmadas.",
+    "summary": "{average} de 5 · {count, plural, one {# reseña} other {# reseñas}}",
+    "stars": "{n, plural, one {# estrella} other {# estrellas}}",
+    "mineTitle": "Reseña las organizaciones donde participaste",
+    "commentLabel": "Comentario (opcional)",
+    "publish": "Publicar reseña",
+    "update": "Guardar cambios",
+    "saved": "Reseña guardada.",
+    "error": "No pudimos guardar la reseña. Inténtalo de nuevo."
   }
 }

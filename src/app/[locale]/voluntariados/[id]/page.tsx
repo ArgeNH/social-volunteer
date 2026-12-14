@@ -5,6 +5,7 @@ import { cache } from 'react'
 
 import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
+import { averageRating } from '@/features/reviews/rating'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
 import { JsonLd } from '@/components/json-ld'
@@ -56,6 +57,13 @@ export default async function OpportunityPage({
   const tc = await getTranslations({ locale, namespace: 'causes' })
   const ta = await getTranslations({ locale, namespace: 'apply' })
   const format = await getFormatter({ locale })
+  const tr = await getTranslations({ locale, namespace: 'reviews' })
+  const { data: reviews, error: reviewsError } = await publicBackend(locale).rpc(
+    'organization_reviews',
+    { p_org_id: opp.org_id },
+  )
+  if (reviewsError) throw new Error(`organization reviews failed: ${reviewsError.code}`)
+  const rating = averageRating(reviews)
   const languageName = new Intl.DisplayNames([locale], { type: 'language' })
   const includes = opp.includes as Record<string, unknown>
   const included = INCLUDES.filter((k) => includes[k] === true)
@@ -124,6 +132,18 @@ export default async function OpportunityPage({
             )}
             {opp.organization.status === 'verified' && (
               <span className="font-semibold text-sun">✓ {t('verified')}</span>
+            )}
+            {rating !== null && (
+              <Link
+                href={`/organizaciones/${opp.org_id}`}
+                className="font-semibold text-white underline-offset-4 hover:underline"
+              >
+                ★{' '}
+                {tr('summary', {
+                  average: format.number(rating, { maximumFractionDigits: 1 }),
+                  count: reviews.length,
+                })}
+              </Link>
             )}
           </p>
         }
