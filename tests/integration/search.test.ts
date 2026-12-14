@@ -102,6 +102,9 @@ async function search(args: Args = {}) {
 }
 
 const idsOf = (rows: { id: string }[]) => rows.map((r) => r.id)
+// Seeded remote rows ignore the radius; keep only this file's rows.
+const ours = (rows: { id: string }[]) =>
+  idsOf(rows).filter((id) => (Object.values(ids) as string[]).includes(id))
 
 test('returns nearby published opportunities ordered by distance', async () => {
   const rows = (await search()).filter((r) => r.id === ids.near1 || r.id === ids.near5)
@@ -162,21 +165,17 @@ test('keywords match title and description ignoring accents, case and a one-lett
   expect(idsOf(await search({ p_q: 'educacion' }))).toContain(ids.education)
   expect(idsOf(await search({ p_q: 'EDUCASION' }))).toContain(ids.education)
   expect(idsOf(await search({ p_q: 'matematicas' }))).toContain(ids.education)
-  const unrelated = idsOf(await search({ p_q: 'perros' }))
-  expect(unrelated).not.toContain(ids.education)
-  expect(unrelated).toHaveLength(0)
+  expect(ours(await search({ p_q: 'perros' }))).toEqual([])
 })
 
 test('a sentence matches when any of its words does, combined with the other filters', async () => {
-  const found = idsOf(await search({ p_q: 'quiero ayudar con educación' }))
-  expect(found).toEqual([ids.education])
-  expect(idsOf(await search({ p_q: 'educación', p_cause: 'animals' }))).toEqual([])
+  expect(ours(await search({ p_q: 'quiero ayudar con educación' }))).toEqual([ids.education])
+  expect(ours(await search({ p_q: 'educación', p_cause: 'animals' }))).toEqual([])
   expect(idsOf(await search({ p_q: '  ' }))).toContain(ids.near1)
 })
 
 test('keywords never bring back drafts, unverified organizations or past sessions', async () => {
-  const found = idsOf(await search({ p_q: 'educación', p_radius_km: 100 }))
-  expect(found).toEqual([ids.education])
+  expect(ours(await search({ p_q: 'educación', p_radius_km: 100 }))).toEqual([ids.education])
 })
 
 test('opportunity_places counts only searchable opportunities', async () => {
