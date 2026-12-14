@@ -5,6 +5,7 @@ import { adminSql, anon, deleteCreatedUsers, newUser } from './helpers'
 type User = Awaited<ReturnType<typeof newUser>>
 
 let owner: User
+let admin: User
 let orgId: string
 const orgIds: string[] = []
 
@@ -53,11 +54,17 @@ async function publicReviews(org = orgId) {
 
 beforeAll(async () => {
   owner = await newUser('reviewowner')
+  admin = await newUser('reviewadmin')
+  adminSql(
+    `insert into public.profiles (user_id, is_admin) values ('${admin.id}', true)
+     on conflict (user_id) do update set is_admin = true`,
+  )
   orgId = makeOrg(owner.id, 'Org reseñas')
 })
 
 afterAll(() => {
   try {
+    adminSql(`delete from public.reports where target_type = 'review'`)
     for (const id of orgIds) {
       adminSql(
         `delete from public.reviews where organization_id = '${id}';
@@ -78,7 +85,13 @@ describe('reviews', () => {
     participate(v.id, 2)
     const options = await v.client.rpc('my_review_options')
     expect(options.data).toEqual([
-      { organization_id: orgId, organization_name: 'Org reseñas', rating: null, comment: null },
+      {
+        organization_id: orgId,
+        organization_name: 'Org reseñas',
+        rating: null,
+        comment: null,
+        hidden: false,
+      },
     ])
 
     expect((await save(v, 5, '¡Muy bien organizado!')).error).toBeNull()
@@ -153,5 +166,79 @@ describe('reviews', () => {
     adminSql(`update public.reviews set hidden_at = now() where comment = 'Oculta'`)
 
     expect((await publicReviews()).map((r) => r.comment)).not.toContain('Oculta')
+  })
+
+  test("a signed-in user reports someone else's review once, with the same rules", async () => {
+    const v = await newUser('reviewreported')
+    participate(v.id, 2)
+    expect((await save(v, 1, 'Reportable')).error).toBeNull()
+    const id = (await publicReviews()).find((r) => r.comment === 'Reportable')?.id ?? ''
+
+    const u = await newUser('reviewreporter')
+    const report = (reason: string, details?: string) =>
+      u.client.from('reports').insert({
+        target_type: 'review',
+        target_id: id,
+        reason,
+        ...(details === undefined ? {} : { details }),
+      } as never)
+    expect((await report('other')).error).not.toBeNull()
+    expect((await report('inappropriate')).error).toBeNull()
+    expect((await report('scam')).error).not.toBeNull()
+    const { error: anonError } = await anon()
+      .from('reports')
+      .insert({ target_type: 'review', target_id: id, reporter_id: u.id, reason: 'scam' })
+    expect(anonError).not.toBeNull()
+    // Only existing, visible reviews can be reported.
+    const { error: ghost } = await u.client
+      .from('reports')
+      .insert({ target_type: 'review', target_id: crypto.randomUUID(), reason: 'scam' })
+    expect(ghost).not.toBeNull()
+  })
+
+  test('hiding a reported review removes it from the list and the average for everyone but its author', async () => {
+    const v = await newUser('reviewabusive')
+    participate(v.id, 2)
+    expect((await save(v, 1, 'Abusiva')).error).toBeNull()
+    const id = (await publicReviews()).find((r) => r.comment === 'Abusiva')?.id ?? ''
+    for (const name of ['reviewrepa', 'reviewrepb']) {
+      const u = await newUser(name)
+      await u.client
+        .from('reports')
+        .insert({ target_type: 'review', target_id: id, reason: 'inappropriate' })
+    }
+
+    const { data: queue } = await admin.client.rpc('admin_open_reports')
+    expect(queue?.find((r) => r.target_id === id)).toMatchObject({
+      target_type: 'review',
+      count: 2,
+      title: 'Abusiva',
+      rating: 1,
+      organization_id: orgId,
+      organization_name: 'Org reseñas',
+    })
+
+    const hide = { p_target_type: 'review', p_target_id: id, p_action: 'hide' } as const
+    expect((await owner.client.rpc('admin_resolve_reports', hide)).error).not.toBeNull()
+    expect((await admin.client.rpc('admin_resolve_reports', hide)).error).toBeNull()
+
+    expect(
+      (await admin.client.rpc('admin_open_reports')).data?.some((r) => r.target_id === id),
+    ).toBe(false)
+    // The average is computed from this same list.
+    expect((await publicReviews()).some((r) => r.id === id)).toBe(false)
+    expect(
+      (
+        await (await newUser('reviewother')).client.rpc('organization_reviews', { p_org_id: orgId })
+      ).data?.some((r) => r.id === id),
+    ).toBe(false)
+
+    // The author still sees it, marked hidden, and editing does not bring it back.
+    const mine = async () =>
+      (await v.client.rpc('my_review_options')).data?.find((o) => o.organization_id === orgId)
+    expect(await mine()).toMatchObject({ comment: 'Abusiva', hidden: true })
+    expect((await save(v, 2, 'Editada')).error).toBeNull()
+    expect(await mine()).toMatchObject({ comment: 'Editada', hidden: true })
+    expect((await publicReviews()).some((r) => r.id === id)).toBe(false)
   })
 })

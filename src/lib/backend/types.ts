@@ -535,6 +535,9 @@ export type Database = {
           count: number
           details: string[]
           first_reported_at: string
+          organization_id: string
+          organization_name: string
+          rating: number
           reasons: Database["public"]["Enums"]["report_reason"][]
           target_id: string
           target_type: Database["public"]["Enums"]["report_target"]
@@ -615,6 +618,7 @@ export type Database = {
         Args: never
         Returns: {
           comment: string
+          hidden: boolean
           organization_id: string
           organization_name: string
           rating: number
@@ -696,6 +700,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      review_is_public: { Args: { p_id: string }; Returns: boolean }
       save_review: {
         Args: { p_comment: string; p_org_id: string; p_rating: number }
         Returns: undefined
