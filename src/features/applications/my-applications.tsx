@@ -1,10 +1,11 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { cancelApplication, getCertificate } from './actions'
 import { certificateRowIds } from './certificate-rows'
+import { formatHours } from './format-hours'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -30,6 +31,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const ta = useTranslations('applications')
   const th = useTranslations('hours')
   const tc = useTranslations('certificate')
+  const format = useFormatter()
   const router = useRouter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -160,7 +162,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                           ? th('minePending')
                           : r.hours === 0
                             ? th('mineNoShow')
-                            : th('mine', { hours: r.hours })}
+                            : th('mine', { hours: formatHours(r.hours, format) })}
                       </p>
                     )}
                   </div>
