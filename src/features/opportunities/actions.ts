@@ -166,10 +166,17 @@ export async function setOpportunityStatus(
 export async function importOpportunityAction(
   text: unknown,
 ): Promise<ImportResult | { kind: 'unverified' }> {
-  if (typeof text !== 'string') return { kind: 'failed' }
+  // The length limit is checked on the trimmed text inside, where it answers `tooLong`.
+  const parsed = z.string().safeParse(text)
+  if (!parsed.success) return { kind: 'failed' }
   // The locale only picks the language of auth messages.
   const client = await userBackend(routing.defaultLocale)
   const org = client && (await getMyOrganization(client))
   if (org?.status !== 'verified') return { kind: 'unverified' }
-  return importOpportunity({ text, orgId: org.id, now: new Date(), admin: adminBackend() })
+  return importOpportunity({
+    text: parsed.data,
+    orgId: org.id,
+    now: new Date(),
+    admin: adminBackend(),
+  })
 }

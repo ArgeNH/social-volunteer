@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
+import type { Enums } from '@/lib/backend/types'
 
 const input = z.discriminatedUnion('decision', [
   z.object({ orgId: z.uuid(), decision: z.literal('verified') }),
@@ -44,7 +45,7 @@ const resolveInput = z.object({
 
 /** Dismisses or hides a reported target; the SQL function checks is_admin. */
 export async function resolveReports(
-  targetType: 'opportunity' | 'review',
+  targetType: Enums<'report_target'>,
   targetId: string,
   action: 'dismiss' | 'hide',
 ): Promise<{ ok: boolean }> {

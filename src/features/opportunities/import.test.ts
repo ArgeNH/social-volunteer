@@ -74,6 +74,7 @@ ${out({
         'min_age',
         'skills',
         'languages',
+        'includes',
         'contact',
       ],
     })

@@ -4,11 +4,8 @@ import { useTranslations } from 'next-intl'
 import { useId, useState, useTransition } from 'react'
 
 import { importOpportunityAction } from './actions'
-import type { ImportedOpportunity } from './import'
+import { IMPORT_MAX_LENGTH, type ImportedOpportunity } from './import'
 import { OpportunityForm } from './opportunity-form'
-
-// Mirrors IMPORT_MAX_LENGTH on the server, which is the check that counts.
-const MAX = 8000
 
 type Notice = 'tooLong' | 'limit' | 'unverified' | 'failed' | 'done'
 
@@ -20,7 +17,7 @@ export function NewOpportunity({ canImport }: { canImport: boolean }) {
   const [notice, setNotice] = useState<Notice>()
   const [imported, setImported] = useState<{ n: number; value?: ImportedOpportunity }>({ n: 0 })
   const [pending, startImport] = useTransition()
-  const tooLong = text.trim().length > MAX
+  const tooLong = text.trim().length > IMPORT_MAX_LENGTH
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,14 +67,14 @@ export function NewOpportunity({ canImport }: { canImport: boolean }) {
               className="field-input min-h-40"
             />
             <p id={`${id}-count`} className={`text-sm ${tooLong ? 'text-danger' : 'text-muted'}`}>
-              {t('count', { n: text.trim().length, max: MAX })}
+              {t('count', { n: text.trim().length, max: IMPORT_MAX_LENGTH })}
             </p>
             {notice && (
               <p
                 role={notice === 'done' ? 'status' : 'alert'}
                 className={`text-sm ${notice === 'done' ? '' : 'text-danger'}`}
               >
-                {t(notice, { max: MAX })}
+                {t(notice, { max: IMPORT_MAX_LENGTH })}
               </p>
             )}
             <button type="submit" disabled={pending} className="btn btn-primary self-start">

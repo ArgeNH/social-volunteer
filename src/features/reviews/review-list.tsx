@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from 'next-intl/server'
 
-import { averageRating } from './rating'
+import { averageRating, stars } from './rating'
 
 import { ReportButton } from '@/features/reports/report-button'
 import type { Locale } from '@/i18n/routing'
@@ -40,7 +40,7 @@ export async function ReviewList({ locale, reviews }: { locale: Locale; reviews:
               >
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-bold">{r.author_name}</span>
-                  <span aria-hidden>{'★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)}</span>
+                  <span aria-hidden>{stars(r.rating)}</span>
                   <span className="sr-only">{t('stars', { n: r.rating })}</span>
                   <span className="text-muted">
                     {format.dateTime(new Date(r.updated_at), {

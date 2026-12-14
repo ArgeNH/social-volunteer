@@ -3,12 +3,13 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 
 import { QUERY_MAX_LENGTH } from './filters'
-import { WHEN, interpretModelOutput, type Interpretation } from './interpret'
+import { WEEKDAYS, WHEN, interpretModelOutput, type Interpretation } from './interpret'
 import type { Place } from './search-opportunities'
 
 import type { BackendClient } from '@/lib/backend/browser'
 import { askModel } from '@/lib/bedrock'
 import { CAUSES } from '@/lib/causes'
+import { todayInBogota } from '@/lib/dates'
 import { parseServerEnv } from '@/lib/env'
 
 export type NlSearchResult =
@@ -18,10 +19,10 @@ export type NlSearchResult =
   | { kind: 'tooLong' }
 
 function systemPrompt(now: Date, places: Pick<Place, 'city'>[]): string {
-  const today = new Date(now.getTime() - 5 * 3_600_000)
-  const weekday = today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
+  const today = todayInBogota(now)
+  const weekday = WEEKDAYS[new Date(today).getUTCDay()] ?? ''
   return `You turn a volunteer's search sentence (Spanish or English) into JSON filters.
-Today in Bogotá is ${weekday} ${today.toISOString().slice(0, 10)}.
+Today in Bogotá is ${weekday} ${today}.
 Answer with ONE JSON object and nothing else, with these keys (null when not said):
 - "cause": one of ${CAUSES.join(', ')}
 - "place": the city or place named, copied as written; known cities: ${places.map((p) => p.city).join(', ') || 'none'}

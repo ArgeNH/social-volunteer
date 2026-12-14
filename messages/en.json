@@ -521,7 +521,7 @@
     "footer": "Una Mano · Volunteering near you"
   },
   "hours": {
-    "none": "No hours to confirm. They show up once a Session with approved volunteers has ended.",
+    "none": "No hours to confirm. They show up once a session with approved volunteers has ended.",
     "toConfirm": "To confirm",
     "confirmed": "{hours} h confirmed",
     "noShow": "Did not attend",

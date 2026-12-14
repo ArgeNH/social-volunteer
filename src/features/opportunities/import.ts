@@ -2,8 +2,11 @@ import { z } from 'zod'
 
 import { INCLUDES } from './schema'
 
-import { WEEKDAYS, WHEN, resolveWhen } from '@/features/search/interpret'
+import { WEEKDAYS, WHEN, modelJson, resolveWhen } from '@/features/search/interpret'
 import { CAUSES, type Cause } from '@/lib/causes'
+import { todayInBogota } from '@/lib/dates'
+
+export const IMPORT_MAX_LENGTH = 8000
 
 const text = (max: number) =>
   z
@@ -51,6 +54,7 @@ const FIELDS = [
   'min_age',
   'skills',
   'languages',
+  'includes',
   'contact',
 ]
 
@@ -90,15 +94,7 @@ function resolveDate(date: string, today: string): string | null {
  * input. `now` gives today in Bogotá, which relative dates count from. Null when the answer is not JSON: the organization then fills the form by hand.
  */
 export function importModelOutput(raw: string, now: Date): ImportedOpportunity | null {
-  // Models often wrap JSON in a code fence or a sentence: keep the outermost object.
-  const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(json)
-  } catch {
-    return null
-  }
-  const r = modelOutput.safeParse(parsed)
+  const r = modelOutput.safeParse(modelJson(raw))
   if (!r.success) return null
   const o = r.data
 
@@ -119,8 +115,7 @@ export function importModelOutput(raw: string, now: Date): ImportedOpportunity |
     if (o[k]) Object.assign(values, { [k]: o[k] })
   if (o.end && !(o.start && o.end <= o.start)) values.end = o.end
 
-  // Colombia keeps UTC-5 all year.
-  const today = new Date(now.getTime() - 5 * 3_600_000).toISOString().slice(0, 10)
+  const today = todayInBogota(now)
   const weekdays = [
     ...new Set((o.weekdays ?? []).map((d) => WEEKDAYS.indexOf(d.toLowerCase()))),
   ].filter((d) => d >= 0)
@@ -132,7 +127,11 @@ export function importModelOutput(raw: string, now: Date): ImportedOpportunity |
   const v = values as Record<string, unknown>
   const missing = (k: string) => v[k] === undefined || (Array.isArray(v[k]) && !v[k].length)
   const review = FIELDS.filter((k) =>
-    k === 'date' || k === 'weekdays' ? !values.schedule_type : missing(k),
+    k === 'date' || k === 'weekdays'
+      ? !values.schedule_type
+      : k === 'includes'
+        ? !o.includes
+        : missing(k),
   )
   return { values, review }
 }

@@ -2,16 +2,15 @@ import 'server-only'
 
 import { createHash } from 'node:crypto'
 
-import { importModelOutput, type ImportedOpportunity } from './import'
+import { IMPORT_MAX_LENGTH, importModelOutput, type ImportedOpportunity } from './import'
 import { INCLUDES } from './schema'
 
 import { WEEKDAYS, WHEN } from '@/features/search/interpret'
 import type { BackendClient } from '@/lib/backend/browser'
 import { askModel } from '@/lib/bedrock'
 import { CAUSES } from '@/lib/causes'
+import { todayInBogota } from '@/lib/dates'
 import { parseServerEnv } from '@/lib/env'
-
-export const IMPORT_MAX_LENGTH = 8000
 
 export type ImportResult =
   | { kind: 'ok'; imported: ImportedOpportunity }
@@ -22,10 +21,10 @@ export type ImportResult =
   | { kind: 'failed' }
 
 function systemPrompt(now: Date): string {
-  const today = new Date(now.getTime() - 5 * 3_600_000)
-  const weekday = today.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
+  const today = todayInBogota(now)
+  const weekday = WEEKDAYS[new Date(today).getUTCDay()] ?? ''
   return `You read a call for volunteers (Spanish or English) and extract its details as JSON.
-Today in Bogotá is ${weekday} ${today.toISOString().slice(0, 10)}.
+Today in Bogotá is ${weekday} ${today}.
 Answer with ONE JSON object and nothing else, with these keys (null when the text does not say):
 - "title": a short title, at most 120 characters
 - "description": the activity described in the text's own language, at most 4000 characters

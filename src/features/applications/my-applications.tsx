@@ -49,7 +49,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     startTransition(async () => {
       const r = await getCertificate(row.opportunityId)
       if (r.ok) router.push(`/verificar/${r.code}`)
-      else setFailed(`cert-${row.id}`)
+      else setFailed(`cert-${row.opportunityId}`)
     })
   }
 
@@ -74,6 +74,15 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     )
 
   const visible = tab === 'upcoming' ? upcoming : tab === 'pending' ? pendingRows : history
+  // One Certificate per Voluntariado: its button sits on the first date with confirmed hours.
+  const withHours = visible.filter(
+    (r) => r.status === 'approved' && r.hours !== null && r.hours > 0,
+  )
+  const certificateRows = new Set(
+    withHours
+      .filter((r, i) => withHours.findIndex((o) => o.opportunityId === r.opportunityId) === i)
+      .map((r) => r.id),
+  )
 
   const pill = (status: MyApplication['status']) =>
     status === 'approved'
@@ -164,14 +173,14 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {r.status === 'approved' && r.hours !== null && r.hours > 0 && (
+                    {certificateRows.has(r.id) && (
                       <button
                         type="button"
                         disabled={pending}
                         onClick={() => {
                           certificate(r)
                         }}
-                        className="btn btn-sm btn-primary"
+                        className="btn btn-sm btn-secondary"
                       >
                         {tc('get')}
                       </button>
@@ -212,7 +221,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
-                {failed === `cert-${r.id}` && (
+                {certificateRows.has(r.id) && failed === `cert-${r.opportunityId}` && (
                   <p role="alert" className="text-sm text-danger">
                     {tc('error')}
                   </p>

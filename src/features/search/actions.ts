@@ -1,6 +1,7 @@
 'use server'
 
 import { headers } from 'next/headers'
+import { z } from 'zod'
 
 import { interpretSearch, type NlSearchResult } from './nl-search'
 import { listPlaces } from './search-opportunities'
@@ -12,9 +13,11 @@ import { clientIp } from '@/lib/client-ip'
 
 /** "Cuéntanos qué quieres hacer": works without a session. */
 export async function interpretSearchAction(text: unknown): Promise<NlSearchResult> {
-  if (typeof text !== 'string') return { kind: 'simple' }
+  // The length limit is checked on the trimmed text inside, where it answers `tooLong`.
+  const parsed = z.string().safeParse(text)
+  if (!parsed.success) return { kind: 'simple' }
   return interpretSearch({
-    text,
+    text: parsed.data,
     ip: clientIp(await headers()),
     now: new Date(),
     admin: adminBackend(),

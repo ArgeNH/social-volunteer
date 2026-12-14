@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 
 import { resolveReports } from './actions'
 
+import { stars } from '@/features/reviews/rating'
 import { Link } from '@/i18n/navigation'
 import type { Database } from '@/lib/backend/types'
 
@@ -43,7 +44,7 @@ export function ReportCard({ group }: { group: Group }) {
       </div>
       {group.target_type === 'review' && (
         <blockquote className="border-l-4 border-foreground/20 pl-3">
-          <span aria-hidden>{'★'.repeat(group.rating) + '☆'.repeat(5 - group.rating)}</span>
+          <span aria-hidden>{stars(group.rating)}</span>
           <span className="sr-only">{tv('stars', { n: group.rating })}</span>
           {group.title && <p className="whitespace-pre-line">{group.title}</p>}
         </blockquote>

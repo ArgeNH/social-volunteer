@@ -533,7 +533,10 @@ export function OpportunityForm({
               />,
             )}
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold">{t('fields.includes')}</legend>
+              <legend className="mb-2 text-sm font-semibold">
+                {t('fields.includes')}
+                {reviewTag('includes')}
+              </legend>
               <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {INCLUDES.map((k) => check('includes', ti(k), includes[k] === true, k))}
               </div>

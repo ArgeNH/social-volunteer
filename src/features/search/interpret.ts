@@ -4,6 +4,7 @@ import { QUERY_MAX_LENGTH, type SearchFilters } from './filters'
 import type { Place } from './search-opportunities'
 
 import { CAUSES } from '@/lib/causes'
+import { todayInBogota } from '@/lib/dates'
 
 export const WEEKDAYS = [
   'sunday',
@@ -15,6 +16,15 @@ export const WEEKDAYS = [
   'saturday',
 ]
 export const WHEN = ['today', 'tomorrow', 'this_weekend', 'this_week', 'next_week', ...WEEKDAYS]
+
+/** The outermost JSON object of a model's answer, which often comes in a code fence or a sentence. */
+export function modelJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1))
+  } catch {
+    return undefined
+  }
+}
 
 /** What the model is asked to answer; any field it gets wrong is dropped on its own. */
 const modelOutput = z.object({
@@ -67,20 +77,11 @@ export function interpretModelOutput(
   now: Date,
   places: Pick<Place, 'country' | 'region' | 'city'>[],
 ): Interpretation | null {
-  // Models often wrap JSON in a code fence or a sentence: keep the outermost object.
-  const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(json)
-  } catch {
-    return null
-  }
-  const r = modelOutput.safeParse(parsed)
+  const r = modelOutput.safeParse(modelJson(raw))
   if (!r.success) return null
   const o = r.data
 
-  // Colombia keeps UTC-5 all year.
-  const today = new Date(now.getTime() - 5 * 3_600_000).toISOString().slice(0, 10)
+  const today = todayInBogota(now)
   let [from, to] = o.when ? resolveWhen(o.when, today) : [o.from, o.to]
   if (from && from < today) from = undefined
   if (to && (to < today || (from && to < from))) to = undefined
