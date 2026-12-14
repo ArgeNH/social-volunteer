@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
+import { resultLocationLabel } from './result-location'
 import type { SearchResult } from './search-opportunities'
 
 import { Link } from '@/i18n/navigation'
@@ -23,10 +24,10 @@ export function ResultCard({
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const format = useFormatter()
-  const where =
-    result.is_remote || result.distance_km === null
-      ? t('remote')
-      : t('distance', { km: format.number(result.distance_km, { maximumFractionDigits: 1 }) })
+  const where = resultLocationLabel(result, {
+    remote: t('remote'),
+    distance: (km) => t('distance', { km: format.number(km, { maximumFractionDigits: 1 }) }),
+  })
   return (
     <article
       id={`result-${result.id}`}
@@ -41,10 +42,7 @@ export function ResultCard({
         }}
       >
         <span>{tc(result.cause)}</span>
-        <span className="text-muted">
-          {where}
-          {result.city && !result.is_remote ? ` · ${result.city}` : ''}
-        </span>
+        {where && <span className="text-muted">{where}</span>}
       </p>
       <div className="flex flex-col gap-1 p-4">
         {(result.is_sample || result.source_url) && (
