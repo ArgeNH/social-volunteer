@@ -7,6 +7,7 @@ import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
+import { ReportButton } from '@/features/reports/report-button'
 import { JsonLd } from '@/components/json-ld'
 import { PageShell } from '@/components/page-shell'
 import { Link } from '@/i18n/navigation'
@@ -248,6 +249,7 @@ export default async function OpportunityPage({
                 <OpportunityFavorite opportunityId={opp.id} />
                 <ShareButton title={opp.title} />
               </div>
+              <ReportButton targetType="opportunity" targetId={opp.id} />
             </div>
           </aside>
         </div>

@@ -297,7 +297,7 @@
     }
   },
   "admin": {
-    "title": "Pending organizations",
+    "title": "Admin",
     "empty": "No organizations are waiting for review.",
     "legalId": "Legal ID",
     "place": "Location",
@@ -309,7 +309,18 @@
     "confirmReject": "Confirm rejection",
     "cancel": "Cancel",
     "reason": "Reason for rejection (the organization will see it)",
-    "error": "We could not save the decision. Please try again."
+    "error": "We could not save the decision. Please try again.",
+    "tabs": {
+      "organizations": "Pending organizations",
+      "reports": "Reports"
+    },
+    "reports": {
+      "empty": "There are no open reports.",
+      "count": "{n, plural, one {# report} other {# reports}}",
+      "review": "Review",
+      "dismiss": "Dismiss",
+      "hide": "Hide opportunity"
+    }
   },
   "opportunityForm": {
     "newTitle": "New opportunity",
@@ -399,7 +410,8 @@
     },
     "chipPlaceholder": "Type and press Enter…",
     "chipSuggestions": "Suggestions:",
-    "removeChip": "Remove {value}"
+    "removeChip": "Remove {value}",
+    "hiddenByModeration": "Hidden by moderation"
   },
   "apply": {
     "button": "Apply",
@@ -505,5 +517,22 @@
     "mine": "Confirmed hours: {hours} h",
     "mineNoShow": "Marked as did not attend (0 h)",
     "minePending": "The organization has not confirmed your hours yet"
+  },
+  "reports": {
+    "report": "Report",
+    "title": "Why are you reporting this opportunity?",
+    "reasons": {
+      "scam": "Scam or fraud",
+      "false_info": "False information",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "detailsRequired": "Tell us what is wrong",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks. We will review your report.",
+    "duplicate": "You already reported this opportunity.",
+    "error": "We could not send the report. Please try again."
   }
 }

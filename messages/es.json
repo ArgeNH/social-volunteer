@@ -297,7 +297,7 @@
     }
   },
   "admin": {
-    "title": "Organizaciones pendientes",
+    "title": "Administración",
     "empty": "No hay organizaciones pendientes de revisión.",
     "legalId": "NIT o identificación legal",
     "place": "Ubicación",
@@ -309,7 +309,18 @@
     "confirmReject": "Confirmar rechazo",
     "cancel": "Cancelar",
     "reason": "Motivo del rechazo (lo verá la organización)",
-    "error": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    "error": "No pudimos guardar la decisión. Inténtalo de nuevo.",
+    "tabs": {
+      "organizations": "Organizaciones pendientes",
+      "reports": "Reportes"
+    },
+    "reports": {
+      "empty": "No hay reportes abiertos.",
+      "count": "{n, plural, one {# reporte} other {# reportes}}",
+      "review": "Reseña",
+      "dismiss": "Descartar",
+      "hide": "Ocultar Voluntariado"
+    }
   },
   "opportunityForm": {
     "newTitle": "Nuevo voluntariado",
@@ -399,7 +410,8 @@
     },
     "chipPlaceholder": "Escribe y presiona Enter…",
     "chipSuggestions": "Sugeridas:",
-    "removeChip": "Quitar {value}"
+    "removeChip": "Quitar {value}",
+    "hiddenByModeration": "Oculto por moderación"
   },
   "apply": {
     "button": "Postularme",
@@ -505,5 +517,22 @@
     "mine": "Horas confirmadas: {hours} h",
     "mineNoShow": "Marcado como no asistió (0 h)",
     "minePending": "La organización aún no confirma tus horas"
+  },
+  "reports": {
+    "report": "Reportar",
+    "title": "¿Por qué reportas este Voluntariado?",
+    "reasons": {
+      "scam": "Engaño o estafa",
+      "false_info": "Información falsa",
+      "inappropriate": "Contenido inapropiado",
+      "other": "Otro"
+    },
+    "details": "Detalles (opcional)",
+    "detailsRequired": "Cuéntanos qué pasa",
+    "send": "Enviar reporte",
+    "cancel": "Cancelar",
+    "sent": "Gracias. Revisaremos tu reporte.",
+    "duplicate": "Ya reportaste este Voluntariado.",
+    "error": "No pudimos enviar el reporte. Inténtalo de nuevo."
   }
 }

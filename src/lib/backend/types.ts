@@ -133,6 +133,7 @@ export type Database = {
           created_at: string
           description: string
           duration_hours: number
+          hidden_at: string | null
           id: string
           includes: Json
           is_remote: boolean
@@ -160,6 +161,7 @@ export type Database = {
           created_at?: string
           description: string
           duration_hours: number
+          hidden_at?: string | null
           id?: string
           includes?: Json
           is_remote?: boolean
@@ -187,6 +189,7 @@ export type Database = {
           created_at?: string
           description?: string
           duration_hours?: number
+          hidden_at?: string | null
           id?: string
           includes?: Json
           is_remote?: boolean
@@ -371,6 +374,39 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reporter_id: string
+          status: Database["public"]["Enums"]["report_status"]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reporter_id?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reporter_id?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_id?: string
+          target_type?: Database["public"]["Enums"]["report_target"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -381,6 +417,26 @@ export type Database = {
           p_decision: Database["public"]["Enums"]["org_status"]
           p_org_id: string
           p_reason?: string
+        }
+        Returns: undefined
+      }
+      admin_open_reports: {
+        Args: never
+        Returns: {
+          count: number
+          details: string[]
+          first_reported_at: string
+          reasons: Database["public"]["Enums"]["report_reason"][]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+          title: string
+        }[]
+      }
+      admin_resolve_reports: {
+        Args: {
+          p_action: string
+          p_target_id: string
+          p_target_type: Database["public"]["Enums"]["report_target"]
         }
         Returns: undefined
       }
@@ -563,6 +619,9 @@ export type Database = {
       member_role: "owner" | "member"
       opp_status: "draft" | "published" | "closed"
       org_status: "pending" | "verified" | "rejected"
+      report_reason: "scam" | "false_info" | "inappropriate" | "other"
+      report_status: "open" | "dismissed" | "actioned"
+      report_target: "opportunity" | "review"
       schedule_type: "one_off" | "recurring"
     }
     CompositeTypes: {
@@ -705,6 +764,9 @@ export const Constants = {
       member_role: ["owner", "member"],
       opp_status: ["draft", "published", "closed"],
       org_status: ["pending", "verified", "rejected"],
+      report_reason: ["scam", "false_info", "inappropriate", "other"],
+      report_status: ["open", "dismissed", "actioned"],
+      report_target: ["opportunity", "review"],
       schedule_type: ["one_off", "recurring"],
     },
   },

@@ -58,7 +58,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     ? await client
         .from('opportunities')
         .select(
-          'id, title, cause, status, sessions:opportunity_sessions(id, starts_at, spots_total)',
+          'id, title, cause, status, hidden_at, sessions:opportunity_sessions(id, starts_at, spots_total)',
         )
         .eq('org_id', org.id)
         .order('created_at', { ascending: false })
@@ -239,6 +239,11 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                             >
                               {to(`status.${o.status}`)}
                             </span>
+                            {o.hidden_at && (
+                              <span className="rounded-full bg-danger px-2.5 py-0.5 text-xs font-semibold text-white dark:text-ink">
+                                {to('hiddenByModeration')}
+                              </span>
+                            )}
                           </div>
                           <h3
                             className="text-xl font-bold"
@@ -272,7 +277,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                             </div>
                           )}
                         </div>
-                        <StatusButtons id={o.id} status={o.status} />
+                        <StatusButtons id={o.id} status={o.status} hidden={o.hidden_at !== null} />
                       </div>
                     </li>
                   )
