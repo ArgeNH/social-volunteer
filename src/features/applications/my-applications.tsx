@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { cancelApplication, getCertificate } from './actions'
+import { certificateRowIds } from './certificate-rows'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -74,15 +75,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     )
 
   const visible = tab === 'upcoming' ? upcoming : tab === 'pending' ? pendingRows : history
-  // One Certificate per Voluntariado: its button sits on the first date with confirmed hours.
-  const withHours = visible.filter(
-    (r) => r.status === 'approved' && r.hours !== null && r.hours > 0,
-  )
-  const certificateRows = new Set(
-    withHours
-      .filter((r, i) => withHours.findIndex((o) => o.opportunityId === r.opportunityId) === i)
-      .map((r) => r.id),
-  )
+  const certificateRows = certificateRowIds(visible)
 
   const pill = (status: MyApplication['status']) =>
     status === 'approved'

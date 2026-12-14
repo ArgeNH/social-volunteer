@@ -130,7 +130,7 @@ export function importModelOutput(raw: string, now: Date): ImportedOpportunity |
     k === 'date' || k === 'weekdays'
       ? !values.schedule_type
       : k === 'includes'
-        ? !o.includes
+        ? !INCLUDES.some((i) => o.includes?.[i] === true)
         : missing(k),
   )
   return { values, review }

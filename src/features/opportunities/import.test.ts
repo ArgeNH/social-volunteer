@@ -80,6 +80,13 @@ ${out({
     })
   })
 
+  test('what is included is marked to review when the model found nothing offered', () => {
+    for (const includes of [undefined, {}, { transport: false, food: false, certificate: false }])
+      expect(importModelOutput(out({ title: 'Huerta', includes }), fridayNight)?.review).toContain(
+        'includes',
+      )
+  })
+
   test('a cause outside the list is left for the organization to choose', () => {
     const r = importModelOutput(
       out({ title: 'Huerta comunitaria', cause: 'gardening' }),
