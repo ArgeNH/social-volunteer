@@ -5,6 +5,8 @@ import { useState, useTransition } from 'react'
 
 import { cancelApplication, getCertificate } from './actions'
 import { certificateRowIds } from './certificate-rows'
+import type { CancelErrorKey } from './errors'
+import { applicationRowActions } from './row-actions'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -31,7 +33,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const th = useTranslations('hours')
   const tc = useTranslations('certificate')
   const router = useRouter()
-  const [failed, setFailed] = useState<string | null>(null)
+  const [failed, setFailed] = useState<{ id: string; key: CancelErrorKey | 'cert' } | null>(null)
   const [pending, startTransition] = useTransition()
 
   const upcoming = rows.filter((r) => r.status === 'approved' && !r.isPast)
@@ -50,7 +52,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     startTransition(async () => {
       const r = await getCertificate(row.opportunityId)
       if (r.ok) router.push(`/verificar/${r.code}`)
-      else setFailed(`cert-${row.opportunityId}`)
+      else setFailed({ id: `cert-${row.opportunityId}`, key: 'cert' })
     })
   }
 
@@ -58,7 +60,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     setFailed(null)
     startTransition(async () => {
       const r = await cancelApplication(id)
-      if (!r.ok) setFailed(id)
+      if (!r.ok) setFailed({ id, key: r.error })
       router.refresh()
     })
   }
@@ -131,6 +133,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
               startsAt: r.startsAt,
               description: `${r.org} — Una Mano`,
             }
+            const actions = applicationRowActions(r)
             return (
               <li
                 key={r.id}
@@ -178,7 +181,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                         {tc('get')}
                       </button>
                     )}
-                    {r.status === 'approved' && (
+                    {actions.calendar && (
                       <>
                         <a
                           href={buildGoogleCalendarUrl(calEvent)}
@@ -199,7 +202,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                         </button>
                       </>
                     )}
-                    {(r.status === 'pending' || r.status === 'approved') && (
+                    {actions.cancel && (
                       <button
                         type="button"
                         disabled={pending}
@@ -214,14 +217,14 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
-                {certificateRows.has(r.id) && failed === `cert-${r.opportunityId}` && (
+                {certificateRows.has(r.id) && failed?.id === `cert-${r.opportunityId}` && (
                   <p role="alert" className="text-sm text-danger">
                     {tc('error')}
                   </p>
                 )}
-                {failed === r.id && (
+                {failed?.id === r.id && failed.key !== 'cert' && (
                   <p role="alert" className="text-sm text-danger">
-                    {t('errors.cancel')}
+                    {t(`errors.${failed.key}`)}
                   </p>
                 )}
               </li>

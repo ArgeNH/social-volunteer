@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { applyErrorKey, type ApplyErrorKey } from './errors'
+import { applyErrorKey, cancelErrorKey, type ApplyErrorKey, type CancelErrorKey } from './errors'
 import { notifyApplication } from './notify'
 
 import { routing } from '@/i18n/routing'
@@ -52,12 +52,15 @@ export async function applyToSession(
   return { ok: true, status }
 }
 
-export async function cancelApplication(id: string): Promise<{ ok: boolean }> {
-  if (!z.uuid().safeParse(id).success) return { ok: false }
+export type CancelResult = { ok: true } | { ok: false; error: CancelErrorKey }
+
+export async function cancelApplication(id: string): Promise<CancelResult> {
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: 'cancel' }
   const client = await userBackend(routing.defaultLocale)
-  if (!client) return { ok: false }
+  if (!client) return { ok: false, error: 'cancel' }
   const { error } = await client.rpc('cancel_application', { p_id: id })
-  return { ok: !error }
+  if (error) return { ok: false, error: cancelErrorKey(error) }
+  return { ok: true }
 }
 
 const decideInput = z.object({ id: z.uuid(), decision: z.enum(['approved', 'rejected']) })

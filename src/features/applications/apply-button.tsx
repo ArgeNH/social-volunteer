@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState, useTransition, type SubmitEvent } from 'react'
 
 import { applyToSession, cancelApplication } from './actions'
-import type { ApplyErrorKey } from './errors'
+import type { ApplyErrorKey, CancelErrorKey } from './errors'
 
 import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
@@ -81,7 +81,7 @@ export function ApplySessions({
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const titleId = useId()
   const [target, setTarget] = useState<string | null>(null)
-  const [error, setError] = useState<ApplyErrorKey | 'cancel' | null>(null)
+  const [error, setError] = useState<ApplyErrorKey | CancelErrorKey | null>(null)
   const [pending, startTransition] = useTransition()
   const [sent, setSent] = useState(false)
 
@@ -127,7 +127,7 @@ export function ApplySessions({
     setSent(false)
     startTransition(async () => {
       const r = await cancelApplication(id)
-      if (!r.ok) setError('cancel')
+      if (!r.ok) setError(r.error)
       refresh()
     })
   }

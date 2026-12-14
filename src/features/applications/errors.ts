@@ -1,6 +1,8 @@
 export type ApplyErrorKey =
   'login' | 'adult_required' | 'no_spots' | 'closed' | 'already' | 'unknown'
 
+export type CancelErrorKey = 'session_started' | 'cancel'
+
 // Messages raised by apply_to_session / decide_application (P0001), checked as substrings
 // because the gateway may wrap them.
 const BY_MESSAGE: [string, ApplyErrorKey][] = [
@@ -19,4 +21,9 @@ export function applyErrorKey(e: { code?: string; message?: string }): ApplyErro
   if (hit) return hit[1]
   if (e.code === '23505' || e.code === 'WRITE_CONFLICT') return 'already'
   return 'unknown'
+}
+
+export function cancelErrorKey(e: { code?: string; message?: string }): CancelErrorKey {
+  if ((e.message ?? '').includes('session_started')) return 'session_started'
+  return 'cancel'
 }
