@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   buildLlmsFullTxt,
   buildLlmsTxt,
+  createLlmsRouteResponse,
   loadLlmsOpportunities,
   type LlmsOpportunity,
 } from './geo-llms'
@@ -74,12 +75,12 @@ describe('buildLlmsTxt', () => {
     expect(output).toContain('https://cerca.example/en/para-organizaciones')
     expect(output).toContain('https://cerca.example/llms-full.txt')
 
-    // Active non-sample Opportunities (including Public Calls)
+    // Active non-sample Opportunities (including Public Calls) with both ES and EN links
     expect(output).toContain(
-      '- [Siembra en los cerros](https://cerca.example/es/voluntariados/11111111-1111-4111-8111-111111111111):',
+      '- [Siembra en los cerros](https://cerca.example/es/voluntariados/11111111-1111-4111-8111-111111111111) ([EN](https://cerca.example/en/voluntariados/11111111-1111-4111-8111-111111111111)):',
     )
     expect(output).toContain(
-      '- [Mentoría digital](https://cerca.example/es/voluntariados/22222222-2222-4222-8222-222222222222):',
+      '- [Mentoría digital](https://cerca.example/es/voluntariados/22222222-2222-4222-8222-222222222222) ([EN](https://cerca.example/en/voluntariados/22222222-2222-4222-8222-222222222222)):',
     )
 
     // Sample Opportunities are excluded
@@ -220,5 +221,24 @@ describe('loadLlmsOpportunities', () => {
   test('throws when the backend returns an error', async () => {
     const { client } = fakeBackendClient({ data: null, error: { code: '500' } })
     await expect(loadLlmsOpportunities(client)).rejects.toThrow('500')
+  })
+})
+
+describe('createLlmsRouteResponse', () => {
+  test('returns markdown response with loaded opportunities and falls back cleanly on error', async () => {
+    const { client } = fakeBackendClient({ data: [makeOpportunity()], error: null })
+    const okRes = await createLlmsRouteResponse(() => client, buildLlmsTxt, SITE_URL)
+    expect(okRes.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8')
+    expect(await okRes.text()).toContain('Siembra en los cerros')
+
+    const fallbackRes = await createLlmsRouteResponse(
+      () => {
+        throw new Error('offline')
+      },
+      buildLlmsTxt,
+      SITE_URL,
+    )
+    expect(fallbackRes.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8')
+    expect(await fallbackRes.text()).not.toContain('## Active Opportunities')
   })
 })

@@ -2,17 +2,17 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { JsonLd } from '@/components/json-ld'
-import { asLocale, CartelHome } from '@/features/landing/cartel-home'
+import { CartelHome } from '@/features/landing/cartel-home'
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/json-ld'
-import { buildPublicMetadata } from '@/lib/seo'
+import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
-// Revalidate landing counts and featured listings every 5 minutes.
+// Revalidate landing counts and featured Opportunities every 5 minutes.
 export const revalidate = 300
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/para-organizaciones'>): Promise<Metadata> {
-  const locale = asLocale((await params).locale)
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'landing' })
   return buildPublicMetadata({
     locale,
@@ -25,7 +25,7 @@ export async function generateMetadata({
 export default async function ForOrganizationsPage({
   params,
 }: PageProps<'/[locale]/para-organizaciones'>) {
-  const locale = asLocale((await params).locale)
+  const locale = resolveLocale((await params).locale)
   const tm = await getTranslations({ locale, namespace: 'meta' })
   const description = tm('description')
   return (

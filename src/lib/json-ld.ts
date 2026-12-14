@@ -1,15 +1,11 @@
 import type { Locale } from '@/i18n/routing'
 import { BRAND } from '@/lib/brand'
 import { getSiteUrl } from '@/lib/env'
-import { localizedUrl } from '@/lib/seo'
+import { localizedUrl, normalizeOrigin } from '@/lib/seo'
 
 const SCHEMA_CONTEXT = 'https://schema.org'
 
 export type JsonLdDocument = Record<string, unknown>
-
-function normalizeOrigin(siteUrl: string): string {
-  return siteUrl.replace(/\/+$/, '')
-}
 
 export function serializeJsonLd(data: JsonLdDocument): string {
   return JSON.stringify(data).replace(/</g, '\\u003c')

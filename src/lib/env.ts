@@ -61,6 +61,10 @@ export function parseServerEnv(src: Record<string, string | undefined>): ServerE
   return serverSchema.parse(src)
 }
 
+export function normalizeOrigin(siteUrl: string): string {
+  return siteUrl.replace(/\/+$/, '')
+}
+
 export function getSiteUrl(src: Record<string, string | undefined> = process.env): string {
-  return siteUrlSchema.parse(src.SITE_URL).replace(/\/+$/, '')
+  return normalizeOrigin(siteUrlSchema.parse(src.SITE_URL))
 }

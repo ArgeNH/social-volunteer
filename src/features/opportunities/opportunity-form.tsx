@@ -14,16 +14,16 @@ import { CAUSE_COLORS, CAUSES, isCause, type Cause } from '@/lib/causes'
 function LocationPickerPlaceholder() {
   return (
     <div className="flex flex-col gap-3" aria-hidden>
-      <div className="h-5 w-64 animate-pulse rounded bg-current/10" />
-      <div className="h-80 w-full animate-pulse rounded border border-current/20 bg-current/10" />
+      <div className="h-5 w-64 motion-safe:animate-pulse rounded bg-current/10" />
+      <div className="h-80 w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <div className="h-5 w-20 animate-pulse rounded bg-current/10" />
-          <div className="h-[42px] w-full animate-pulse rounded border border-current/20 bg-current/10" />
+          <div className="h-5 w-20 motion-safe:animate-pulse rounded bg-current/10" />
+          <div className="h-[42px] w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
         </div>
         <div className="flex flex-col gap-1">
-          <div className="h-5 w-20 animate-pulse rounded bg-current/10" />
-          <div className="h-[42px] w-full animate-pulse rounded border border-current/20 bg-current/10" />
+          <div className="h-5 w-20 motion-safe:animate-pulse rounded bg-current/10" />
+          <div className="h-[42px] w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
         </div>
       </div>
     </div>

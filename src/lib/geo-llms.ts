@@ -1,6 +1,7 @@
 import type { BackendClient } from '@/lib/backend/browser'
 import { BRAND } from '@/lib/brand'
-import { localizedUrl } from '@/lib/seo'
+import { getSiteUrl } from '@/lib/env'
+import { localizedUrl, normalizeOrigin } from '@/lib/seo'
 
 export interface LlmsSession {
   starts_at: string
@@ -26,10 +27,6 @@ export interface LlmsOpportunity {
     website: string | null
   }
   sessions: LlmsSession[]
-}
-
-function normalizeOrigin(siteUrl: string): string {
-  return siteUrl.replace(/\/+$/, '')
 }
 
 function collapseWhitespace(text: string): string {
@@ -98,12 +95,13 @@ export function buildLlmsTxt(siteUrl: string, opportunities: LlmsOpportunity[]):
   if (active.length > 0) {
     lines.push('', '## Active Opportunities', '')
     for (const opp of active) {
-      const url = localizedUrl('es', `/voluntariados/${opp.id}`, origin)
+      const esUrl = localizedUrl('es', `/voluntariados/${opp.id}`, origin)
+      const enUrl = localizedUrl('en', `/voluntariados/${opp.id}`, origin)
       const kind = opp.source_url ? 'Public Call' : 'Opportunity'
       const location = formatLocationShort(opp)
       const title = collapseWhitespace(opp.title)
       const org = collapseWhitespace(opp.organization.name)
-      lines.push(`- [${title}](${url}): ${org} · ${location} · ${kind}`)
+      lines.push(`- [${title}](${esUrl}) ([EN](${enUrl})): ${org} · ${location} · ${kind}`)
     }
   }
 
@@ -166,4 +164,21 @@ export async function loadLlmsOpportunities(client: BackendClient): Promise<Llms
     .order('created_at', { ascending: false })
   if (error) throw new Error(`llms opportunities failed: ${error.code}`)
   return data.filter((row) => !row.is_sample)
+}
+
+export async function createLlmsRouteResponse(
+  getClient: () => BackendClient,
+  builder: (siteUrl: string, opportunities: LlmsOpportunity[]) => string,
+  siteUrl = getSiteUrl(),
+): Promise<Response> {
+  let opportunities: LlmsOpportunity[] = []
+  try {
+    opportunities = await loadLlmsOpportunities(getClient())
+  } catch {
+    opportunities = []
+  }
+
+  return new Response(builder(siteUrl, opportunities), {
+    headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+  })
 }

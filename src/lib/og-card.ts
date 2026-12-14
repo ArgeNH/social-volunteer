@@ -9,8 +9,6 @@ export const OG_IMAGE_SIZE = {
   height: 630,
 } as const
 
-export const OG_CONTENT_TYPE = 'image/png'
-
 export const OG_PALETTE = {
   indigo: '#1e2a78',
   sun: '#ffd21f',
@@ -58,6 +56,11 @@ export interface OpportunityOgInput {
   sessions: readonly OpportunityOgSession[]
 }
 
+export interface OpportunityOgTag {
+  kind: 'sample' | 'public_call'
+  label: string
+}
+
 export interface OpportunityOgCard {
   brand: string
   title: string
@@ -66,13 +69,12 @@ export interface OpportunityOgCard {
   verifiedLabel: string
   causeLabel: string
   causeColor: string
-  tag: string | null
+  tag: OpportunityOgTag | null
   scheduleLabel: string
   schedule: string
   modalityLabel: string
   locationLabel: string
   location: string
-  cta: string
   alt: string
 }
 
@@ -127,7 +129,6 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: string
     locationLabel: string
     checkDates: string
-    cta: string
   }
 > = {
   es: {
@@ -139,7 +140,6 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: 'Cuándo',
     locationLabel: 'Dónde',
     checkDates: 'Consultar fechas',
-    cta: `Ver detalles en ${BRAND}`,
   },
   en: {
     verified: 'Verified',
@@ -150,7 +150,6 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: 'When',
     locationLabel: 'Where',
     checkDates: 'Check dates',
-    cta: `View details on ${BRAND}`,
   },
 }
 
@@ -173,13 +172,11 @@ function formatSessionDate(locale: Locale, session: OpportunityOgSession): strin
   }).format(start)
 }
 
-function resolveSchedule(locale: Locale, opp: OpportunityOgInput): string {
-  if (opp.sessions.length > 0) {
-    const earliest = [...opp.sessions].sort(
-      (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at),
-    )[0]
-    if (earliest) return formatSessionDate(locale, earliest)
-  }
+function resolveSchedule(locale: Locale, opp: OpportunityOgInput, now: number): string {
+  const upcoming = opp.sessions
+    .filter((session) => Date.parse(session.starts_at) >= now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+  if (upcoming[0]) return formatSessionDate(locale, upcoming[0])
   const recurrence = opp.recurrence_text?.trim()
   if (recurrence) return truncateText(recurrence, 72)
   return OPPORTUNITY_COPY[locale].checkDates
@@ -203,12 +200,20 @@ export function buildDefaultOgCard(locale: string): DefaultOgCard {
   }
 }
 
-export function buildOpportunityOgCard(locale: string, opp: OpportunityOgInput): OpportunityOgCard {
+export function buildOpportunityOgCard(
+  locale: string,
+  opp: OpportunityOgInput,
+  now = Date.now(),
+): OpportunityOgCard {
   const resolved = resolveLocale(locale)
   const copy = OPPORTUNITY_COPY[resolved]
   const title = truncateText(opp.title, 96)
   const organization = truncateText(opp.organization.name, 64)
-  const tag = opp.is_sample ? copy.sample : opp.source_url ? copy.publicCall : null
+  const tag: OpportunityOgTag | null = opp.is_sample
+    ? { kind: 'sample', label: copy.sample }
+    : opp.source_url
+      ? { kind: 'public_call', label: copy.publicCall }
+      : null
 
   return {
     brand: BRAND,
@@ -220,11 +225,10 @@ export function buildOpportunityOgCard(locale: string, opp: OpportunityOgInput):
     causeColor: CAUSE_COLORS[opp.cause],
     tag,
     scheduleLabel: copy.scheduleLabel,
-    schedule: resolveSchedule(resolved, opp),
+    schedule: resolveSchedule(resolved, opp, now),
     modalityLabel: opp.is_remote ? copy.remote : copy.onsite,
     locationLabel: copy.locationLabel,
     location: resolveLocation(resolved, opp),
-    cta: copy.cta,
     alt: `${title} — ${organization} · ${BRAND}`,
   }
 }

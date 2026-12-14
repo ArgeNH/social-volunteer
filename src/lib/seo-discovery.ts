@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 import { routing } from '@/i18n/routing'
 import type { BackendClient } from '@/lib/backend/browser'
 import { getSiteUrl } from '@/lib/env'
-import { buildAlternates, localizedPath } from '@/lib/seo'
+import { buildAlternates, localizedPath, normalizeOrigin } from '@/lib/seo'
 
 const AI_SEARCH_CRAWLERS = ['OAI-SearchBot', 'Claude-SearchBot', 'PerplexityBot', 'Googlebot']
 const AI_TRAINING_CRAWLERS = ['GPTBot', 'ClaudeBot', 'Google-Extended']
@@ -27,7 +27,7 @@ function disallowedPaths(): string[] {
 }
 
 export function buildRobots(siteUrl = getSiteUrl()): MetadataRoute.Robots {
-  const origin = siteUrl.replace(/\/+$/, '')
+  const origin = normalizeOrigin(siteUrl)
   const disallow = disallowedPaths()
   return {
     rules: [

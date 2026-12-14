@@ -12,7 +12,7 @@ const OpportunityMap = dynamic(() => import('./opportunity-map').then((m) => m.O
   loading: () => (
     <div
       aria-hidden
-      className="h-[60vh] min-h-80 w-full animate-pulse rounded border border-current/20 bg-current/10 lg:h-[calc(100vh-2rem)]"
+      className="h-[60vh] min-h-80 w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10 lg:h-[calc(100vh-2rem)]"
     />
   ),
 })

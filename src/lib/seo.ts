@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 
 import { routing, type Locale } from '@/i18n/routing'
 import { BRAND } from '@/lib/brand'
-import { getSiteUrl } from '@/lib/env'
+import { getSiteUrl, normalizeOrigin } from '@/lib/env'
+
+export { normalizeOrigin }
 
 const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
   es: 'es_CO',
@@ -14,10 +16,6 @@ export const NOINDEX_FOLLOW_ROBOTS = { index: false, follow: true } as const
 
 function alternateOgLocales(locale: Locale): string[] {
   return routing.locales.filter((l) => l !== locale).map((l) => OPEN_GRAPH_LOCALE[l])
-}
-
-function normalizeOrigin(siteUrl: string): string {
-  return siteUrl.replace(/\/+$/, '')
 }
 
 function normalizePathname(pathname: string): string {

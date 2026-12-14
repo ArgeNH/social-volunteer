@@ -54,9 +54,11 @@ describe('buildDefaultOgCard', () => {
   })
 })
 
+const NOW = Date.parse('2026-12-15T12:00:00Z')
+
 describe('buildOpportunityOgCard', () => {
   test('formats an onsite Opportunity with its earliest upcoming Session in Bogotá time', () => {
-    const card = buildOpportunityOgCard('es', BASE_OPPORTUNITY)
+    const card = buildOpportunityOgCard('es', BASE_OPPORTUNITY, NOW)
 
     expect(card.brand).toBe('Una Mano')
     expect(card.title).toBe('Siembra de árboles nativos en los cerros orientales')
@@ -76,16 +78,20 @@ describe('buildOpportunityOgCard', () => {
   })
 
   test('omits time for all-day Sessions and formats in English when locale is en', () => {
-    const card = buildOpportunityOgCard('en', {
-      ...BASE_OPPORTUNITY,
-      cause: 'education',
-      sessions: [
-        {
-          starts_at: '2026-12-20T05:00:00+00:00', // 00:00 Bogotá
-          ends_at: '2026-12-21T04:59:00+00:00', // 23:59 Bogotá
-        },
-      ],
-    })
+    const card = buildOpportunityOgCard(
+      'en',
+      {
+        ...BASE_OPPORTUNITY,
+        cause: 'education',
+        sessions: [
+          {
+            starts_at: '2026-12-20T05:00:00+00:00', // 00:00 Bogotá
+            ends_at: '2026-12-21T04:59:00+00:00', // 23:59 Bogotá
+          },
+        ],
+      },
+      NOW,
+    )
 
     expect(card.causeLabel).toBe('Education')
     expect(card.verifiedLabel).toBe('Verified')
@@ -94,37 +100,82 @@ describe('buildOpportunityOgCard', () => {
     expect(card.schedule).not.toMatch(/12:00|00:00/)
   })
 
+  test('ignores past Sessions and picks the next upcoming Session, falling back to recurrence when all are past', () => {
+    const withPastAndFuture = buildOpportunityOgCard(
+      'es',
+      {
+        ...BASE_OPPORTUNITY,
+        sessions: [
+          {
+            starts_at: '2026-12-10T14:00:00+00:00',
+            ends_at: '2026-12-10T17:00:00+00:00',
+          },
+          {
+            starts_at: '2026-12-26T14:00:00+00:00',
+            ends_at: '2026-12-26T17:00:00+00:00',
+          },
+        ],
+      },
+      NOW,
+    )
+    expect(withPastAndFuture.schedule).toMatch(/26/)
+    expect(withPastAndFuture.schedule).not.toMatch(/10/)
+
+    const onlyPast = buildOpportunityOgCard(
+      'es',
+      {
+        ...BASE_OPPORTUNITY,
+        sessions: [
+          {
+            starts_at: '2026-12-10T14:00:00+00:00',
+            ends_at: '2026-12-10T17:00:00+00:00',
+          },
+        ],
+      },
+      NOW,
+    )
+    expect(onlyPast.schedule).toBe('Todos los sábados por la mañana')
+  })
+
   test('falls back to recurrence_text when no Sessions exist, and marks Remote & Public Call', () => {
-    const card = buildOpportunityOgCard('en', {
-      ...BASE_OPPORTUNITY,
-      is_remote: true,
-      address: null,
-      city: null,
-      source_url: 'https://org.example/call',
-      sessions: [],
-    })
+    const card = buildOpportunityOgCard(
+      'en',
+      {
+        ...BASE_OPPORTUNITY,
+        is_remote: true,
+        address: null,
+        city: null,
+        source_url: 'https://org.example/call',
+        sessions: [],
+      },
+      NOW,
+    )
 
     expect(card.modalityLabel).toBe('Remote')
     expect(card.location).toBe('Remote')
     expect(card.schedule).toBe('Todos los sábados por la mañana')
-    expect(card.tag).toBe('Public call')
+    expect(card.tag).toEqual({ kind: 'public_call', label: 'Public call' })
   })
 
   test('marks Sample Opportunities, handles missing schedule/location, and truncates long titles', () => {
     const longTitle =
       'Jornada comunitaria extraordinaria de acompañamiento escolar, lectura compartida y talleres creativos para niños y niñas en el sur de la ciudad'
-    const card = buildOpportunityOgCard('es', {
-      ...BASE_OPPORTUNITY,
-      title: longTitle,
-      is_sample: true,
-      address: null,
-      city: null,
-      recurrence_text: null,
-      organization: { name: 'Red Vecinal', status: 'pending' },
-      sessions: [],
-    })
+    const card = buildOpportunityOgCard(
+      'es',
+      {
+        ...BASE_OPPORTUNITY,
+        title: longTitle,
+        is_sample: true,
+        address: null,
+        city: null,
+        recurrence_text: null,
+        organization: { name: 'Red Vecinal', status: 'pending' },
+        sessions: [],
+      },
+      NOW,
+    )
 
-    expect(card.tag).toBe('Ejemplo')
+    expect(card.tag).toEqual({ kind: 'sample', label: 'Ejemplo' })
     expect(card.verified).toBe(false)
     expect(card.location).toBe('Presencial')
     expect(card.schedule).toBe('Consultar fechas')

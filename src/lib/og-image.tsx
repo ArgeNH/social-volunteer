@@ -35,28 +35,14 @@ export function renderDefaultOgImage(locale: string): ImageResponse {
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: '16px',
+            alignItems: 'baseline',
+            fontSize: '32px',
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
           }}
         >
-          <div
-            style={{
-              width: '20px',
-              height: '20px',
-              borderRadius: '9999px',
-              backgroundColor: OG_PALETTE.sun,
-              border: `3px solid ${OG_PALETTE.ink}`,
-            }}
-          />
-          <span
-            style={{
-              fontSize: '32px',
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            {card.brand}
-          </span>
+          <span>{card.brand}</span>
+          <span style={{ color: OG_PALETTE.sun }}>.</span>
         </div>
 
         <div
@@ -166,28 +152,14 @@ export function renderOpportunityOgImage(
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: '14px',
+            alignItems: 'baseline',
+            fontSize: '28px',
+            fontWeight: 700,
+            letterSpacing: '-0.02em',
           }}
         >
-          <div
-            style={{
-              width: '18px',
-              height: '18px',
-              borderRadius: '9999px',
-              backgroundColor: OG_PALETTE.sun,
-              border: `3px solid ${OG_PALETTE.ink}`,
-            }}
-          />
-          <span
-            style={{
-              fontSize: '28px',
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-            }}
-          >
-            {card.brand}
-          </span>
+          <span>{card.brand}</span>
+          <span style={{ color: OG_PALETTE.sun }}>.</span>
         </div>
 
         <div
@@ -216,7 +188,7 @@ export function renderOpportunityOgImage(
                 height: '12px',
                 borderRadius: '9999px',
                 backgroundColor: card.causeColor,
-                border: '2px solid #ffffff',
+                border: `2px solid ${OG_PALETTE.card}`,
               }}
             />
             <span>{card.causeLabel}</span>
@@ -229,13 +201,14 @@ export function renderOpportunityOgImage(
                 alignItems: 'center',
                 padding: '8px 18px',
                 borderRadius: '9999px',
-                backgroundColor: OG_PALETTE.sun,
-                color: OG_PALETTE.ink,
+                backgroundColor:
+                  card.tag.kind === 'public_call' ? OG_PALETTE.danger : OG_PALETTE.sun,
+                color: card.tag.kind === 'public_call' ? OG_PALETTE.card : OG_PALETTE.ink,
                 fontSize: '20px',
                 fontWeight: 700,
               }}
             >
-              {card.tag}
+              {card.tag.label}
             </div>
           ) : null}
         </div>
@@ -325,8 +298,6 @@ export function renderOpportunityOgImage(
               style={{
                 fontSize: '16px',
                 fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
                 color: OG_PALETTE.muted,
               }}
             >
@@ -355,8 +326,6 @@ export function renderOpportunityOgImage(
               style={{
                 fontSize: '16px',
                 fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
                 color: OG_PALETTE.muted,
               }}
             >
