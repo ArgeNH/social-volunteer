@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { averageRating } from './rating'
 
+import { ReportButton } from '@/features/reports/report-button'
 import type { Locale } from '@/i18n/routing'
 
 export interface PublicReview {
@@ -49,6 +50,9 @@ export async function ReviewList({ locale, reviews }: { locale: Locale; reviews:
                   </span>
                 </p>
                 {r.comment && <p className="whitespace-pre-line">{r.comment}</p>}
+                <div>
+                  <ReportButton targetType="review" targetId={r.id} />
+                </div>
               </li>
             ))}
           </ul>

@@ -60,6 +60,7 @@ export default async function MyApplicationsPage({
           orgName: r.organization_name,
           rating: r.rating,
           comment: r.comment,
+          hidden: r.hidden,
         }))}
       />
     </PageShell>

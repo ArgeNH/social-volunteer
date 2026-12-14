@@ -319,9 +319,9 @@
     "reports": {
       "empty": "No hay reportes abiertos.",
       "count": "{n, plural, one {# reporte} other {# reportes}}",
-      "review": "Reseña",
+      "review": "Reseña sobre {org}",
       "dismiss": "Descartar",
-      "hide": "Ocultar Voluntariado"
+      "hide": "Ocultar {target, select, review {Reseña} other {Voluntariado}}"
     }
   },
   "opportunityForm": {
@@ -559,11 +559,12 @@
     "publish": "Publicar reseña",
     "update": "Guardar cambios",
     "saved": "Reseña guardada.",
-    "error": "No pudimos guardar la reseña. Inténtalo de nuevo."
+    "error": "No pudimos guardar la reseña. Inténtalo de nuevo.",
+    "hidden": "Un administrador ocultó esta reseña: solo tú la ves."
   },
   "reports": {
     "report": "Reportar",
-    "title": "¿Por qué reportas este Voluntariado?",
+    "title": "¿Por qué reportas {target, select, review {esta Reseña} other {este Voluntariado}}?",
     "reasons": {
       "scam": "Engaño o estafa",
       "false_info": "Información falsa",
@@ -575,7 +576,7 @@
     "send": "Enviar reporte",
     "cancel": "Cancelar",
     "sent": "Gracias. Revisaremos tu reporte.",
-    "duplicate": "Ya reportaste este Voluntariado.",
+    "duplicate": "Ya reportaste {target, select, review {esta Reseña} other {este Voluntariado}}.",
     "error": "No pudimos enviar el reporte. Inténtalo de nuevo."
   }
 }

@@ -10,6 +10,7 @@ export interface ReviewOption {
   orgName: string
   rating: number | null
   comment: string | null
+  hidden: boolean
 }
 
 /** Organizations where the volunteer has Confirmed Hours: write or edit one Review each. */
@@ -47,6 +48,11 @@ export function MyReviews({ options }: { options: ReviewOption[] }) {
             >
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-1 font-bold">{o.orgName}</legend>
+                {o.hidden && (
+                  <p className="rounded-xl bg-soft px-3 py-2 text-sm font-semibold">
+                    {t('hidden')}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-3">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <label key={n} className="inline-flex items-center gap-1 text-sm font-semibold">

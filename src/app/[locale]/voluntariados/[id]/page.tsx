@@ -6,6 +6,7 @@ import { cache } from 'react'
 import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
 import { averageRating } from '@/features/reviews/rating'
+import { ReviewList } from '@/features/reviews/review-list'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
 import { ReportButton } from '@/features/reports/report-button'
@@ -230,6 +231,8 @@ export default async function OpportunityPage({
                 <p className="break-words">{opp.contact}</p>
               </section>
             )}
+
+            {reviews.length > 0 && <ReviewList locale={locale} reviews={reviews} />}
           </div>
 
           <aside className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden rounded-3xl border-2 border-foreground bg-card">

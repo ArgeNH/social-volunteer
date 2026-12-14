@@ -43,7 +43,7 @@ export function ReportButton({
   if (result === 'sent' || result === 'duplicate') {
     return (
       <p role="status" className="text-sm text-muted">
-        {t(result)}
+        {t(result, { target: targetType })}
       </p>
     )
   }
@@ -81,7 +81,7 @@ export function ReportButton({
   return (
     <form onSubmit={(e) => void submit(e)} className="flex w-full flex-col gap-3">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-semibold">{t('title')}</legend>
+        <legend className="mb-1 font-semibold">{t('title', { target: targetType })}</legend>
         {REASONS.map((r) => (
           <label key={r} className="flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input

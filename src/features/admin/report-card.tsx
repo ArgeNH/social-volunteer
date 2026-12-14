@@ -13,6 +13,7 @@ type Group = Database['public']['Functions']['admin_open_reports']['Returns'][nu
 export function ReportCard({ group }: { group: Group }) {
   const t = useTranslations('admin')
   const tr = useTranslations('reports')
+  const tv = useTranslations('reviews')
   const [failed, setFailed] = useState(false)
   const [pending, startTransition] = useTransition()
   const resolve = (action: 'dismiss' | 'hide') => {
@@ -31,13 +32,22 @@ export function ReportCard({ group }: { group: Group }) {
               {group.title}
             </Link>
           ) : (
-            t('reports.review')
+            <Link href={`/organizaciones/${group.organization_id}`} className="underline">
+              {t('reports.review', { org: group.organization_name })}
+            </Link>
           )}
         </h2>
         <span className="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white dark:text-ink">
           {t('reports.count', { n: group.count })}
         </span>
       </div>
+      {group.target_type === 'review' && (
+        <blockquote className="border-l-4 border-foreground/20 pl-3">
+          <span aria-hidden>{'★'.repeat(group.rating) + '☆'.repeat(5 - group.rating)}</span>
+          <span className="sr-only">{tv('stars', { n: group.rating })}</span>
+          {group.title && <p className="whitespace-pre-line">{group.title}</p>}
+        </blockquote>
+      )}
       <p className="flex flex-wrap gap-2">
         {group.reasons.map((r) => (
           <span key={r} className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
@@ -70,18 +80,16 @@ export function ReportCard({ group }: { group: Group }) {
         >
           {t('reports.dismiss')}
         </button>
-        {group.target_type === 'opportunity' && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => {
-              resolve('hide')
-            }}
-            className="btn btn-sm btn-danger"
-          >
-            {t('reports.hide')}
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            resolve('hide')
+          }}
+          className="btn btn-sm btn-danger"
+        >
+          {t('reports.hide', { target: group.target_type })}
+        </button>
       </div>
     </li>
   )

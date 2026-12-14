@@ -319,9 +319,9 @@
     "reports": {
       "empty": "There are no open reports.",
       "count": "{n, plural, one {# report} other {# reports}}",
-      "review": "Review",
+      "review": "Review of {org}",
       "dismiss": "Dismiss",
-      "hide": "Hide opportunity"
+      "hide": "Hide {target, select, review {review} other {opportunity}}"
     }
   },
   "opportunityForm": {
@@ -559,11 +559,12 @@
     "publish": "Publish review",
     "update": "Save changes",
     "saved": "Review saved.",
-    "error": "We couldn't save your review. Please try again."
+    "error": "We couldn't save your review. Please try again.",
+    "hidden": "An admin hid this review: only you can see it."
   },
   "reports": {
     "report": "Report",
-    "title": "Why are you reporting this opportunity?",
+    "title": "Why are you reporting this {target, select, review {review} other {opportunity}}?",
     "reasons": {
       "scam": "Scam or fraud",
       "false_info": "False information",
@@ -575,7 +576,7 @@
     "send": "Send report",
     "cancel": "Cancel",
     "sent": "Thanks. We will review your report.",
-    "duplicate": "You already reported this opportunity.",
+    "duplicate": "You already reported this {target, select, review {review} other {opportunity}}.",
     "error": "We could not send the report. Please try again."
   }
 }
