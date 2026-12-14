@@ -58,6 +58,53 @@ export type Database = {
           },
         ]
       }
+      certificates: {
+        Row: {
+          code: string
+          id: string
+          issued_at: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_id: string
+          volunteer_name: string
+        }
+        Insert: {
+          code: string
+          id?: string
+          issued_at?: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_id: string
+          volunteer_name: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          issued_at?: string
+          opportunity_id?: string
+          opportunity_title?: string
+          org_name?: string
+          session_dates?: string[]
+          total_hours?: number
+          volunteer_id?: string
+          volunteer_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_log: {
         Row: {
           application_id: string
@@ -431,6 +478,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      issue_certificate: { Args: { p_opportunity_id: string }; Returns: string }
       my_applications: {
         Args: never
         Returns: {
@@ -545,6 +593,18 @@ export type Database = {
         Returns: {
           approved: number
           session_id: string
+        }[]
+      }
+      verify_certificate: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          issued_at: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_name: string
         }[]
       }
     }
