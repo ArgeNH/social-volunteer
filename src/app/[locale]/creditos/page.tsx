@@ -5,13 +5,20 @@ import credits from '../../../../public/landing/credits.json'
 
 import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
+import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/creditos'>): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'landing' })
-  return { title: `${t('creditsTitle')} · ${BRAND}` }
+  const tm = await getTranslations({ locale, namespace: 'meta' })
+  return buildPublicMetadata({
+    locale,
+    pathname: '/creditos',
+    title: `${t('creditsTitle')} · ${BRAND}`,
+    description: tm('description'),
+  })
 }
 
 export default async function CreditsPage({ params }: PageProps<'/[locale]/creditos'>) {

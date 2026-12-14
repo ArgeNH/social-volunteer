@@ -6,13 +6,10 @@ import { MapExplorer } from './map-explorer'
 
 import { Manito } from '@/components/manito'
 import { Link } from '@/i18n/navigation'
-import { routing, type Locale } from '@/i18n/routing'
+import type { Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
-
-export const asLocale = (l: string): Locale =>
-  routing.locales.includes(l as Locale) ? (l as Locale) : 'es'
 
 const display = { fontFamily: 'var(--font-display)' }
 const h2 = { ...display, fontSize: 'clamp(36px, 5vw, 56px)', lineHeight: 1.04 }
@@ -42,7 +39,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
   const ts = await getTranslations({ locale, namespace: 'search' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
   const tp = await getTranslations({ locale, namespace: 'footer' })
-  const data = await getLandingData(publicBackend(locale))
+  const data = await getLandingData(() => publicBackend(locale))
   const cards = stickerCards(data)
   const org = audience === 'org'
   const call = data.publicCalls[0]

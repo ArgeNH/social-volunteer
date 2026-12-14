@@ -4,15 +4,21 @@ import type { ReactNode } from 'react'
 
 import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
+import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
 const SECTIONS = ['controller', 'data', 'purpose', 'rights', 'channel', 'age', 'transfer'] as const
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/privacidad'>): Promise<Metadata> {
-  const { locale } = await params
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'privacy' })
-  return { title: `${t('title')} · ${BRAND}` }
+  return buildPublicMetadata({
+    locale,
+    pathname: '/privacidad',
+    title: `${t('title')} · ${BRAND}`,
+    description: t('intro'),
+  })
 }
 
 export default async function PrivacyPage({ params }: PageProps<'/[locale]/privacidad'>) {

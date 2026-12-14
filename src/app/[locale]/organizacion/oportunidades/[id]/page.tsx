@@ -10,14 +10,14 @@ import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
-import { BRAND } from '@/lib/brand'
+import { buildPrivateMetadata } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/organizacion/oportunidades/[id]'>): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'opportunityForm' })
-  return { title: `${t('editTitle')} · ${BRAND}` }
+  return buildPrivateMetadata(t('editTitle'))
 }
 
 export default async function EditOpportunityPage({

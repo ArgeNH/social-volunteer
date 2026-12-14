@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import {
   DEFAULT_CENTER,
@@ -13,6 +13,7 @@ import {
   type SearchFilters,
 } from './filters'
 import { FiltersForm } from './filters-form'
+import type { InitialSearchData } from './initial-search'
 import { ResultCard } from './result-card'
 import {
   listPlaces,
@@ -42,10 +43,12 @@ export function SearchView({
   renderMap,
   title,
   notice,
+  initial,
 }: {
   renderMap?: (p: MapSlotProps) => ReactNode
   title: ReactNode
   notice: ReactNode
+  initial?: InitialSearchData | undefined
 }) {
   const t = useTranslations('search')
   const tc = useTranslations('causes')
@@ -59,10 +62,18 @@ export function SearchView({
   const [attempt, setAttempt] = useState(0)
   // The answer remembers which search it belongs to; any other search is still loading.
   const key = `${query}|${locale}|${String(attempt)}`
-  const [answer, setAnswer] = useState<{ key: string; rows: SearchResult[] | null } | null>(null)
+  const initialSearchKey =
+    initial && initial.results !== null ? `${initial.query}|${locale}|0` : null
+  const hydratedSearchKey = useRef<string | null>(initialSearchKey)
+  const [answer, setAnswer] = useState<{ key: string; rows: SearchResult[] | null } | null>(() =>
+    initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null,
+  )
   const status: Status = answer?.key !== key ? 'loading' : answer.rows === null ? 'error' : 'ready'
   const results = answer?.key === key ? (answer.rows ?? []) : []
-  const [places, setPlaces] = useState<Place[]>([])
+  const hydratedPlacesLocale = useRef<string | null>(
+    initial && initial.places !== null ? locale : null,
+  )
+  const [places, setPlaces] = useState<Place[]>(() => initial?.places ?? [])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
@@ -85,6 +96,8 @@ export function SearchView({
   )
 
   useEffect(() => {
+    if (hydratedSearchKey.current === key) return
+    hydratedSearchKey.current = null
     let live = true
     searchOpportunities(backend(locale), { ...filters, ...searchCenter(filters) }).then(
       (rows) => {
@@ -100,6 +113,8 @@ export function SearchView({
   }, [filters, locale, key])
 
   useEffect(() => {
+    if (hydratedPlacesLocale.current === locale) return
+    hydratedPlacesLocale.current = null
     listPlaces(backend(locale)).then(setPlaces, () => {
       setPlaces([])
     })

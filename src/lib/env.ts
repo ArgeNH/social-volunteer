@@ -38,11 +38,13 @@ function load(): PublicEnv {
   return cached
 }
 
+const siteUrlSchema = z.url().default('http://localhost:3000')
+
 const serverSchema = z
   .object({
     EMAIL_FROM: z.string().min(1).default('Una Mano <no-reply@social-volunteer.argenh.dev>'),
-    // Origin of the links in emails; never derived from request headers.
-    SITE_URL: z.url().default('http://localhost:3000'),
+    // Canonical origin for SEO metadata, sitemaps, and emails; never derived from request headers.
+    SITE_URL: siteUrlSchema,
     EMAIL_TRANSPORT: z.enum(['smtp', 'log']).default('log'),
     APP_SMTP_USERNAME: z.string().min(1).optional(),
     APP_SMTP_PASSWORD: z.string().min(1).optional(),
@@ -57,4 +59,12 @@ export type ServerEnv = z.infer<typeof serverSchema>
 
 export function parseServerEnv(src: Record<string, string | undefined>): ServerEnv {
   return serverSchema.parse(src)
+}
+
+export function normalizeOrigin(siteUrl: string): string {
+  return siteUrl.replace(/\/+$/, '')
+}
+
+export function getSiteUrl(src: Record<string, string | undefined> = process.env): string {
+  return normalizeOrigin(siteUrlSchema.parse(src.SITE_URL))
 }

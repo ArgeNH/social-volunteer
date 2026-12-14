@@ -1,15 +1,40 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useLocale, useTranslations } from 'next-intl'
 import { startTransition, useActionState, useState, type ReactNode } from 'react'
 
 import { saveOpportunity } from './actions'
 import type { OpportunityDetail } from './get-opportunity'
-import { LocationPicker } from './location-picker'
 import { INCLUDES } from './schema'
 import type { Schedule } from './sessions'
 
 import { CAUSE_COLORS, CAUSES, isCause, type Cause } from '@/lib/causes'
+
+function LocationPickerPlaceholder() {
+  return (
+    <div className="flex flex-col gap-3" aria-hidden>
+      <div className="h-5 w-64 motion-safe:animate-pulse rounded bg-current/10" />
+      <div className="h-80 w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <div className="h-5 w-20 motion-safe:animate-pulse rounded bg-current/10" />
+          <div className="h-[42px] w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <div className="h-5 w-20 motion-safe:animate-pulse rounded bg-current/10" />
+          <div className="h-[42px] w-full motion-safe:animate-pulse rounded border border-current/20 bg-current/10" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// MapLibre touches window and WebGL: lazy-load only on the client when the opportunity is onsite.
+const LocationPicker = dynamic(() => import('./location-picker').then((m) => m.LocationPicker), {
+  ssr: false,
+  loading: LocationPickerPlaceholder,
+})
 
 const field =
   'w-full rounded-xl border-2 border-foreground bg-card px-3.5 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-link'

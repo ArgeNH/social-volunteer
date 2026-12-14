@@ -58,6 +58,21 @@ test('returns empty lists instead of throwing when the backend fails', async () 
   })
 })
 
+test('accepts a client factory and returns empty lists when creation fails (e.g. missing env during prerender)', async () => {
+  const fromFactory = await getLandingData(() => fakeClient())
+  expect(fromFactory.preview.map((r) => r.id)).toEqual(['real', 'b', 'c', 'd'])
+
+  await expect(
+    getLandingData(() => {
+      throw new Error('AMPLIFY_BACKEND_URL missing')
+    }),
+  ).resolves.toEqual({
+    preview: [],
+    pins: [],
+    publicCalls: [],
+  })
+})
+
 test('projectPin puts the centre in the middle and north up', () => {
   const c = { lat: 4.6097, lng: -74.0817 }
   const size = { width: 800, height: 500 }

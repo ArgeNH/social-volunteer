@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react'
+
+import { PageShell } from '@/components/page-shell'
+
+/** Height-reserving fallback for the search Suspense boundary to prevent CLS. */
+export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: ReactNode }) {
+  return (
+    <PageShell
+      title={title}
+      band={
+        <div className="flex flex-col gap-4" aria-hidden>
+          <p className="max-w-prose text-sm text-white/85">{notice}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="h-11 w-36 motion-safe:animate-pulse rounded-full bg-white/20" />
+            <div className="h-5 w-24 motion-safe:animate-pulse rounded bg-white/15" />
+          </div>
+          <div className="flex gap-2 overflow-hidden pb-1">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-10 w-28 flex-none motion-safe:animate-pulse rounded-full bg-white/15"
+              />
+            ))}
+          </div>
+          <div className="h-16 motion-safe:animate-pulse rounded-[28px] bg-card/90" />
+        </div>
+      }
+    >
+      <div
+        className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start"
+        aria-busy="true"
+        aria-hidden
+      >
+        <section className="flex flex-col gap-4">
+          <div className="flex min-h-10 items-center">
+            <div className="h-6 w-40 motion-safe:animate-pulse rounded bg-white/20" />
+          </div>
+          <ul className="flex flex-col gap-3">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-32 motion-safe:animate-pulse rounded-[20px] bg-current/10" />
+            ))}
+          </ul>
+        </section>
+        <div className="hidden overflow-hidden rounded-[28px] border-2 border-ink shadow-[8px_8px_0_var(--color-sun)] lg:sticky lg:top-4 lg:block">
+          <div className="h-[60vh] min-h-80 w-full motion-safe:animate-pulse bg-current/10 lg:h-[calc(100vh-2rem)]" />
+        </div>
+      </div>
+    </PageShell>
+  )
+}

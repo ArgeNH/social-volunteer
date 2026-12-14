@@ -59,6 +59,22 @@ test('keeps only future sessions, sorted', async () => {
   const { client } = fakeClient({ data: row, error: null })
   const got = await getOpportunity(client, ID)
   expect(got?.sessions.map((x) => x.id)).toEqual(['soon', 'late'])
+  expect(got?.allSessions.map((x) => x.id)).toEqual(['past', 'soon', 'late'])
+})
+
+test('preserves sorted past sessions in allSessions when no upcoming sessions remain', async () => {
+  const s = (id: string, days: number) => ({
+    id,
+    starts_at: new Date(Date.now() + days * 86_400_000).toISOString(),
+    ends_at: new Date(Date.now() + days * 86_400_000 + 3_600_000).toISOString(),
+    spots_total: 10,
+  })
+  const row = { id: ID, title: 'T', sessions: [s('older', -5), s('recent', -1)] }
+  const { client, rpcs } = fakeClient({ data: row, error: null })
+  const got = await getOpportunity(client, ID)
+  expect(got?.sessions).toEqual([])
+  expect(got?.allSessions.map((x) => x.id)).toEqual(['older', 'recent'])
+  expect(rpcs).toEqual([])
 })
 
 test('computes spots_left from session_spots', async () => {
