@@ -3,30 +3,45 @@
 import { useLocale, useTranslations } from 'next-intl'
 
 import { usePathname, useRouter } from '@/i18n/navigation'
-import { routing } from '@/i18n/routing'
+import { routing, type Locale } from '@/i18n/routing'
 
 export function LocaleSwitcher() {
   const t = useTranslations('localeSwitcher')
   const locale = useLocale()
   const pathname = usePathname()
   const router = useRouter()
+
+  function switchTo(nextLocale: Locale) {
+    if (nextLocale === locale) return
+    const search = typeof window !== 'undefined' ? window.location.search : ''
+    router.replace(`${pathname}${search}`, { locale: nextLocale })
+  }
+
   return (
-    <label className="flex items-center gap-2 self-end text-sm">
-      {/* Visible from sm up; on phones the select keeps its accessible name. */}
-      <span className="sr-only sm:not-sr-only">{t('label')}</span>
-      <select
-        className="rounded-xl border border-current bg-transparent px-2 py-1 *:bg-background *:text-foreground"
-        value={locale}
-        onChange={(e) => {
-          router.replace(pathname, { locale: e.target.value })
-        }}
-      >
-        {routing.locales.map((l) => (
-          <option key={l} value={l}>
-            {t(l)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div
+      role="group"
+      aria-label={t('label')}
+      className="inline-flex items-center gap-0.5 rounded-full border-2 border-white/35 bg-ink/45 p-0.5"
+    >
+      {routing.locales.map((l) => {
+        const active = l === locale
+        return (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={active}
+            aria-label={t(l)}
+            onClick={() => {
+              switchTo(l)
+            }}
+            className={`h-7 min-w-9 rounded-full px-2.5 text-[13px] font-bold transition-colors ${
+              active ? 'bg-sun text-ink' : 'text-white/85 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            {l.toUpperCase()}
+          </button>
+        )
+      })}
+    </div>
   )
 }

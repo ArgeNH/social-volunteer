@@ -4,8 +4,11 @@ import { CAUSES, type Cause } from '@/lib/causes'
 import type { Database } from '@/lib/backend/types'
 
 export type SearchMode = 'any' | 'onsite' | 'remote'
+export type SearchSort = 'distance' | 'date'
 
 export interface SearchFilters {
+  q?: string
+  sort?: SearchSort
   lat?: number
   lng?: number
   radiusKm: number
@@ -33,8 +36,10 @@ const radius = z.coerce
   .transform((n) => Math.min(100, Math.max(1, n)))
 const cause = z.enum(CAUSES)
 const mode = z.enum(['any', 'onsite', 'remote'])
+const sort = z.enum(['distance', 'date'])
 const day = z.iso.date()
 const place = z.string().trim().min(1).max(80)
+const queryText = z.string().trim().min(1).max(120)
 
 /** Each field is validated on its own: a bad value falls back to its default, the rest stay. */
 export function parseSearchParams(params: URLSearchParams): SearchFilters {
@@ -64,6 +69,10 @@ export function parseSearchParams(params: URLSearchParams): SearchFilters {
   if (from) f.from = from
   const to = get('to', day)
   if (to) f.to = to
+  const q = get('q', queryText)
+  if (q) f.q = q
+  const s = get('sort', sort)
+  if (s && s !== 'distance') f.sort = s
   return f
 }
 
@@ -90,6 +99,8 @@ export function toSearchParams(f: SearchFilters): URLSearchParams {
   if (f.mode !== 'any') p.set('mode', f.mode)
   if (f.from) p.set('from', f.from)
   if (f.to) p.set('to', f.to)
+  if (f.q) p.set('q', f.q)
+  if (f.sort && f.sort !== 'distance') p.set('sort', f.sort)
   return p
 }
 

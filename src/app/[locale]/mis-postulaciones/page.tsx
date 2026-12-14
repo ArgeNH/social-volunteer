@@ -9,6 +9,10 @@ import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
 import { buildPrivateMetadata } from '@/lib/seo'
 
+function isPast(iso: string): boolean {
+  return Date.parse(iso) < Date.now()
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/mis-postulaciones'>): Promise<Metadata> {
@@ -34,6 +38,8 @@ export default async function MyApplicationsPage({
         rows={data.map((a) => ({
           id: a.id,
           status: a.status,
+          startsAt: a.starts_at,
+          isPast: isPast(a.starts_at),
           when: format.dateTime(new Date(a.starts_at), {
             dateStyle: 'full',
             timeStyle: 'short',

@@ -5,20 +5,10 @@ import { useState, useTransition } from 'react'
 
 import { decideOrganization } from './actions'
 
+import { SocialLinkButton } from '@/components/social-icons'
 import type { Tables } from '@/lib/backend/types'
 
 type Org = Tables<'organizations'>
-
-// Stored by the owner, so only https links become anchors.
-function ExtLink({ href, label }: { href: string; label: string }) {
-  return href.startsWith('https://') ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
-      {label}
-    </a>
-  ) : (
-    <span>{href}</span>
-  )
-}
 
 export function ReviewCard({ org }: { org: Org }) {
   const t = useTranslations('admin')
@@ -28,9 +18,8 @@ export function ReviewCard({ org }: { org: Org }) {
   const [pending, startTransition] = useTransition()
   const s = org.socials
   const socials = Object.entries(s && typeof s === 'object' && !Array.isArray(s) ? s : {}).filter(
-    (e): e is [string, string] => typeof e[1] === 'string',
+    (e): e is [string, string] => typeof e[1] === 'string' && e[1].startsWith('https://'),
   )
-  const btn = 'btn disabled:opacity-60'
 
   const decide = (decision: 'verified' | 'rejected') => {
     startTransition(async () => {
@@ -40,27 +29,39 @@ export function ReviewCard({ org }: { org: Org }) {
   }
 
   return (
-    <li className="sticker flex flex-col gap-3 p-6">
-      <h2 className="text-xl font-bold">{org.name}</h2>
-      <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
-        <dt className="font-bold">{t('legalId')}</dt>
-        <dd>{org.legal_id}</dd>
-        <dt className="font-bold">{t('place')}</dt>
-        <dd>
-          {org.city}, {org.region}
-        </dd>
-        <dt className="font-bold">{t('website')}</dt>
-        <dd>{org.website ? <ExtLink href={org.website} label={org.website} /> : '—'}</dd>
-        <dt className="font-bold">{t('socials')}</dt>
-        <dd className="flex flex-wrap gap-x-3">
-          {socials.length ? socials.map(([k, v]) => <ExtLink key={k} href={v} label={k} />) : '—'}
-        </dd>
-        <dt className="font-bold">{t('description')}</dt>
-        <dd className="whitespace-pre-line">{org.description}</dd>
-      </dl>
+    <li className="sticker flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold">{org.name}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {t('legalId')}: <strong className="text-foreground">{org.legal_id}</strong> · {org.city}
+            , {org.region}
+          </p>
+        </div>
+      </div>
+
+      <p className="whitespace-pre-line">{org.description}</p>
+
+      {(Boolean(org.website?.startsWith('https://')) || socials.length > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {org.website && org.website.startsWith('https://') && (
+            <SocialLinkButton
+              href={org.website}
+              platformKey="website"
+              label={org.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+            />
+          )}
+          {socials.map(([k, v]) => (
+            <SocialLinkButton key={k} href={v} platformKey={k} />
+          ))}
+        </div>
+      )}
+
       {rejecting && (
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`reason-${org.id}`}>{t('reason')}</label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`reason-${org.id}`} className="text-sm font-semibold">
+            {t('reason')}
+          </label>
           <textarea
             id={`reason-${org.id}`}
             required
@@ -70,16 +71,16 @@ export function ReviewCard({ org }: { org: Org }) {
             onChange={(e) => {
               setReason(e.target.value)
             }}
-            className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link"
+            className="field-input min-h-24"
           />
         </div>
       )}
       {failed && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="text-sm text-danger">
           {t('error')}
         </p>
       )}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         {!rejecting && (
           <button
             type="button"
@@ -87,7 +88,7 @@ export function ReviewCard({ org }: { org: Org }) {
             onClick={() => {
               decide('verified')
             }}
-            className={`${btn} btn-primary`}
+            className="btn btn-sm btn-primary"
           >
             {t('approve')}
           </button>
@@ -99,10 +100,23 @@ export function ReviewCard({ org }: { org: Org }) {
             if (rejecting) decide('rejected')
             else setRejecting(true)
           }}
-          className={`${btn} btn-secondary`}
+          className={`btn btn-sm ${rejecting ? 'btn-danger' : 'btn-secondary'}`}
         >
           {rejecting ? t('confirmReject') : t('reject')}
         </button>
+        {rejecting && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              setRejecting(false)
+              setReason('')
+            }}
+            className="btn btn-sm btn-ghost"
+          >
+            {t('cancel')}
+          </button>
+        )}
       </div>
     </li>
   )

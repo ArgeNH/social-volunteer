@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
 import { ReviewCard } from '@/features/admin/review-card'
 import { redirect } from '@/i18n/navigation'
@@ -35,7 +36,10 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
   return (
     <PageShell narrow title={t('title')}>
       {orgs.length === 0 ? (
-        <p className="sticker p-6">{t('empty')}</p>
+        <div className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
+          <Manito pose="saluda" className="w-36" />
+          <p className="text-muted">{t('empty')}</p>
+        </div>
       ) : (
         <ul className="flex flex-col gap-6">
           {orgs.map((org) => (

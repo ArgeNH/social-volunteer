@@ -43,6 +43,7 @@
     "passwordHint": "Mínimo 10 caracteres.",
     "submitting": "Enviando…",
     "google": "Continuar con Google",
+    "orEmail": "o con tu correo",
     "signIn": {
       "title": "Ingresar",
       "submit": "Ingresar",
@@ -91,6 +92,12 @@
     "from": "Desde",
     "to": "Hasta",
     "clear": "Limpiar filtros",
+    "queryLabel": "Palabra clave",
+    "queryPlaceholder": "Busca por tema, barrio o actividad…",
+    "searchButton": "Buscar",
+    "sort": "Ordenar por",
+    "sortDistance": "Más cercana",
+    "sortDate": "Próxima fecha",
     "results": "{count, plural, =0 {Sin resultados} one {# voluntariado} other {# voluntariados}}",
     "loading": "Buscando voluntariados…",
     "empty": "No encontramos voluntariados con estos filtros.",
@@ -117,7 +124,7 @@
     "mapAlt": "Mapa de la ubicación: {place}",
     "when": "Cuándo",
     "noSessions": "No hay fechas próximas.",
-    "duration": "{hours, plural, one {# hora} other {# horas}} por sesión",
+    "duration": "{hours, plural, one {# hora} other {# horas}} por jornada",
     "spots": "{n, plural, one {# cupo} other {# cupos}}",
     "requirements": "Requisitos",
     "minAge": "Edad mínima: {age} años",
@@ -261,7 +268,31 @@
     },
     "submit": "Enviar a revisión",
     "resubmit": "Reenviar a revisión",
-    "submitting": "Enviando…"
+    "submitting": "Enviando…",
+    "publicProfile": "Ver perfil público",
+    "publicProfileTitle": "Perfil de organización",
+    "activeOpportunities": "{count, plural, =0 {Sin voluntariados activos} one {# voluntariado activo} other {# voluntariados activos}}",
+    "reviewsComingSoonTitle": "Reseñas de voluntarios",
+    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas.",
+    "viewPublic": "Ver ficha",
+    "spotsOccupied": "{used} / {total} cupos",
+    "pendingBanner": "Mientras verificamos tu organización puedes crear borradores, pero aún no podrás publicar voluntariados.",
+    "tabs": {
+      "applications": "Postulaciones",
+      "opportunities": "Voluntariados",
+      "profile": "Mi organización"
+    },
+    "steps": {
+      "identity": "Identidad de la organización",
+      "identityHint": "Usamos estos datos para verificar que tu organización es real.",
+      "links": "Sitio web y redes sociales",
+      "linksHint": "Ayudan a los voluntarios a conocerte mejor.",
+      "location": "Ubicación"
+    },
+    "hints": {
+      "legal_id": "Solo visible para el equipo verificador.",
+      "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
+    }
   },
   "admin": {
     "title": "Organizaciones pendientes",
@@ -274,14 +305,15 @@
     "approve": "Aprobar",
     "reject": "Rechazar",
     "confirmReject": "Confirmar rechazo",
+    "cancel": "Cancelar",
     "reason": "Motivo del rechazo (lo verá la organización)",
     "error": "No pudimos guardar la decisión. Inténtalo de nuevo."
   },
   "opportunityForm": {
-    "newTitle": "Nueva oportunidad",
-    "editTitle": "Editar oportunidad",
-    "listTitle": "Oportunidades",
-    "empty": "Aún no has creado oportunidades.",
+    "newTitle": "Nuevo voluntariado",
+    "editTitle": "Editar voluntariado",
+    "listTitle": "Voluntariados",
+    "empty": "Aún no has creado voluntariados.",
     "choose": "Elige una causa",
     "where": "Dónde",
     "when": "Cuándo",
@@ -308,8 +340,8 @@
       "weekdays": "Días de la semana",
       "start": "Hora de inicio",
       "end": "Hora de fin",
-      "spots": "Cupos por sesión",
-      "duration_hours": "Horas por sesión",
+      "spots": "Cupos por fecha",
+      "duration_hours": "Horas por jornada",
       "min_age": "Edad mínima",
       "skills": "Habilidades",
       "languages": "Idiomas (códigos separados por comas, como es, en)",
@@ -351,10 +383,21 @@
       "published": "Publicadas",
       "closed": "Cerradas"
     },
-    "nextSession": "Próxima sesión: {date}",
-    "noNextSession": "Sin sesiones próximas.",
+    "nextSession": "Próxima fecha: {date}",
+    "noNextSession": "Sin fechas próximas.",
     "preview": "Vista previa",
-    "previewLabel": "Así se verá en la búsqueda"
+    "previewLabel": "Así se verá en la búsqueda",
+    "steps": {
+      "basics": "Lo esencial",
+      "basicsHint": "Título claro, causa y descripción de lo que hará el voluntario.",
+      "schedule": "Fechas y cupos",
+      "scheduleHint": "Define cuándo ocurre la jornada y cuántas personas pueden asistir.",
+      "location": "Lugar o remoto",
+      "requirements": "Requisitos y qué incluye"
+    },
+    "chipPlaceholder": "Escribe y presiona Enter…",
+    "chipSuggestions": "Sugeridas:",
+    "removeChip": "Quitar {value}"
   },
   "apply": {
     "button": "Postularme",
@@ -387,6 +430,12 @@
     "title": "Postulaciones",
     "pending": "Pendientes",
     "approved": "Aprobadas",
+    "history": "Historial",
+    "upcoming": "Próximas",
+    "addToCalendar": "Añadir al calendario",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Descargar .ics",
+    "emailPrivacyHint": "El correo del voluntario se muestra solo al aprobar.",
     "none": "Aún no hay postulaciones.",
     "approve": "Aprobar",
     "reject": "Rechazar",
@@ -399,7 +448,7 @@
     "search": "Buscar voluntariados",
     "mineNav": "Mis cosas",
     "person": "Persona",
-    "when": "Oportunidad y fecha",
+    "when": "Voluntariado y fecha",
     "message": "Mensaje",
     "decision": "Decisión"
   },
@@ -421,6 +470,24 @@
       "body": "Hola {name}, te recordamos que «{title}» con {org} es el {date}."
     },
     "link": "Ver detalles",
-    "fallbackName": "voluntario"
+    "fallbackName": "voluntario",
+    "badge": {
+      "received": "Nueva postulación",
+      "approved": "Cupo confirmado",
+      "rejected": "Actualización",
+      "reminder": "Recordatorio · 24 h"
+    },
+    "cta": {
+      "received": "Revisar en mi panel",
+      "approved": "Ver mis postulaciones",
+      "rejected": "Explorar más voluntariados",
+      "reminder": "Ver detalles de la jornada"
+    },
+    "details": {
+      "opportunity": "Voluntariado",
+      "date": "Fecha",
+      "organization": "Organización"
+    },
+    "footer": "Una Mano · Voluntariado cerca de ti"
   }
 }

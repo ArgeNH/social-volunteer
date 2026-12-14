@@ -38,6 +38,15 @@
   }
 }
 
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -263,12 +272,23 @@ h3 {
     border: 2px solid var(--foreground);
     font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .btn-sm {
+    height: 36px;
+    padding-inline: 15px;
+    font-size: 14px;
+    gap: 6px;
   }
   .btn-primary {
     background: #1e2a78;
     color: #ffffff;
   }
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     background: #323f8f;
   }
   /* The link-blue focus ring vanishes on indigo (1.7:1): use sun there (8.7:1). */
@@ -281,14 +301,55 @@ h3 {
     color: #141833;
     border-color: #141833;
   }
-  .btn-sun:hover {
+  .btn-sun:hover:not(:disabled) {
     background: #ffdc4d;
   }
   .btn-secondary {
     background: var(--card);
     color: var(--foreground);
   }
-  .btn-secondary:hover {
+  .btn-secondary:hover:not(:disabled) {
     background: var(--soft);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--foreground);
+    border-color: transparent;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--soft);
+  }
+  .btn-ghost-on-dark {
+    background: transparent;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .btn-ghost-on-dark:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+    border-color: var(--foreground);
+  }
+  .btn-danger:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+
+  /* Inputs (DESIGN.md › Componentes): 48px tall, 2px ink edge, 12px radius. */
+  .field-input {
+    min-height: 48px;
+    width: 100%;
+    border-radius: 12px;
+    border: 2px solid var(--foreground);
+    background: var(--card);
+    color: var(--foreground);
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+  .field-input:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
   }
 }

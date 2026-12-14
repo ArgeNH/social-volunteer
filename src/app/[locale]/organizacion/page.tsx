@@ -1,24 +1,33 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { Manito } from '@/components/manito'
+import { PageShell } from '@/components/page-shell'
+import { SocialLinkButton } from '@/components/social-icons'
 import { OrgApplications } from '@/features/applications/org-applications'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
+import { OrgPanelTabs } from '@/features/organizations/org-panel-tabs'
 import { OrganizationForm } from '@/features/organizations/organization-form'
-import { PageShell } from '@/components/page-shell'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
+import { CAUSE_COLORS } from '@/lib/causes'
 import { buildPrivateMetadata } from '@/lib/seo'
 
+interface SessionRow {
+  id: string
+  starts_at: string
+  spots_total: number
+}
+
 // Timestamps come as "+00:00", not "Z": compare as dates, not strings.
-function nextSession(sessions: { starts_at: string }[]): number | undefined {
+function nextSession(sessions: SessionRow[]): SessionRow | undefined {
   const now = Date.now()
   return sessions
-    .map((s) => Date.parse(s.starts_at))
-    .filter((ms) => ms > now)
-    .sort((a, b) => a - b)[0]
+    .filter((s) => Date.parse(s.starts_at) > now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0]
 }
 
 export async function generateMetadata({
@@ -36,20 +45,33 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   if (!client) return redirect({ href: '/ingresar', locale })
   const org = await getMyOrganization(client)
   const to = await getTranslations({ locale, namespace: 'opportunityForm' })
+  const tc = await getTranslations({ locale, namespace: 'causes' })
   const format = await getFormatter({ locale })
+
   const { data: opps, error } = org
     ? await client
         .from('opportunities')
-        .select('id, title, status, sessions:opportunity_sessions(starts_at)')
+        .select(
+          'id, title, cause, status, sessions:opportunity_sessions(id, starts_at, spots_total)',
+        )
         .eq('org_id', org.id)
         .order('created_at', { ascending: false })
     : { data: [], error: null }
   if (error) throw new Error(`organization opportunities failed: ${error.code}`)
+
+  const nextSessions = opps
+    .map((o) => nextSession(o.sessions))
+    .filter((s): s is SessionRow => Boolean(s))
+  const { data: spotsData } =
+    nextSessions.length > 0
+      ? await client.rpc('session_spots', { p_session_ids: nextSessions.map((s) => s.id) })
+      : { data: [] }
+  const approvedBySession = new Map((spotsData ?? []).map((r) => [r.session_id, r.approved]))
+
   const { data: apps, error: appsError } = org
     ? await client.rpc('org_applications', { p_org_id: org.id })
     : { data: [], error: null }
   if (appsError) throw new Error(`organization applications failed: ${appsError.code}`)
-  const ta = await getTranslations({ locale, namespace: 'applications' })
 
   const pill =
     org?.status === 'verified'
@@ -57,13 +79,12 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
       : org?.status === 'rejected'
         ? 'bg-danger text-white dark:text-ink'
         : 'bg-white/15 text-white'
-  const h2 = 'text-[28px] font-extrabold'
-  const menu = 'inline-flex h-11 flex-none items-center rounded-full px-4 font-semibold'
 
   if (!org)
     return (
       <PageShell narrow title={t('panelTitle')}>
         <section className="sticker flex flex-col items-start gap-4 p-6 md:p-8">
+          <Manito pose="saluda" className="w-36" />
           <p className="text-lg">{t('none')}</p>
           <Link href="/organizacion/registro" className="btn btn-primary">
             {t('registerCta')}
@@ -71,6 +92,20 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
         </section>
       </PageShell>
     )
+
+  const pendingCount = apps.filter((a) => a.status === 'pending').length
+  const socials = Object.entries(
+    org.socials && typeof org.socials === 'object' && !Array.isArray(org.socials)
+      ? org.socials
+      : {},
+  ).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].startsWith('https://'))
+
+  const statusPill = (status: 'draft' | 'published' | 'closed') =>
+    status === 'published'
+      ? 'bg-[#1b7f3b] text-white'
+      : status === 'draft'
+        ? 'bg-sun text-ink'
+        : 'bg-soft text-foreground'
 
   return (
     <PageShell
@@ -81,108 +116,187 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
         </p>
       }
       actions={
-        <Link href="/organizacion/oportunidades/nueva" className="btn btn-sun">
-          + {to('newTitle')}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {org.status === 'verified' && (
+            <Link href={`/organizaciones/${org.id}`} className="btn btn-sm btn-ghost-on-dark">
+              {t('publicProfile')} ↗
+            </Link>
+          )}
+          <Link href="/organizacion/oportunidades/nueva" className="btn btn-sun">
+            + {to('newTitle')}
+          </Link>
+        </div>
       }
     >
-      <div className="sticker flex flex-wrap items-start gap-8 p-6">
-        {/* Anchors, not tabs: every section stays on the page. */}
-        <nav
-          aria-label={t('panelTitle')}
-          className="flex w-full gap-1.5 overflow-x-auto md:w-auto md:flex-[0_1_220px] md:flex-col"
-        >
-          <a href="#postulaciones" className={`${menu} bg-indigo text-white`}>
-            {ta('title')}
-          </a>
-          <a href="#oportunidades" className={menu}>
-            {to('listTitle')}
-          </a>
-          <a href="#estado" className={menu}>
-            {t('statusTitle')}
-          </a>
-        </nav>
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-10">
-          <section id="postulaciones" className="flex scroll-mt-4 flex-col gap-4">
-            <h2 className={h2}>{ta('title')}</h2>
+      <div className="flex flex-col gap-5">
+        {org.status === 'pending' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-sun/30 px-5 py-3.5 text-sm font-medium">
+            <p>{t('pendingBanner')}</p>
+            <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">
+              {t('status.pending')}
+            </span>
+          </div>
+        )}
+        {org.status === 'rejected' && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-danger bg-card px-5 py-3.5 text-sm">
+            <p>
+              <strong className="text-danger">{t('status.rejected')}:</strong>{' '}
+              {org.rejection_reason ?? t('statusHelp.rejected')}
+            </p>
+          </div>
+        )}
+
+        <OrgPanelTabs
+          pendingCount={pendingCount}
+          opportunitiesCount={opps.length}
+          defaultTab={
+            org.status === 'rejected'
+              ? 'profile'
+              : pendingCount > 0
+                ? 'applications'
+                : 'opportunities'
+          }
+          applications={
             <OrgApplications
-              rows={apps.flatMap((a) =>
-                a.status === 'pending' || a.status === 'approved'
-                  ? [
-                      {
-                        id: a.id,
-                        status: a.status,
-                        when: format.dateTime(new Date(a.starts_at), {
-                          dateStyle: 'full',
-                          timeStyle: 'short',
-                          timeZone: 'America/Bogota',
-                        }),
-                        opportunity: a.opportunity_title,
-                        name: a.volunteer_name,
-                        message: a.message,
-                        email: a.volunteer_email,
-                      },
-                    ]
-                  : [],
-              )}
+              rows={apps.map((a) => ({
+                id: a.id,
+                status: a.status,
+                when: format.dateTime(new Date(a.starts_at), {
+                  dateStyle: 'full',
+                  timeStyle: 'short',
+                  timeZone: 'America/Bogota',
+                }),
+                opportunity: a.opportunity_title,
+                name: a.volunteer_name,
+                message: a.message,
+                email: a.volunteer_email,
+              }))}
             />
-          </section>
-          <section id="oportunidades" className="flex scroll-mt-4 flex-col gap-4">
-            <h2 className={h2}>{to('listTitle')}</h2>
-            {opps.length === 0 && <p>{to('empty')}</p>}
-            {(['draft', 'published', 'closed'] as const).map((status) => {
-              const group = opps.filter((o) => o.status === status)
-              if (group.length === 0) return null
-              return (
-                <section key={status} className="flex flex-col gap-2">
-                  <h3 className="font-bold">{to(`status.${status}`)}</h3>
-                  <ul className="flex flex-col">
-                    {group.map((o) => {
-                      const next = nextSession(o.sessions)
-                      return (
-                        <li
-                          key={o.id}
-                          className="flex flex-col gap-2 border-t-2 border-foreground py-4"
-                        >
-                          <p className="font-bold">{o.title}</p>
-                          <p className="text-sm">
+          }
+          opportunities={
+            opps.length === 0 ? (
+              <div className="flex flex-col items-start gap-3">
+                <Manito pose="senala" className="w-36" />
+                <p className="text-muted">{to('empty')}</p>
+                <Link href="/organizacion/oportunidades/nueva" className="btn btn-primary">
+                  + {to('newTitle')}
+                </Link>
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-4">
+                {opps.map((o) => {
+                  const next = nextSession(o.sessions)
+                  const used = next ? (approvedBySession.get(next.id) ?? 0) : 0
+                  const pct =
+                    next && next.spots_total > 0
+                      ? Math.min(100, Math.round((used / next.spots_total) * 100))
+                      : 0
+                  return (
+                    <li
+                      key={o.id}
+                      className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div className="min-w-0 flex-[1_1_280px]">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold">
+                              <span
+                                aria-hidden
+                                className="size-2 rounded-full"
+                                style={{ background: CAUSE_COLORS[o.cause] }}
+                              />
+                              {tc(o.cause)}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusPill(o.status)}`}
+                            >
+                              {to(`status.${o.status}`)}
+                            </span>
+                          </div>
+                          <h3
+                            className="text-xl font-bold"
+                            style={{ fontFamily: 'var(--font-display)' }}
+                          >
+                            {o.title}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted">
                             {next === undefined
                               ? to('noNextSession')
                               : to('nextSession', {
-                                  date: format.dateTime(new Date(next), {
+                                  date: format.dateTime(new Date(next.starts_at), {
                                     dateStyle: 'full',
                                     timeStyle: 'short',
                                     timeZone: 'America/Bogota',
                                   }),
                                 })}
                           </p>
-                          <StatusButtons id={o.id} status={o.status} />
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </section>
-              )
-            })}
-          </section>
-          <section id="estado" className="flex scroll-mt-4 flex-col gap-3">
-            <h2 className={h2}>{t('statusTitle')}</h2>
-            <p>
-              <strong>{t(`status.${org.status}`)}</strong> — {t(`statusHelp.${org.status}`)}
-            </p>
-            {org.status === 'rejected' && org.rejection_reason && (
-              <p>
-                {t('reason')}: {org.rejection_reason}
-              </p>
-            )}
-            {org.status === 'rejected' && (
-              <>
-                <h3 className="mt-4 text-xl font-bold">{t('resubmitTitle')}</h3>
-                <OrganizationForm action={resubmitOrganization} organization={org} />
-              </>
-            )}
-          </section>
-        </div>
+                          {next && (
+                            <div className="mt-3 max-w-xs">
+                              <div className="mb-1 flex justify-between text-xs font-semibold">
+                                <span>{t('spotsOccupied', { used, total: next.spots_total })}</span>
+                                <span>{pct}%</span>
+                              </div>
+                              <div className="h-2 overflow-hidden rounded-full border border-foreground/15 bg-soft">
+                                <div
+                                  className="h-full rounded-full bg-indigo"
+                                  style={{ width: `${String(pct)}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <StatusButtons id={o.id} status={o.status} />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          }
+          profile={
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-2xl font-extrabold">{org.name}</h2>
+                    <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${pill}`}>
+                      {t(`status.${org.status}`)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted">
+                    {org.legal_id} · {org.city}, {org.region}
+                  </p>
+                </div>
+                {org.status === 'verified' && (
+                  <Link href={`/organizaciones/${org.id}`} className="btn btn-sm btn-secondary">
+                    {t('publicProfile')} ↗
+                  </Link>
+                )}
+              </div>
+              <p className="max-w-prose whitespace-pre-line">{org.description}</p>
+              {(Boolean(org.website?.startsWith('https://')) || socials.length > 0) && (
+                <div className="flex flex-wrap gap-2">
+                  {org.website && org.website.startsWith('https://') && (
+                    <SocialLinkButton
+                      href={org.website}
+                      platformKey="website"
+                      label={org.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                    />
+                  )}
+                  {socials.map(([key, url]) => (
+                    <SocialLinkButton key={key} href={url} platformKey={key} />
+                  ))}
+                </div>
+              )}
+              {org.status === 'rejected' && (
+                <div className="border-t border-foreground/15 pt-5">
+                  <h3 className="mb-4 text-xl font-bold">{t('resubmitTitle')}</h3>
+                  <OrganizationForm action={resubmitOrganization} organization={org} />
+                </div>
+              )}
+            </div>
+          }
+        />
       </div>
     </PageShell>
   )

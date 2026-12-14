@@ -1,13 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Fragment, useState, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 
 import { decideApplication } from './actions'
 
+import type { Enums } from '@/lib/backend/types'
+
 export interface OrgApplication {
   id: string
-  status: 'pending' | 'approved'
+  status: Enums<'application_status'>
   when: string
   opportunity: string
   name: string
@@ -16,11 +18,22 @@ export interface OrgApplication {
   email: string | null
 }
 
-/** Pending applications with approve/reject, and approved ones with the volunteer's email. */
+type Filter = 'pending' | 'approved' | 'history'
+
+/** Pending applications with approve/reject, approved ones with email, and history. */
 export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
   const t = useTranslations('applications')
+  const ta = useTranslations('apply')
   const [error, setError] = useState<{ id: string; key: 'no_spots' | 'unknown' } | null>(null)
   const [pending, startTransition] = useTransition()
+
+  const pendingRows = rows.filter((r) => r.status === 'pending')
+  const approvedRows = rows.filter((r) => r.status === 'approved')
+  const historyRows = rows.filter((r) => r.status === 'rejected' || r.status === 'cancelled')
+
+  const defaultFilter: Filter =
+    pendingRows.length > 0 ? 'pending' : approvedRows.length > 0 ? 'approved' : 'history'
+  const [filter, setFilter] = useState<Filter>(defaultFilter)
 
   const decide = (id: string, decision: 'approved' | 'rejected') => {
     setError(null)
@@ -30,97 +43,129 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
     })
   }
 
-  if (rows.length === 0) return <p>{t('none')}</p>
+  if (rows.length === 0) return <p className="text-muted">{t('none')}</p>
 
-  const cell = 'px-4 py-3 align-top'
+  const visible =
+    filter === 'pending' ? pendingRows : filter === 'approved' ? approvedRows : historyRows
+
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: 'pending', label: t('pending'), count: pendingRows.length },
+    { id: 'approved', label: t('approved'), count: approvedRows.length },
+    { id: 'history', label: t('history'), count: historyRows.length },
+  ]
+
+  const badge = (status: OrgApplication['status']) =>
+    status === 'approved'
+      ? 'bg-[#1b7f3b] text-white'
+      : status === 'pending'
+        ? 'bg-sun text-ink'
+        : 'bg-soft text-foreground'
+
   return (
-    <>
-      {(['pending', 'approved'] as const).map((status) => {
-        const group = rows.filter((r) => r.status === status)
-        if (group.length === 0) return null
-        return (
-          <section key={status} className="flex flex-col gap-2">
-            <h3 className="font-bold">{t(status)}</h3>
-            {/* Wide on purpose: on phones it scrolls inside its own box, never the page. */}
-            <div className="relative overflow-x-auto rounded-[20px] border-2 border-foreground">
-              <table className="w-full min-w-[640px] border-collapse text-[15px]">
-                <thead>
-                  <tr className="bg-soft text-left">
-                    <th scope="col" className={cell}>
-                      {t('person')}
-                    </th>
-                    <th scope="col" className={cell}>
-                      {t('when')}
-                    </th>
-                    <th scope="col" className={cell}>
-                      {t('message')}
-                    </th>
-                    <th scope="col" className={cell}>
-                      <span className="sr-only">{t('decision')}</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {group.map((r) => (
-                    <Fragment key={r.id}>
-                      <tr className="border-t border-foreground/15">
-                        <td id={`app-${r.id}`} className={cell}>
-                          <p className="font-semibold">{r.name}</p>
-                          {r.email && (
-                            <a className="text-sm underline" href={`mailto:${r.email}`}>
-                              {r.email}
-                            </a>
-                          )}
-                        </td>
-                        <td className={cell}>
-                          {r.opportunity}
-                          <span className="block text-sm text-muted">{r.when}</span>
-                        </td>
-                        <td className={`${cell} whitespace-pre-line text-muted`}>{r.message}</td>
-                        <td className={`${cell} whitespace-nowrap`}>
-                          {status === 'pending' && (
-                            <span className="flex gap-2">
-                              <button
-                                type="button"
-                                disabled={pending}
-                                aria-describedby={`app-${r.id}`}
-                                onClick={() => {
-                                  decide(r.id, 'approved')
-                                }}
-                                className="btn btn-primary h-10 disabled:opacity-60"
-                              >
-                                {t('approve')}
-                              </button>
-                              <button
-                                type="button"
-                                disabled={pending}
-                                aria-describedby={`app-${r.id}`}
-                                onClick={() => {
-                                  decide(r.id, 'rejected')
-                                }}
-                                className="btn btn-secondary h-10 disabled:opacity-60"
-                              >
-                                {t('reject')}
-                              </button>
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                      {error?.id === r.id && (
-                        <tr>
-                          <td colSpan={4} className="px-4 pb-3 text-sm text-danger">
-                            <p role="alert">{t(`errors.${error.key}`)}</p>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )
-      })}
-    </>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t('title')}>
+          {filters.map((f) => {
+            const active = filter === f.id
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setFilter(f.id)
+                }}
+                className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                <span>{f.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+                >
+                  {f.count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <p className="text-xs text-muted">{t('emailPrivacyHint')}</p>
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="rounded-2xl border border-foreground/15 bg-background/60 p-5 text-muted">
+          {t('none')}
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {visible.map((r) => (
+            <li
+              key={r.id}
+              className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_280px]">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <span className="font-bold">{r.name}</span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge(r.status)}`}
+                    >
+                      {ta(`status.${r.status}`)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-muted">
+                    <span className="font-semibold text-foreground">{r.opportunity}</span> ·{' '}
+                    {r.when}
+                  </p>
+                  {r.email && (
+                    <p className="mt-1 text-sm">
+                      <a className="font-semibold text-link underline" href={`mailto:${r.email}`}>
+                        {r.email}
+                      </a>
+                    </p>
+                  )}
+                  {r.message && (
+                    <p className="mt-2 rounded-xl bg-card px-3.5 py-2.5 text-sm whitespace-pre-line text-muted">
+                      {r.message}
+                    </p>
+                  )}
+                </div>
+
+                {r.status === 'pending' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={pending}
+                      aria-describedby={`app-${r.id}`}
+                      onClick={() => {
+                        decide(r.id, 'approved')
+                      }}
+                      className="btn btn-sm btn-primary"
+                    >
+                      {t('approve')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={pending}
+                      aria-describedby={`app-${r.id}`}
+                      onClick={() => {
+                        decide(r.id, 'rejected')
+                      }}
+                      className="btn btn-sm btn-secondary"
+                    >
+                      {t('reject')}
+                    </button>
+                  </div>
+                )}
+              </div>
+              {error?.id === r.id && (
+                <p role="alert" className="text-sm text-danger">
+                  {t(`errors.${error.key}`)}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
