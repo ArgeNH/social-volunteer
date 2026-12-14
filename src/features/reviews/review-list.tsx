@@ -39,9 +39,8 @@ export async function ReviewList({ locale, reviews }: { locale: Locale; reviews:
               >
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-bold">{r.author_name}</span>
-                  <span aria-label={t('stars', { n: r.rating })}>
-                    <span aria-hidden>{'★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)}</span>
-                  </span>
+                  <span aria-hidden>{'★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)}</span>
+                  <span className="sr-only">{t('stars', { n: r.rating })}</span>
                   <span className="text-muted">
                     {format.dateTime(new Date(r.updated_at), {
                       dateStyle: 'medium',

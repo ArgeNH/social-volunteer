@@ -138,7 +138,7 @@ export default async function OpportunityPage({
                 href={`/organizaciones/${opp.org_id}`}
                 className="font-semibold text-white underline-offset-4 hover:underline"
               >
-                ★{' '}
+                <span aria-hidden>★</span>{' '}
                 {tr('summary', {
                   average: format.number(rating, { maximumFractionDigits: 1 }),
                   count: reviews.length,

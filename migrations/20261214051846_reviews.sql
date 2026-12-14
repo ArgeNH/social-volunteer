@@ -58,7 +58,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   from public.reviews r
   join auth."user" u on u.id = r.volunteer_id
   left join public.profiles p on p.user_id = r.volunteer_id
-  cross join lateral regexp_split_to_array(btrim(coalesce(p.display_name, u.name)), '\s+') w
+  cross join lateral regexp_split_to_array(btrim(coalesce(nullif(btrim(p.display_name), ''), u.name)), '\s+') w
   where r.organization_id = p_org_id and r.hidden_at is null
   order by r.updated_at desc;
 $$;
