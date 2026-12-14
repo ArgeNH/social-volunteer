@@ -9,6 +9,13 @@ pre-commit:
       glob: '*.{ts,tsx,js,mjs,json,css,md}'
       run: pnpm prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
+    design-guardrails:
+      glob: 'src/**/*.tsx'
+      run: '! grep -nE "uppercase tracking-wide|border border-current" {staged_files}'
+      fail_text: 'Found banned DESIGN.md utility class (uppercase tracking-wide or ad-hoc border border-current). Use .btn and sentence case.'
+    email-templates:
+      glob: 'email-templates/**/*.html'
+      run: aws amplifygen3 templates validate
     typecheck:
       run: pnpm typecheck
 commit-msg:
