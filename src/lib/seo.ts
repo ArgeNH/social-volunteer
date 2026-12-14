@@ -187,3 +187,37 @@ export function buildPrivateMetadata(title: string): Metadata {
     robots: NOINDEX_NOFOLLOW_ROBOTS,
   }
 }
+
+export type RawSearchParams = Record<string, string | string[] | undefined>
+
+export function hasSearchQueryParams(searchParams: RawSearchParams | undefined): boolean {
+  if (!searchParams) return false
+  return Object.values(searchParams).some((value) =>
+    Array.isArray(value) ? value.length > 0 : value !== undefined,
+  )
+}
+
+export interface SearchMetadataInput {
+  locale: Locale
+  title: string
+  description: string
+  isFiltered: boolean
+  siteUrl?: string
+}
+
+export function buildSearchMetadata({
+  locale,
+  title,
+  description,
+  isFiltered,
+  siteUrl = getSiteUrl(),
+}: SearchMetadataInput): Metadata {
+  return buildPublicMetadata({
+    locale,
+    pathname: '/buscar',
+    title,
+    description,
+    robots: isFiltered ? NOINDEX_FOLLOW_ROBOTS : undefined,
+    siteUrl,
+  })
+}
