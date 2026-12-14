@@ -1,0 +1,2211 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Una Mano — Propuesta de Diseño UI (Pre-S4)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --indigo: #1e2a78;
+        --indigo-hover: #323f8f;
+        --sun: #ffd21f;
+        --sun-hover: #ffdc4d;
+        --ink: #141833;
+        --background: #f7f7fb;
+        --foreground: #141833;
+        --card: #ffffff;
+        --muted: #4b5079;
+        --soft: #e9ebf7;
+        --link: #3346c9;
+        --danger: #d52b1e;
+        --success: #1b7f3b;
+        --success-soft: #e6f5ec;
+        --warn-soft: #fff6d6;
+        --danger-soft: #fdecea;
+        --line: rgba(20, 24, 51, 0.14);
+        --font-display: 'Outfit', system-ui, sans-serif;
+        --font-body: 'Work Sans', system-ui, sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0e1230;
+          --foreground: #eef0fa;
+          --card: #171c45;
+          --muted: #a9aecb;
+          --soft: #1a2050;
+          --link: #9aa8ff;
+          --danger: #ff8a80;
+          --success: #58d68d;
+          --success-soft: rgba(88, 214, 141, 0.15);
+          --warn-soft: rgba(255, 210, 31, 0.16);
+          --danger-soft: rgba(255, 138, 128, 0.16);
+          --line: rgba(238, 240, 250, 0.16);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-display);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      button,
+      a,
+      [role='tab'] {
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--link);
+        outline-offset: 2px;
+      }
+
+      .bg-indigo :focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 2px;
+      }
+
+      /* Prototype control bar */
+      .proto-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--ink);
+        color: #fff;
+        border-bottom: 2px solid rgba(255, 210, 31, 0.35);
+      }
+
+      .proto-inner {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 12px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .proto-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 18px;
+      }
+
+      .proto-badge {
+        background: var(--sun);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 9999px;
+      }
+
+      .proto-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .proto-tab {
+        background: transparent;
+        color: rgba(255, 255, 255, 0.82);
+        border: 1.5px solid rgba(255, 255, 255, 0.28);
+        border-radius: 9999px;
+        padding: 7px 14px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+
+      .proto-tab:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.65);
+        transform: translateY(-1px);
+      }
+
+      .proto-tab[aria-selected='true'] {
+        background: var(--sun);
+        color: var(--ink);
+        border-color: var(--sun);
+      }
+
+      /* Container */
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 80px;
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      .section-intro {
+        margin-bottom: 24px;
+      }
+
+      .section-intro h2 {
+        font-size: 32px;
+        margin-bottom: 6px;
+      }
+
+      .section-intro p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 72ch;
+      }
+
+      /* Sticker card */
+      .sticker {
+        background: var(--card);
+        color: var(--foreground);
+        border: 2px solid var(--foreground);
+        border-radius: 22px;
+        box-shadow: 5px 5px 0 var(--foreground);
+      }
+
+      .card-soft {
+        background: var(--card);
+        color: var(--foreground);
+        border: 1.5px solid var(--line);
+        border-radius: 18px;
+      }
+
+      /* Unified Button System */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 44px;
+        padding: 0 22px;
+        border-radius: 9999px;
+        border: 2px solid var(--foreground);
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      .btn-sm {
+        height: 36px;
+        padding: 0 15px;
+        font-size: 14px;
+        gap: 6px;
+      }
+
+      .btn-primary {
+        background: var(--indigo);
+        color: #ffffff;
+        border-color: var(--foreground);
+      }
+
+      .btn-primary:hover {
+        background: var(--indigo-hover);
+      }
+
+      .btn-sun {
+        background: var(--sun);
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+
+      .btn-sun:hover {
+        background: var(--sun-hover);
+      }
+
+      .btn-secondary {
+        background: var(--card);
+        color: var(--foreground);
+      }
+
+      .btn-secondary:hover {
+        background: var(--soft);
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: var(--foreground);
+        border-color: transparent;
+      }
+
+      .btn-ghost:hover {
+        background: var(--soft);
+      }
+
+      .btn-ghost-on-dark {
+        background: transparent;
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+
+      .btn-ghost-on-dark:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.65);
+      }
+
+      .btn-danger {
+        background: var(--danger);
+        color: #ffffff;
+        border-color: var(--foreground);
+      }
+
+      .btn-danger:hover {
+        filter: brightness(0.92);
+      }
+
+      /* Tags & badges (no uppercase!) */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--soft);
+        color: var(--foreground);
+      }
+
+      .pill-sun {
+        background: var(--sun);
+        color: var(--ink);
+      }
+
+      .pill-success {
+        background: var(--success-soft);
+        color: var(--success);
+      }
+
+      .pill-danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .pill-warn {
+        background: var(--warn-soft);
+        color: var(--ink);
+      }
+
+      /* Cause tints */
+      .cause-env {
+        background: #dcf5e7;
+        color: #135332;
+      }
+      .cause-edu {
+        background: #e1e8ff;
+        color: #1e2a78;
+      }
+      .cause-ani {
+        background: #ffe8d6;
+        color: #7a3408;
+      }
+      .cause-com {
+        background: #fce4ec;
+        color: #7c183c;
+      }
+
+      /* Grids & spacing */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 20px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 20px;
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .between {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Mock Header Bar (indigo) */
+      .mock-header {
+        background: var(--indigo);
+        color: #fff;
+        border-radius: 18px;
+        padding: 14px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border: 2px solid var(--foreground);
+      }
+
+      .wordmark {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: 22px;
+        color: #fff;
+        letter-spacing: -0.02em;
+      }
+
+      .wordmark span {
+        color: var(--sun);
+      }
+
+      .mock-nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .mock-nav-links a {
+        color: rgba(255, 255, 255, 0.88);
+        text-decoration: none;
+      }
+
+      .mock-nav-links a.active {
+        color: #fff;
+        text-decoration: underline;
+        text-decoration-color: var(--sun);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 6px;
+      }
+
+      /* 3 ES|EN Switcher Variants */
+      /* Variant A (Recommended): Sticker Segmented Sun Pill */
+      .lang-a {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(20, 24, 51, 0.45);
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-radius: 9999px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .lang-a button {
+        border: 0;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.85);
+        font-weight: 700;
+        font-size: 13px;
+        height: 30px;
+        min-width: 38px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .lang-a button[aria-pressed='true'] {
+        background: var(--sun);
+        color: var(--ink);
+      }
+
+      /* Variant B: Crisp Inverted Capsule (concepto.html style) */
+      .lang-b {
+        display: inline-flex;
+        border: 2px solid #fff;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .lang-b button {
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        height: 34px;
+        min-width: 40px;
+        padding: 0 11px;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .lang-b button[aria-pressed='true'] {
+        background: #fff;
+        color: var(--indigo);
+      }
+
+      /* Variant C: Compact Globe Toggle */
+      .lang-c {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 9999px;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-weight: 700;
+        font-size: 13px;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .lang-c:hover {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: var(--sun);
+      }
+
+      /* PageShell Mock */
+      .page-shell {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 2px solid var(--foreground);
+        background: var(--background);
+      }
+
+      .shell-band {
+        background: var(--indigo);
+        color: #fff;
+        padding: 28px 28px 88px;
+      }
+
+      .shell-band h3 {
+        font-size: clamp(28px, 4vw, 40px);
+        color: #fff;
+        margin-top: 4px;
+      }
+
+      .shell-eyebrow {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--sun);
+      }
+
+      .shell-body {
+        margin-top: -64px;
+        padding: 0 24px 28px;
+      }
+
+      /* Tabs inside PageShell */
+      .tab-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 16px;
+        border-bottom: 1.5px solid var(--line);
+        margin-bottom: 20px;
+      }
+
+      .tab-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 9999px;
+        border: 2px solid transparent;
+        background: var(--soft);
+        color: var(--foreground);
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.15s ease;
+      }
+
+      .tab-pill:hover {
+        border-color: var(--foreground);
+      }
+
+      .tab-pill[aria-selected='true'] {
+        background: var(--indigo);
+        color: #fff;
+        border-color: var(--foreground);
+      }
+
+      .tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--sun);
+        color: var(--ink);
+      }
+
+      /* Progress bar for spots */
+      .spots-bar {
+        height: 8px;
+        border-radius: 9999px;
+        background: var(--soft);
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+
+      .spots-fill {
+        height: 100%;
+        background: var(--indigo);
+        border-radius: 9999px;
+      }
+
+      /* Inputs per DESIGN.md (48px height, 2px ink border, 12px radius) */
+      .field-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .field-hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 2px solid var(--foreground);
+        background: var(--card);
+        color: var(--foreground);
+        font-family: inherit;
+        font-size: 15px;
+      }
+
+      .textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      /* Numbered form section */
+      .form-step {
+        padding: 20px;
+        border-radius: 18px;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+      }
+
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        background: var(--sun);
+        color: var(--ink);
+        border: 2px solid var(--ink);
+        font-family: var(--font-display);
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* Chips input */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 9999px;
+        background: var(--soft);
+        border: 1.5px solid var(--foreground);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .chip button {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-weight: 700;
+        padding: 0 2px;
+        line-height: 1;
+      }
+
+      .chip-suggest {
+        background: transparent;
+        border: 1.5px dashed var(--muted);
+        color: var(--muted);
+      }
+
+      .chip-suggest:hover {
+        border-style: solid;
+        border-color: var(--foreground);
+        color: var(--foreground);
+      }
+
+      /* ResultCard */
+      .result-card {
+        background: var(--card);
+        border: 2px solid var(--foreground);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 4px 4px 0 var(--foreground);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease;
+      }
+
+      .result-card:hover {
+        transform: translateY(-2px);
+      }
+
+      .result-strip {
+        padding: 8px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 700;
+        border-bottom: 1.5px solid var(--line);
+      }
+
+      .result-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+      }
+
+      .result-title {
+        font-family: var(--font-display);
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .result-meta {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      /* Banner */
+      .banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        border: 2px solid var(--ink);
+        margin-bottom: 18px;
+      }
+
+      .banner-warn {
+        background: var(--warn-soft);
+        color: var(--ink);
+      }
+
+      .banner-danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      /* Modal dialog */
+      dialog.sticker-dialog {
+        border: 2px solid var(--foreground);
+        border-radius: 24px;
+        box-shadow: 6px 6px 0 var(--foreground);
+        background: var(--card);
+        color: var(--foreground);
+        padding: 24px;
+        max-width: 480px;
+        width: calc(100% - 32px);
+      }
+
+      dialog.sticker-dialog::backdrop {
+        background: rgba(20, 24, 51, 0.58);
+        backdrop-filter: blur(2px);
+      }
+
+      /* Before / After callout */
+      .compare-box {
+        padding: 16px;
+        border-radius: 16px;
+        border: 1.5px solid var(--line);
+        background: var(--card);
+      }
+
+      .old-pill {
+        border: 1px solid currentColor;
+        border-radius: 9999px;
+        padding: 4px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        background: transparent;
+        color: inherit;
+        cursor: default;
+      }
+
+      .old-link-btn {
+        border: 0;
+        background: transparent;
+        text-decoration: underline;
+        font-size: 14px;
+        color: inherit;
+        cursor: default;
+      }
+
+      /* Sticky preview column */
+      .form-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (max-width: 860px) {
+        .form-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .sticky-col {
+        position: sticky;
+        top: 84px;
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--line);
+        margin: 16px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Prototype switcher bar -->
+    <header class="proto-bar">
+      <div class="proto-inner">
+        <div class="proto-title">
+          Una Mano<span style="color: var(--sun)">.</span>
+          <span class="proto-badge">Propuesta UI · Pre-S4</span>
+        </div>
+        <nav class="proto-nav" role="tablist" aria-label="Secciones de la propuesta">
+          <button class="proto-tab" role="tab" aria-selected="true" data-target="sec-buttons">
+            1. Botones y ES|EN
+          </button>
+          <button class="proto-tab" role="tab" aria-selected="false" data-target="sec-org">
+            2. Panel ONG
+          </button>
+          <button class="proto-tab" role="tab" aria-selected="false" data-target="sec-forms">
+            3. Formularios
+          </button>
+          <button class="proto-tab" role="tab" aria-selected="false" data-target="sec-vol">
+            4. Ficha, Favoritos y Postulaciones
+          </button>
+          <button class="proto-tab" role="tab" aria-selected="false" data-target="sec-mvp">
+            5. Nuevas vistas MVP + Admin
+          </button>
+          <button class="proto-tab" role="tab" aria-selected="false" data-target="sec-auth-email">
+            6. Login Google, Redes y Correos
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ==================== 1. BOTONES Y ES|EN ==================== -->
+      <section id="sec-buttons" class="panel active">
+        <div class="section-intro">
+          <h2>1. Sistema de botones unificado y selector ES | EN</h2>
+          <p>
+            Haz clic y pasa el cursor sobre los botones y sobre las 3 variantes del selector de idioma
+            en el header índigo. Todas las acciones ahora tienen <code>cursor: pointer</code>, borde
+            consistente de <code>2px</code> y jerarquía clara.
+          </p>
+        </div>
+
+        <div class="stack" style="gap: 24px">
+          <!-- 3 ES|EN Variants -->
+          <div class="sticker" style="padding: 24px">
+            <h3 style="font-size: 22px; margin-bottom: 6px">
+              Variantes del selector ES | EN (interactivas)
+            </h3>
+            <p style="margin: 0 0 18px; color: var(--muted); font-size: 14px">
+              Todas conservan los filtros de la URL al cambiar de idioma y eliminan el
+              <code>&lt;select&gt;</code> nativo desalineado.
+            </p>
+
+            <div class="stack" style="gap: 16px">
+              <!-- Variant A -->
+              <div>
+                <div class="between" style="margin-bottom: 8px">
+                  <strong>Variante A — Pill segmentado Sol sobre Índigo</strong>
+                  <span class="pill pill-sun">Recomendada</span>
+                </div>
+                <div class="mock-header bg-indigo">
+                  <div class="wordmark">Una Mano<span>.</span></div>
+                  <div class="mock-nav-links">
+                    <a href="#sec-buttons" class="active">Buscar</a>
+                    <a href="#sec-buttons">Favoritos</a>
+                    <a href="#sec-buttons">Mis postulaciones</a>
+                    <a href="#sec-buttons">Mi organización</a>
+                  </div>
+                  <div class="row">
+                    <div class="lang-a" role="group" aria-label="Idioma variante A">
+                      <button type="button" aria-pressed="true" data-lang-group="a">ES</button>
+                      <button type="button" aria-pressed="false" data-lang-group="a">EN</button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-ghost-on-dark">Salir</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Variant B -->
+              <div>
+                <div class="between" style="margin-bottom: 8px">
+                  <strong>Variante B — Cápsula 2px invertida (estilo concepto.html)</strong>
+                  <span class="pill">Sobria / editorial</span>
+                </div>
+                <div class="mock-header bg-indigo">
+                  <div class="wordmark">Una Mano<span>.</span></div>
+                  <div class="mock-nav-links">
+                    <a href="#sec-buttons" class="active">Buscar</a>
+                    <a href="#sec-buttons">Favoritos</a>
+                    <a href="#sec-buttons">Mis postulaciones</a>
+                  </div>
+                  <div class="row">
+                    <div class="lang-b" role="group" aria-label="Idioma variante B">
+                      <button type="button" aria-pressed="true" data-lang-group="b">ES</button>
+                      <button type="button" aria-pressed="false" data-lang-group="b">EN</button>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-ghost-on-dark">Salir</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Variant C -->
+              <div>
+                <div class="between" style="margin-bottom: 8px">
+                  <strong>Variante C — Botón único compacto con ícono globo</strong>
+                  <span class="pill">Mínimo espacio</span>
+                </div>
+                <div class="mock-header bg-indigo">
+                  <div class="wordmark">Una Mano<span>.</span></div>
+                  <div class="mock-nav-links">
+                    <a href="#sec-buttons" class="active">Buscar</a>
+                    <a href="#sec-buttons">Favoritos</a>
+                    <a href="#sec-buttons">Mis postulaciones</a>
+                  </div>
+                  <div class="row">
+                    <button type="button" class="lang-c" id="lang-c-btn">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M2 12h20" />
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                      </svg>
+                      <span>ES</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-ghost-on-dark">Salir</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Button system + Before / After -->
+          <div class="grid-2">
+            <div class="sticker" style="padding: 24px">
+              <h3 style="font-size: 22px; margin-bottom: 14px">Sistema `.btn` completo</h3>
+              <div class="stack">
+                <div>
+                  <div class="field-hint" style="margin-bottom: 8px">Tamaño estándar (44px)</div>
+                  <div class="row">
+                    <button class="btn btn-primary">Postularme</button>
+                    <button class="btn btn-secondary">Guardar</button>
+                    <button class="btn btn-ghost">Limpiar filtros</button>
+                    <button class="btn btn-danger">Rechazar</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="field-hint" style="margin-bottom: 8px">
+                    Nuevo <code>.btn-sm</code> (36px — tablas, tarjetas, sesiones)
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-sm btn-primary">Aprobar</button>
+                    <button class="btn btn-sm btn-secondary">Publicar</button>
+                    <button class="btn btn-sm btn-ghost">Ver ficha ↗</button>
+                    <button class="btn btn-sm btn-danger">Cerrar</button>
+                  </div>
+                </div>
+                <div style="background: var(--indigo); padding: 14px; border-radius: 14px">
+                  <div style="color: rgba(255, 255, 255, 0.8); font-size: 13px; margin-bottom: 8px">
+                    Sobre superficies índigo (<code>.btn-sun</code> + <code>.btn-ghost-on-dark</code>)
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-sun">+ Nuevo voluntariado</button>
+                    <button class="btn btn-sm btn-ghost-on-dark">Ingresar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="compare-box">
+              <h3 style="font-size: 22px; margin-bottom: 14px">Antes vs. Después</h3>
+              <div class="stack">
+                <div style="padding: 14px; border-radius: 12px; background: var(--danger-soft)">
+                  <div style="font-size: 13px; font-weight: 700; color: var(--danger); margin-bottom: 8px">
+                    Antes (cursor default, 1px sin hover, texto subrayado)
+                  </div>
+                  <div class="row">
+                    <button class="old-pill">Postularme</button>
+                    <button class="old-pill">♡ Guardar</button>
+                    <button class="old-link-btn">Limpiar filtros</button>
+                    <button class="old-link-btn">Salir</button>
+                  </div>
+                </div>
+                <div style="padding: 14px; border-radius: 12px; background: var(--success-soft)">
+                  <div style="font-size: 13px; font-weight: 700; color: var(--success); margin-bottom: 8px">
+                    Después (cursor pointer, 2px ink, hover táctil y jerarquía)
+                  </div>
+                  <div class="row">
+                    <button class="btn btn-sm btn-primary">Postularme</button>
+                    <button class="btn btn-sm btn-secondary">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                      </svg>
+                      Guardar
+                    </button>
+                    <button class="btn btn-sm btn-ghost">Limpiar filtros</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. PANEL ORGANIZACIÓN ==================== -->
+      <section id="sec-org" class="panel">
+        <div class="section-intro between">
+          <div>
+            <h2>2. Panel de Organización (`/organizacion`)</h2>
+            <p>
+              Pestañas superiores con contadores, filtro de historial en postulaciones, barra visual
+              de cupos por voluntariado y banner claro según el estado de verificación.
+            </p>
+          </div>
+          <div class="row">
+            <span style="font-size: 13px; font-weight: 600; color: var(--muted)">Simular estado ONG:</span>
+            <button class="btn btn-sm btn-secondary" data-org-state="pending">Pendiente</button>
+            <button class="btn btn-sm btn-primary" data-org-state="verified">Verificada</button>
+            <button class="btn btn-sm btn-secondary" data-org-state="rejected">Rechazada</button>
+          </div>
+        </div>
+
+        <div class="page-shell">
+          <div class="shell-band bg-indigo">
+            <div class="between">
+              <div>
+                <div class="shell-eyebrow">Panel de organización</div>
+                <h3>Fundación Verde Bogotá</h3>
+              </div>
+              <div class="row">
+                <a href="#sec-mvp" class="btn btn-sm btn-ghost-on-dark" data-jump="sec-mvp">
+                  Ver perfil público ↗
+                </a>
+                <button class="btn btn-sun" data-jump="sec-forms">+ Nuevo voluntariado</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="shell-body">
+            <!-- Dynamic verification banner -->
+            <div id="org-banner-pending" class="banner banner-warn" style="display: none">
+              <div>
+                <strong>Verificación en revisión</strong> — Mientras aprobamos tu organización
+                puedes crear borradores, pero no podrás publicar voluntariados todavía.
+              </div>
+              <span class="pill pill-sun">Pendiente</span>
+            </div>
+
+            <div id="org-banner-rejected" class="banner banner-danger" style="display: none">
+              <div>
+                <strong>Verificación rechazada:</strong> El NIT ingresado no coincide con el nombre
+                legal. Corrige tus datos en "Mi organización" para reenviar.
+              </div>
+              <button class="btn btn-sm btn-secondary" data-org-tab-jump="org-tab-profile">
+                Corregir datos
+              </button>
+            </div>
+
+            <div class="sticker" style="padding: 24px">
+              <!-- Top tabs -->
+              <div class="tab-bar" role="tablist">
+                <button class="tab-pill" role="tab" aria-selected="true" data-org-tab="org-tab-apps">
+                  Postulaciones <span class="tab-count">2</span>
+                </button>
+                <button class="tab-pill" role="tab" aria-selected="false" data-org-tab="org-tab-opps">
+                  Voluntariados <span class="pill" style="padding: 1px 8px">3</span>
+                </button>
+                <button class="tab-pill" role="tab" aria-selected="false" data-org-tab="org-tab-profile">
+                  Mi organización
+                </button>
+              </div>
+
+              <!-- Tab 1: Applications -->
+              <div id="org-tab-apps" class="org-tab-pane">
+                <div class="between" style="margin-bottom: 16px">
+                  <div class="row">
+                    <button class="btn btn-sm btn-primary" data-app-filter="pending">Pendientes (2)</button>
+                    <button class="btn btn-sm btn-secondary" data-app-filter="approved">Aprobadas (1)</button>
+                    <button class="btn btn-sm btn-ghost" data-app-filter="history">Historial (1)</button>
+                  </div>
+                  <span style="font-size: 13px; color: var(--muted)">
+                    El correo del voluntario se muestra solo al aprobar.
+                  </span>
+                </div>
+
+                <div class="stack" id="org-apps-list">
+                  <div class="card-soft" data-status="pending" style="padding: 16px">
+                    <div class="between">
+                      <div>
+                        <div class="row" style="margin-bottom: 4px">
+                          <strong>Camila Rojas</strong>
+                          <span class="pill pill-warn">Pendiente</span>
+                        </div>
+                        <div style="font-size: 14px; color: var(--muted)">
+                          Siembra en los Cerros Orientales · Sáb 20 dic, 8:00 a. m.
+                        </div>
+                        <p style="margin: 8px 0 0; font-size: 14px">
+                          “Tengo experiencia en huertas urbanas y puedo llevar herramientas.”
+                        </p>
+                      </div>
+                      <div class="row">
+                        <button class="btn btn-sm btn-primary">Aprobar</button>
+                        <button class="btn btn-sm btn-secondary">Rechazar</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-soft" data-status="pending" style="padding: 16px">
+                    <div class="between">
+                      <div>
+                        <div class="row" style="margin-bottom: 4px">
+                          <strong>Mateo Vargas</strong>
+                          <span class="pill pill-warn">Pendiente</span>
+                        </div>
+                        <div style="font-size: 14px; color: var(--muted)">
+                          Siembra en los Cerros Orientales · Sáb 20 dic, 8:00 a. m.
+                        </div>
+                        <p style="margin: 8px 0 0; font-size: 14px">
+                          “Primera vez participando, vivo en Chapinero.”
+                        </p>
+                      </div>
+                      <div class="row">
+                        <button class="btn btn-sm btn-primary">Aprobar</button>
+                        <button class="btn btn-sm btn-secondary">Rechazar</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-soft" data-status="approved" style="padding: 16px; display: none">
+                    <div class="between">
+                      <div>
+                        <div class="row" style="margin-bottom: 4px">
+                          <strong>Laura Méndez</strong>
+                          <span class="pill pill-success">Aprobada</span>
+                        </div>
+                        <div style="font-size: 14px; color: var(--muted)">
+                          Siembra en los Cerros Orientales · Sáb 20 dic ·
+                          <strong style="color: var(--foreground)">laura.mendez@correo.co</strong>
+                        </div>
+                      </div>
+                      <span class="pill">Recordatorio 24 h activo</span>
+                    </div>
+                  </div>
+
+                  <div class="card-soft" data-status="history" style="padding: 16px; display: none">
+                    <div class="between">
+                      <div>
+                        <div class="row" style="margin-bottom: 4px">
+                          <strong>Andrés Silva</strong>
+                          <span class="pill">Cancelada por voluntario</span>
+                        </div>
+                        <div style="font-size: 14px; color: var(--muted)">
+                          Limpieza Quebrada Las Delicias · Dom 14 dic
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Opportunities with spots bar -->
+              <div id="org-tab-opps" class="org-tab-pane" style="display: none">
+                <div class="stack">
+                  <div class="card-soft" style="padding: 18px">
+                    <div class="between" style="align-items: flex-start">
+                      <div style="flex: 1; min-width: 240px">
+                        <div class="row" style="margin-bottom: 6px">
+                          <span class="pill cause-env">Ambiente</span>
+                          <span class="pill pill-success">Publicado</span>
+                        </div>
+                        <h4 style="font-size: 20px; margin-bottom: 4px">
+                          Siembra en los Cerros Orientales
+                        </h4>
+                        <div style="font-size: 14px; color: var(--muted); margin-bottom: 10px">
+                          Próxima fecha: Sáb 20 dic, 8:00 a. m. · Chapinero, Bogotá (3 fechas)
+                        </div>
+                        <div style="max-width: 300px">
+                          <div class="between" style="font-size: 13px; font-weight: 600; margin-bottom: 4px">
+                            <span>Cupos ocupados</span>
+                            <span>7 / 10</span>
+                          </div>
+                          <div class="spots-bar">
+                            <div class="spots-fill" style="width: 70%"></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <button class="btn btn-sm btn-ghost">Ver ficha ↗</button>
+                        <button class="btn btn-sm btn-secondary">Editar</button>
+                        <button class="btn btn-sm btn-secondary">Cerrar</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="card-soft" style="padding: 18px">
+                    <div class="between" style="align-items: flex-start">
+                      <div style="flex: 1; min-width: 240px">
+                        <div class="row" style="margin-bottom: 6px">
+                          <span class="pill cause-edu">Educación</span>
+                          <span class="pill">Borrador</span>
+                        </div>
+                        <h4 style="font-size: 20px; margin-bottom: 4px">
+                          Taller de compostaje comunitario
+                        </h4>
+                        <div style="font-size: 14px; color: var(--muted)">
+                          Sin publicar · 1 fecha configurada (15 cupos)
+                        </div>
+                      </div>
+                      <div class="row">
+                        <button class="btn btn-sm btn-primary">Publicar</button>
+                        <button class="btn btn-sm btn-secondary">Editar</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Org Profile summary -->
+              <div id="org-tab-profile" class="org-tab-pane" style="display: none">
+                <div class="between" style="margin-bottom: 12px">
+                  <div>
+                    <div class="row">
+                      <h4 style="font-size: 22px">Fundación Verde Bogotá</h4>
+                      <span class="pill pill-success">✓ Verificada</span>
+                    </div>
+                    <p style="margin: 6px 0 0; color: var(--muted); font-size: 14px">
+                      NIT 901.234.567-8 · Bogotá, Cundinamarca · verdebogota.org
+                    </p>
+                  </div>
+                  <button class="btn btn-sm btn-secondary">Editar perfil</button>
+                </div>
+                <p style="margin: 0; max-width: 65ch">
+                  Restauramos quebradas y bosques nativos en los cerros orientales junto a vecinos
+                  y voluntarios cada fin de semana.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. FORMULARIOS ==================== -->
+      <section id="sec-forms" class="panel">
+        <div class="section-intro between">
+          <div>
+            <h2>3. Formularios estructurados + Preview en vivo</h2>
+            <p>
+              Bloques numerados en una sola página, inputs de 48 px con borde <code>2px</code>,
+              chips interactivos para habilidades e idiomas y vista previa real tipo
+              <code>ResultCard</code>.
+            </p>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-primary" data-form-view="opp">Nuevo voluntariado</button>
+            <button class="btn btn-sm btn-secondary" data-form-view="org-reg">Registrar organización</button>
+          </div>
+        </div>
+
+        <!-- Form A: Opportunity Create -->
+        <div id="form-view-opp" class="form-layout">
+          <div class="stack">
+            <div class="form-step">
+              <div class="step-head">
+                <span class="step-num">1</span>
+                <div>
+                  <h3 style="font-size: 20px">Lo esencial</h3>
+                  <div style="font-size: 13px; color: var(--muted)">
+                    Título claro, causa y descripción de lo que hará el voluntario.
+                  </div>
+                </div>
+              </div>
+              <div class="stack">
+                <div>
+                  <label class="field-label" for="live-title">Título del voluntariado</label>
+                  <input
+                    id="live-title"
+                    class="input"
+                    value="Jornada de siembra en Humedal Córdoba"
+                  />
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label" for="live-cause">Causa</label>
+                    <select id="live-cause" class="select">
+                      <option value="Ambiente|cause-env" selected>Ambiente</option>
+                      <option value="Educación|cause-edu">Educación</option>
+                      <option value="Animales|cause-ani">Animales</option>
+                      <option value="Comunidad|cause-com">Hambre y pobreza</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="live-mode">Modalidad</label>
+                    <select id="live-mode" class="select">
+                      <option value="Presencial · Suba, Bogotá" selected>Presencial</option>
+                      <option value="Remoto">Remoto</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-step">
+              <div class="step-head">
+                <span class="step-num">2</span>
+                <div>
+                  <h3 style="font-size: 20px">Fechas y cupos</h3>
+                  <div style="font-size: 13px; color: var(--muted)">
+                    Define cuándo ocurre la jornada y cuántas personas pueden asistir.
+                  </div>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="live-date">Próxima fecha</label>
+                  <input id="live-date" class="input" value="Sáb 27 dic · 8:30 a. m." />
+                </div>
+                <div>
+                  <label class="field-label" for="live-spots">Cupos por fecha</label>
+                  <input id="live-spots" class="input" type="number" value="12" min="1" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-step">
+              <div class="step-head">
+                <span class="step-num">3</span>
+                <div>
+                  <h3 style="font-size: 20px">Requisitos y habilidades (chips)</h3>
+                  <div style="font-size: 13px; color: var(--muted)">
+                    Escribe una habilidad y presiona Enter, o toca una sugerencia.
+                  </div>
+                </div>
+              </div>
+              <div class="row" id="skills-chips" style="margin-bottom: 10px">
+                <span class="chip">Trabajo en equipo <button type="button" aria-label="Quitar">×</button></span>
+                <span class="chip">Jardinería <button type="button" aria-label="Quitar">×</button></span>
+              </div>
+              <input
+                id="skill-input"
+                class="input"
+                placeholder="Añadir habilidad y presionar Enter…"
+              />
+              <div class="row" style="margin-top: 10px">
+                <span style="font-size: 13px; color: var(--muted)">Sugeridas:</span>
+                <button type="button" class="chip chip-suggest" data-add-chip="Primeros auxilios">+ Primeros auxilios</button>
+                <button type="button" class="chip chip-suggest" data-add-chip="Fotografía">+ Fotografía</button>
+                <button type="button" class="chip chip-suggest" data-add-chip="Español">+ Español</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <button class="btn btn-primary">Guardar borrador</button>
+              <button class="btn btn-secondary">Cancelar</button>
+            </div>
+          </div>
+
+          <!-- Live ResultCard preview -->
+          <aside class="sticky-col">
+            <div style="font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 10px">
+              Vista previa en vivo (así se verá en /buscar)
+            </div>
+            <article class="result-card">
+              <div id="prev-strip" class="result-strip cause-env">
+                <span id="prev-cause">Ambiente</span>
+                <span>2,4 km</span>
+              </div>
+              <div class="result-body">
+                <div class="row">
+                  <span class="pill" id="prev-spots">12 cupos disponibles</span>
+                </div>
+                <div id="prev-title" class="result-title">
+                  Jornada de siembra en Humedal Córdoba
+                </div>
+                <div class="result-meta">
+                  Fundación Verde Bogotá · <span id="prev-mode">Presencial · Suba, Bogotá</span>
+                </div>
+                <div class="result-meta" id="prev-date">Sáb 27 dic · 8:30 a. m.</div>
+                <div class="between" style="margin-top: 6px">
+                  <button type="button" class="btn btn-sm btn-secondary">Guardar</button>
+                  <button type="button" class="btn btn-sm btn-primary">Ver voluntariado</button>
+                </div>
+              </div>
+            </article>
+          </aside>
+        </div>
+
+        <!-- Form B: Org Registration -->
+        <div id="form-view-org-reg" class="stack" style="display: none; max-width: 760px">
+          <div class="form-step">
+            <div class="step-head">
+              <span class="step-num">1</span>
+              <div>
+                <h3 style="font-size: 20px">Identidad de la organización</h3>
+                <div style="font-size: 13px; color: var(--muted)">
+                  Usamos estos datos para verificar que tu organización es real.
+                </div>
+              </div>
+            </div>
+            <div class="stack">
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">Nombre oficial</label>
+                  <input class="input" placeholder="Ej. Fundación Verde Bogotá" />
+                </div>
+                <div>
+                  <label class="field-label">NIT o registro legal</label>
+                  <input class="input" placeholder="901.234.567-8" />
+                  <div class="field-hint">Solo visible para el equipo verificador.</div>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Descripción</label>
+                <textarea class="textarea" placeholder="Cuéntale a los voluntarios qué causa impulsan y en qué barrios trabajan…"></textarea>
+                <div class="field-hint">Mínimo 30 caracteres. Aparecerá en tu perfil público.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-step">
+            <div class="step-head">
+              <span class="step-num">2</span>
+              <div>
+                <h3 style="font-size: 20px">Sitio web y redes</h3>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Sitio web</label>
+                <input class="input" placeholder="https://tuorganizacion.org" />
+              </div>
+              <div>
+                <label class="field-label">Instagram o red principal</label>
+                <input class="input" placeholder="https://instagram.com/tuorg" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-step">
+            <div class="step-head">
+              <span class="step-num">3</span>
+              <div>
+                <h3 style="font-size: 20px">Ubicación</h3>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label class="field-label">País</label>
+                <input class="input" value="Colombia" />
+              </div>
+              <div>
+                <label class="field-label">Departamento / Región</label>
+                <input class="input" placeholder="Bogotá D.C." />
+              </div>
+              <div>
+                <label class="field-label">Ciudad</label>
+                <input class="input" placeholder="Bogotá" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-primary">Enviar para verificación</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. FICHA, FAVORITOS Y POSTULACIONES ==================== -->
+      <section id="sec-vol" class="panel">
+        <div class="section-intro">
+          <h2>4. Ficha + Modal Sticker, Favoritos y Mis Postulaciones</h2>
+          <p>
+            Equilibrio de botones en la ficha, diálogo de postulación estilizado, favoritos con
+            <code>ResultCard</code> (prueba quitar uno) y postulaciones con pestañas y
+            <strong>Añadir al calendario</strong>.
+          </p>
+        </div>
+
+        <div class="stack" style="gap: 28px">
+          <!-- Ficha action bar + modal trigger -->
+          <div class="sticker" style="padding: 24px">
+            <div class="between" style="margin-bottom: 16px">
+              <div>
+                <div class="row" style="margin-bottom: 8px">
+                  <span class="pill cause-env">Ambiente</span>
+                  <span class="pill pill-success">✓ Fundación Verde Bogotá</span>
+                </div>
+                <h3 style="font-size: 26px">Siembra en los Cerros Orientales</h3>
+              </div>
+              <div class="row">
+                <button class="btn btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                  Guardar
+                </button>
+                <button class="btn btn-ghost">Compartir</button>
+              </div>
+            </div>
+
+            <div class="card-soft" style="padding: 16px">
+              <div class="between">
+                <div>
+                  <strong>Sábado 20 de diciembre · 8:00 a. m. – 12:00 m.</strong>
+                  <div style="font-size: 14px; color: var(--muted)">
+                    Quedan 3 de 10 cupos · Aprobación por la organización
+                  </div>
+                </div>
+                <button class="btn btn-primary" id="open-apply-modal">Postularme a esta fecha</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Favoritos redesigned -->
+          <div>
+            <h3 style="font-size: 24px; margin-bottom: 12px">
+              `/favoritos` con `ResultCard` (sin `uppercase` y borrado inmediato)
+            </h3>
+            <div class="grid-3" id="fav-grid">
+              <article class="result-card" data-fav-card>
+                <div class="result-strip cause-ani">
+                  <span>Animales</span>
+                  <span>1,8 km</span>
+                </div>
+                <div class="result-body">
+                  <div class="result-title">Paseo de perros rescatados</div>
+                  <div class="result-meta">Huellas Chapinero · Dom 21 dic, 9:00 a. m.</div>
+                  <div class="between" style="margin-top: auto; padding-top: 8px">
+                    <button type="button" class="btn btn-sm btn-secondary" data-remove-fav>
+                      ♥ Guardado
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary">Ver ficha</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="result-card" data-fav-card>
+                <div class="result-strip cause-edu">
+                  <span>Educación</span>
+                  <span>Remoto</span>
+                </div>
+                <div class="result-body">
+                  <div class="result-title">Tutorías de matemáticas para bachillerato</div>
+                  <div class="result-meta">Red Aprender · Mié 24 dic, 5:00 p. m.</div>
+                  <div class="between" style="margin-top: auto; padding-top: 8px">
+                    <button type="button" class="btn btn-sm btn-secondary" data-remove-fav>
+                      ♥ Guardado
+                    </button>
+                    <button type="button" class="btn btn-sm btn-primary">Ver ficha</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Mis postulaciones with tabs + Add to Calendar -->
+          <div class="sticker" style="padding: 24px">
+            <div class="between" style="margin-bottom: 14px">
+              <h3 style="font-size: 24px">`/mis-postulaciones` con filtros y calendario</h3>
+              <div class="row">
+                <button class="btn btn-sm btn-primary">Próximas (1)</button>
+                <button class="btn btn-sm btn-secondary">Pendientes (1)</button>
+                <button class="btn btn-sm btn-ghost">Historial (2)</button>
+              </div>
+            </div>
+
+            <div class="card-soft" style="padding: 18px">
+              <div class="between" style="align-items: flex-start">
+                <div>
+                  <div class="row" style="margin-bottom: 6px">
+                    <span class="pill pill-success">✓ Aprobada</span>
+                    <span class="pill cause-env">Ambiente</span>
+                  </div>
+                  <h4 style="font-size: 20px; margin-bottom: 4px">
+                    Siembra en los Cerros Orientales
+                  </h4>
+                  <div style="font-size: 14px; color: var(--muted)">
+                    Sáb 20 dic · 8:00 a. m. – 12:00 m. · Fundación Verde Bogotá
+                  </div>
+                </div>
+                <div class="row">
+                  <button class="btn btn-sm btn-primary">Google Calendar</button>
+                  <button class="btn btn-sm btn-secondary">Descargar .ics</button>
+                  <button class="btn btn-sm btn-ghost">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. NUEVAS VISTAS MVP + ADMIN ==================== -->
+      <section id="sec-mvp" class="panel">
+        <div class="section-intro">
+          <h2>5. Nuevas vistas MVP (`/buscar` texto, `/organizaciones/[id]`) y `/admin`</h2>
+          <p>
+            Barra de búsqueda lista para recibir Bedrock en S4, perfil público de organización
+            verificada y cola de administración con cancelación limpia.
+          </p>
+        </div>
+
+        <div class="stack" style="gap: 28px">
+          <!-- /buscar enhanced bar -->
+          <div class="sticker" style="padding: 22px">
+            <h3 style="font-size: 22px; margin-bottom: 12px">
+              Nueva barra de búsqueda + ordenamiento en `/buscar`
+            </h3>
+            <div class="row" style="align-items: stretch">
+              <input
+                class="input"
+                style="flex: 2; min-width: 240px"
+                placeholder="Busca por tema, barrio o actividad (ej. huerta en Chapinero)…"
+              />
+              <select class="select" style="flex: 0.7; min-width: 170px">
+                <option>Orden: Más cercana</option>
+                <option>Orden: Próxima fecha</option>
+              </select>
+              <button class="btn btn-primary" style="height: 48px">Buscar</button>
+              <button class="btn btn-ghost" style="height: 48px">Limpiar</button>
+            </div>
+          </div>
+
+          <!-- Public Org Profile /organizaciones/[id] -->
+          <div class="page-shell">
+            <div class="shell-band bg-indigo">
+              <div class="row" style="margin-bottom: 8px">
+                <span class="pill pill-sun">✓ Organización verificada</span>
+                <span style="font-size: 14px; color: rgba(255, 255, 255, 0.85)">Bogotá, Colombia</span>
+              </div>
+              <h3>Fundación Verde Bogotá</h3>
+              <p style="margin: 10px 0 0; max-width: 64ch; color: rgba(255, 255, 255, 0.9)">
+                Restauramos quebradas y bosques nativos en los cerros orientales junto a vecinos y
+                voluntarios cada fin de semana.
+              </p>
+            </div>
+            <div class="shell-body">
+              <div class="sticker" style="padding: 24px">
+                <div class="between" style="margin-bottom: 16px">
+                  <div class="row">
+                    <a href="#sec-mvp" class="btn btn-sm btn-secondary">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                      verdebogota.org
+                    </a>
+                    <a href="#sec-mvp" class="btn btn-sm btn-secondary" aria-label="Instagram">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                      Instagram
+                    </a>
+                    <a href="#sec-mvp" class="btn btn-sm btn-secondary" aria-label="Facebook">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                      Facebook
+                    </a>
+                    <a href="#sec-mvp" class="btn btn-sm btn-secondary" aria-label="X">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                      X
+                    </a>
+                    <a href="#sec-mvp" class="btn btn-sm btn-secondary" aria-label="LinkedIn">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                      LinkedIn
+                    </a>
+                  </div>
+                  <span class="pill">2 voluntariados activos</span>
+                </div>
+
+                <div class="grid-2">
+                  <article class="result-card">
+                    <div class="result-strip cause-env">
+                      <span>Ambiente</span>
+                      <span>3 cupos</span>
+                    </div>
+                    <div class="result-body">
+                      <div class="result-title">Siembra en los Cerros Orientales</div>
+                      <div class="result-meta">Sáb 20 dic · 8:00 a. m. · Chapinero</div>
+                      <div style="margin-top: 8px">
+                        <button class="btn btn-sm btn-primary">Ver voluntariado</button>
+                      </div>
+                    </div>
+                  </article>
+
+                  <div class="card-soft" style="padding: 20px; display: flex; flex-direction: column; justify-content: center; background: var(--soft)">
+                    <strong style="margin-bottom: 4px">Reseñas de voluntarios (S4)</strong>
+                    <span style="font-size: 14px; color: var(--muted)">
+                      Aquí aparecerán las calificaciones verificadas de voluntarios con horas
+                      confirmadas.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- /admin improved card -->
+          <div class="sticker" style="padding: 24px">
+            <h3 style="font-size: 22px; margin-bottom: 14px">
+              `/admin` — Cola de verificación con botón Cancelar y textarea estilizado
+            </h3>
+            <div class="card-soft" style="padding: 18px">
+              <div class="between" style="margin-bottom: 12px">
+                <div>
+                  <h4 style="font-size: 20px">Colectivo Lectores del Sur</h4>
+                  <div style="font-size: 14px; color: var(--muted)">
+                    NIT 901.888.210-1 · Bogotá · instagram.com/lectoresdelsur
+                  </div>
+                </div>
+                <span class="pill pill-warn">Pendiente</span>
+              </div>
+              <p style="margin: 0 0 14px; font-size: 14px">
+                Clubes de lectura y bibliotecas itinerantes en parques de Ciudad Bolívar y Usme.
+              </p>
+              <div id="admin-actions" class="row">
+                <button class="btn btn-sm btn-primary">Aprobar organización</button>
+                <button class="btn btn-sm btn-secondary" id="admin-reject-open">Rechazar</button>
+              </div>
+              <div id="admin-reject-box" class="stack" style="display: none; margin-top: 12px">
+                <label class="field-label" for="admin-reason">Motivo del rechazo (lo verá la organización)</label>
+                <textarea id="admin-reason" class="textarea" placeholder="Explica qué dato deben corregir para reenviar…"></textarea>
+                <div class="row">
+                  <button class="btn btn-sm btn-danger">Confirmar rechazo</button>
+                  <button class="btn btn-sm btn-ghost" id="admin-reject-cancel">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. LOGIN GOOGLE, REDES Y CORREOS ==================== -->
+      <section id="sec-auth-email" class="panel">
+        <div class="section-intro">
+          <h2>6. Botón Google estándar, íconos sociales y plantillas de correo</h2>
+          <p>
+            Botón "Continuar con Google" con el ícono oficial multicolor sobre superficie limpia,
+            set completo de íconos SVG para redes sociales y plantillas HTML elaboradas para
+            <strong>verificación de correo (Amplify Gen 3)</strong> y correos de la app (SES).
+          </p>
+        </div>
+
+        <div class="stack" style="gap: 28px">
+          <!-- Google Auth Card + Social Icons Set -->
+          <div class="grid-2" style="align-items: start">
+            <!-- Auth card preview -->
+            <div style="background: var(--indigo); padding: 24px; border-radius: 24px; border: 2px solid var(--foreground)">
+              <div style="background: var(--card); color: var(--foreground); border: 2px solid var(--ink); border-radius: 24px; padding: 24px; box-shadow: 6px 6px 0 var(--sun)">
+                <h3 style="font-size: 26px; margin-bottom: 16px">Ingresa a Una Mano</h3>
+                <!-- Official-style Google button -->
+                <button
+                  type="button"
+                  class="btn"
+                  style="width: 100%; background: #ffffff; color: #1f1f1f; border: 2px solid var(--ink); gap: 10px"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                  </svg>
+                  Continuar con Google
+                </button>
+
+                <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--muted); font-size: 13px">
+                  <span style="flex: 1; height: 1px; background: var(--line)"></span>
+                  <span>o con tu correo</span>
+                  <span style="flex: 1; height: 1px; background: var(--line)"></span>
+                </div>
+
+                <div class="stack" style="gap: 12px">
+                  <div>
+                    <label class="field-label">Correo electrónico</label>
+                    <input class="input" placeholder="tu@correo.co" />
+                  </div>
+                  <div>
+                    <label class="field-label">Contraseña</label>
+                    <input class="input" type="password" value="••••••••••" />
+                  </div>
+                  <button type="button" class="btn btn-sun" style="width: 100%">Ingresar</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Social icons showcase -->
+            <div class="sticker" style="padding: 24px">
+              <h3 style="font-size: 22px; margin-bottom: 8px">Set de íconos para redes sociales</h3>
+              <p style="margin: 0 0 16px; font-size: 14px; color: var(--muted)">
+                Detección automática según la URL o plataforma (Web, Instagram, Facebook, X,
+                LinkedIn, YouTube, TikTok, WhatsApp) en fichas, perfil público de ONG y registro.
+              </p>
+              <div class="row" style="gap: 10px">
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  Sitio web
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                  Instagram
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                  Facebook
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                  X
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                  LinkedIn
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+                  YouTube
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                  TikTok
+                </span>
+                <span class="btn btn-sm btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  WhatsApp
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Templates Preview -->
+          <div class="sticker" style="padding: 24px">
+            <div class="between" style="margin-bottom: 18px">
+              <div>
+                <h3 style="font-size: 24px; margin-bottom: 4px">Plantillas de correo HTML (ES / EN)</h3>
+                <p style="margin: 0; font-size: 14px; color: var(--muted)">
+                  Compatibles con Gmail, Outlook y Apple Mail (layout en tablas + estilos inline).
+                  La de verificación va en <code>email-templates/verification.{html,es.html}</code>
+                  de Amplify Gen 3.
+                </p>
+              </div>
+              <div class="row">
+                <button class="btn btn-sm btn-primary" data-email-tab="email-verify">Verificación</button>
+                <button class="btn btn-sm btn-secondary" data-email-tab="email-approved">Aprobada</button>
+                <button class="btn btn-sm btn-secondary" data-email-tab="email-received">Recibida (ONG)</button>
+                <button class="btn btn-sm btn-secondary" data-email-tab="email-reminder">Recordatorio 24 h</button>
+              </div>
+            </div>
+
+            <!-- Email Preview Frame -->
+            <div style="background: #eef0f7; padding: 28px 16px; border-radius: 18px; border: 1.5px solid var(--line)">
+              <!-- Email 1: Verification -->
+              <div id="email-verify" class="email-pane" style="max-width: 560px; margin: 0 auto; background: #ffffff; color: #141833; border: 2px solid #141833; border-radius: 20px; overflow: hidden; box-shadow: 5px 5px 0 #141833">
+                <div style="background: #1e2a78; padding: 22px 28px; color: #ffffff">
+                  <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800">
+                    Una Mano<span style="color: #ffd21f">.</span>
+                  </div>
+                  <div style="font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 2px">
+                    Asunto: Confirma tu correo en Una Mano
+                  </div>
+                </div>
+                <div style="padding: 28px">
+                  <span style="display: inline-block; background: #fff6d6; color: #141833; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 12px">
+                    Último paso
+                  </span>
+                  <h4 style="font-size: 24px; color: #141833; margin-bottom: 10px">
+                    ¡Te damos la bienvenida!
+                  </h4>
+                  <p style="margin: 0 0 20px; color: #4b5079; font-size: 15px">
+                    Confirma tu dirección de correo para activar tu cuenta en <strong>Una Mano</strong>
+                    y empezar a postularte a voluntariados cerca de ti.
+                  </p>
+                  <a href="#sec-auth-email" style="display: inline-block; background: #ffd21f; color: #141833; border: 2px solid #141833; border-radius: 9999px; padding: 12px 26px; font-weight: 700; text-decoration: none; font-size: 15px">
+                    Confirmar mi correo
+                  </a>
+                  <p style="margin: 20px 0 0; font-size: 13px; color: #4b5079">
+                    Si el botón no funciona, copia este enlace en tu navegador:<br />
+                    <span style="color: #3346c9; word-break: break-all">https://una-mano.argenh.dev/api/auth/verify-email?token=•••</span>
+                  </p>
+                </div>
+                <div style="background: #f7f7fb; padding: 16px 28px; border-top: 1px solid #e2e4f0; font-size: 12px; color: #4b5079">
+                  Si no creaste esta cuenta, puedes ignorar este mensaje con tranquilidad.
+                </div>
+              </div>
+
+              <!-- Email 2: Approved -->
+              <div id="email-approved" class="email-pane" style="display: none; max-width: 560px; margin: 0 auto; background: #ffffff; color: #141833; border: 2px solid #141833; border-radius: 20px; overflow: hidden; box-shadow: 5px 5px 0 #141833">
+                <div style="background: #1e2a78; padding: 22px 28px; color: #ffffff">
+                  <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800">
+                    Una Mano<span style="color: #ffd21f">.</span>
+                  </div>
+                  <div style="font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 2px">
+                    Asunto: ¡Tu postulación fue aprobada! — Siembra en los Cerros Orientales
+                  </div>
+                </div>
+                <div style="padding: 28px">
+                  <span style="display: inline-block; background: #e6f5ec; color: #1b7f3b; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 12px">
+                    ✓ Cupo confirmado
+                  </span>
+                  <h4 style="font-size: 24px; color: #141833; margin-bottom: 10px">
+                    ¡Nos vemos pronto, Camila!
+                  </h4>
+                  <p style="margin: 0 0 18px; color: #4b5079; font-size: 15px">
+                    <strong>Fundación Verde Bogotá</strong> aprobó tu postulación. Aquí tienes el
+                    resumen de tu jornada:
+                  </p>
+                  <div style="background: #f7f7fb; border: 1.5px solid #d7daf0; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; font-size: 14px">
+                    <div><strong>Voluntariado:</strong> Siembra en los Cerros Orientales</div>
+                    <div style="margin-top: 4px"><strong>Fecha:</strong> Sábado 20 de diciembre, 8:00 a. m.</div>
+                    <div style="margin-top: 4px"><strong>Organización:</strong> Fundación Verde Bogotá</div>
+                  </div>
+                  <a href="#sec-auth-email" style="display: inline-block; background: #1e2a78; color: #ffffff; border: 2px solid #141833; border-radius: 9999px; padding: 12px 26px; font-weight: 700; text-decoration: none; font-size: 15px">
+                    Ver mis postulaciones y calendario
+                  </a>
+                </div>
+                <div style="background: #f7f7fb; padding: 16px 28px; border-top: 1px solid #e2e4f0; font-size: 12px; color: #4b5079">
+                  Te enviaremos un recordatorio 24 horas antes de la jornada.
+                </div>
+              </div>
+
+              <!-- Email 3: Received (Org) -->
+              <div id="email-received" class="email-pane" style="display: none; max-width: 560px; margin: 0 auto; background: #ffffff; color: #141833; border: 2px solid #141833; border-radius: 20px; overflow: hidden; box-shadow: 5px 5px 0 #141833">
+                <div style="background: #1e2a78; padding: 22px 28px; color: #ffffff">
+                  <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800">
+                    Una Mano<span style="color: #ffd21f">.</span>
+                  </div>
+                  <div style="font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-top: 2px">
+                    Asunto: Nueva postulación — Siembra en los Cerros Orientales
+                  </div>
+                </div>
+                <div style="padding: 28px">
+                  <span style="display: inline-block; background: #e9ebf7; color: #1e2a78; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 12px">
+                    Nueva postulación
+                  </span>
+                  <h4 style="font-size: 24px; color: #141833; margin-bottom: 10px">
+                    Camila Rojas quiere sumarse
+                  </h4>
+                  <div style="background: #f7f7fb; border: 1.5px solid #d7daf0; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; font-size: 14px">
+                    <div><strong>Voluntariado:</strong> Siembra en los Cerros Orientales</div>
+                    <div style="margin-top: 4px"><strong>Fecha:</strong> Sábado 20 de diciembre, 8:00 a. m.</div>
+                  </div>
+                  <a href="#sec-auth-email" style="display: inline-block; background: #1e2a78; color: #ffffff; border: 2px solid #141833; border-radius: 9999px; padding: 12px 26px; font-weight: 700; text-decoration: none; font-size: 15px">
+                    Revisar en mi panel
+                  </a>
+                </div>
+                <div style="background: #f7f7fb; padding: 16px 28px; border-top: 1px solid #e2e4f0; font-size: 12px; color: #4b5079">
+                  Una Mano · Plataforma de voluntariado local
+                </div>
+              </div>
+
+              <!-- Email 4: Reminder 24h -->
+              <div id="email-reminder" class="email-pane" style="display: none; max-width: 560px; margin: 0 auto; background: #ffffff; color: #141833; border: 2px solid #141833; border-radius: 20px; overflow: hidden; box-shadow: 5px 5px 0 #141833">
+                <div style="background: #ffd21f; padding: 22px 28px; color: #141833; border-bottom: 2px solid #141833">
+                  <div style="font-family: var(--font-display); font-size: 22px; font-weight: 800">
+                    Una Mano<span style="color: #1e2a78">.</span>
+                  </div>
+                  <div style="font-size: 13px; font-weight: 600; margin-top: 2px">
+                    Recordatorio · Tu jornada es mañana
+                  </div>
+                </div>
+                <div style="padding: 28px">
+                  <h4 style="font-size: 24px; color: #141833; margin-bottom: 10px">
+                    ¡Mañana nos vemos en los Cerros!
+                  </h4>
+                  <p style="margin: 0 0 18px; color: #4b5079; font-size: 15px">
+                    Te recordamos que tienes cupo confirmado para mañana con
+                    <strong>Fundación Verde Bogotá</strong>.
+                  </p>
+                  <div style="background: #f7f7fb; border: 1.5px solid #d7daf0; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; font-size: 14px">
+                    <div><strong>Voluntariado:</strong> Siembra en los Cerros Orientales</div>
+                    <div style="margin-top: 4px"><strong>Hora:</strong> Mañana, 8:00 a. m.</div>
+                  </div>
+                  <a href="#sec-auth-email" style="display: inline-block; background: #1e2a78; color: #ffffff; border: 2px solid #141833; border-radius: 9999px; padding: 12px 26px; font-weight: 700; text-decoration: none; font-size: 15px">
+                    Ver detalles de la jornada
+                  </a>
+                </div>
+                <div style="background: #f7f7fb; padding: 16px 28px; border-top: 1px solid #e2e4f0; font-size: 12px; color: #4b5079">
+                  Si ya no puedes asistir, cancela desde "Mis postulaciones" para liberar tu cupo.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Redesigned Sticker Apply Modal -->
+    <dialog id="apply-dialog" class="sticker-dialog">
+      <div class="between" style="margin-bottom: 12px">
+        <h3 style="font-size: 24px">Confirmar postulación</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="close-apply-modal" aria-label="Cerrar">
+          ✕
+        </button>
+      </div>
+      <p style="margin: 0 0 14px; color: var(--muted); font-size: 14px">
+        <strong>Siembra en los Cerros Orientales</strong> · Sáb 20 dic, 8:00 a. m.
+      </p>
+      <div class="stack">
+        <div>
+          <label class="field-label" for="apply-msg">Mensaje para la organización (opcional)</label>
+          <textarea
+            id="apply-msg"
+            class="textarea"
+            placeholder="Cuéntales brevemente por qué quieres sumarte o si tienes experiencia…"
+          ></textarea>
+        </div>
+        <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer">
+          <input type="checkbox" checked style="margin-top: 4px; accent-color: var(--indigo); width: 18px; height: 18px" />
+          <span>Confirmo que soy mayor de 18 años y acepto el aviso de privacidad.</span>
+        </label>
+        <div class="row" style="justify-content: flex-end; margin-top: 6px">
+          <button type="button" class="btn btn-ghost" id="cancel-apply-modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="submit-apply-modal">Enviar postulación</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script>
+      // Top prototype tabs
+      const protoTabs = document.querySelectorAll('.proto-tab');
+      const panels = document.querySelectorAll('.panel');
+      function openSection(id) {
+        protoTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.target === id)));
+        panels.forEach((p) => p.classList.toggle('active', p.id === id));
+      }
+      protoTabs.forEach((t) => t.addEventListener('click', () => openSection(t.dataset.target)));
+      document.querySelectorAll('[data-jump]').forEach((el) =>
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          openSection(el.dataset.jump);
+        }),
+      );
+
+      // Interactive ES|EN variants
+      document.querySelectorAll('[data-lang-group]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const g = btn.dataset.langGroup;
+          document
+            .querySelectorAll(`[data-lang-group="${g}"]`)
+            .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+      const langC = document.getElementById('lang-c-btn');
+      langC.addEventListener('click', () => {
+        const span = langC.querySelector('span');
+        span.textContent = span.textContent === 'ES' ? 'EN' : 'ES';
+      });
+
+      // Org panel state simulator
+      document.querySelectorAll('[data-org-state]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = btn.dataset.orgState;
+          document.getElementById('org-banner-pending').style.display = st === 'pending' ? 'flex' : 'none';
+          document.getElementById('org-banner-rejected').style.display = st === 'rejected' ? 'flex' : 'none';
+          document.querySelectorAll('[data-org-state]').forEach((b) => {
+            b.className = b === btn ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          });
+        });
+      });
+
+      // Org panel tabs
+      function openOrgTab(id) {
+        document.querySelectorAll('[data-org-tab]').forEach((t) => {
+          t.setAttribute('aria-selected', String(t.dataset.orgTab === id));
+        });
+        document.querySelectorAll('.org-tab-pane').forEach((p) => {
+          p.style.display = p.id === id ? 'block' : 'none';
+        });
+      }
+      document.querySelectorAll('[data-org-tab]').forEach((t) =>
+        t.addEventListener('click', () => openOrgTab(t.dataset.orgTab)),
+      );
+      document.querySelectorAll('[data-org-tab-jump]').forEach((b) =>
+        b.addEventListener('click', () => openOrgTab(b.dataset.orgTabJump)),
+      );
+
+      // Org applications sub-filter
+      document.querySelectorAll('[data-app-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.appFilter;
+          document.querySelectorAll('#org-apps-list [data-status]').forEach((row) => {
+            row.style.display = row.dataset.status === f ? 'block' : 'none';
+          });
+          document.querySelectorAll('[data-app-filter]').forEach((b) => {
+            b.className = b === btn ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          });
+        });
+      });
+
+      // Forms view toggle
+      document.querySelectorAll('[data-form-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.formView;
+          document.getElementById('form-view-opp').style.display = v === 'opp' ? 'grid' : 'none';
+          document.getElementById('form-view-org-reg').style.display = v === 'org-reg' ? 'flex' : 'none';
+          document.querySelectorAll('[data-form-view]').forEach((b) => {
+            b.className = b === btn ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          });
+        });
+      });
+
+      // Live ResultCard preview
+      const liveTitle = document.getElementById('live-title');
+      const liveCause = document.getElementById('live-cause');
+      const liveMode = document.getElementById('live-mode');
+      const liveDate = document.getElementById('live-date');
+      const liveSpots = document.getElementById('live-spots');
+
+      function syncPreview() {
+        document.getElementById('prev-title').textContent = liveTitle.value || 'Sin título todavía';
+        const [label, cls] = liveCause.value.split('|');
+        document.getElementById('prev-cause').textContent = label;
+        document.getElementById('prev-strip').className = 'result-strip ' + cls;
+        document.getElementById('prev-mode').textContent = liveMode.value;
+        document.getElementById('prev-date').textContent = liveDate.value;
+        document.getElementById('prev-spots').textContent = `${liveSpots.value || 0} cupos disponibles`;
+      }
+      [liveTitle, liveCause, liveMode, liveDate, liveSpots].forEach((el) =>
+        el.addEventListener('input', syncPreview),
+      );
+
+      // Chips interaction
+      const chipsWrap = document.getElementById('skills-chips');
+      const skillInput = document.getElementById('skill-input');
+      function addChip(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${clean} <button type="button" aria-label="Quitar">×</button>`;
+        chip.querySelector('button').addEventListener('click', () => chip.remove());
+        chipsWrap.appendChild(chip);
+      }
+      chipsWrap.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => b.parentElement.remove()));
+      skillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addChip(skillInput.value);
+          skillInput.value = '';
+        }
+      });
+      document.querySelectorAll('[data-add-chip]').forEach((b) =>
+        b.addEventListener('click', () => addChip(b.dataset.addChip)),
+      );
+
+      // Apply dialog
+      const dialog = document.getElementById('apply-dialog');
+      document.getElementById('open-apply-modal').addEventListener('click', () => dialog.showModal());
+      ['close-apply-modal', 'cancel-apply-modal', 'submit-apply-modal'].forEach((id) =>
+        document.getElementById(id).addEventListener('click', () => dialog.close()),
+      );
+
+      // Instant favorite removal
+      document.querySelectorAll('[data-remove-fav]').forEach((btn) =>
+        btn.addEventListener('click', () => btn.closest('[data-fav-card]').remove()),
+      );
+
+      // Admin reject + cancel toggle
+      const adminActions = document.getElementById('admin-actions');
+      const adminBox = document.getElementById('admin-reject-box');
+      document.getElementById('admin-reject-open').addEventListener('click', () => {
+        adminActions.style.display = 'none';
+        adminBox.style.display = 'flex';
+      });
+      document.getElementById('admin-reject-cancel').addEventListener('click', () => {
+        adminBox.style.display = 'none';
+        adminActions.style.display = 'flex';
+      });
+
+      // Email templates tabs
+      document.querySelectorAll('[data-email-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.emailTab;
+          document.querySelectorAll('.email-pane').forEach((p) => {
+            p.style.display = p.id === target ? 'block' : 'none';
+          });
+          document.querySelectorAll('[data-email-tab]').forEach((b) => {
+            b.className = b === btn ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-secondary';
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
