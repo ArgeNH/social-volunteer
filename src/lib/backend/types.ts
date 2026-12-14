@@ -371,6 +371,47 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          hidden_at: string | null
+          id: string
+          organization_id: string
+          rating: number
+          updated_at: string
+          volunteer_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          organization_id: string
+          rating: number
+          updated_at?: string
+          volunteer_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          organization_id?: string
+          rating?: number
+          updated_at?: string
+          volunteer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -445,6 +486,15 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
         }[]
       }
+      my_review_options: {
+        Args: never
+        Returns: {
+          comment: string
+          organization_id: string
+          organization_name: string
+          rating: number
+        }[]
+      }
       opportunity_places: {
         Args: never
         Returns: {
@@ -470,6 +520,16 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           volunteer_email: string
           volunteer_name: string
+        }[]
+      }
+      organization_reviews: {
+        Args: { p_org_id: string }
+        Returns: {
+          author_name: string
+          comment: string
+          id: string
+          rating: number
+          updated_at: string
         }[]
       }
       pending_organizations: {
@@ -509,6 +569,10 @@ export type Database = {
           p_socials: Json
           p_website: string
         }
+        Returns: undefined
+      }
+      save_review: {
+        Args: { p_comment: string; p_org_id: string; p_rating: number }
         Returns: undefined
       }
       search_opportunities: {
