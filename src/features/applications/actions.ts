@@ -97,3 +97,14 @@ export async function confirmHours(id: string, hours: number): Promise<{ ok: boo
   revalidatePath('/[locale]/organizacion', 'page')
   return { ok: !error }
 }
+
+/** Same code while the confirmed total is unchanged; the database refuses zero hours. */
+export async function getCertificate(
+  opportunityId: string,
+): Promise<{ ok: true; code: string } | { ok: false }> {
+  if (!z.uuid().safeParse(opportunityId).success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { data, error } = await client.rpc('issue_certificate', { p_opportunity_id: opportunityId })
+  return error ? { ok: false } : { ok: true, code: data }
+}

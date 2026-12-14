@@ -80,7 +80,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`nav bg-indigo text-white ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
+      className={`nav bg-indigo text-white print:hidden ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
     >
       <div
         className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}

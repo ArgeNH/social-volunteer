@@ -7,6 +7,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'apply',
   'auth',
   'causes',
+  'certificate',
   'favorites',
   'footer',
   'header',
@@ -17,6 +18,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'opportunityForm',
   'organization',
   'reports',
+  'reviews',
   'search',
 ] as const
 

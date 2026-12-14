@@ -50,6 +50,11 @@ const serverSchema = z
     APP_SMTP_PASSWORD: z.string().min(1).optional(),
     // Optional here: only the reminders job requires it, and it rejects when missing.
     JOB_SECRET: z.string().min(1).optional(),
+    // Set by the Amplify `bedrock` integration (pinned with --arn). Unset: searches stay simple.
+    BEDROCK_MODEL_ID: z.string().min(1).optional(),
+    BEDROCK_REGION: z.string().min(1).optional(),
+    NL_SEARCH_LIMIT_PER_IP_HOUR: z.coerce.number().int().min(0).default(20),
+    NL_SEARCH_LIMIT_PER_DAY: z.coerce.number().int().min(0).default(500),
   })
   .refine((e) => e.EMAIL_TRANSPORT !== 'smtp' || (e.APP_SMTP_USERNAME && e.APP_SMTP_PASSWORD), {
     error: 'APP_SMTP_USERNAME and APP_SMTP_PASSWORD are required when EMAIL_TRANSPORT=smtp',
