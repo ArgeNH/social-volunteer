@@ -273,8 +273,6 @@
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
-    "reviewsComingSoonTitle": "Volunteer reviews",
-    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon.",
     "viewPublic": "View listing",
     "spotsOccupied": "{used} / {total} spots",
     "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
@@ -520,5 +518,17 @@
     "print": "Download PDF",
     "missingTitle": "This certificate does not exist",
     "missing": "We found no certificate with code {code}. Check that it is spelled correctly."
+  },
+  "reviews": {
+    "title": "Volunteer reviews",
+    "empty": "No reviews yet. Only volunteers with confirmed hours can write them.",
+    "summary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "stars": "{n, plural, one {# star} other {# stars}}",
+    "mineTitle": "Review the organizations you volunteered with",
+    "commentLabel": "Comment (optional)",
+    "publish": "Publish review",
+    "update": "Save changes",
+    "saved": "Review saved.",
+    "error": "We couldn't save your review. Please try again."
   }
 }
