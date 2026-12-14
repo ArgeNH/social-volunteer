@@ -504,5 +504,20 @@
     "mine": "Horas confirmadas: {hours} h",
     "mineNoShow": "Marcado como no asistió (0 h)",
     "minePending": "La organización aún no confirma tus horas"
+  },
+  "certificate": {
+    "get": "Obtener certificado",
+    "error": "No pudimos emitir tu certificado. Inténtalo de nuevo.",
+    "title": "Certificado de voluntariado",
+    "statement": "Una Mano certifica que",
+    "gave": "dio {hours, plural, one {# hora} other {# horas}} de voluntariado en",
+    "with": "con la organización",
+    "dates": "Fechas en que participó",
+    "issued": "Emitido el {date}",
+    "code": "Código de verificación",
+    "verifyAt": "Verifica este certificado en {url}",
+    "print": "Descargar PDF",
+    "missingTitle": "Este certificado no existe",
+    "missing": "No encontramos ningún certificado con el código {code}. Revisa que esté bien escrito."
   }
 }
