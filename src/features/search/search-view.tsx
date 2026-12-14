@@ -2,8 +2,17 @@
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from 'react'
 
+import { interpretSearchAction } from './actions'
 import {
   DEFAULT_CENTER,
   QUERY_MAX_LENGTH,
@@ -81,6 +90,8 @@ export function SearchView({
   const [view, setView] = useState<'list' | 'map'>('list')
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
   const [queryTooLong, setQueryTooLong] = useState(false)
+  const [simpleSearch, setSimpleSearch] = useState(false)
+  const [interpreting, startInterpreting] = useTransition()
   const session = useSession().status
   const favoriteIds = useFavoriteIds(session)
   // Render the toggles once their state is known, so they never flip after showing.
@@ -189,6 +200,7 @@ export function SearchView({
               onClick={() => {
                 setQueryDraft('')
                 setQueryTooLong(false)
+                setSimpleSearch(false)
                 update({ radiusKm: filters.radiusKm, mode: 'any' })
               }}
             >
@@ -200,11 +212,34 @@ export function SearchView({
             onSubmit={(e) => {
               e.preventDefault()
               const q = queryDraft.trim()
+              setSimpleSearch(false)
               if (q.length > QUERY_MAX_LENGTH) {
                 setQueryTooLong(true)
                 return
               }
-              update(patchFilters(filters, { q: q || undefined }))
+              if (!q) {
+                update(patchFilters(filters, { q: undefined }))
+                return
+              }
+              startInterpreting(async () => {
+                const r = await interpretSearchAction(q)
+                if (r.kind === 'tooLong') {
+                  setQueryTooLong(true)
+                } else if (r.kind === 'simple') {
+                  setSimpleSearch(true)
+                  update(patchFilters(filters, { q }))
+                } else {
+                  // The sentence replaces the filters it can set; a place replaces the point.
+                  const keep = r.filters.city ? {} : { lat: filters.lat, lng: filters.lng }
+                  update(
+                    patchFilters(
+                      { radiusKm: filters.radiusKm, mode: 'any' },
+                      { sort: filters.sort, ...keep, ...r.filters },
+                    ),
+                  )
+                  setQueryDraft(r.filters.q ?? '')
+                }
+              })
             }}
           >
             <label className="sr-only" htmlFor="search-keyword">
@@ -217,6 +252,7 @@ export function SearchView({
               onChange={(e) => {
                 setQueryDraft(e.target.value)
                 setQueryTooLong(false)
+                setSimpleSearch(false)
               }}
               aria-invalid={queryTooLong}
               aria-describedby={queryTooLong ? 'search-keyword-error' : undefined}
@@ -242,8 +278,8 @@ export function SearchView({
               <option value="distance">{t('sortDistance')}</option>
               <option value="date">{t('sortDate')}</option>
             </select>
-            <button type="submit" className="btn btn-sun h-12">
-              {t('searchButton')}
+            <button type="submit" className="btn btn-sun h-12" disabled={interpreting}>
+              {interpreting ? t('searchButtonPending') : t('searchButton')}
             </button>
             {queryTooLong && (
               <p
@@ -252,6 +288,14 @@ export function SearchView({
                 className="w-full rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
               >
                 {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
+              </p>
+            )}
+            {simpleSearch && (
+              <p
+                role="status"
+                className="w-full rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+              >
+                {t('simpleSearch')}
               </p>
             )}
           </form>

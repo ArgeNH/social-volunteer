@@ -60,3 +60,18 @@ test('getSiteUrl normalizes trailing slashes and ignores unrelated server env va
   )
   expect(() => getSiteUrl({ SITE_URL: 'not-a-url' })).toThrow(ZodError)
 })
+
+test('natural-language search limits default to 20 per IP an hour and 500 a day', () => {
+  expect(parseServerEnv({})).toMatchObject({
+    NL_SEARCH_LIMIT_PER_IP_HOUR: 20,
+    NL_SEARCH_LIMIT_PER_DAY: 500,
+  })
+  expect(
+    parseServerEnv({ NL_SEARCH_LIMIT_PER_IP_HOUR: '3', NL_SEARCH_LIMIT_PER_DAY: '0' }),
+  ).toMatchObject({
+    NL_SEARCH_LIMIT_PER_IP_HOUR: 3,
+    NL_SEARCH_LIMIT_PER_DAY: 0,
+  })
+  expect(() => parseServerEnv({ NL_SEARCH_LIMIT_PER_DAY: 'many' })).toThrow(ZodError)
+  expect(parseServerEnv({}).BEDROCK_MODEL_ID).toBeUndefined()
+})
