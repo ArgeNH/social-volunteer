@@ -96,6 +96,8 @@
     "queryPlaceholder": "E.g. teach kids to read on Saturdays",
     "queryTooLong": "Use {max} characters or fewer. Shorten your sentence and try again.",
     "searchButton": "Search",
+    "searchButtonPending": "Understanding…",
+    "simpleSearch": "Simple search for now",
     "sort": "Sort by",
     "sortDistance": "Closest first",
     "sortDate": "Soonest date",

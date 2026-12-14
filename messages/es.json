@@ -96,6 +96,8 @@
     "queryPlaceholder": "Ej.: enseñar a leer a niños los sábados",
     "queryTooLong": "Escribe máximo {max} caracteres. Acorta la frase e intenta de nuevo.",
     "searchButton": "Buscar",
+    "searchButtonPending": "Entendiendo…",
+    "simpleSearch": "Búsqueda simple por ahora",
     "sort": "Ordenar por",
     "sortDistance": "Más cercana",
     "sortDate": "Próxima fecha",

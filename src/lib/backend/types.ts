@@ -11,6 +11,27 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          bucket_start: string
+          count: number
+          key: string
+          kind: string
+        }
+        Insert: {
+          bucket_start: string
+          count?: number
+          key: string
+          kind: string
+        }
+        Update: {
+          bucket_start?: string
+          count?: number
+          key?: string
+          kind?: string
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           applied_at: string
@@ -659,6 +680,16 @@ export type Database = {
           approved: number
           session_id: string
         }[]
+      }
+      take_ai_usage: {
+        Args: {
+          p_daily_cap?: number
+          p_key: string
+          p_kind: string
+          p_limit: number
+          p_window: string
+        }
+        Returns: boolean
       }
       verify_certificate: {
         Args: { p_code: string }
