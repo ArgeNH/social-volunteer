@@ -22,6 +22,10 @@ const ids = {
   expired: randomUUID(),
   remote: randomUUID(),
   animals: randomUUID(),
+  education: randomUUID(),
+  educationDraft: randomUUID(),
+  educationExpired: randomUUID(),
+  educationUnverified: randomUUID(),
 }
 
 interface Row {
@@ -31,6 +35,8 @@ interface Row {
   km?: number | null
   starts?: string
   cause?: string
+  title?: string
+  description?: string
 }
 
 function insertOpp({
@@ -40,12 +46,14 @@ function insertOpp({
   km = 1,
   starts = future,
   cause = 'environment',
+  title = `Búsqueda ${id.slice(0, 4)}`,
+  description = 'Prueba',
 }: Row) {
   const remote = km === null
   const lat = remote ? 'null' : String(C.lat + km * KM)
   const lng = remote ? 'null' : String(C.lng)
   return `insert into public.opportunities (id, org_id, title, description, cause, is_remote, city, lat, lng, schedule_type, duration_hours, status)
-    values ('${id}', '${org}', 'Búsqueda ${id.slice(0, 4)}', 'Prueba', '${cause}', ${String(remote)}, '${city}', ${lat}, ${lng}, 'one_off', 2, '${status}');
+    values ('${id}', '${org}', '${title}', '${description}', '${cause}', ${String(remote)}, '${city}', ${lat}, ${lng}, 'one_off', 2, '${status}');
     insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
     values ('${id}', '${starts}', '${starts}'::timestamptz + interval '2 hours', 10);`
 }
@@ -61,7 +69,11 @@ beforeAll(() => {
     ${insertOpp({ id: ids.unverified, org: pending })}
     ${insertOpp({ id: ids.expired, org: verified, starts: past })}
     ${insertOpp({ id: ids.remote, org: verified, km: null })}
-    ${insertOpp({ id: ids.animals, org: verified, km: 2, cause: 'animals' })}`)
+    ${insertOpp({ id: ids.animals, org: verified, km: 2, cause: 'animals' })}
+    ${insertOpp({ id: ids.education, org: verified, km: 3, title: 'Tutorías de Educación', description: 'Acompaña tareas de matemáticas los sábados.' })}
+    ${insertOpp({ id: ids.educationDraft, org: verified, status: 'draft', title: 'Tutorías de Educación' })}
+    ${insertOpp({ id: ids.educationExpired, org: verified, starts: past, title: 'Tutorías de Educación' })}
+    ${insertOpp({ id: ids.educationUnverified, org: pending, title: 'Tutorías de Educación' })}`)
 })
 
 afterAll(() => {
@@ -75,6 +87,7 @@ interface Args {
   p_cause?: 'animals'
   p_from?: string
   p_to?: string
+  p_q?: string
 }
 
 async function search(args: Args = {}) {
@@ -89,6 +102,9 @@ async function search(args: Args = {}) {
 }
 
 const idsOf = (rows: { id: string }[]) => rows.map((r) => r.id)
+// Seeded remote rows ignore the radius; keep only this file's rows.
+const ours = (rows: { id: string }[]) =>
+  idsOf(rows).filter((id) => (Object.values(ids) as string[]).includes(id))
 
 test('returns nearby published opportunities ordered by distance', async () => {
   const rows = (await search()).filter((r) => r.id === ids.near1 || r.id === ids.near5)
@@ -145,9 +161,26 @@ test('filters by cause and by date window', async () => {
   expect(new Date(row?.next_session_at ?? 0).toISOString()).toBe(future)
 })
 
+test('keywords match title and description ignoring accents, case and a one-letter typo', async () => {
+  expect(idsOf(await search({ p_q: 'educacion' }))).toContain(ids.education)
+  expect(idsOf(await search({ p_q: 'EDUCASION' }))).toContain(ids.education)
+  expect(idsOf(await search({ p_q: 'matematicas' }))).toContain(ids.education)
+  expect(ours(await search({ p_q: 'perros' }))).toEqual([])
+})
+
+test('a sentence matches when any of its words does, combined with the other filters', async () => {
+  expect(ours(await search({ p_q: 'quiero ayudar con educación' }))).toEqual([ids.education])
+  expect(ours(await search({ p_q: 'educación', p_cause: 'animals' }))).toEqual([])
+  expect(idsOf(await search({ p_q: '  ' }))).toContain(ids.near1)
+})
+
+test('keywords never bring back drafts, unverified organizations or past sessions', async () => {
+  expect(ours(await search({ p_q: 'educación', p_radius_km: 100 }))).toEqual([ids.education])
+})
+
 test('opportunity_places counts only searchable opportunities', async () => {
   const { data, error } = await anon().rpc('opportunity_places')
   if (error) throw new Error(JSON.stringify(error))
-  // near1, near5, far30, remote, animals: drafts, unverified and expired don't count.
-  expect(data.find((p) => p.city === city)?.total).toBe(5)
+  // near1, near5, far30, remote, animals, education: drafts, unverified and expired don't count.
+  expect(data.find((p) => p.city === city)?.total).toBe(6)
 })
