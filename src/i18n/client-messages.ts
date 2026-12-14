@@ -10,6 +10,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'favorites',
   'footer',
   'header',
+  'hours',
   'landing',
   'localeSwitcher',
   'opportunity',

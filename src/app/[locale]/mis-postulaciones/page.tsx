@@ -48,6 +48,7 @@ export default async function MyApplicationsPage({
           opportunityId: a.opportunity_id,
           opportunity: a.opportunity_title,
           org: a.org_name,
+          hours: a.hours,
         }))}
       />
     </PageShell>
