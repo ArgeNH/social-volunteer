@@ -12,7 +12,7 @@ export function SiteFooter() {
   const tl = useTranslations('landing')
   if (isLanding(usePathname())) return null
   return (
-    <footer className="bg-indigo text-white">
+    <footer className="bg-indigo text-white print:hidden">
       <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px]">
         <span
           style={{ fontFamily: 'var(--font-display)' }}

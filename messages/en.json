@@ -507,5 +507,20 @@
     "mine": "Confirmed hours: {hours} h",
     "mineNoShow": "Marked as did not attend (0 h)",
     "minePending": "The organization has not confirmed your hours yet"
+  },
+  "certificate": {
+    "get": "Get certificate",
+    "error": "We couldn't issue your certificate. Please try again.",
+    "title": "Volunteering certificate",
+    "statement": "Una Mano certifies that",
+    "gave": "gave {hours, plural, one {# hour} other {# hours}} of volunteering in",
+    "with": "with the organization",
+    "dates": "Dates of participation",
+    "issued": "Issued on {date}",
+    "code": "Verification code",
+    "verifyAt": "Verify this certificate at {url}",
+    "print": "Download PDF",
+    "missingTitle": "This certificate does not exist",
+    "missing": "We found no certificate with code {code}. Check that it is spelled correctly."
   }
 }

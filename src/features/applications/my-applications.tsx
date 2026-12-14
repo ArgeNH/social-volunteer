@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
-import { cancelApplication } from './actions'
+import { cancelApplication, getCertificate } from './actions'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -28,6 +28,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
   const th = useTranslations('hours')
+  const tc = useTranslations('certificate')
   const router = useRouter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -42,6 +43,15 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const defaultTab: Tab =
     upcoming.length > 0 ? 'upcoming' : pendingRows.length > 0 ? 'pending' : 'history'
   const [tab, setTab] = useState<Tab>(defaultTab)
+
+  const certificate = (row: MyApplication) => {
+    setFailed(null)
+    startTransition(async () => {
+      const r = await getCertificate(row.opportunityId)
+      if (r.ok) router.push(`/verificar/${r.code}`)
+      else setFailed(`cert-${row.id}`)
+    })
+  }
 
   const cancel = (id: string) => {
     setFailed(null)
@@ -154,6 +164,18 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {r.status === 'approved' && r.hours !== null && r.hours > 0 && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => {
+                          certificate(r)
+                        }}
+                        className="btn btn-sm btn-primary"
+                      >
+                        {tc('get')}
+                      </button>
+                    )}
                     {r.status === 'approved' && (
                       <>
                         <a
@@ -190,6 +212,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
+                {failed === `cert-${r.id}` && (
+                  <p role="alert" className="text-sm text-danger">
+                    {tc('error')}
+                  </p>
+                )}
                 {failed === r.id && (
                   <p role="alert" className="text-sm text-danger">
                     {t('errors.cancel')}
