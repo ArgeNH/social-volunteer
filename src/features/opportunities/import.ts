@@ -76,7 +76,7 @@ export interface ImportedOpportunity {
     includes: Record<(typeof INCLUDES)[number], boolean>
     contact?: string
   }
-  /** Form field names the model did not find: the organization must fill them in. */
+  /** Form field names the organization must fill in or double-check. */
   review: string[]
 }
 
@@ -119,7 +119,10 @@ export function importModelOutput(raw: string, now: Date): ImportedOpportunity |
   const weekdays = [
     ...new Set((o.weekdays ?? []).map((d) => WEEKDAYS.indexOf(d.toLowerCase()))),
   ].filter((d) => d >= 0)
-  const date = o.when ? resolveWhen(o.when, today)[0] : o.date && resolveDate(o.date, today)
+  const explicitDate = o.date ? resolveDate(o.date, today) : null
+  const relativeDate = o.when ? resolveWhen(o.when, today)[0] : null
+  const date = explicitDate ?? relativeDate
+  const dateConflict = Boolean(explicitDate && relativeDate && explicitDate !== relativeDate)
   if (weekdays.length) Object.assign(values, { schedule_type: 'recurring', weekdays })
   else if (date) Object.assign(values, { schedule_type: 'one_off', date })
   if (o.min_age) values.min_age = o.min_age
@@ -127,11 +130,13 @@ export function importModelOutput(raw: string, now: Date): ImportedOpportunity |
   const v = values as Record<string, unknown>
   const missing = (k: string) => v[k] === undefined || (Array.isArray(v[k]) && !v[k].length)
   const review = FIELDS.filter((k) =>
-    k === 'date' || k === 'weekdays'
-      ? !values.schedule_type
-      : k === 'includes'
-        ? !INCLUDES.some((i) => o.includes?.[i] === true)
-        : missing(k),
+    k === 'date'
+      ? !values.schedule_type || (values.schedule_type === 'one_off' && dateConflict)
+      : k === 'weekdays'
+        ? !values.schedule_type
+        : k === 'includes'
+          ? !INCLUDES.some((i) => o.includes?.[i] === true)
+          : missing(k),
   )
   return { values, review }
 }
