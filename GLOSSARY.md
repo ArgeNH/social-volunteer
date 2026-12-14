@@ -19,3 +19,19 @@ _Avoid_: Fake opportunity, demo listing
 **Session** (ES: **Fecha** / **Jornada**):
 A single dated occurrence of an **Opportunity** with a start and end time.
 _Avoid_: Slot, shift, event date, sesión (in user-facing Spanish UI)
+
+**Confirmed Hours** (ES: **Horas confirmadas**):
+The hours an **Organization** confirms a volunteer actually gave in one **Session** they were approved for, set only after that **Session** has ended. Zero means the volunteer did not attend.
+_Avoid_: Logged hours, self-reported hours
+
+**Certificate** (ES: **Certificado**):
+A record, issued on the volunteer's request, of the **Confirmed Hours** they gave in one **Opportunity** as they stood on the issue date, with a public verification code. A later correction of hours leads to a new **Certificate**; earlier ones keep stating what was true when issued.
+_Avoid_: Diploma, constancia
+
+**Review** (ES: **Reseña**):
+A 1–5 rating with an optional comment that a volunteer leaves about an **Organization**, allowed only after they have **Confirmed Hours** above zero with it; one per volunteer and **Organization**.
+_Avoid_: Rating of an opportunity, testimonial
+
+**Report** (ES: **Reporte**):
+A signed-in user's flag that an **Opportunity** or a **Review** breaks the rules, which an admin either dismisses or resolves by hiding the target.
+_Avoid_: Complaint, denuncia
