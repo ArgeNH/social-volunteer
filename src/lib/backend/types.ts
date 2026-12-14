@@ -11,11 +11,34 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          bucket_start: string
+          count: number
+          key: string
+          kind: string
+        }
+        Insert: {
+          bucket_start: string
+          count?: number
+          key: string
+          kind: string
+        }
+        Update: {
+          bucket_start?: string
+          count?: number
+          key?: string
+          kind?: string
+        }
+        Relationships: []
+      }
       applications: {
         Row: {
           applied_at: string
           created_at: string
           decided_at: string | null
+          hours: number | null
+          hours_confirmed_at: string | null
           id: string
           message: string | null
           session_id: string
@@ -26,6 +49,8 @@ export type Database = {
           applied_at?: string
           created_at?: string
           decided_at?: string | null
+          hours?: number | null
+          hours_confirmed_at?: string | null
           id?: string
           message?: string | null
           session_id: string
@@ -36,6 +61,8 @@ export type Database = {
           applied_at?: string
           created_at?: string
           decided_at?: string | null
+          hours?: number | null
+          hours_confirmed_at?: string | null
           id?: string
           message?: string | null
           session_id?: string
@@ -48,6 +75,53 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "opportunity_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      certificates: {
+        Row: {
+          code: string
+          id: string
+          issued_at: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_id: string
+          volunteer_name: string
+        }
+        Insert: {
+          code: string
+          id?: string
+          issued_at?: string
+          opportunity_id: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_id: string
+          volunteer_name: string
+        }
+        Update: {
+          code?: string
+          id?: string
+          issued_at?: string
+          opportunity_id?: string
+          opportunity_title?: string
+          org_name?: string
+          session_dates?: string[]
+          total_hours?: number
+          volunteer_id?: string
+          volunteer_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
             referencedColumns: ["id"]
           },
         ]
@@ -127,6 +201,7 @@ export type Database = {
           created_at: string
           description: string
           duration_hours: number
+          hidden_at: string | null
           id: string
           includes: Json
           is_remote: boolean
@@ -154,6 +229,7 @@ export type Database = {
           created_at?: string
           description: string
           duration_hours: number
+          hidden_at?: string | null
           id?: string
           includes?: Json
           is_remote?: boolean
@@ -181,6 +257,7 @@ export type Database = {
           created_at?: string
           description?: string
           duration_hours?: number
+          hidden_at?: string | null
           id?: string
           includes?: Json
           is_remote?: boolean
@@ -365,6 +442,80 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reporter_id: string
+          status: Database["public"]["Enums"]["report_status"]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          reporter_id?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reporter_id?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          target_id?: string
+          target_type?: Database["public"]["Enums"]["report_target"]
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          hidden_at: string | null
+          id: string
+          organization_id: string
+          rating: number
+          updated_at: string
+          volunteer_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          organization_id: string
+          rating: number
+          updated_at?: string
+          volunteer_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          hidden_at?: string | null
+          id?: string
+          organization_id?: string
+          rating?: number
+          updated_at?: string
+          volunteer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -375,6 +526,29 @@ export type Database = {
           p_decision: Database["public"]["Enums"]["org_status"]
           p_org_id: string
           p_reason?: string
+        }
+        Returns: undefined
+      }
+      admin_open_reports: {
+        Args: never
+        Returns: {
+          count: number
+          details: string[]
+          first_reported_at: string
+          organization_id: string
+          organization_name: string
+          rating: number
+          reasons: Database["public"]["Enums"]["report_reason"][]
+          target_id: string
+          target_type: Database["public"]["Enums"]["report_target"]
+          title: string
+        }[]
+      }
+      admin_resolve_reports: {
+        Args: {
+          p_action: string
+          p_target_id: string
+          p_target_type: Database["public"]["Enums"]["report_target"]
         }
         Returns: undefined
       }
@@ -401,6 +575,10 @@ export type Database = {
         }[]
       }
       cancel_application: { Args: { p_id: string }; Returns: undefined }
+      confirm_hours: {
+        Args: { p_hours: number; p_id: string }
+        Returns: undefined
+      }
       decide_application: {
         Args: {
           p_decision: Database["public"]["Enums"]["application_status"]
@@ -421,17 +599,29 @@ export type Database = {
           starts_at: string
         }[]
       }
+      issue_certificate: { Args: { p_opportunity_id: string }; Returns: string }
       my_applications: {
         Args: never
         Returns: {
           applied_at: string
           ends_at: string
+          hours: number
           id: string
           opportunity_id: string
           opportunity_title: string
           org_name: string
           starts_at: string
           status: Database["public"]["Enums"]["application_status"]
+        }[]
+      }
+      my_review_options: {
+        Args: never
+        Returns: {
+          comment: string
+          hidden: boolean
+          organization_id: string
+          organization_name: string
+          rating: number
         }[]
       }
       opportunity_places: {
@@ -447,6 +637,9 @@ export type Database = {
         Args: { p_org_id: string }
         Returns: {
           applied_at: string
+          ends_at: string
+          hours: number
+          hours_confirmed_at: string
           id: string
           message: string
           opportunity_id: string
@@ -456,6 +649,16 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           volunteer_email: string
           volunteer_name: string
+        }[]
+      }
+      organization_reviews: {
+        Args: { p_org_id: string }
+        Returns: {
+          author_name: string
+          comment: string
+          id: string
+          rating: number
+          updated_at: string
         }[]
       }
       pending_organizations: {
@@ -497,6 +700,11 @@ export type Database = {
         }
         Returns: undefined
       }
+      review_is_public: { Args: { p_id: string }; Returns: boolean }
+      save_review: {
+        Args: { p_comment: string; p_org_id: string; p_rating: number }
+        Returns: undefined
+      }
       search_opportunities: {
         Args: {
           p_cause?: Database["public"]["Enums"]["cause"]
@@ -507,6 +715,7 @@ export type Database = {
           p_limit?: number
           p_lng?: number
           p_mode?: string
+          p_q?: string
           p_radius_km?: number
           p_region?: string
           p_to?: string
@@ -533,6 +742,28 @@ export type Database = {
           session_id: string
         }[]
       }
+      take_ai_usage: {
+        Args: {
+          p_daily_cap?: number
+          p_key: string
+          p_kind: string
+          p_limit: number
+          p_window: string
+        }
+        Returns: boolean
+      }
+      verify_certificate: {
+        Args: { p_code: string }
+        Returns: {
+          code: string
+          issued_at: string
+          opportunity_title: string
+          org_name: string
+          session_dates: string[]
+          total_hours: number
+          volunteer_name: string
+        }[]
+      }
     }
     Enums: {
       application_status: "pending" | "approved" | "rejected" | "cancelled"
@@ -548,6 +779,9 @@ export type Database = {
       member_role: "owner" | "member"
       opp_status: "draft" | "published" | "closed"
       org_status: "pending" | "verified" | "rejected"
+      report_reason: "scam" | "false_info" | "inappropriate" | "other"
+      report_status: "open" | "dismissed" | "actioned"
+      report_target: "opportunity" | "review"
       schedule_type: "one_off" | "recurring"
     }
     CompositeTypes: {
@@ -690,6 +924,9 @@ export const Constants = {
       member_role: ["owner", "member"],
       opp_status: ["draft", "published", "closed"],
       org_status: ["pending", "verified", "rejected"],
+      report_reason: ["scam", "false_info", "inappropriate", "other"],
+      report_status: ["open", "dismissed", "actioned"],
+      report_target: ["opportunity", "review"],
       schedule_type: ["one_off", "recurring"],
     },
   },

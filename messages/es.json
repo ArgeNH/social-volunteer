@@ -92,9 +92,12 @@
     "from": "Desde",
     "to": "Hasta",
     "clear": "Limpiar filtros",
-    "queryLabel": "Palabra clave",
-    "queryPlaceholder": "Busca por tema, barrio o actividad…",
+    "queryLabel": "Cuéntanos qué quieres hacer",
+    "queryPlaceholder": "Ej.: enseñar a leer a niños los sábados",
+    "queryTooLong": "Escribe máximo {max} caracteres. Acorta la frase e intenta de nuevo.",
     "searchButton": "Buscar",
+    "searchButtonPending": "Entendiendo…",
+    "simpleSearch": "Búsqueda simple por ahora",
     "sort": "Ordenar por",
     "sortDistance": "Más cercana",
     "sortDate": "Próxima fecha",
@@ -272,15 +275,14 @@
     "publicProfile": "Ver perfil público",
     "publicProfileTitle": "Perfil de organización",
     "activeOpportunities": "{count, plural, =0 {Sin voluntariados activos} one {# voluntariado activo} other {# voluntariados activos}}",
-    "reviewsComingSoonTitle": "Reseñas de voluntarios",
-    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas.",
     "viewPublic": "Ver ficha",
     "spotsOccupied": "{used} / {total} cupos",
     "pendingBanner": "Mientras verificamos tu organización puedes crear borradores, pero aún no podrás publicar voluntariados.",
     "tabs": {
       "applications": "Postulaciones",
       "opportunities": "Voluntariados",
-      "profile": "Mi organización"
+      "profile": "Mi organización",
+      "hours": "Horas por confirmar"
     },
     "steps": {
       "identity": "Identidad de la organización",
@@ -292,10 +294,12 @@
     "hints": {
       "legal_id": "Solo visible para el equipo verificador.",
       "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
-    }
+    },
+    "reviewsComingSoonTitle": "Reseñas de voluntarios",
+    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas."
   },
   "admin": {
-    "title": "Organizaciones pendientes",
+    "title": "Administración",
     "empty": "No hay organizaciones pendientes de revisión.",
     "legalId": "NIT o identificación legal",
     "place": "Ubicación",
@@ -307,7 +311,18 @@
     "confirmReject": "Confirmar rechazo",
     "cancel": "Cancelar",
     "reason": "Motivo del rechazo (lo verá la organización)",
-    "error": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    "error": "No pudimos guardar la decisión. Inténtalo de nuevo.",
+    "tabs": {
+      "organizations": "Organizaciones pendientes",
+      "reports": "Reportes"
+    },
+    "reports": {
+      "empty": "No hay reportes abiertos.",
+      "count": "{n, plural, one {# reporte} other {# reportes}}",
+      "review": "Reseña sobre {org}",
+      "dismiss": "Descartar",
+      "hide": "Ocultar {target, select, review {Reseña} other {Voluntariado}}"
+    }
   },
   "opportunityForm": {
     "newTitle": "Nuevo voluntariado",
@@ -397,7 +412,22 @@
     },
     "chipPlaceholder": "Escribe y presiona Enter…",
     "chipSuggestions": "Sugeridas:",
-    "removeChip": "Quitar {value}"
+    "removeChip": "Quitar {value}",
+    "hiddenByModeration": "Oculto por moderación",
+    "import": {
+      "open": "Importar desde texto",
+      "label": "Pega el texto de tu convocatoria",
+      "hint": "Llenamos el formulario para que lo revises. Nada se guarda hasta que guardes el borrador, y el punto en el mapa lo pones tú.",
+      "count": "{n} de {max} caracteres",
+      "submit": "Llenar el formulario",
+      "pending": "Leyendo la convocatoria…",
+      "tooLong": "El texto tiene más de {max} caracteres. Recórtalo e inténtalo de nuevo.",
+      "limit": "Ya usaste las importaciones de hoy. Puedes seguir llenando el formulario a mano.",
+      "unverified": "Solo las organizaciones verificadas pueden importar desde texto.",
+      "failed": "No pudimos leer la convocatoria. Inténtalo de nuevo o llena el formulario a mano.",
+      "done": "Listo. Revisa el formulario, sobre todo los campos marcados «revisar», y pon el punto en el mapa.",
+      "review": "revisar"
+    }
   },
   "apply": {
     "button": "Postularme",
@@ -489,5 +519,64 @@
       "organization": "Organización"
     },
     "footer": "Una Mano · Voluntariado cerca de ti"
+  },
+  "hours": {
+    "none": "No hay horas por confirmar. Aparecen cuando termina una Fecha con voluntarios aprobados.",
+    "toConfirm": "Por confirmar",
+    "confirmed": "{hours} h confirmadas",
+    "noShow": "No asistió",
+    "hoursLabel": "Horas",
+    "confirm": "Confirmar",
+    "update": "Corregir",
+    "markNoShow": "No asistió",
+    "error": "No pudimos guardar las horas. Inténtalo de nuevo.",
+    "mine": "Horas confirmadas: {hours} h",
+    "mineNoShow": "Marcado como no asistió (0 h)",
+    "minePending": "La organización aún no confirma tus horas"
+  },
+  "certificate": {
+    "get": "Obtener certificado",
+    "error": "No pudimos emitir tu certificado. Inténtalo de nuevo.",
+    "title": "Certificado de voluntariado",
+    "statement": "Una Mano certifica que",
+    "gave": "dio {hours, plural, one {# hora} other {# horas}} de voluntariado en",
+    "with": "con la organización",
+    "dates": "Fechas en que participó",
+    "issued": "Emitido el {date}",
+    "code": "Código de verificación",
+    "verifyAt": "Verifica este certificado en {url}",
+    "print": "Descargar PDF",
+    "missingTitle": "Este certificado no existe",
+    "missing": "No encontramos ningún certificado con el código {code}. Revisa que esté bien escrito."
+  },
+  "reviews": {
+    "title": "Reseñas de voluntarios",
+    "empty": "Todavía no hay reseñas. Solo pueden escribirlas voluntarios con horas confirmadas.",
+    "summary": "{average} de 5 · {count, plural, one {# reseña} other {# reseñas}}",
+    "stars": "{n, plural, one {# estrella} other {# estrellas}}",
+    "mineTitle": "Reseña las organizaciones donde participaste",
+    "commentLabel": "Comentario (opcional)",
+    "publish": "Publicar reseña",
+    "update": "Guardar cambios",
+    "saved": "Reseña guardada.",
+    "error": "No pudimos guardar la reseña. Inténtalo de nuevo.",
+    "hidden": "Un administrador ocultó esta reseña: solo tú la ves."
+  },
+  "reports": {
+    "report": "Reportar",
+    "title": "¿Por qué reportas {target, select, review {esta Reseña} other {este Voluntariado}}?",
+    "reasons": {
+      "scam": "Engaño o estafa",
+      "false_info": "Información falsa",
+      "inappropriate": "Contenido inapropiado",
+      "other": "Otro"
+    },
+    "details": "Detalles (opcional)",
+    "detailsRequired": "Cuéntanos qué pasa",
+    "send": "Enviar reporte",
+    "cancel": "Cancelar",
+    "sent": "Gracias. Revisaremos tu reporte.",
+    "duplicate": "Ya reportaste {target, select, review {esta Reseña} other {este Voluntariado}}.",
+    "error": "No pudimos enviar el reporte. Inténtalo de nuevo."
   }
 }

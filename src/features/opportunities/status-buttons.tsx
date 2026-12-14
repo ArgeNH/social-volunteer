@@ -8,7 +8,11 @@ import { setOpportunityStatus } from './actions'
 import { Link } from '@/i18n/navigation'
 import type { Tables } from '@/lib/backend/types'
 
-export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id' | 'status'>) {
+export function StatusButtons({
+  id,
+  status,
+  hidden = false,
+}: Pick<Tables<'opportunities'>, 'id' | 'status'> & { hidden?: boolean }) {
   const t = useTranslations('opportunityForm')
   const to = useTranslations('organization')
   const [error, setError] = useState<string | null>(null)
@@ -31,7 +35,7 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
         <Link href={`/organizacion/oportunidades/${id}`} className="btn btn-sm btn-secondary">
           {t('edit')}
         </Link>
-        {status !== 'published' && (
+        {status !== 'published' && !hidden && (
           <button
             type="button"
             disabled={pending}

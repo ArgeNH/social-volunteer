@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { PageShell } from '@/components/page-shell'
-import { OpportunityForm } from '@/features/opportunities/opportunity-form'
+import { NewOpportunity } from '@/features/opportunities/new-opportunity'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -25,11 +25,12 @@ export default async function NewOpportunityPage({
   const to = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
   if (!client) return redirect({ href: '/ingresar', locale })
-  if (!(await getMyOrganization(client))) return redirect({ href: '/organizacion', locale })
+  const org = await getMyOrganization(client)
+  if (!org) return redirect({ href: '/organizacion', locale })
 
   return (
     <PageShell back={{ href: '/organizacion', label: to('panelTitle') }} title={t('newTitle')}>
-      <OpportunityForm />
+      <NewOpportunity canImport={org.status === 'verified'} />
     </PageShell>
   )
 }

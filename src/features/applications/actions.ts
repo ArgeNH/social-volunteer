@@ -81,3 +81,30 @@ export async function decideApplication(
   await notifyApplication(parsed.data.id, [parsed.data.decision])
   return { ok: true }
 }
+
+const hoursInput = z.object({ id: z.uuid(), hours: z.number().min(0).max(999) })
+
+/** The database refuses sessions not yet ended, non-approved applications and other organizations. */
+export async function confirmHours(id: string, hours: number): Promise<{ ok: boolean }> {
+  const parsed = hoursInput.safeParse({ id, hours })
+  if (!parsed.success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { error } = await client.rpc('confirm_hours', {
+    p_id: parsed.data.id,
+    p_hours: parsed.data.hours,
+  })
+  revalidatePath('/[locale]/organizacion', 'page')
+  return { ok: !error }
+}
+
+/** Same code while the confirmed total is unchanged; the database refuses zero hours. */
+export async function getCertificate(
+  opportunityId: string,
+): Promise<{ ok: true; code: string } | { ok: false }> {
+  if (!z.uuid().safeParse(opportunityId).success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { data, error } = await client.rpc('issue_certificate', { p_opportunity_id: opportunityId })
+  return error ? { ok: false } : { ok: true, code: data }
+}

@@ -4,8 +4,9 @@ import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
+import { ReportCard } from '@/features/admin/report-card'
 import { ReviewCard } from '@/features/admin/review-card'
-import { redirect } from '@/i18n/navigation'
+import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getServerUser, userBackend } from '@/lib/backend/server'
 import { buildPrivateMetadata } from '@/lib/seo'
@@ -18,8 +19,9 @@ export async function generateMetadata({
   return buildPrivateMetadata(t('title'))
 }
 
-export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>) {
+export default async function AdminPage({ params, searchParams }: PageProps<'/[locale]/admin'>) {
   const locale = (await params).locale as Locale
+  const tab = (await searchParams).tab === 'reportes' ? 'reports' : 'organizations'
   const t = await getTranslations({ locale, namespace: 'admin' })
   const client = await userBackend(locale)
   const user = client && (await getServerUser())
@@ -30,16 +32,56 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
     .eq('user_id', user.id)
     .maybeSingle()
   if (!profile?.is_admin) notFound()
-  const { data: orgs, error } = await client.rpc('pending_organizations')
-  if (error) throw new Error(`pending organizations failed: ${error.code}`)
+  const [orgsResult, reportsResult] = await Promise.all([
+    client.rpc('pending_organizations'),
+    client.rpc('admin_open_reports'),
+  ])
+  if (orgsResult.error) throw new Error(`pending organizations failed: ${orgsResult.error.code}`)
+  if (reportsResult.error) throw new Error(`open reports failed: ${reportsResult.error.code}`)
+  const orgs = orgsResult.data
+  const reports = reportsResult.data
+  const tabs = [
+    ['organizations', '/admin', t('tabs.organizations'), orgs.length],
+    ['reports', '/admin?tab=reportes', t('tabs.reports'), reports.length],
+  ] as const
+  const empty = (text: string) => (
+    <div className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
+      <Manito pose="saluda" className="w-36" />
+      <p className="text-muted">{text}</p>
+    </div>
+  )
 
   return (
     <PageShell narrow title={t('title')}>
-      {orgs.length === 0 ? (
-        <div className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
-          <Manito pose="saluda" className="w-36" />
-          <p className="text-muted">{t('empty')}</p>
-        </div>
+      <nav aria-label={t('title')} className="mb-6 flex flex-wrap gap-2">
+        {tabs.map(([key, href, label, n]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={key === tab ? 'page' : undefined}
+            className={`btn btn-sm ${key === tab ? 'btn-primary' : 'btn-secondary'}`}
+          >
+            <span>{label}</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${n > 0 ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+            >
+              {n}
+            </span>
+          </Link>
+        ))}
+      </nav>
+      {tab === 'reports' ? (
+        reports.length === 0 ? (
+          empty(t('reports.empty'))
+        ) : (
+          <ul className="flex flex-col gap-6">
+            {reports.map((g) => (
+              <ReportCard key={`${g.target_type}:${g.target_id}`} group={g} />
+            ))}
+          </ul>
+        )
+      ) : orgs.length === 0 ? (
+        empty(t('empty'))
       ) : (
         <ul className="flex flex-col gap-6">
           {orgs.map((org) => (

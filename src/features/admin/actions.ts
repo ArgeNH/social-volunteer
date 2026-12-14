@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
+import type { Enums } from '@/lib/backend/types'
 
 const input = z.discriminatedUnion('decision', [
   z.object({ orgId: z.uuid(), decision: z.literal('verified') }),
@@ -33,5 +34,33 @@ export async function decideOrganization(
   })
   if (error) return { ok: false }
   revalidatePath('/[locale]/admin', 'page')
+  return { ok: true }
+}
+
+const resolveInput = z.object({
+  targetType: z.enum(['opportunity', 'review']),
+  targetId: z.uuid(),
+  action: z.enum(['dismiss', 'hide']),
+})
+
+/** Dismisses or hides a reported target; the SQL function checks is_admin. */
+export async function resolveReports(
+  targetType: Enums<'report_target'>,
+  targetId: string,
+  action: 'dismiss' | 'hide',
+): Promise<{ ok: boolean }> {
+  const parsed = resolveInput.safeParse({ targetType, targetId, action })
+  if (!parsed.success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { error } = await client.rpc('admin_resolve_reports', {
+    p_target_type: parsed.data.targetType,
+    p_target_id: parsed.data.targetId,
+    p_action: parsed.data.action,
+  })
+  if (error) return { ok: false }
+  revalidatePath('/[locale]/admin', 'page')
+  // Hiding removes the opportunity from every public page.
+  if (parsed.data.action === 'hide') revalidatePath('/', 'layout')
   return { ok: true }
 }

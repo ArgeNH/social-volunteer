@@ -5,8 +5,11 @@ import { cache } from 'react'
 
 import { ApplySessions } from '@/features/applications/apply-button'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
+import { averageRating } from '@/features/reviews/rating'
+import { ReviewList } from '@/features/reviews/review-list'
 import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
+import { ReportButton } from '@/features/reports/report-button'
 import { JsonLd } from '@/components/json-ld'
 import { PageShell } from '@/components/page-shell'
 import { Link } from '@/i18n/navigation'
@@ -56,6 +59,13 @@ export default async function OpportunityPage({
   const tc = await getTranslations({ locale, namespace: 'causes' })
   const ta = await getTranslations({ locale, namespace: 'apply' })
   const format = await getFormatter({ locale })
+  const tr = await getTranslations({ locale, namespace: 'reviews' })
+  const { data: reviews, error: reviewsError } = await publicBackend(locale).rpc(
+    'organization_reviews',
+    { p_org_id: opp.org_id },
+  )
+  if (reviewsError) throw new Error(`organization reviews failed: ${reviewsError.code}`)
+  const rating = averageRating(reviews)
   const languageName = new Intl.DisplayNames([locale], { type: 'language' })
   const includes = opp.includes as Record<string, unknown>
   const included = INCLUDES.filter((k) => includes[k] === true)
@@ -124,6 +134,18 @@ export default async function OpportunityPage({
             )}
             {opp.organization.status === 'verified' && (
               <span className="font-semibold text-sun">✓ {t('verified')}</span>
+            )}
+            {rating !== null && (
+              <Link
+                href={`/organizaciones/${opp.org_id}`}
+                className="font-semibold text-white underline-offset-4 hover:underline"
+              >
+                <span aria-hidden>★</span>{' '}
+                {tr('summary', {
+                  average: format.number(rating, { maximumFractionDigits: 1 }),
+                  count: reviews.length,
+                })}
+              </Link>
             )}
           </p>
         }
@@ -209,6 +231,8 @@ export default async function OpportunityPage({
                 <p className="break-words">{opp.contact}</p>
               </section>
             )}
+
+            {reviews.length > 0 && <ReviewList locale={locale} reviews={reviews} />}
           </div>
 
           <aside className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden rounded-3xl border-2 border-foreground bg-card">
@@ -248,6 +272,7 @@ export default async function OpportunityPage({
                 <OpportunityFavorite opportunityId={opp.id} />
                 <ShareButton title={opp.title} />
               </div>
+              <ReportButton targetType="opportunity" targetId={opp.id} />
             </div>
           </aside>
         </div>

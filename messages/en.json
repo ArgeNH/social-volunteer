@@ -92,9 +92,12 @@
     "from": "From",
     "to": "To",
     "clear": "Clear filters",
-    "queryLabel": "Keyword",
-    "queryPlaceholder": "Search by topic, neighborhood or activity…",
+    "queryLabel": "Tell us what you want to do",
+    "queryPlaceholder": "E.g. teach kids to read on Saturdays",
+    "queryTooLong": "Use {max} characters or fewer. Shorten your sentence and try again.",
     "searchButton": "Search",
+    "searchButtonPending": "Understanding…",
+    "simpleSearch": "Simple search for now",
     "sort": "Sort by",
     "sortDistance": "Closest first",
     "sortDate": "Soonest date",
@@ -272,15 +275,14 @@
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
-    "reviewsComingSoonTitle": "Volunteer reviews",
-    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon.",
     "viewPublic": "View listing",
     "spotsOccupied": "{used} / {total} spots",
     "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
     "tabs": {
       "applications": "Applications",
       "opportunities": "Opportunities",
-      "profile": "My organization"
+      "profile": "My organization",
+      "hours": "Hours to confirm"
     },
     "steps": {
       "identity": "Organization identity",
@@ -292,10 +294,12 @@
     "hints": {
       "legal_id": "Only visible to the verification team.",
       "description": "At least 30 characters. Shown on your public profile."
-    }
+    },
+    "reviewsComingSoonTitle": "Volunteer reviews",
+    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon."
   },
   "admin": {
-    "title": "Pending organizations",
+    "title": "Admin",
     "empty": "No organizations are waiting for review.",
     "legalId": "Legal ID",
     "place": "Location",
@@ -307,7 +311,18 @@
     "confirmReject": "Confirm rejection",
     "cancel": "Cancel",
     "reason": "Reason for rejection (the organization will see it)",
-    "error": "We could not save the decision. Please try again."
+    "error": "We could not save the decision. Please try again.",
+    "tabs": {
+      "organizations": "Pending organizations",
+      "reports": "Reports"
+    },
+    "reports": {
+      "empty": "There are no open reports.",
+      "count": "{n, plural, one {# report} other {# reports}}",
+      "review": "Review of {org}",
+      "dismiss": "Dismiss",
+      "hide": "Hide {target, select, review {review} other {opportunity}}"
+    }
   },
   "opportunityForm": {
     "newTitle": "New opportunity",
@@ -397,7 +412,22 @@
     },
     "chipPlaceholder": "Type and press Enter…",
     "chipSuggestions": "Suggestions:",
-    "removeChip": "Remove {value}"
+    "removeChip": "Remove {value}",
+    "hiddenByModeration": "Hidden by moderation",
+    "import": {
+      "open": "Import from text",
+      "label": "Paste the text of your call for volunteers",
+      "hint": "We fill in the form for you to review. Nothing is saved until you save the draft, and you set the map point yourself.",
+      "count": "{n} of {max} characters",
+      "submit": "Fill in the form",
+      "pending": "Reading the call…",
+      "tooLong": "The text is longer than {max} characters. Trim it and try again.",
+      "limit": "You've used today's imports. You can keep filling in the form by hand.",
+      "unverified": "Only verified organizations can import from text.",
+      "failed": "We couldn't read the call. Try again or fill in the form by hand.",
+      "done": "Done. Review the form, especially the fields marked \"review\", and set the map point.",
+      "review": "review"
+    }
   },
   "apply": {
     "button": "Apply",
@@ -489,5 +519,64 @@
       "organization": "Organization"
     },
     "footer": "Una Mano · Volunteering near you"
+  },
+  "hours": {
+    "none": "No hours to confirm. They show up once a session with approved volunteers has ended.",
+    "toConfirm": "To confirm",
+    "confirmed": "{hours} h confirmed",
+    "noShow": "Did not attend",
+    "hoursLabel": "Hours",
+    "confirm": "Confirm",
+    "update": "Correct",
+    "markNoShow": "Did not attend",
+    "error": "We couldn't save the hours. Please try again.",
+    "mine": "Confirmed hours: {hours} h",
+    "mineNoShow": "Marked as did not attend (0 h)",
+    "minePending": "The organization has not confirmed your hours yet"
+  },
+  "certificate": {
+    "get": "Get certificate",
+    "error": "We couldn't issue your certificate. Please try again.",
+    "title": "Volunteering certificate",
+    "statement": "Una Mano certifies that",
+    "gave": "gave {hours, plural, one {# hour} other {# hours}} of volunteering in",
+    "with": "with the organization",
+    "dates": "Dates of participation",
+    "issued": "Issued on {date}",
+    "code": "Verification code",
+    "verifyAt": "Verify this certificate at {url}",
+    "print": "Download PDF",
+    "missingTitle": "This certificate does not exist",
+    "missing": "We found no certificate with code {code}. Check that it is spelled correctly."
+  },
+  "reviews": {
+    "title": "Volunteer reviews",
+    "empty": "No reviews yet. Only volunteers with confirmed hours can write them.",
+    "summary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "stars": "{n, plural, one {# star} other {# stars}}",
+    "mineTitle": "Review the organizations you volunteered with",
+    "commentLabel": "Comment (optional)",
+    "publish": "Publish review",
+    "update": "Save changes",
+    "saved": "Review saved.",
+    "error": "We couldn't save your review. Please try again.",
+    "hidden": "An admin hid this review: only you can see it."
+  },
+  "reports": {
+    "report": "Report",
+    "title": "Why are you reporting this {target, select, review {review} other {opportunity}}?",
+    "reasons": {
+      "scam": "Scam or fraud",
+      "false_info": "False information",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "detailsRequired": "Tell us what is wrong",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks. We will review your report.",
+    "duplicate": "You already reported this {target, select, review {review} other {opportunity}}.",
+    "error": "We could not send the report. Please try again."
   }
 }

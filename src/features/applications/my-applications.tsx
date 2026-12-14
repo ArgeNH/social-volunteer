@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
-import { cancelApplication } from './actions'
+import { cancelApplication, getCertificate } from './actions'
+import { certificateRowIds } from './certificate-rows'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -19,6 +20,7 @@ export interface MyApplication {
   opportunityId: string
   opportunity: string
   org: string
+  hours: number | null
 }
 
 type Tab = 'upcoming' | 'pending' | 'history'
@@ -26,6 +28,8 @@ type Tab = 'upcoming' | 'pending' | 'history'
 export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
+  const th = useTranslations('hours')
+  const tc = useTranslations('certificate')
   const router = useRouter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -40,6 +44,15 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const defaultTab: Tab =
     upcoming.length > 0 ? 'upcoming' : pendingRows.length > 0 ? 'pending' : 'history'
   const [tab, setTab] = useState<Tab>(defaultTab)
+
+  const certificate = (row: MyApplication) => {
+    setFailed(null)
+    startTransition(async () => {
+      const r = await getCertificate(row.opportunityId)
+      if (r.ok) router.push(`/verificar/${r.code}`)
+      else setFailed(`cert-${row.opportunityId}`)
+    })
+  }
 
   const cancel = (id: string) => {
     setFailed(null)
@@ -62,6 +75,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     )
 
   const visible = tab === 'upcoming' ? upcoming : tab === 'pending' ? pendingRows : history
+  const certificateRows = certificateRowIds(visible)
 
   const pill = (status: MyApplication['status']) =>
     status === 'approved'
@@ -140,9 +154,30 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                       {r.opportunity}
                     </Link>
                     <p className="text-sm text-muted">{r.org}</p>
+                    {r.status === 'approved' && r.isPast && (
+                      <p className="mt-1 text-sm font-semibold">
+                        {r.hours === null
+                          ? th('minePending')
+                          : r.hours === 0
+                            ? th('mineNoShow')
+                            : th('mine', { hours: r.hours })}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {certificateRows.has(r.id) && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => {
+                          certificate(r)
+                        }}
+                        className="btn btn-sm btn-secondary"
+                      >
+                        {tc('get')}
+                      </button>
+                    )}
                     {r.status === 'approved' && (
                       <>
                         <a
@@ -179,6 +214,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
+                {certificateRows.has(r.id) && failed === `cert-${r.opportunityId}` && (
+                  <p role="alert" className="text-sm text-danger">
+                    {tc('error')}
+                  </p>
+                )}
                 {failed === r.id && (
                   <p role="alert" className="text-sm text-danger">
                     {t('errors.cancel')}
