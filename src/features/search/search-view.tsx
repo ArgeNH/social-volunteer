@@ -222,7 +222,8 @@ export function SearchView({
                 return
               }
               startInterpreting(async () => {
-                const r = await interpretSearchAction(q)
+                // Any failure, the action's or the network's, ends in a simple search, never an error page.
+                const r = await interpretSearchAction(q).catch(() => ({ kind: 'simple' as const }))
                 if (r.kind === 'tooLong') {
                   setQueryTooLong(true)
                 } else if (r.kind === 'simple') {

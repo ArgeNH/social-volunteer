@@ -44,9 +44,10 @@ export async function interpretSearch(deps: {
 }): Promise<NlSearchResult> {
   const text = deps.text.trim()
   if (text.length > QUERY_MAX_LENGTH) return { kind: 'tooLong' }
-  const env = parseServerEnv(process.env)
-  if (!text || !env.BEDROCK_MODEL_ID) return { kind: 'simple' }
+  if (!text) return { kind: 'simple' }
   try {
+    const env = parseServerEnv(process.env)
+    if (!env.BEDROCK_MODEL_ID) return { kind: 'simple' }
     const { data: allowed, error } = await deps.admin.rpc('take_ai_usage', {
       p_kind: 'nl_search',
       // Only a hash is stored; requests without an IP share one key.
