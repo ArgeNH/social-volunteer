@@ -413,7 +413,21 @@
     "chipPlaceholder": "Type and press Enter…",
     "chipSuggestions": "Suggestions:",
     "removeChip": "Remove {value}",
-    "hiddenByModeration": "Hidden by moderation"
+    "hiddenByModeration": "Hidden by moderation",
+    "import": {
+      "open": "Import from text",
+      "label": "Paste the text of your call for volunteers",
+      "hint": "We fill in the form for you to review. Nothing is saved until you save the draft, and you set the map point yourself.",
+      "count": "{n} of {max} characters",
+      "submit": "Fill in the form",
+      "pending": "Reading the call…",
+      "tooLong": "The text is longer than {max} characters. Trim it and try again.",
+      "limit": "You've used today's imports. You can keep filling in the form by hand.",
+      "unverified": "Only verified organizations can import from text.",
+      "failed": "We couldn't read the call. Try again or fill in the form by hand.",
+      "done": "Done. Review the form, especially the fields marked \"review\", and set the map point.",
+      "review": "review"
+    }
   },
   "apply": {
     "button": "Apply",

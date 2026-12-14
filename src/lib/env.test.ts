@@ -75,3 +75,9 @@ test('natural-language search limits default to 20 per IP an hour and 500 a day'
   expect(() => parseServerEnv({ NL_SEARCH_LIMIT_PER_DAY: 'many' })).toThrow(ZodError)
   expect(parseServerEnv({}).BEDROCK_MODEL_ID).toBeUndefined()
 })
+
+test('imports are limited to 20 per organization a day by default', () => {
+  expect(parseServerEnv({}).IMPORT_LIMIT_PER_ORG_DAY).toBe(20)
+  expect(parseServerEnv({ IMPORT_LIMIT_PER_ORG_DAY: '5' }).IMPORT_LIMIT_PER_ORG_DAY).toBe(5)
+  expect(() => parseServerEnv({ IMPORT_LIMIT_PER_ORG_DAY: 'x' })).toThrow(ZodError)
+})

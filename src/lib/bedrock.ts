@@ -14,6 +14,7 @@ export async function askModel(opts: {
   system: string
   text: string
   maxTokens: number
+  timeoutMs?: number
 }): Promise<string> {
   const key = opts.region ?? ''
   let client = clients.get(key)
@@ -28,7 +29,7 @@ export async function askModel(opts: {
       messages: [{ role: 'user', content: [{ text: opts.text }] }],
       inferenceConfig: { maxTokens: opts.maxTokens, temperature: 0 },
     }),
-    { abortSignal: AbortSignal.timeout(8_000) },
+    { abortSignal: AbortSignal.timeout(opts.timeoutMs ?? 8_000) },
   )
   const text = res.output?.message?.content?.map((c) => c.text ?? '').join('')
   if (!text) throw new Error('empty model answer')

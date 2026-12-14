@@ -5,7 +5,15 @@ import type { Place } from './search-opportunities'
 
 import { CAUSES } from '@/lib/causes'
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+export const WEEKDAYS = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+]
 export const WHEN = ['today', 'tomorrow', 'this_weekend', 'this_week', 'next_week', ...WEEKDAYS]
 
 /** What the model is asked to answer; any field it gets wrong is dropped on its own. */
@@ -34,7 +42,7 @@ const fold = (s: string) =>
 const addDays = (day: string, n: number) =>
   new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
 
-function resolveWhen(when: string, today: string): [string, string] {
+export function resolveWhen(when: string, today: string): [string, string] {
   const d = new Date(`${today}T00:00:00Z`).getUTCDay()
   const at = (n: number) => addDays(today, n)
   if (when === 'today') return [today, today]

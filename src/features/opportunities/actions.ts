@@ -4,12 +4,14 @@ import { revalidatePath } from 'next/cache'
 import { hasLocale } from 'next-intl'
 import { z } from 'zod'
 
+import { importOpportunity, type ImportResult } from './import-opportunity'
 import { parseOpportunity } from './schema'
 import { buildSessions, diffSessions, recurrenceText } from './sessions'
 
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
+import { adminBackend } from '@/lib/backend/admin'
 import { userBackend } from '@/lib/backend/server'
 
 /** `errors` maps a field name (or `form`) to a key under `opportunityForm.errors`. */
@@ -158,4 +160,16 @@ export async function setOpportunityStatus(
   }
   revalidatePath('/[locale]/organizacion', 'page')
   return { ok: true }
+}
+
+/** "Importar desde texto": prefills the new Voluntariado form; saves nothing. Verified orgs only. */
+export async function importOpportunityAction(
+  text: unknown,
+): Promise<ImportResult | { kind: 'unverified' }> {
+  if (typeof text !== 'string') return { kind: 'failed' }
+  // The locale only picks the language of auth messages.
+  const client = await userBackend(routing.defaultLocale)
+  const org = client && (await getMyOrganization(client))
+  if (org?.status !== 'verified') return { kind: 'unverified' }
+  return importOpportunity({ text, orgId: org.id, now: new Date(), admin: adminBackend() })
 }
