@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { MyApplications } from '@/features/applications/my-applications'
+import { MyReviews } from '@/features/reviews/my-reviews'
 import { MineTabs } from '@/components/mine-tabs'
 import { PageShell } from '@/components/page-shell'
 import { redirect } from '@/i18n/navigation'
@@ -31,6 +32,8 @@ export default async function MyApplicationsPage({
   const format = await getFormatter({ locale })
   const { data, error } = await client.rpc('my_applications')
   if (error) throw new Error(`my applications failed: ${error.code}`)
+  const reviews = await client.rpc('my_review_options')
+  if (reviews.error) throw new Error(`my review options failed: ${reviews.error.code}`)
 
   return (
     <PageShell narrow title={t('mineTitle')} actions={<MineTabs current="applications" />}>
@@ -49,6 +52,14 @@ export default async function MyApplicationsPage({
           opportunity: a.opportunity_title,
           org: a.org_name,
           hours: a.hours,
+        }))}
+      />
+      <MyReviews
+        options={reviews.data.map((r) => ({
+          orgId: r.organization_id,
+          orgName: r.organization_name,
+          rating: r.rating,
+          comment: r.comment,
         }))}
       />
     </PageShell>
