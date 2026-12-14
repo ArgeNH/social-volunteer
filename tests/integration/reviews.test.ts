@@ -115,6 +115,19 @@ describe('reviews', () => {
     expect((await noShow.client.rpc('my_review_options')).data).toEqual([])
   })
 
+  test('an organization that is not verified shows no reviews and accepts none', async () => {
+    const org = makeOrg((await newUser('reviewunverifiedorg')).id, 'Org sin verificar reseñas')
+    const v = await newUser('reviewunverified')
+    participate(v.id, 2, org)
+    expect((await save(v, 4, 'Antes de suspender', org)).error).toBeNull()
+
+    adminSql(`update public.organizations set status = 'pending' where id = '${org}'`)
+
+    expect(await publicReviews(org)).toEqual([])
+    expect((await v.client.rpc('my_review_options')).data).toEqual([])
+    expect((await save(v, 5, 'Después', org)).error?.message).toContain('not_eligible')
+  })
+
   test('a rating outside 1 to 5 is refused', async () => {
     const v = await newUser('reviewrange')
     participate(v.id, 1)

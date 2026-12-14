@@ -26,6 +26,7 @@ const ids = {
   educationDraft: randomUUID(),
   educationExpired: randomUUID(),
   educationUnverified: randomUUID(),
+  beach: randomUUID(),
 }
 
 interface Row {
@@ -73,7 +74,8 @@ beforeAll(() => {
     ${insertOpp({ id: ids.education, org: verified, km: 3, title: 'Tutorías de Educación', description: 'Acompaña tareas de matemáticas los sábados.' })}
     ${insertOpp({ id: ids.educationDraft, org: verified, status: 'draft', title: 'Tutorías de Educación' })}
     ${insertOpp({ id: ids.educationExpired, org: verified, starts: past, title: 'Tutorías de Educación' })}
-    ${insertOpp({ id: ids.educationUnverified, org: pending, title: 'Tutorías de Educación' })}`)
+    ${insertOpp({ id: ids.educationUnverified, org: pending, title: 'Tutorías de Educación' })}
+    ${insertOpp({ id: ids.beach, org: verified, km: 4, title: 'Limpieza de playas', description: 'Recogemos plástico con vecinos este domingo.' })}`)
 })
 
 afterAll(() => {
@@ -174,6 +176,11 @@ test('a sentence matches when any of its words does, combined with the other fil
   expect(idsOf(await search({ p_q: '  ' }))).toContain(ids.near1)
 })
 
+test('common words like "con" or "este" do not match on their own', async () => {
+  expect(ours(await search({ p_q: 'algo con animales este sábado' }))).not.toContain(ids.beach)
+  expect(ours(await search({ p_q: 'playas' }))).toEqual([ids.beach])
+})
+
 test('keywords never bring back drafts, unverified organizations or past sessions', async () => {
   expect(ours(await search({ p_q: 'educación', p_radius_km: 100 }))).toEqual([ids.education])
 })
@@ -181,6 +188,6 @@ test('keywords never bring back drafts, unverified organizations or past session
 test('opportunity_places counts only searchable opportunities', async () => {
   const { data, error } = await anon().rpc('opportunity_places')
   if (error) throw new Error(JSON.stringify(error))
-  // near1, near5, far30, remote, animals, education: drafts, unverified and expired don't count.
-  expect(data.find((p) => p.city === city)?.total).toBe(6)
+  // near1, near5, far30, remote, animals, education, beach: drafts, unverified and expired don't count.
+  expect(data.find((p) => p.city === city)?.total).toBe(7)
 })

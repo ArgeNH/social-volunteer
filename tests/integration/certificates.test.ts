@@ -109,6 +109,19 @@ describe('certificates', () => {
     expect(JSON.stringify(cert)).not.toContain(v.email)
   })
 
+  test('the certificate carries the full account name, not the display name', async () => {
+    const v = await newUser('certname')
+    adminSql(
+      `insert into public.profiles (user_id, display_name) values ('${v.id}', 'Apodo')
+       on conflict (user_id) do update set display_name = 'Apodo'`,
+    )
+    const opp = makeOpportunity()
+    await confirm(makeApplication(v.id, opp, 1), 2)
+
+    const code = (await issue(v, opp)).data ?? ''
+    expect((await verify(code))[0]?.volunteer_name).toBe('Test certname')
+  })
+
   test('asking again with unchanged hours returns the same certificate', async () => {
     const v = await newUser('certreuse')
     const opp = makeOpportunity()
