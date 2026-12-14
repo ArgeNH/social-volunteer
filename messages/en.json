@@ -281,7 +281,8 @@
     "tabs": {
       "applications": "Applications",
       "opportunities": "Opportunities",
-      "profile": "My organization"
+      "profile": "My organization",
+      "hours": "Hours to confirm"
     },
     "steps": {
       "identity": "Organization identity",
@@ -490,5 +491,19 @@
       "organization": "Organization"
     },
     "footer": "Una Mano · Volunteering near you"
+  },
+  "hours": {
+    "none": "No hours to confirm. They show up once a Session with approved volunteers has ended.",
+    "toConfirm": "To confirm",
+    "confirmed": "{hours} h confirmed",
+    "noShow": "Did not attend",
+    "hoursLabel": "Hours",
+    "confirm": "Confirm",
+    "update": "Correct",
+    "markNoShow": "Did not attend",
+    "error": "We couldn't save the hours. Please try again.",
+    "mine": "Confirmed hours: {hours} h",
+    "mineNoShow": "Marked as did not attend (0 h)",
+    "minePending": "The organization has not confirmed your hours yet"
   }
 }

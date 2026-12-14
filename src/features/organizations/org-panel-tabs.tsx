@@ -3,20 +3,24 @@
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 
-type Tab = 'applications' | 'opportunities' | 'profile'
+type Tab = 'applications' | 'hours' | 'opportunities' | 'profile'
 
 export function OrgPanelTabs({
   pendingCount,
+  hoursCount,
   opportunitiesCount,
   defaultTab = 'applications',
   applications,
+  hours,
   opportunities,
   profile,
 }: {
   pendingCount: number
+  hoursCount: number
   opportunitiesCount: number
   defaultTab?: Tab
   applications: ReactNode
+  hours: ReactNode
   opportunities: ReactNode
   profile: ReactNode
 }) {
@@ -30,6 +34,7 @@ export function OrgPanelTabs({
       count: pendingCount,
       highlight: pendingCount > 0,
     },
+    { id: 'hours', label: t('tabs.hours'), count: hoursCount, highlight: hoursCount > 0 },
     { id: 'opportunities', label: t('tabs.opportunities'), count: opportunitiesCount },
     { id: 'profile', label: t('tabs.profile') },
   ]
@@ -71,6 +76,7 @@ export function OrgPanelTabs({
 
       <div>
         {tab === 'applications' && applications}
+        {tab === 'hours' && hours}
         {tab === 'opportunities' && opportunities}
         {tab === 'profile' && profile}
       </div>

@@ -19,6 +19,7 @@ export interface MyApplication {
   opportunityId: string
   opportunity: string
   org: string
+  hours: number | null
 }
 
 type Tab = 'upcoming' | 'pending' | 'history'
@@ -26,6 +27,7 @@ type Tab = 'upcoming' | 'pending' | 'history'
 export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
+  const th = useTranslations('hours')
   const router = useRouter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -140,6 +142,15 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                       {r.opportunity}
                     </Link>
                     <p className="text-sm text-muted">{r.org}</p>
+                    {r.status === 'approved' && r.isPast && (
+                      <p className="mt-1 text-sm font-semibold">
+                        {r.hours === null
+                          ? th('minePending')
+                          : r.hours === 0
+                            ? th('mineNoShow')
+                            : th('mine', { hours: r.hours })}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">

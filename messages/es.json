@@ -281,7 +281,8 @@
     "tabs": {
       "applications": "Postulaciones",
       "opportunities": "Voluntariados",
-      "profile": "Mi organización"
+      "profile": "Mi organización",
+      "hours": "Horas por confirmar"
     },
     "steps": {
       "identity": "Identidad de la organización",
@@ -490,5 +491,19 @@
       "organization": "Organización"
     },
     "footer": "Una Mano · Voluntariado cerca de ti"
+  },
+  "hours": {
+    "none": "No hay horas por confirmar. Aparecen cuando termina una Fecha con voluntarios aprobados.",
+    "toConfirm": "Por confirmar",
+    "confirmed": "{hours} h confirmadas",
+    "noShow": "No asistió",
+    "hoursLabel": "Horas",
+    "confirm": "Confirmar",
+    "update": "Corregir",
+    "markNoShow": "No asistió",
+    "error": "No pudimos guardar las horas. Inténtalo de nuevo.",
+    "mine": "Horas confirmadas: {hours} h",
+    "mineNoShow": "Marcado como no asistió (0 h)",
+    "minePending": "La organización aún no confirma tus horas"
   }
 }

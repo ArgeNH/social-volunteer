@@ -16,6 +16,8 @@ export type Database = {
           applied_at: string
           created_at: string
           decided_at: string | null
+          hours: number | null
+          hours_confirmed_at: string | null
           id: string
           message: string | null
           session_id: string
@@ -26,6 +28,8 @@ export type Database = {
           applied_at?: string
           created_at?: string
           decided_at?: string | null
+          hours?: number | null
+          hours_confirmed_at?: string | null
           id?: string
           message?: string | null
           session_id: string
@@ -36,6 +40,8 @@ export type Database = {
           applied_at?: string
           created_at?: string
           decided_at?: string | null
+          hours?: number | null
+          hours_confirmed_at?: string | null
           id?: string
           message?: string | null
           session_id?: string
@@ -401,6 +407,10 @@ export type Database = {
         }[]
       }
       cancel_application: { Args: { p_id: string }; Returns: undefined }
+      confirm_hours: {
+        Args: { p_hours: number; p_id: string }
+        Returns: undefined
+      }
       decide_application: {
         Args: {
           p_decision: Database["public"]["Enums"]["application_status"]
@@ -426,6 +436,7 @@ export type Database = {
         Returns: {
           applied_at: string
           ends_at: string
+          hours: number
           id: string
           opportunity_id: string
           opportunity_title: string
@@ -447,6 +458,9 @@ export type Database = {
         Args: { p_org_id: string }
         Returns: {
           applied_at: string
+          ends_at: string
+          hours: number
+          hours_confirmed_at: string
           id: string
           message: string
           opportunity_id: string

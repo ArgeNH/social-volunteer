@@ -5,6 +5,7 @@ import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
 import { OrgApplications } from '@/features/applications/org-applications'
+import { OrgHours } from '@/features/applications/org-hours'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
@@ -28,6 +29,11 @@ function nextSession(sessions: SessionRow[]): SessionRow | undefined {
   return sessions
     .filter((s) => Date.parse(s.starts_at) > now)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0]
+}
+
+function endedApproved<T extends { status: string; ends_at: string }>(apps: T[]): T[] {
+  const now = Date.now()
+  return apps.filter((a) => a.status === 'approved' && Date.parse(a.ends_at) <= now)
 }
 
 export async function generateMetadata({
@@ -94,6 +100,9 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     )
 
   const pendingCount = apps.filter((a) => a.status === 'pending').length
+  const hoursRows = endedApproved(apps)
+  // The generated types say number/string, but unconfirmed hours come back null.
+  const unconfirmedCount = hoursRows.filter((a) => (a.hours as number | null) === null).length
   const socials = Object.entries(
     org.socials && typeof org.socials === 'object' && !Array.isArray(org.socials)
       ? org.socials
@@ -148,6 +157,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
 
         <OrgPanelTabs
           pendingCount={pendingCount}
+          hoursCount={unconfirmedCount}
           opportunitiesCount={opps.length}
           defaultTab={
             org.status === 'rejected'
@@ -170,6 +180,23 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 name: a.volunteer_name,
                 message: a.message,
                 email: a.volunteer_email,
+              }))}
+            />
+          }
+          hours={
+            <OrgHours
+              rows={hoursRows.map((a) => ({
+                id: a.id,
+                when: format.dateTime(new Date(a.starts_at), {
+                  dateStyle: 'full',
+                  timeStyle: 'short',
+                  timeZone: 'America/Bogota',
+                }),
+                opportunity: a.opportunity_title,
+                name: a.volunteer_name,
+                defaultHours:
+                  Math.round((Date.parse(a.ends_at) - Date.parse(a.starts_at)) / 900_000) / 4,
+                hours: a.hours,
               }))}
             />
           }
