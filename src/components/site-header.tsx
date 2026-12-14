@@ -68,7 +68,12 @@ export function SiteHeader() {
   const wide = onLanding ? '2xl:flex' : 'xl:flex'
   const narrow = onLanding ? '2xl:hidden' : 'xl:hidden'
   const signOutButton = (
-    <button type="button" className="underline" onClick={() => void signOut()}>
+    <button type="button" className="btn btn-sm btn-ghost-on-dark" onClick={() => void signOut()}>
+      {t('signOut')}
+    </button>
+  )
+  const mobileSignOutButton = (
+    <button type="button" className="btn btn-sm btn-secondary" onClick={() => void signOut()}>
       {t('signOut')}
     </button>
   )
@@ -120,7 +125,7 @@ export function SiteHeader() {
           <LocaleSwitcher />
           {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
           {status === 'signedOut' && (
-            <Link className="underline" href="/ingresar">
+            <Link className="btn btn-sm btn-ghost-on-dark" href="/ingresar">
               {t('signIn')}
             </Link>
           )}
@@ -128,12 +133,10 @@ export function SiteHeader() {
             <>
               {/* Below xl: a menu keeps the fixed-height header from wrapping or scrolling sideways; keyed by route so it closes after a pick. The panel is light, so its ring goes back to link blue. */}
               <details key={pathname} className={`relative ${narrow}`}>
-                <summary className="cursor-pointer list-none rounded px-1 underline">
-                  {t('menu')}
-                </summary>
-                <div className="absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 rounded-2xl border border-current/20 bg-background p-4 text-foreground [&_:focus-visible]:outline-link">
+                <summary className="btn btn-sm btn-ghost-on-dark list-none">{t('menu')}</summary>
+                <div className="sticker absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 p-4 text-foreground [&_:focus-visible]:outline-link">
                   {userLinks}
-                  {signOutButton}
+                  {mobileSignOutButton}
                 </div>
               </details>
               <div className={`hidden items-center gap-4 ${wide}`}>

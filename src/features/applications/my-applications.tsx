@@ -8,15 +8,20 @@ import { cancelApplication } from './actions'
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
 import type { Enums } from '@/lib/backend/types'
+import { buildGoogleCalendarUrl, downloadIcs, type CalendarEvent } from '@/lib/calendar'
 
 export interface MyApplication {
   id: string
   status: Enums<'application_status'>
+  startsAt: string
+  isPast: boolean
   when: string
   opportunityId: string
   opportunity: string
   org: string
 }
+
+type Tab = 'upcoming' | 'pending' | 'history'
 
 export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
@@ -24,6 +29,17 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const router = useRouter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  const upcoming = rows.filter((r) => r.status === 'approved' && !r.isPast)
+  const pendingRows = rows.filter((r) => r.status === 'pending')
+  const history = rows.filter(
+    (r) =>
+      r.status === 'cancelled' || r.status === 'rejected' || (r.status === 'approved' && r.isPast),
+  )
+
+  const defaultTab: Tab =
+    upcoming.length > 0 ? 'upcoming' : pendingRows.length > 0 ? 'pending' : 'history'
+  const [tab, setTab] = useState<Tab>(defaultTab)
 
   const cancel = (id: string) => {
     setFailed(null)
@@ -45,53 +61,134 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
       </section>
     )
 
+  const visible = tab === 'upcoming' ? upcoming : tab === 'pending' ? pendingRows : history
+
   const pill = (status: MyApplication['status']) =>
     status === 'approved'
       ? 'bg-[#1b7f3b] text-white'
       : status === 'pending'
         ? 'bg-sun text-ink'
         : 'bg-soft text-foreground'
+
+  const tabs: { id: Tab; label: string; count: number }[] = [
+    { id: 'upcoming', label: ta('upcoming'), count: upcoming.length },
+    { id: 'pending', label: ta('pending'), count: pendingRows.length },
+    { id: 'history', label: ta('history'), count: history.length },
+  ]
+
   return (
-    <ul className="flex flex-col gap-3">
-      {rows.map((r, i) => (
-        <li
-          key={r.id}
-          className={`flex flex-col gap-2 rounded-[20px] border-2 border-foreground bg-card px-5 py-4 ${i === 0 ? 'shadow-[5px_5px_0_var(--foreground)]' : ''}`}
-        >
-          <div className="flex flex-wrap items-center gap-4">
-            <p style={{ fontFamily: 'var(--font-display)' }} className="flex-[0_0_180px] font-bold">
-              {r.when}
-            </p>
-            <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_260px]">
-              <Link href={`/voluntariados/${r.opportunityId}`} className="font-semibold underline">
-                {r.opportunity}
-              </Link>
-              <p className="text-sm text-muted">{r.org}</p>
-            </div>
-            <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${pill(r.status)}`}>
-              {t(`status.${r.status}`)}
-            </span>
-            {(r.status === 'pending' || r.status === 'approved') && (
-              <button
-                type="button"
-                disabled={pending}
-                aria-describedby={`app-${r.id}`}
-                onClick={() => {
-                  cancel(r.id)
-                }}
-                className="btn btn-secondary h-10 disabled:opacity-60"
+    <div className="flex flex-col gap-4">
+      <div
+        role="tablist"
+        aria-label={ta('mineTitle')}
+        className="flex flex-wrap items-center gap-2"
+      >
+        {tabs.map((item) => {
+          const active = tab === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => {
+                setTab(item.id)
+              }}
+              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+            >
+              <span>{item.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
               >
-                {t('cancel')}
-              </button>
-            )}
-          </div>
-          {failed === r.id && (
-            <p role="alert" className="text-sm text-danger">
-              {t('errors.cancel')}
-            </p>
-          )}
-        </li>
-      ))}
-    </ul>
+                {item.count}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      {visible.length === 0 ? (
+        <p className="sticker p-6 text-muted">{ta('none')}</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {visible.map((r) => {
+            const calEvent: CalendarEvent = {
+              title: r.opportunity,
+              startsAt: r.startsAt,
+              description: `${r.org} — Una Mano`,
+            }
+            return (
+              <li
+                key={r.id}
+                className="flex flex-col gap-3 rounded-[20px] border-2 border-foreground bg-card px-5 py-4 shadow-[4px_4px_0_var(--foreground)]"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_280px]">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[13px] font-semibold ${pill(r.status)}`}
+                      >
+                        {t(`status.${r.status}`)}
+                      </span>
+                      <span className="text-sm font-semibold text-muted">{r.when}</span>
+                    </div>
+                    <Link
+                      href={`/voluntariados/${r.opportunityId}`}
+                      className="text-lg font-bold underline-offset-2 hover:underline"
+                      style={{ fontFamily: 'var(--font-display)' }}
+                    >
+                      {r.opportunity}
+                    </Link>
+                    <p className="text-sm text-muted">{r.org}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {r.status === 'approved' && (
+                      <>
+                        <a
+                          href={buildGoogleCalendarUrl(calEvent)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-sm btn-primary"
+                        >
+                          {ta('googleCalendar')}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            downloadIcs(calEvent, r.id)
+                          }}
+                          className="btn btn-sm btn-secondary"
+                        >
+                          {ta('downloadIcs')}
+                        </button>
+                      </>
+                    )}
+                    {(r.status === 'pending' || r.status === 'approved') && (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        aria-describedby={`app-${r.id}`}
+                        onClick={() => {
+                          cancel(r.id)
+                        }}
+                        className="btn btn-sm btn-ghost"
+                      >
+                        {t('cancel')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {failed === r.id && (
+                  <p role="alert" className="text-sm text-danger">
+                    {t('errors.cancel')}
+                  </p>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
   )
 }

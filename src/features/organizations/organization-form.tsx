@@ -5,23 +5,51 @@ import { startTransition, useActionState } from 'react'
 
 import type { FormState } from './actions'
 
+import { SocialIcon, type SocialPlatform } from '@/components/social-icons'
 import type { Tables } from '@/lib/backend/types'
 
 type Org = Tables<'organizations'>
 
-const FIELDS = [
+interface FieldDef {
+  name:
+    | 'name'
+    | 'legal_id'
+    | 'website'
+    | 'instagram'
+    | 'facebook'
+    | 'x'
+    | 'description'
+    | 'city'
+    | 'region'
+  min?: number
+  max?: number
+  pattern?: string
+  type?: 'url'
+  multiline?: boolean
+  autoComplete?: string
+  social?: SocialPlatform
+  hintKey?: 'legal_id' | 'description'
+}
+
+const IDENTITY_FIELDS: FieldDef[] = [
   { name: 'name', min: 3, max: 120, autoComplete: 'organization' },
-  { name: 'legal_id', min: 5, max: 30, pattern: '[0-9A-Za-z.\\-]+' },
-  { name: 'website', type: 'url' },
-  { name: 'instagram', type: 'url' },
-  { name: 'facebook', type: 'url' },
-  { name: 'x', type: 'url' },
-  { name: 'description', min: 30, max: 2000, multiline: true },
+  { name: 'legal_id', min: 5, max: 30, pattern: '[0-9A-Za-z.\\-]+', hintKey: 'legal_id' },
+  { name: 'description', min: 30, max: 2000, multiline: true, hintKey: 'description' },
+]
+
+const LINK_FIELDS: FieldDef[] = [
+  { name: 'website', type: 'url', social: 'website' },
+  { name: 'instagram', type: 'url', social: 'instagram' },
+  { name: 'facebook', type: 'url', social: 'facebook' },
+  { name: 'x', type: 'url', social: 'x' },
+]
+
+const LOCATION_FIELDS: FieldDef[] = [
   { name: 'city', min: 2, max: 80 },
   { name: 'region', min: 2, max: 80 },
-] as const
+]
 
-function initialValue(org: Org | undefined, name: (typeof FIELDS)[number]['name']): string {
+function initialValue(org: Org | undefined, name: FieldDef['name']): string {
   if (!org) return ''
   if (name === 'instagram' || name === 'facebook' || name === 'x') {
     const s = org.socials
@@ -29,6 +57,24 @@ function initialValue(org: Org | undefined, name: (typeof FIELDS)[number]['name'
     return typeof v === 'string' ? v : ''
   }
   return org[name] ?? ''
+}
+
+function StepHeader({ num, title, hint }: { num: number; title: string; hint?: string }) {
+  return (
+    <div className="mb-4 flex items-start gap-3">
+      <span
+        aria-hidden
+        className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun text-sm font-extrabold text-ink"
+        style={{ fontFamily: 'var(--font-display)' }}
+      >
+        {num}
+      </span>
+      <div>
+        <h2 className="text-xl font-bold">{title}</h2>
+        {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
+      </div>
+    </div>
+  )
 }
 
 export function OrganizationForm({
@@ -43,12 +89,55 @@ export function OrganizationForm({
   const locale = useLocale()
   const [state, formAction, pending] = useActionState(action, { ok: false })
   const errors = state.errors ?? {}
-  const field =
-    'w-full rounded-xl border-2 border-foreground bg-card px-3.5 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-link'
+
+  const renderField = (f: FieldDef) => {
+    const error = errors[f.name]
+    const required = f.min !== undefined
+    const props = {
+      id: `org-${f.name}`,
+      name: f.name,
+      className: 'field-input',
+      defaultValue: initialValue(organization, f.name),
+      required,
+      ...(f.min !== undefined ? { minLength: f.min } : {}),
+      ...(f.max !== undefined ? { maxLength: f.max } : {}),
+      ...(f.autoComplete ? { autoComplete: f.autoComplete } : {}),
+      'aria-invalid': error ? true : undefined,
+      'aria-describedby': error ? `org-${f.name}-error` : undefined,
+    }
+    return (
+      <div key={f.name} className="flex flex-col gap-1.5">
+        <label
+          htmlFor={props.id}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold"
+        >
+          {f.social && <SocialIcon platform={f.social} className="size-4 text-muted" />}
+          <span>{t(`fields.${f.name}`)}</span>
+          {!required && <span className="font-normal text-muted">{t('optional')}</span>}
+        </label>
+        {f.multiline ? (
+          <textarea {...props} rows={5} className="field-input min-h-32" />
+        ) : (
+          <input
+            {...props}
+            type={f.type ?? 'text'}
+            {...(f.pattern ? { pattern: f.pattern } : {})}
+            {...(f.type === 'url' ? { placeholder: 'https://' } : {})}
+          />
+        )}
+        {f.hintKey && !error && <p className="text-xs text-muted">{t(`hints.${f.hintKey}`)}</p>}
+        {error && (
+          <p id={`org-${f.name}-error`} className="text-sm text-danger">
+            {t(`errors.${f.name}`)}
+          </p>
+        )}
+      </div>
+    )
+  }
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       onSubmit={(e) => {
         // Submitting through a transition keeps the typed values when the server answers with errors.
         e.preventDefault()
@@ -60,54 +149,34 @@ export function OrganizationForm({
     >
       <input type="hidden" name="locale" value={locale} />
       {organization && <input type="hidden" name="org_id" value={organization.id} />}
-      {FIELDS.map((f) => {
-        const error = errors[f.name]
-        const required = 'min' in f
-        const props = {
-          id: `org-${f.name}`,
-          name: f.name,
-          className: field,
-          defaultValue: initialValue(organization, f.name),
-          required,
-          ...('min' in f ? { minLength: f.min, maxLength: f.max } : {}),
-          ...('autoComplete' in f ? { autoComplete: f.autoComplete } : {}),
-          'aria-invalid': error ? true : undefined,
-          'aria-describedby': error ? `org-${f.name}-error` : undefined,
-        }
-        return (
-          <div key={f.name} className="flex flex-col gap-1">
-            <label htmlFor={props.id}>
-              {t(`fields.${f.name}`)}
-              {!required && <span className="text-sm opacity-75"> {t('optional')}</span>}
-            </label>
-            {'multiline' in f ? (
-              <textarea {...props} rows={6} />
-            ) : (
-              <input
-                {...props}
-                type={'type' in f ? f.type : 'text'}
-                {...('pattern' in f ? { pattern: f.pattern } : {})}
-                {...('type' in f ? { placeholder: 'https://' } : {})}
-              />
-            )}
-            {error && (
-              <p id={`org-${f.name}-error`} className="text-sm text-danger">
-                {t(`errors.${f.name}`)}
-              </p>
-            )}
-          </div>
-        )
-      })}
+
+      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <StepHeader num={1} title={t('steps.identity')} hint={t('steps.identityHint')} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {IDENTITY_FIELDS.map((f) => (
+            <div key={f.name} className={f.multiline ? 'sm:col-span-2' : ''}>
+              {renderField(f)}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <StepHeader num={2} title={t('steps.links')} hint={t('steps.linksHint')} />
+        <div className="grid gap-4 sm:grid-cols-2">{LINK_FIELDS.map(renderField)}</div>
+      </section>
+
+      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <StepHeader num={3} title={t('steps.location')} />
+        <div className="grid gap-4 sm:grid-cols-2">{LOCATION_FIELDS.map(renderField)}</div>
+      </section>
+
       {errors.form && (
         <p role="alert" className="text-danger">
           {t(`errors.${errors.form}`)}
         </p>
       )}
-      <button
-        type="submit"
-        disabled={pending}
-        className="self-start btn btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60"
-      >
+      <button type="submit" disabled={pending} className="btn btn-primary self-start">
         {pending ? t('submitting') : t(organization ? 'resubmit' : 'submit')}
       </button>
     </form>

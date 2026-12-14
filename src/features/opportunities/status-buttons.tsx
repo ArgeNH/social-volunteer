@@ -8,11 +8,9 @@ import { setOpportunityStatus } from './actions'
 import { Link } from '@/i18n/navigation'
 import type { Tables } from '@/lib/backend/types'
 
-const btn =
-  'rounded-full px-3 py-1.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
-
 export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id' | 'status'>) {
   const t = useTranslations('opportunityForm')
+  const to = useTranslations('organization')
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const set = (next: 'published' | 'closed') => {
@@ -24,8 +22,13 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/organizacion/oportunidades/${id}`} className={`${btn} border border-current`}>
+      <div className="flex flex-wrap items-center gap-2">
+        {status === 'published' && (
+          <Link href={`/voluntariados/${id}`} className="btn btn-sm btn-ghost">
+            {to('viewPublic')} ↗
+          </Link>
+        )}
+        <Link href={`/organizacion/oportunidades/${id}`} className="btn btn-sm btn-secondary">
           {t('edit')}
         </Link>
         {status !== 'published' && (
@@ -35,7 +38,7 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
             onClick={() => {
               set('published')
             }}
-            className={`${btn} bg-indigo text-white`}
+            className="btn btn-sm btn-primary"
           >
             {t('publish')}
           </button>
@@ -47,7 +50,7 @@ export function StatusButtons({ id, status }: Pick<Tables<'opportunities'>, 'id'
             onClick={() => {
               set('closed')
             }}
-            className={`${btn} border border-current`}
+            className="btn btn-sm btn-ghost"
           >
             {t('close')}
           </button>

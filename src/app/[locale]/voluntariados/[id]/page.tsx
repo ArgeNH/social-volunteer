@@ -9,6 +9,7 @@ import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
 import { JsonLd } from '@/components/json-ld'
 import { PageShell } from '@/components/page-shell'
+import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
@@ -111,7 +112,16 @@ export default async function OpportunityPage({
         }
         band={
           <p className="flex flex-wrap items-center gap-2 text-lg text-white/85">
-            <span>{opp.organization.name}</span>
+            {opp.organization.status === 'verified' ? (
+              <Link
+                href={`/organizaciones/${opp.org_id}`}
+                className="font-semibold text-white underline decoration-sun decoration-2 underline-offset-4 hover:text-sun"
+              >
+                {opp.organization.name}
+              </Link>
+            ) : (
+              <span>{opp.organization.name}</span>
+            )}
             {opp.organization.status === 'verified' && (
               <span className="font-semibold text-sun">✓ {t('verified')}</span>
             )}
@@ -149,10 +159,15 @@ export default async function OpportunityPage({
                 </>
               ) : (
                 <ApplySessions
+                  opportunityTitle={opp.title}
+                  orgName={opp.organization.name}
+                  {...(place ? { location: place } : {})}
                   sessions={opp.sessions.map((s) => ({
                     id: s.id,
                     when: range(s),
                     spots: t('spots', { n: s.spots_left }),
+                    startsAt: s.starts_at,
+                    endsAt: s.ends_at,
                   }))}
                 />
               )}

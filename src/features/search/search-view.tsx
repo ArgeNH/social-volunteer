@@ -11,6 +11,7 @@ import {
   searchCenter,
   toSearchParams,
   type SearchFilters,
+  type SearchSort,
 } from './filters'
 import { FiltersForm } from './filters-form'
 import type { InitialSearchData } from './initial-search'
@@ -77,6 +78,7 @@ export function SearchView({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
+  const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
   const session = useSession().status
   const favoriteIds = useFavoriteIds(session)
   // Render the toggles once their state is known, so they never flip after showing.
@@ -170,25 +172,69 @@ export function SearchView({
       band={
         <div className="flex flex-col gap-4">
           <p className="max-w-prose text-sm text-white/85">{notice}</p>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={nearMe}
               disabled={geo === 'locating'}
-              className="btn btn-sun disabled:opacity-60"
+              className="btn btn-sun"
             >
               {geo === 'locating' ? t('locating') : t('nearMe')}
             </button>
             <button
               type="button"
-              className="text-sm font-semibold underline underline-offset-4"
+              className="btn btn-sm btn-ghost-on-dark"
               onClick={() => {
+                setQueryDraft('')
                 update({ radiusKm: filters.radiusKm, mode: 'any' })
               }}
             >
               {t('clear')}
             </button>
           </div>
+          <form
+            className="flex flex-wrap items-stretch gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              update(patchFilters(filters, { q: queryDraft.trim() || undefined }))
+            }}
+          >
+            <label className="sr-only" htmlFor="search-keyword">
+              {t('queryLabel')}
+            </label>
+            <input
+              id="search-keyword"
+              type="search"
+              value={queryDraft}
+              onChange={(e) => {
+                setQueryDraft(e.target.value)
+              }}
+              placeholder={t('queryPlaceholder')}
+              className="field-input min-w-60 flex-[2_1_280px] border-ink"
+            />
+            <label className="sr-only" htmlFor="search-sort">
+              {t('sort')}
+            </label>
+            <select
+              id="search-sort"
+              value={filters.sort ?? 'distance'}
+              onChange={(e) => {
+                const nextSort = e.target.value as SearchSort
+                update(
+                  patchFilters(filters, {
+                    sort: nextSort === 'distance' ? undefined : nextSort,
+                  }),
+                )
+              }}
+              className="field-input min-w-44 flex-[0.7_1_180px] border-ink"
+            >
+              <option value="distance">{t('sortDistance')}</option>
+              <option value="date">{t('sortDate')}</option>
+            </select>
+            <button type="submit" className="btn btn-sun h-12">
+              {t('searchButton')}
+            </button>
+          </form>
           {geo === 'denied' && (
             <p
               role="status"
@@ -268,11 +314,11 @@ export function SearchView({
               </ul>
             )}
             {status === 'error' && (
-              <div role="alert" className="sticker flex flex-col items-start gap-2 p-6">
+              <div role="alert" className="sticker flex flex-col items-start gap-3 p-6">
                 <p>{t('error')}</p>
                 <button
                   type="button"
-                  className="underline"
+                  className="btn btn-sm btn-primary"
                   onClick={() => {
                     setAttempt((a) => a + 1)
                   }}
@@ -282,13 +328,13 @@ export function SearchView({
               </div>
             )}
             {status === 'ready' && results.length === 0 && (
-              <div className="sticker flex flex-col items-start gap-2 p-6">
+              <div className="sticker flex flex-col items-start gap-3 p-6">
                 <Manito pose="saluda" className="w-40" />
                 <p>{t('empty')}</p>
                 {filters.radiusKm < 25 && (
                   <button
                     type="button"
-                    className="underline"
+                    className="btn btn-sm btn-primary"
                     onClick={() => {
                       update(patchFilters(filters, { radiusKm: 25 }))
                     }}

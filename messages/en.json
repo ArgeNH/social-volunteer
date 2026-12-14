@@ -43,13 +43,14 @@
     "passwordHint": "At least 10 characters.",
     "submitting": "Sending…",
     "google": "Continue with Google",
+    "orEmail": "or with email",
     "signIn": {
       "title": "Sign in",
       "submit": "Sign in",
       "switchPrompt": "No account yet?",
       "switchLink": "Sign up",
       "hero": "Welcome back.",
-      "lead": "Sign in to save favourites, apply for a date and get the reminder by email."
+      "lead": "Sign in to save favorites, apply for a date and get the reminder by email."
     },
     "signUp": {
       "title": "Create account",
@@ -57,7 +58,7 @@
       "switchPrompt": "Already have an account?",
       "switchLink": "Sign in",
       "hero": "Welcome.",
-      "lead": "Create your account to save favourites and apply. You don't need one to search."
+      "lead": "Create your account to save favorites and apply. You don't need one to search."
     },
     "errors": {
       "invalidCredentials": "Wrong email or password.",
@@ -91,6 +92,12 @@
     "from": "From",
     "to": "To",
     "clear": "Clear filters",
+    "queryLabel": "Keyword",
+    "queryPlaceholder": "Search by topic, neighborhood or activity…",
+    "searchButton": "Search",
+    "sort": "Sort by",
+    "sortDistance": "Closest first",
+    "sortDate": "Soonest date",
     "results": "{count, plural, =0 {No results} one {# opportunity} other {# opportunities}}",
     "loading": "Looking for opportunities…",
     "empty": "We found no opportunities with these filters.",
@@ -261,7 +268,31 @@
     },
     "submit": "Send for review",
     "resubmit": "Resend for review",
-    "submitting": "Sending…"
+    "submitting": "Sending…",
+    "publicProfile": "View public profile",
+    "publicProfileTitle": "Organization profile",
+    "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
+    "reviewsComingSoonTitle": "Volunteer reviews",
+    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon.",
+    "viewPublic": "View listing",
+    "spotsOccupied": "{used} / {total} spots",
+    "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
+    "tabs": {
+      "applications": "Applications",
+      "opportunities": "Opportunities",
+      "profile": "My organization"
+    },
+    "steps": {
+      "identity": "Organization identity",
+      "identityHint": "We use these details to verify that your organization is real.",
+      "links": "Website & social links",
+      "linksHint": "Helps volunteers get to know you.",
+      "location": "Location"
+    },
+    "hints": {
+      "legal_id": "Only visible to the verification team.",
+      "description": "At least 30 characters. Shown on your public profile."
+    }
   },
   "admin": {
     "title": "Pending organizations",
@@ -274,6 +305,7 @@
     "approve": "Approve",
     "reject": "Reject",
     "confirmReject": "Confirm rejection",
+    "cancel": "Cancel",
     "reason": "Reason for rejection (the organization will see it)",
     "error": "We could not save the decision. Please try again."
   },
@@ -354,7 +386,18 @@
     "nextSession": "Next session: {date}",
     "noNextSession": "No upcoming sessions.",
     "preview": "Preview",
-    "previewLabel": "How it will look in search"
+    "previewLabel": "How it will look in search",
+    "steps": {
+      "basics": "The basics",
+      "basicsHint": "Clear title, cause and what volunteers will do.",
+      "schedule": "Dates & spots",
+      "scheduleHint": "Set when it happens and how many people can join.",
+      "location": "Place or remote",
+      "requirements": "Requirements & what's included"
+    },
+    "chipPlaceholder": "Type and press Enter…",
+    "chipSuggestions": "Suggestions:",
+    "removeChip": "Remove {value}"
   },
   "apply": {
     "button": "Apply",
@@ -387,6 +430,12 @@
     "title": "Applications",
     "pending": "Pending",
     "approved": "Approved",
+    "history": "History",
+    "upcoming": "Upcoming",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Download .ics",
+    "emailPrivacyHint": "Volunteer email is revealed only once approved.",
     "none": "No applications yet.",
     "approve": "Approve",
     "reject": "Reject",
@@ -421,6 +470,24 @@
       "body": "Hi {name}, a reminder that \"{title}\" with {org} is on {date}."
     },
     "link": "View details",
-    "fallbackName": "volunteer"
+    "fallbackName": "volunteer",
+    "badge": {
+      "received": "New application",
+      "approved": "Spot confirmed",
+      "rejected": "Update",
+      "reminder": "Reminder · 24h"
+    },
+    "cta": {
+      "received": "Review in my panel",
+      "approved": "View my applications",
+      "rejected": "Explore more opportunities",
+      "reminder": "View session details"
+    },
+    "details": {
+      "opportunity": "Opportunity",
+      "date": "Date",
+      "organization": "Organization"
+    },
+    "footer": "Una Mano · Volunteering near you"
   }
 }

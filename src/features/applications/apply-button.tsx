@@ -11,13 +11,17 @@ import { useSession } from '@/features/auth/use-session'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import type { Tables } from '@/lib/backend/types'
-
-const btn =
-  'rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-60'
-const primary = `${btn} bg-indigo text-white`
-const secondary = `${btn} border border-current`
+import { buildGoogleCalendarUrl, downloadIcs, type CalendarEvent } from '@/lib/calendar'
 
 type Mine = Pick<Tables<'applications'>, 'id' | 'session_id' | 'status'>
+
+export interface SessionOption {
+  id: string
+  when: string
+  spots: string | null
+  startsAt: string
+  endsAt: string
+}
 
 /** The user's applications to these sessions and whether they already confirmed being 18+. */
 function useMine(userId: string | undefined, sessionIds: string[], version: number) {
@@ -53,10 +57,17 @@ function useMine(userId: string | undefined, sessionIds: string[], version: numb
 /** Per-session apply controls for the server-rendered opportunity page. */
 export function ApplySessions({
   sessions,
+  opportunityTitle,
+  orgName,
+  location,
 }: {
-  sessions: { id: string; when: string; spots: string | null }[]
+  sessions: SessionOption[]
+  opportunityTitle: string
+  orgName: string
+  location?: string
 }) {
   const t = useTranslations('apply')
+  const ta = useTranslations('applications')
   const { status, user } = useSession()
   const pathname = usePathname()
   const router = useRouter()
@@ -121,20 +132,61 @@ export function ApplySessions({
     })
   }
 
-  const control = (sessionId: string, trigger: string) => {
+  const calendarEventFor = (s: SessionOption): CalendarEvent => ({
+    title: opportunityTitle,
+    startsAt: s.startsAt,
+    endsAt: s.endsAt,
+    description: `${orgName} — Una Mano`,
+    ...(location ? { location } : {}),
+  })
+
+  const control = (s: SessionOption, trigger: string) => {
     if (status === 'loading') return null
     if (status === 'signedOut')
       return (
-        <Link href={{ pathname: '/ingresar', query: { next: pathname } }} className={secondary}>
+        <Link
+          href={{ pathname: '/ingresar', query: { next: pathname } }}
+          className="btn btn-sm btn-secondary"
+        >
           {t('login')}
         </Link>
       )
     if (!mine) return null
-    const app = mine.apps.get(sessionId)
-    if (app && app.status !== 'cancelled')
+    const app = mine.apps.get(s.id)
+    if (app && app.status !== 'cancelled') {
+      const pillClass =
+        app.status === 'approved'
+          ? 'bg-[#1b7f3b] text-white'
+          : app.status === 'pending'
+            ? 'bg-sun text-ink'
+            : 'bg-soft text-foreground'
+      const calEvent = calendarEventFor(s)
       return (
-        <>
-          <span className="font-bold">{t(`status.${app.status}`)}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${pillClass}`}>
+            {t(`status.${app.status}`)}
+          </span>
+          {app.status === 'approved' && (
+            <>
+              <a
+                href={buildGoogleCalendarUrl(calEvent)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm btn-primary"
+              >
+                {ta('googleCalendar')}
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  downloadIcs(calEvent, app.id)
+                }}
+                className="btn btn-sm btn-secondary"
+              >
+                {ta('downloadIcs')}
+              </button>
+            </>
+          )}
           {app.status !== 'rejected' && (
             <button
               type="button"
@@ -142,21 +194,22 @@ export function ApplySessions({
               onClick={() => {
                 cancel(app.id)
               }}
-              className={secondary}
+              className="btn btn-sm btn-ghost"
             >
               {t('cancel')}
             </button>
           )}
-        </>
+        </div>
       )
+    }
     return (
       <button
         type="button"
         aria-describedby={trigger}
         onClick={(e) => {
-          open(sessionId, e.currentTarget)
+          open(s.id, e.currentTarget)
         }}
-        className={primary}
+        className="btn btn-sm btn-primary"
       >
         {t('button')}
       </button>
@@ -167,18 +220,24 @@ export function ApplySessions({
     <>
       <ul className="flex flex-col gap-3">
         {sessions.map((s) => (
-          <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span id={`when-${s.id}`}>
-              {s.when}
-              {s.spots && <> · {s.spots}</>}
-            </span>
-            {control(s.id, `when-${s.id}`)}
+          <li
+            key={s.id}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/15 bg-background/60 px-4 py-3"
+          >
+            <div id={`when-${s.id}`} className="min-w-0">
+              <p className="font-semibold">{s.when}</p>
+              {s.spots && <p className="text-sm text-muted">{s.spots}</p>}
+            </div>
+            {control(s, `when-${s.id}`)}
           </li>
         ))}
       </ul>
       {sent && (
-        <div role="status" className="flex items-center gap-3">
-          <Manito pose="celebra" className="w-28 flex-none" />
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-soft px-4 py-3"
+        >
+          <Manito pose="celebra" className="w-24 flex-none" />
           <p className="font-semibold">{t('sent')}</p>
         </div>
       )}
@@ -196,25 +255,34 @@ export function ApplySessions({
           setError(null)
           triggerRef.current?.focus()
         }}
-        className="m-auto w-full max-w-md rounded border border-current/20 bg-background p-6 text-foreground backdrop:bg-ink/50"
+        className="sticker m-auto w-[calc(100%-32px)] max-w-lg p-6 text-foreground backdrop:bg-ink/60 backdrop:backdrop-blur-[2px]"
       >
         <form onSubmit={submit} className="flex flex-col gap-4">
-          <h2 id={titleId} className="text-xl font-bold">
-            {t('dialogTitle')}
-          </h2>
-          {target && <p className="text-sm">{sessions.find((s) => s.id === target)?.when}</p>}
-          <label className="flex flex-col gap-1">
+          <div className="flex items-start justify-between gap-3">
+            <h2 id={titleId} className="text-2xl font-extrabold">
+              {t('dialogTitle')}
+            </h2>
+            <button
+              type="button"
+              aria-label={t('close')}
+              onClick={() => dialogRef.current?.close()}
+              className="btn btn-sm btn-ghost px-2.5"
+            >
+              ✕
+            </button>
+          </div>
+          {target && (
+            <p className="rounded-xl bg-soft px-3.5 py-2 text-sm font-semibold">
+              {sessions.find((s) => s.id === target)?.when}
+            </p>
+          )}
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
             <span>{t('message')}</span>
-            <textarea
-              name="message"
-              maxLength={1000}
-              rows={4}
-              className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link"
-            />
+            <textarea name="message" maxLength={1000} rows={4} className="field-input min-h-28" />
           </label>
           {mine && !mine.adult && (
-            <label className="flex items-start gap-2">
-              <input type="checkbox" name="adult" required className="mt-1" />
+            <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+              <input type="checkbox" name="adult" required className="mt-1 size-4 accent-indigo" />
               <span>{t('adult')}</span>
             </label>
           )}
@@ -223,11 +291,15 @@ export function ApplySessions({
               {t(`errors.${error}`)}
             </p>
           )}
-          <div className="flex flex-wrap justify-end gap-2">
-            <button type="button" onClick={() => dialogRef.current?.close()} className={secondary}>
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              className="btn btn-ghost"
+            >
               {t('close')}
             </button>
-            <button type="submit" disabled={pending} className={primary}>
+            <button type="submit" disabled={pending} className="btn btn-primary">
               {t('send')}
             </button>
           </div>

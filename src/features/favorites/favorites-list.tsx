@@ -9,18 +9,21 @@ import { Manito } from '@/components/manito'
 import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
-import type { Cause } from '@/lib/causes'
+import { CAUSE_COLORS, type Cause } from '@/lib/causes'
 
 interface Saved {
   id: string
   title: string
   cause: Cause
   org: string
+  city: string | null
+  isRemote: boolean
 }
 
 export function FavoritesList() {
   const t = useTranslations('favorites')
   const tc = useTranslations('causes')
+  const ts = useTranslations('search')
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
   const { status } = useSession()
@@ -33,7 +36,7 @@ export function FavoritesList() {
     void backend(locale)
       .from('favorites')
       .select(
-        'created_at, opportunity:opportunities!inner(id, title, cause, organization:organizations!inner(name))',
+        'created_at, opportunity:opportunities!inner(id, title, cause, city, is_remote, organization:organizations!inner(name))',
       )
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -47,6 +50,8 @@ export function FavoritesList() {
                 title: o.title,
                 cause: o.cause,
                 org: o.organization.name,
+                city: o.city,
+                isRemote: o.is_remote,
               })),
         )
       })
@@ -55,31 +60,79 @@ export function FavoritesList() {
     }
   }, [status, locale, router])
 
-  if (rows === null) return <p role="status">{t('loading')}</p>
-  if (rows === 'error') return <p role="alert">{t('loadError')}</p>
+  if (rows === null)
+    return (
+      <div role="status" className="grid gap-4 sm:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            className="h-44 animate-pulse rounded-[20px] border-2 border-foreground/20 bg-soft"
+          />
+        ))}
+        <span className="sr-only">{t('loading')}</span>
+      </div>
+    )
+  if (rows === 'error')
+    return (
+      <p role="alert" className="rounded-2xl border-2 border-danger bg-card p-5 text-danger">
+        {t('loadError')}
+      </p>
+    )
   if (rows.length === 0)
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start gap-3">
         <Manito pose="saluda" className="w-40" />
-        <p>{t('empty')}</p>
-        <Link href="/buscar" className="underline underline-offset-2">
+        <p className="text-muted">{t('empty')}</p>
+        <Link href="/buscar" className="btn btn-primary">
           {t('search')}
         </Link>
       </div>
     )
   return (
-    <ul className="flex flex-col">
+    <ul className="grid gap-5 sm:grid-cols-2">
       {rows.map((r) => (
-        <li key={r.id} className="border-t-2 border-foreground py-4 first:border-t-0 first:pt-0">
-          <p className="text-xs font-bold uppercase tracking-wide">{tc(r.cause)}</p>
-          <h2 className="mt-1 text-lg font-bold leading-snug">
-            <Link href={`/voluntariados/${r.id}`} className="underline-offset-2 hover:underline">
-              {r.title}
-            </Link>
-          </h2>
-          <p className="text-sm">{r.org}</p>
-          <div className="mt-3">
-            <FavoriteButton opportunityId={r.id} initial signedIn />
+        <li
+          key={r.id}
+          className="lift flex flex-col overflow-hidden rounded-[20px] border-2 border-foreground bg-card shadow-[4px_4px_0_var(--foreground)]"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-foreground/15 bg-soft px-4 py-2 text-[13px] font-semibold">
+            <span className="inline-flex items-center gap-2">
+              <span
+                aria-hidden
+                className="size-2.5 rounded-full"
+                style={{ background: CAUSE_COLORS[r.cause] }}
+              />
+              {tc(r.cause)}
+            </span>
+            <span className="text-muted">{r.isRemote ? ts('remote') : (r.city ?? '')}</span>
+          </div>
+          <div className="flex flex-1 flex-col gap-2 p-4">
+            <h2
+              className="text-[20px] leading-snug font-bold"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              <Link href={`/voluntariados/${r.id}`} className="underline-offset-2 hover:underline">
+                {r.title}
+              </Link>
+            </h2>
+            <p className="text-sm text-muted">{r.org}</p>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+              <FavoriteButton
+                opportunityId={r.id}
+                initial
+                signedIn
+                onToggle={(saved) => {
+                  if (!saved) {
+                    setRows((prev) =>
+                      Array.isArray(prev) ? prev.filter((item) => item.id !== r.id) : prev,
+                    )
+                  }
+                }}
+              />
+              <Link href={`/voluntariados/${r.id}`} className="btn btn-sm btn-primary">
+                {t('search') === 'Find opportunities' ? 'View' : 'Ver ficha'}
+              </Link>
+            </div>
           </div>
         </li>
       ))}
