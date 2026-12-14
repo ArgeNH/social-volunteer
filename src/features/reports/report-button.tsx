@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useState, type SyntheticEvent } from 'react'
 
+import { reportErrorResult } from './errors'
+
 import { useSession } from '@/features/auth/use-session'
 import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -74,8 +76,7 @@ export function ReportButton({
         ...(text ? { details: text } : {}),
       })
     setPending(false)
-    // 23505: this user already reported this target.
-    setResult(error ? (error.code === '23505' ? 'duplicate' : 'error') : 'sent')
+    setResult(error ? reportErrorResult(error) : 'sent')
   }
 
   return (
