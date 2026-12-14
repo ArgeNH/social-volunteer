@@ -401,7 +401,21 @@
     },
     "chipPlaceholder": "Escribe y presiona Enter…",
     "chipSuggestions": "Sugeridas:",
-    "removeChip": "Quitar {value}"
+    "removeChip": "Quitar {value}",
+    "import": {
+      "open": "Importar desde texto",
+      "label": "Pega el texto de tu convocatoria",
+      "hint": "Llenamos el formulario para que lo revises. Nada se guarda hasta que guardes el borrador, y el punto en el mapa lo pones tú.",
+      "count": "{n} de {max} caracteres",
+      "submit": "Llenar el formulario",
+      "pending": "Leyendo la convocatoria…",
+      "tooLong": "El texto tiene más de {max} caracteres. Recórtalo e inténtalo de nuevo.",
+      "limit": "Ya usaste las importaciones de hoy. Puedes seguir llenando el formulario a mano.",
+      "unverified": "Solo las organizaciones verificadas pueden importar desde texto.",
+      "failed": "No pudimos leer la convocatoria. Inténtalo de nuevo o llena el formulario a mano.",
+      "done": "Listo. Revisa el formulario, sobre todo los campos marcados «revisar», y pon el punto en el mapa.",
+      "review": "revisar"
+    }
   },
   "apply": {
     "button": "Postularme",

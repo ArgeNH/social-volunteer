@@ -6,6 +6,7 @@ import { startTransition, useActionState, useState, type ReactNode } from 'react
 
 import { saveOpportunity } from './actions'
 import type { OpportunityDetail } from './get-opportunity'
+import type { ImportedOpportunity } from './import'
 import { INCLUDES } from './schema'
 import type { Schedule } from './sessions'
 
@@ -162,11 +163,14 @@ function ChipField({
 export function OpportunityForm({
   opportunity,
   schedule,
+  imported,
 }: {
   /** The opportunity to edit; omitted when creating. */
   opportunity?: OpportunityDetail
   /** Its schedule rebuilt from the future sessions, when there are any. */
   schedule?: Schedule | null
+  /** Values read from a pasted call, when creating; `review` names the fields it did not find. */
+  imported?: ImportedOpportunity | undefined
 }) {
   const t = useTranslations('opportunityForm')
   const tc = useTranslations('causes')
@@ -177,27 +181,37 @@ export function OpportunityForm({
   const [state, formAction, pending] = useActionState(saveOpportunity, { ok: false })
   const errors = state.errors ?? {}
   const o = opportunity
+  const im = imported?.values
+  const review = new Set(imported?.review)
+  const reviewTag = (name: string) =>
+    review.has(name) && (
+      <span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-xs font-semibold text-ink">
+        {t('import.review')}
+      </span>
+    )
   const [remote, setRemote] = useState(o?.is_remote ?? false)
   const [type, setType] = useState<Schedule['type']>(
-    schedule?.type ?? o?.schedule_type ?? 'recurring',
+    schedule?.type ?? o?.schedule_type ?? im?.schedule_type ?? 'recurring',
   )
   const [pin, setPin] = useState(
     typeof o?.lat === 'number' && typeof o.lng === 'number' ? { lat: o.lat, lng: o.lng } : null,
   )
-  const [skills, setSkills] = useState<string[]>(o?.skills ?? [])
-  const [languages, setLanguages] = useState<string[]>(o?.languages.length ? o.languages : ['es'])
+  const [skills, setSkills] = useState<string[]>(o?.skills ?? im?.skills ?? [])
+  const [languages, setLanguages] = useState<string[]>(
+    o?.languages.length ? o.languages : im?.languages.length ? im.languages : ['es'],
+  )
   const [preview, setPreview] = useState<{
     title: string
     cause: Cause | undefined
     city: string
     spots: string
   }>({
-    title: o?.title ?? '',
-    cause: o?.cause,
-    city: o?.city ?? '',
+    title: o?.title ?? im?.title ?? '',
+    cause: o?.cause ?? im?.cause,
+    city: o?.city ?? im?.city ?? '',
     spots: schedule?.spots ? String(schedule.spots) : '',
   })
-  const includes = (o?.includes ?? {}) as Record<string, unknown>
+  const includes = (o?.includes ?? im?.includes ?? {}) as Record<string, unknown>
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
 
   const err = (name: string) =>
@@ -217,6 +231,7 @@ export function OpportunityForm({
       <label htmlFor={`opp-${name}`} className="text-sm font-semibold">
         {t(`fields.${name}`)}
         {optional && <span className="font-normal text-muted"> {t('optional')}</span>}
+        {reviewTag(name)}
       </label>
       {control}
       {err(name)}
@@ -271,7 +286,7 @@ export function OpportunityForm({
                 required
                 minLength={5}
                 maxLength={120}
-                defaultValue={o?.title}
+                defaultValue={o?.title ?? im?.title}
               />,
             )}
             {row(
@@ -280,7 +295,7 @@ export function OpportunityForm({
                 {...a11y('cause')}
                 className="field-input"
                 required
-                defaultValue={o?.cause ?? ''}
+                defaultValue={o?.cause ?? im?.cause ?? ''}
               >
                 <option value="" disabled>
                   {t('choose')}
@@ -301,7 +316,7 @@ export function OpportunityForm({
                 required
                 minLength={30}
                 maxLength={4000}
-                defaultValue={o?.description}
+                defaultValue={o?.description ?? im?.description}
               />,
             )}
           </div>
@@ -339,18 +354,23 @@ export function OpportunityForm({
                   type="date"
                   className="field-input"
                   required
-                  defaultValue={schedule?.type === 'one_off' ? schedule.date : ''}
+                  defaultValue={schedule?.type === 'one_off' ? schedule.date : (im?.date ?? '')}
                 />,
               )
             ) : (
               <fieldset aria-describedby={errors.weekdays ? 'opp-weekdays-error' : undefined}>
-                <legend className="mb-2 text-sm font-semibold">{t('fields.weekdays')}</legend>
+                <legend className="mb-2 text-sm font-semibold">
+                  {t('fields.weekdays')}
+                  {reviewTag('weekdays')}
+                </legend>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                   {WEEK.map((d) =>
                     check(
                       'weekdays',
                       weekday.format(new Date(Date.UTC(2024, 0, 7 + d))), // 2024-01-07 is a Sunday
-                      schedule?.type === 'recurring' && schedule.weekdays.includes(d),
+                      schedule?.type === 'recurring'
+                        ? schedule.weekdays.includes(d)
+                        : (im?.weekdays?.includes(d) ?? false),
                       String(d),
                     ),
                   )}
@@ -366,7 +386,7 @@ export function OpportunityForm({
                   type="time"
                   className="field-input"
                   required
-                  defaultValue={schedule?.start ?? ''}
+                  defaultValue={schedule?.start ?? im?.start ?? ''}
                 />,
               )}
               {row(
@@ -376,7 +396,7 @@ export function OpportunityForm({
                   type="time"
                   className="field-input"
                   required
-                  defaultValue={schedule?.end ?? ''}
+                  defaultValue={schedule?.end ?? im?.end ?? ''}
                 />,
               )}
               {row(
@@ -435,7 +455,7 @@ export function OpportunityForm({
                     {...a11y('address')}
                     className="field-input"
                     maxLength={200}
-                    defaultValue={o?.address ?? ''}
+                    defaultValue={o?.address ?? im?.address ?? ''}
                   />,
                   true,
                 )}
@@ -446,7 +466,7 @@ export function OpportunityForm({
                       {...a11y('city')}
                       className="field-input"
                       maxLength={80}
-                      defaultValue={o?.city ?? ''}
+                      defaultValue={o?.city ?? im?.city ?? ''}
                     />,
                     true,
                   )}
@@ -482,7 +502,7 @@ export function OpportunityForm({
                 max={99}
                 className="field-input"
                 required
-                defaultValue={o?.min_age ?? 18}
+                defaultValue={o?.min_age ?? im?.min_age ?? 18}
               />,
             )}
             {row(
@@ -524,7 +544,7 @@ export function OpportunityForm({
                 {...a11y('contact')}
                 className="field-input"
                 maxLength={200}
-                defaultValue={o?.contact ?? ''}
+                defaultValue={o?.contact ?? im?.contact ?? ''}
               />,
               true,
             )}
