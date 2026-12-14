@@ -569,6 +569,7 @@ export type Database = {
           p_limit?: number
           p_lng?: number
           p_mode?: string
+          p_q?: string
           p_radius_km?: number
           p_region?: string
           p_to?: string

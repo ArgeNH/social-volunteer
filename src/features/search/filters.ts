@@ -39,7 +39,9 @@ const mode = z.enum(['any', 'onsite', 'remote'])
 const sort = z.enum(['distance', 'date'])
 const day = z.iso.date()
 const place = z.string().trim().min(1).max(80)
-const queryText = z.string().trim().min(1).max(120)
+/** Longer keywords are rejected in the form and ignored in the URL. */
+export const QUERY_MAX_LENGTH = 300
+const queryText = z.string().trim().min(1).max(QUERY_MAX_LENGTH)
 
 /** Each field is validated on its own: a bad value falls back to its default, the rest stay. */
 export function parseSearchParams(params: URLSearchParams): SearchFilters {
@@ -124,6 +126,7 @@ export function toRpcArgs(f: SearchFilters): SearchArgs {
   if (f.country) args.p_country = f.country
   if (f.region) args.p_region = f.region
   if (f.city) args.p_city = f.city
+  if (f.q) args.p_q = f.q
   if (f.from) args.p_from = new Date(`${f.from}T00:00:00.000${BOGOTA_OFFSET}`).toISOString()
   if (f.to) args.p_to = new Date(`${f.to}T23:59:59.999${BOGOTA_OFFSET}`).toISOString()
   return args

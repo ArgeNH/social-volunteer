@@ -43,6 +43,13 @@ describe('parseSearchParams', () => {
   })
 })
 
+test('keeps keywords up to 300 characters and drops longer ones', () => {
+  const p = (q: string) => parseSearchParams(new URLSearchParams({ q }))
+  expect(p('  educación  ').q).toBe('educación')
+  expect(p('a'.repeat(300)).q).toHaveLength(300)
+  expect(p('a'.repeat(301)).q).toBeUndefined()
+})
+
 describe('toSearchParams', () => {
   test('round-trips through toSearchParams', () => {
     const f = parseSearchParams(new URLSearchParams(full))
@@ -52,6 +59,10 @@ describe('toSearchParams', () => {
 })
 
 describe('toRpcArgs', () => {
+  test('passes keywords as p_q', () => {
+    expect(toRpcArgs(parseSearchParams(new URLSearchParams('q=educación'))).p_q).toBe('educación')
+  })
+
   test('maps dates to Bogotá day bounds', () => {
     const args = toRpcArgs(parseSearchParams(new URLSearchParams(full)))
     expect(args).toEqual({

@@ -29,3 +29,10 @@ test('throws with the error code when the rpc fails', async () => {
   const { client } = fakeClient({ data: null, error: { code: 'PGRST202' } })
   await expect(searchOpportunities(client, filters)).rejects.toThrow('PGRST202')
 })
+
+test('keeps every row the database matched for the keywords', async () => {
+  const rows = [{ id: 'a', title: 'Tutorías', org_name: 'Org', city: null, cause: 'education' }]
+  const { client } = fakeClient({ data: rows, error: null })
+  const q = parseSearchParams(new URLSearchParams('q=matematicas'))
+  await expect(searchOpportunities(client, q)).resolves.toEqual(rows)
+})

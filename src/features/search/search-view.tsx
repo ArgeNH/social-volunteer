@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 
 import {
   DEFAULT_CENTER,
+  QUERY_MAX_LENGTH,
   parseSearchParams,
   patchFilters,
   searchCenter,
@@ -79,6 +80,7 @@ export function SearchView({
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
+  const [queryTooLong, setQueryTooLong] = useState(false)
   const session = useSession().status
   const favoriteIds = useFavoriteIds(session)
   // Render the toggles once their state is known, so they never flip after showing.
@@ -186,6 +188,7 @@ export function SearchView({
               className="btn btn-sm btn-ghost-on-dark"
               onClick={() => {
                 setQueryDraft('')
+                setQueryTooLong(false)
                 update({ radiusKm: filters.radiusKm, mode: 'any' })
               }}
             >
@@ -196,7 +199,12 @@ export function SearchView({
             className="flex flex-wrap items-stretch gap-2"
             onSubmit={(e) => {
               e.preventDefault()
-              update(patchFilters(filters, { q: queryDraft.trim() || undefined }))
+              const q = queryDraft.trim()
+              if (q.length > QUERY_MAX_LENGTH) {
+                setQueryTooLong(true)
+                return
+              }
+              update(patchFilters(filters, { q: q || undefined }))
             }}
           >
             <label className="sr-only" htmlFor="search-keyword">
@@ -208,7 +216,10 @@ export function SearchView({
               value={queryDraft}
               onChange={(e) => {
                 setQueryDraft(e.target.value)
+                setQueryTooLong(false)
               }}
+              aria-invalid={queryTooLong}
+              aria-describedby={queryTooLong ? 'search-keyword-error' : undefined}
               placeholder={t('queryPlaceholder')}
               className="field-input min-w-60 flex-[2_1_280px] border-ink"
             />
@@ -234,6 +245,15 @@ export function SearchView({
             <button type="submit" className="btn btn-sun h-12">
               {t('searchButton')}
             </button>
+            {queryTooLong && (
+              <p
+                id="search-keyword-error"
+                role="alert"
+                className="w-full rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+              >
+                {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
+              </p>
+            )}
           </form>
           {geo === 'denied' && (
             <p
