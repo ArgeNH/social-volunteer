@@ -37,32 +37,34 @@ export default async function MyApplicationsPage({
 
   return (
     <PageShell narrow title={t('mineTitle')} actions={<MineTabs current="applications" />}>
-      <MyApplications
-        rows={data.map((a) => ({
-          id: a.id,
-          status: a.status,
-          startsAt: a.starts_at,
-          isPast: isPast(a.starts_at),
-          when: format.dateTime(new Date(a.starts_at), {
-            dateStyle: 'full',
-            timeStyle: 'short',
-            timeZone: 'America/Bogota',
-          }),
-          opportunityId: a.opportunity_id,
-          opportunity: a.opportunity_title,
-          org: a.org_name,
-          hours: a.hours,
-        }))}
-      />
-      <MyReviews
-        options={reviews.data.map((r) => ({
-          orgId: r.organization_id,
-          orgName: r.organization_name,
-          rating: r.rating,
-          comment: r.comment,
-          hidden: r.hidden,
-        }))}
-      />
+      <div className="flex flex-col gap-6">
+        <MyApplications
+          rows={data.map((a) => ({
+            id: a.id,
+            status: a.status,
+            startsAt: a.starts_at,
+            isPast: isPast(a.starts_at),
+            when: format.dateTime(new Date(a.starts_at), {
+              dateStyle: 'full',
+              timeStyle: 'short',
+              timeZone: 'America/Bogota',
+            }),
+            opportunityId: a.opportunity_id,
+            opportunity: a.opportunity_title,
+            org: a.org_name,
+            hours: a.hours,
+          }))}
+        />
+        <MyReviews
+          options={reviews.data.map((r) => ({
+            orgId: r.organization_id,
+            orgName: r.organization_name,
+            rating: r.rating,
+            comment: r.comment,
+            hidden: r.hidden,
+          }))}
+        />
+      </div>
     </PageShell>
   )
 }

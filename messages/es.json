@@ -36,7 +36,8 @@
     "volunteers": "Voluntarios",
     "organizations": "Organizaciones",
     "search": "Buscar",
-    "impact": "Impacto"
+    "impact": "Impacto",
+    "nav": "Navegación principal"
   },
   "auth": {
     "name": "Nombre",
@@ -181,7 +182,8 @@
   },
   "footer": {
     "privacy": "Aviso de privacidad",
-    "impact": "Tablero de impacto"
+    "impact": "Tablero de impacto",
+    "nav": "Enlaces del pie"
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
@@ -209,7 +211,7 @@
     "step2Title": "Postúlate a una fecha",
     "step2Body": "Dejas un mensaje y la organización te responde por correo.",
     "step3Title": "Recibe un recordatorio",
-    "step3Body": "Un correo 24 horas antes de tu sesión aprobada.",
+    "step3Body": "Un correo 24 horas antes de tu fecha aprobada.",
     "orgBandTitle": "¿Tienes una organización?",
     "orgBandBody": "Registra tu organización, publica tus voluntariados y recibe postulaciones con cupos y recordatorios.",
     "orgMetaTitle": "Una Mano para organizaciones: publica voluntariados cerca de tu comunidad",
@@ -338,7 +340,7 @@
     "requirements": "Requisitos y detalles",
     "optional": "(opcional)",
     "mapHelp": "Haz clic en el mapa para poner el pin, o escribe la latitud y la longitud.",
-    "mapLabel": "Mapa para ubicar la oportunidad",
+    "mapLabel": "Mapa para ubicar el voluntariado",
     "skillsHint": "Separadas por comas",
     "scheduleType": {
       "recurring": "Se repite cada semana",
@@ -381,7 +383,7 @@
       "start": "Escribe una hora de inicio.",
       "end": "La hora de fin debe ser después de la de inicio.",
       "spots": "Escribe de 1 a 500 cupos.",
-      "duration_hours": "Escribe cuántas horas dura cada sesión.",
+      "duration_hours": "Escribe cuántas horas dura cada fecha.",
       "min_age": "La edad mínima es de 18 años o más.",
       "skills": "Usa hasta 10 habilidades de máximo 60 caracteres.",
       "languages": "Usa códigos de dos letras, como es o en.",
@@ -442,7 +444,7 @@
     "sent": "¡Listo! Enviamos tu postulación. La organización la revisará.",
     "close": "Cerrar",
     "cancel": "Cancelar",
-    "sample": "Oportunidad de ejemplo, no recibe postulaciones",
+    "sample": "Voluntariado de ejemplo, no recibe postulaciones",
     "status": {
       "pending": "Pendiente",
       "approved": "Aprobada",
@@ -497,7 +499,7 @@
     },
     "rejected": {
       "subject": "Tu postulación a {title} no fue aprobada",
-      "body": "Hola {name}, {org} no pudo aprobar tu postulación a «{title}» para el {date}. Hay más oportunidades en Una Mano."
+      "body": "Hola {name}, {org} no pudo aprobar tu postulación a «{title}» para el {date}. Hay más voluntariados en Una Mano."
     },
     "reminder": {
       "subject": "Recordatorio: {title}",

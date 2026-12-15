@@ -83,7 +83,7 @@ export function SiteHeader() {
       className={`nav bg-indigo text-white print:hidden ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
     >
       <div
-        className={`wrap flex items-center justify-between gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
+        className={`wrap flex items-center justify-between gap-2 sm:gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
       >
         <Link
           href="/"
@@ -116,9 +116,14 @@ export function SiteHeader() {
             ))}
           </nav>
         )}
-        <nav className="flex items-center gap-3 text-[15px] font-medium sm:gap-5">
+        <nav
+          aria-label={t('nav')}
+          className="flex items-center gap-2 text-[15px] font-medium sm:gap-5"
+        >
           {!onLanding && navLink('/buscar', t('search'))}
-          {!onLanding && navLink('/impacto', t('impact'))}
+          {!onLanding && (
+            <span className="hidden sm:inline-flex">{navLink('/impacto', t('impact'))}</span>
+          )}
           {status === 'signedIn' && (
             <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
           )}
@@ -136,6 +141,9 @@ export function SiteHeader() {
               <details key={pathname} className={`relative ${narrow}`}>
                 <summary className="btn btn-sm btn-ghost-on-dark list-none">{t('menu')}</summary>
                 <div className="sticker absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 p-4 text-foreground [&_:focus-visible]:outline-link">
+                  {!onLanding && (
+                    <span className="sm:hidden">{navLink('/impacto', t('impact'))}</span>
+                  )}
                   {navLink('/perfil', t('profile'))}
                   {userLinks}
                   {mobileSignOutButton}

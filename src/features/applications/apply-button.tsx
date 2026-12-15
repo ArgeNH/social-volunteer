@@ -268,7 +268,7 @@ export function ApplySessions({
               onClick={() => dialogRef.current?.close()}
               className="btn btn-sm btn-ghost px-2.5"
             >
-              ✕
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
           {target && (
