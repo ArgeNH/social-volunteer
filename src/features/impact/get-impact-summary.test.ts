@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { getImpactSummary } from './get-impact-summary'
+import { EMPTY_IMPACT_SUMMARY, getImpactSummary, loadImpactSummary } from './get-impact-summary'
 
 import type { BackendClient } from '@/lib/backend/browser'
 
@@ -88,5 +88,15 @@ describe('getImpactSummary', () => {
 
     const malformed = fakeRpcClient({ data: { confirmed_hours: 'not-a-number' }, error: null })
     await expect(getImpactSummary(malformed.client)).rejects.toThrow()
+  })
+})
+
+describe('loadImpactSummary', () => {
+  test('falls back to EMPTY_IMPACT_SUMMARY when the client factory throws (e.g. CI build without env)', async () => {
+    const summary = await loadImpactSummary(() => {
+      throw new Error('AMPLIFY_BACKEND_URL missing')
+    })
+
+    expect(summary).toEqual(EMPTY_IMPACT_SUMMARY)
   })
 })

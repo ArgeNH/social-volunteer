@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
-import { getImpactSummary } from '@/features/impact/get-impact-summary'
+import { loadImpactSummary } from '@/features/impact/get-impact-summary'
 import { Link } from '@/i18n/navigation'
 import { publicBackend } from '@/lib/backend/public-server'
 import { CAUSE_COLORS } from '@/lib/causes'
@@ -105,7 +105,7 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
     getTranslations({ locale, namespace: 'impact' }),
     getTranslations({ locale, namespace: 'causes' }),
     getFormatter({ locale }),
-    getImpactSummary(publicBackend(locale)),
+    loadImpactSummary(() => publicBackend(locale)),
   ])
 
   const formatHours = (hours: number) =>

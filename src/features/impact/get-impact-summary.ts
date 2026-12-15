@@ -47,6 +47,15 @@ export interface ImpactSummary {
   byCity: ImpactCityBreakdown[]
 }
 
+export const EMPTY_IMPACT_SUMMARY: ImpactSummary = {
+  confirmedHours: 0,
+  activeVolunteers: 0,
+  verifiedOrganizations: 0,
+  publishedOpportunities: 0,
+  byCause: [],
+  byCity: [],
+}
+
 export async function getImpactSummary(client: BackendClient): Promise<ImpactSummary> {
   const { data, error } = await client.rpc('impact_summary')
   if (error) {
@@ -69,5 +78,17 @@ export async function getImpactSummary(client: BackendClient): Promise<ImpactSum
       publishedOpportunities: row.published_opportunities,
       confirmedHours: row.confirmed_hours,
     })),
+  }
+}
+
+/** Public ISR loader: falls back to zeroed summary if the backend env is absent (e.g. CI build). */
+export async function loadImpactSummary(
+  clientOrFactory: BackendClient | (() => BackendClient),
+): Promise<ImpactSummary> {
+  try {
+    const client = typeof clientOrFactory === 'function' ? clientOrFactory() : clientOrFactory
+    return await getImpactSummary(client)
+  } catch {
+    return EMPTY_IMPACT_SUMMARY
   }
 }
