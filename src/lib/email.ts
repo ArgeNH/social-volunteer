@@ -10,14 +10,14 @@ import { parseServerEnv } from '@/lib/env'
 
 export type { EmailKind, EmailVars }
 
-interface Message {
+export interface EmailMessage {
   to: string
   subject: string
   text: string
   html: string
 }
 
-async function defaultSend(msg: Message): Promise<void> {
+export async function sendEmail(msg: EmailMessage): Promise<void> {
   const env = parseServerEnv(process.env)
   if (env.EMAIL_TRANSPORT === 'log') {
     console.info(`[email] to=${msg.to} subject=${msg.subject}`) // never the body
@@ -43,11 +43,11 @@ export async function sendApplicationEmail(
     locale: Locale
     vars: EmailVars
   },
-  deps: { db?: BackendClient; send?: (msg: Message) => Promise<void> } = {},
+  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
 ): Promise<'sent' | 'duplicate' | 'failed'> {
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
-    const send = deps.send ?? defaultSend
+    const send = deps.send ?? sendEmail
     const { kind, applicationId, cycle, to } = input
     const { error: insertError } = await db
       .from('email_log')
