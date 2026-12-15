@@ -130,6 +130,51 @@ ${out({
       expect(dated({ date: '12-17' }).date).toBe('2027-12-17')
     })
 
+    test('an explicit date wins over a conflicting relative expression and marks date to review', () => {
+      expect(dated({ date: '2027-01-09', when: 'saturday', start: '08:00', end: '10:00' })).toEqual(
+        {
+          schedule_type: 'one_off',
+          date: '2027-01-09',
+          weekdays: undefined,
+          review: ['date'],
+        },
+      )
+      expect(dated({ date: '01-09', when: 'saturday', start: '08:00', end: '10:00' })).toEqual({
+        schedule_type: 'one_off',
+        date: '2027-01-09',
+        weekdays: undefined,
+        review: ['date'],
+      })
+    })
+
+    test('an explicit date agreeing with a relative expression needs no review', () => {
+      expect(dated({ date: '2026-12-19', when: 'saturday', start: '08:00', end: '10:00' })).toEqual(
+        {
+          schedule_type: 'one_off',
+          date: '2026-12-19',
+          weekdays: undefined,
+          review: [],
+        },
+      )
+    })
+
+    test('a relative expression is used as fallback when the explicit date is past or invalid', () => {
+      expect(dated({ date: '2026-12-17', when: 'saturday', start: '08:00', end: '10:00' })).toEqual(
+        {
+          schedule_type: 'one_off',
+          date: '2026-12-19',
+          weekdays: undefined,
+          review: [],
+        },
+      )
+      expect(dated({ date: 'el sábado', when: 'saturday', start: '08:00', end: '10:00' })).toEqual({
+        schedule_type: 'one_off',
+        date: '2026-12-19',
+        weekdays: undefined,
+        review: [],
+      })
+    })
+
     test('a past or invalid date is left to review', () => {
       const past = dated({ date: '2026-12-17' })
       expect(past.date).toBeUndefined()

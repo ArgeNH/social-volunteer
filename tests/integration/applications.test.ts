@@ -201,6 +201,54 @@ describe('applying', () => {
     const { error } = await owner.client.rpc('cancel_application', { p_id: app.application_id })
     expect(error).not.toBeNull()
   })
+
+  test('cannot cancel once the session has started', async () => {
+    const started = one(
+      `with o as (
+         insert into public.opportunities
+           (org_id, title, description, cause, is_remote, schedule_type, duration_hours, auto_approve, status, is_sample)
+         values ('${orgId}', 'Jornada en curso', 'Prueba', 'environment', true, 'one_off', 3, true, 'published', false)
+         returning id)
+       insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+       select id, now() - interval '30 minutes', now() + interval '2 hours', 5 from o returning id`,
+    )
+    const vApproved = await volunteer('started-approved')
+    const vPending = await volunteer('started-pending')
+    const approvedId = one(
+      `insert into public.applications (session_id, volunteer_id, status)
+       values ('${started}', '${vApproved.id}', 'approved') returning id`,
+    )
+    const pendingId = one(
+      `insert into public.applications (session_id, volunteer_id, status)
+       values ('${started}', '${vPending.id}', 'pending') returning id`,
+    )
+
+    const r1 = await vApproved.client.rpc('cancel_application', { p_id: approvedId })
+    expect(r1.error?.message).toContain('session_started')
+    expect(one(`select status from public.applications where id = '${approvedId}'`)).toBe(
+      'approved',
+    )
+
+    const r2 = await vPending.client.rpc('cancel_application', { p_id: pendingId })
+    expect(r2.error?.message).toContain('session_started')
+    expect(one(`select status from public.applications where id = '${pendingId}'`)).toBe('pending')
+  })
+
+  test('cannot cancel an ended session with confirmed hours', async () => {
+    const ended = makeSession(2, { past: true })
+    const v = await volunteer('ended-hours')
+    const appId = one(
+      `insert into public.applications (session_id, volunteer_id, status)
+       values ('${ended}', '${v.id}', 'approved') returning id`,
+    )
+    const confirmed = await owner.client.rpc('confirm_hours', { p_id: appId, p_hours: 3 })
+    expect(confirmed.error).toBeNull()
+
+    const { error } = await v.client.rpc('cancel_application', { p_id: appId })
+    expect(error?.message).toContain('session_started')
+    expect(one(`select status from public.applications where id = '${appId}'`)).toBe('approved')
+    expect(one(`select hours::text from public.applications where id = '${appId}'`)).toBe('3.00')
+  })
 })
 
 describe('organization side', () => {

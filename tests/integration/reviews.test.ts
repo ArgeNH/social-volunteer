@@ -100,6 +100,28 @@ describe('reviews', () => {
     expect(mine).toMatchObject({ rating: 5, author_name: 'Test R.' })
   })
 
+  test('public reviews sign with the account first name and last-name initial, ignoring display_name', async () => {
+    const ana = await newUser('reviewana', 'Ana Martínez')
+    adminSql(
+      `insert into public.profiles (user_id, display_name) values ('${ana.id}', 'Anita')
+       on conflict (user_id) do update set display_name = 'Anita'`,
+    )
+    participate(ana.id, 2)
+    expect((await save(ana, 5, 'Reseña de Ana')).error).toBeNull()
+
+    const review = (await publicReviews()).find((r) => r.comment === 'Reseña de Ana')
+    expect(review).toMatchObject({ rating: 5, author_name: 'Ana M.' })
+  })
+
+  test('public reviews show a single-word account name as-is without an initial', async () => {
+    const valentina = await newUser('reviewsingle', 'Valentina')
+    participate(valentina.id, 2)
+    expect((await save(valentina, 4, 'Reseña de un solo nombre')).error).toBeNull()
+
+    const review = (await publicReviews()).find((r) => r.comment === 'Reseña de un solo nombre')
+    expect(review).toMatchObject({ rating: 4, author_name: 'Valentina' })
+  })
+
   test('without confirmed hours above zero the database refuses the review', async () => {
     const none = await newUser('reviewnone')
     const unconfirmed = await newUser('reviewunconfirmed')

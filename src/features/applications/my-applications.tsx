@@ -1,10 +1,13 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { cancelApplication, getCertificate } from './actions'
 import { certificateRowIds } from './certificate-rows'
+import type { CancelErrorKey } from './errors'
+import { formatHours } from './format-hours'
+import { applicationRowActions } from './row-actions'
 
 import { Manito } from '@/components/manito'
 import { Link, useRouter } from '@/i18n/navigation'
@@ -25,13 +28,17 @@ export interface MyApplication {
 
 type Tab = 'upcoming' | 'pending' | 'history'
 
+type RowError =
+  { kind: 'cert'; opportunityId: string } | { kind: 'cancel'; id: string; key: CancelErrorKey }
+
 export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
   const th = useTranslations('hours')
   const tc = useTranslations('certificate')
+  const format = useFormatter()
   const router = useRouter()
-  const [failed, setFailed] = useState<string | null>(null)
+  const [failed, setFailed] = useState<RowError | null>(null)
   const [pending, startTransition] = useTransition()
 
   const upcoming = rows.filter((r) => r.status === 'approved' && !r.isPast)
@@ -50,7 +57,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     startTransition(async () => {
       const r = await getCertificate(row.opportunityId)
       if (r.ok) router.push(`/verificar/${r.code}`)
-      else setFailed(`cert-${row.opportunityId}`)
+      else setFailed({ kind: 'cert', opportunityId: row.opportunityId })
     })
   }
 
@@ -58,7 +65,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     setFailed(null)
     startTransition(async () => {
       const r = await cancelApplication(id)
-      if (!r.ok) setFailed(id)
+      if (!r.ok) setFailed({ kind: 'cancel', id, key: r.error })
       router.refresh()
     })
   }
@@ -131,6 +138,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
               startsAt: r.startsAt,
               description: `${r.org} — Una Mano`,
             }
+            const actions = applicationRowActions(r)
             return (
               <li
                 key={r.id}
@@ -160,7 +168,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                           ? th('minePending')
                           : r.hours === 0
                             ? th('mineNoShow')
-                            : th('mine', { hours: r.hours })}
+                            : th('mine', { hours: formatHours(r.hours, format) })}
                       </p>
                     )}
                   </div>
@@ -178,7 +186,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                         {tc('get')}
                       </button>
                     )}
-                    {r.status === 'approved' && (
+                    {actions.calendar && (
                       <>
                         <a
                           href={buildGoogleCalendarUrl(calEvent)}
@@ -199,7 +207,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                         </button>
                       </>
                     )}
-                    {(r.status === 'pending' || r.status === 'approved') && (
+                    {actions.cancel && (
                       <button
                         type="button"
                         disabled={pending}
@@ -214,14 +222,16 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
-                {certificateRows.has(r.id) && failed === `cert-${r.opportunityId}` && (
+                {certificateRows.has(r.id) &&
+                  failed?.kind === 'cert' &&
+                  failed.opportunityId === r.opportunityId && (
+                    <p role="alert" className="text-sm text-danger">
+                      {tc('error')}
+                    </p>
+                  )}
+                {failed?.kind === 'cancel' && failed.id === r.id && (
                   <p role="alert" className="text-sm text-danger">
-                    {tc('error')}
-                  </p>
-                )}
-                {failed === r.id && (
-                  <p role="alert" className="text-sm text-danger">
-                    {t('errors.cancel')}
+                    {t(`errors.${failed.key}`)}
                   </p>
                 )}
               </li>

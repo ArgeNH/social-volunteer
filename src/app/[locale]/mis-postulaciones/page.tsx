@@ -11,7 +11,7 @@ import { userBackend } from '@/lib/backend/server'
 import { buildPrivateMetadata } from '@/lib/seo'
 
 function isPast(iso: string): boolean {
-  return Date.parse(iso) < Date.now()
+  return Date.parse(iso) <= Date.now()
 }
 
 export async function generateMetadata({

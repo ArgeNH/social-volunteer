@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { applyErrorKey } from './errors'
+import { applyErrorKey, cancelErrorKey } from './errors'
 
 test('applyErrorKey maps adult_required, no_spots and unique violations', () => {
   expect(applyErrorKey({ code: 'P0001', message: 'adult_required' })).toBe('adult_required')
@@ -13,4 +13,14 @@ test('applyErrorKey maps adult_required, no_spots and unique violations', () => 
   expect(applyErrorKey({ code: '42501', message: 'not_authenticated' })).toBe('login')
   expect(applyErrorKey({ code: 'XX000', message: 'boom' })).toBe('unknown')
   expect(applyErrorKey({})).toBe('unknown')
+})
+
+test('cancelErrorKey maps session_started and falls back to cancel', () => {
+  expect(cancelErrorKey({ code: 'P0001', message: 'session_started' })).toBe('session_started')
+  expect(cancelErrorKey({ code: 'P0001', message: 'ERROR: session_started' })).toBe(
+    'session_started',
+  )
+  expect(cancelErrorKey({ code: '42501', message: 'not_allowed' })).toBe('cancel')
+  expect(cancelErrorKey({ code: '42501', message: 'not_authenticated' })).toBe('cancel')
+  expect(cancelErrorKey({})).toBe('cancel')
 })

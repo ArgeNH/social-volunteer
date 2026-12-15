@@ -1,9 +1,10 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { confirmHours } from './actions'
+import { formatHours } from './format-hours'
 
 export interface OrgHoursRow {
   id: string
@@ -18,6 +19,7 @@ export interface OrgHoursRow {
 /** Approved applications of ended Sessions: confirm, adjust or mark as no-show. */
 export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
   const t = useTranslations('hours')
+  const format = useFormatter()
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -54,7 +56,7 @@ export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
                     ? t('toConfirm')
                     : r.hours === 0
                       ? t('noShow')
-                      : t('confirmed', { hours: r.hours })}
+                      : t('confirmed', { hours: formatHours(r.hours, format) })}
                 </span>
               </div>
               <p className="text-sm text-muted">
