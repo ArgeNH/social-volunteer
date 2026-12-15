@@ -28,6 +28,9 @@ export interface MyApplication {
 
 type Tab = 'upcoming' | 'pending' | 'history'
 
+type RowError =
+  { kind: 'cert'; opportunityId: string } | { kind: 'cancel'; id: string; key: CancelErrorKey }
+
 export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
@@ -35,7 +38,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
   const tc = useTranslations('certificate')
   const format = useFormatter()
   const router = useRouter()
-  const [failed, setFailed] = useState<{ id: string; key: CancelErrorKey | 'cert' } | null>(null)
+  const [failed, setFailed] = useState<RowError | null>(null)
   const [pending, startTransition] = useTransition()
 
   const upcoming = rows.filter((r) => r.status === 'approved' && !r.isPast)
@@ -54,7 +57,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     startTransition(async () => {
       const r = await getCertificate(row.opportunityId)
       if (r.ok) router.push(`/verificar/${r.code}`)
-      else setFailed({ id: `cert-${row.opportunityId}`, key: 'cert' })
+      else setFailed({ kind: 'cert', opportunityId: row.opportunityId })
     })
   }
 
@@ -62,7 +65,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
     setFailed(null)
     startTransition(async () => {
       const r = await cancelApplication(id)
-      if (!r.ok) setFailed({ id, key: r.error })
+      if (!r.ok) setFailed({ kind: 'cancel', id, key: r.error })
       router.refresh()
     })
   }
@@ -219,12 +222,14 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                     )}
                   </div>
                 </div>
-                {certificateRows.has(r.id) && failed?.id === `cert-${r.opportunityId}` && (
-                  <p role="alert" className="text-sm text-danger">
-                    {tc('error')}
-                  </p>
-                )}
-                {failed?.id === r.id && failed.key !== 'cert' && (
+                {certificateRows.has(r.id) &&
+                  failed?.kind === 'cert' &&
+                  failed.opportunityId === r.opportunityId && (
+                    <p role="alert" className="text-sm text-danger">
+                      {tc('error')}
+                    </p>
+                  )}
+                {failed?.kind === 'cancel' && failed.id === r.id && (
                   <p role="alert" className="text-sm text-danger">
                     {t(`errors.${failed.key}`)}
                   </p>

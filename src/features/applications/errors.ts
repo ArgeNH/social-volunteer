@@ -1,3 +1,5 @@
+import { isDuplicateError } from '@/lib/backend/errors'
+
 export type ApplyErrorKey =
   'login' | 'adult_required' | 'no_spots' | 'closed' | 'already' | 'unknown'
 
@@ -19,7 +21,7 @@ export function applyErrorKey(e: { code?: string; message?: string }): ApplyErro
   const message = e.message ?? ''
   const hit = BY_MESSAGE.find(([m]) => message.includes(m))
   if (hit) return hit[1]
-  if (e.code === '23505' || e.code === 'WRITE_CONFLICT') return 'already'
+  if (isDuplicateError(e)) return 'already'
   return 'unknown'
 }
 

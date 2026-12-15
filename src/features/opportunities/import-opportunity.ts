@@ -31,7 +31,7 @@ Answer with ONE JSON object and nothing else, with these keys (null when the tex
 - "cause": one of ${CAUSES.join(', ')}
 - "city", "address": as written
 - "date": YYYY-MM-DD, or MM-DD when the year is not given, for any explicit calendar date in the text (e.g. "9 de enero de 2027" is "2027-01-09")
-- "when": one of ${WHEN.join(', ')} for a relative date expression ("este sábado" is "saturday"); leave null when the same phrase already has an explicit "date"
+- "when": one of ${WHEN.join(', ')} for any relative date expression in the text (e.g. "este sábado" is "saturday", "mañana" is "tomorrow"), even when an explicit "date" is also present
 - "weekdays": a list of ${WEEKDAYS.join(', ')} when it repeats every week
 - "start", "end": HH:MM in 24 hours
 - "min_age": a number

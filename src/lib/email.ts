@@ -3,6 +3,7 @@ import 'server-only'
 import nodemailer from 'nodemailer'
 
 import type { BackendClient } from '@/lib/backend/browser'
+import { isDuplicateError } from '@/lib/backend/errors'
 import type { Locale } from '@/i18n/routing'
 import { type EmailKind, type EmailVars, renderEmail } from '@/lib/email-templates'
 import { parseServerEnv } from '@/lib/env'
@@ -52,9 +53,7 @@ export async function sendApplicationEmail(
       .from('email_log')
       .insert({ kind, application_id: applicationId, cycle, recipient: to })
     if (insertError) {
-      return insertError.code === '23505' || insertError.code === 'WRITE_CONFLICT'
-        ? 'duplicate'
-        : 'failed'
+      return isDuplicateError(insertError) ? 'duplicate' : 'failed'
     }
     let patch: { sent_at: string } | { error: string }
     try {
