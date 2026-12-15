@@ -34,7 +34,8 @@
     "audience": "I am",
     "volunteers": "Volunteers",
     "organizations": "Organizations",
-    "search": "Search"
+    "search": "Search",
+    "impact": "Impact"
   },
   "auth": {
     "name": "Name",
@@ -178,7 +179,8 @@
     "contactEmail": "darley1054@gmail.com"
   },
   "footer": {
-    "privacy": "Privacy notice"
+    "privacy": "Privacy notice",
+    "impact": "Impact dashboard"
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
@@ -579,5 +581,32 @@
     "sent": "Thanks. We will review your report.",
     "duplicate": "You already reported this {target, select, review {review} other {opportunity}}.",
     "error": "We could not send the report. Please try again."
+  },
+  "impact": {
+    "metaTitle": "Impact dashboard · Una Mano",
+    "metaDescription": "Confirmed hours, active volunteers, verified organizations and published opportunities on Una Mano by cause and city.",
+    "title": "Impact dashboard",
+    "lead": "Real cumulative impact on Una Mano, without personal data or sample opportunities.",
+    "cta": "Find volunteering",
+    "metrics": {
+      "confirmedHours": "Confirmed hours",
+      "confirmedHoursHint": "Confirmed by organizations after each session ends.",
+      "activeVolunteers": "Active volunteers",
+      "activeVolunteersHint": "People with more than 0 confirmed hours.",
+      "verifiedOrganizations": "Verified organizations",
+      "verifiedOrganizationsHint": "Real organizations reviewed by Una Mano.",
+      "publishedOpportunities": "Published opportunities",
+      "publishedOpportunitiesHint": "Includes verified public calls."
+    },
+    "zeroStateTitle": "The board is just getting started",
+    "zeroStateBody": "Confirmed hours and active volunteers grow as sessions finish and each organization confirms attendance. Sample opportunities are excluded from these numbers.",
+    "byCauseTitle": "By cause",
+    "byCauseEmpty": "No real opportunities or confirmed hours by cause yet.",
+    "byCityTitle": "By city",
+    "byCityEmpty": "No real opportunities or confirmed hours by city yet.",
+    "remote": "Remote",
+    "opportunitiesCount": "{count, plural, =0 {0 opportunities} one {# opportunity} other {# opportunities}}",
+    "hoursCount": "{hours} confirmed h",
+    "methodology": "Excludes sample opportunities, sample organizations and hidden records. Includes real public calls. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
   }
 }

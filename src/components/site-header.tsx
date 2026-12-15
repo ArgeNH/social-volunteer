@@ -118,6 +118,7 @@ export function SiteHeader() {
         )}
         <nav className="flex items-center gap-3 text-[15px] font-medium sm:gap-5">
           {!onLanding && navLink('/buscar', t('search'))}
+          {!onLanding && navLink('/impacto', t('impact'))}
           {status === 'signedIn' && (
             <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
           )}

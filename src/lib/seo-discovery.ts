@@ -61,6 +61,7 @@ const PUBLIC_STATIC_ROUTES = [
   '',
   '/para-organizaciones',
   '/buscar',
+  '/impacto',
   '/creditos',
   '/privacidad',
 ] as const

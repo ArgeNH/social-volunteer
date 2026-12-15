@@ -34,7 +34,8 @@
     "audience": "Soy",
     "volunteers": "Voluntarios",
     "organizations": "Organizaciones",
-    "search": "Buscar"
+    "search": "Buscar",
+    "impact": "Impacto"
   },
   "auth": {
     "name": "Nombre",
@@ -178,7 +179,8 @@
     "contactEmail": "darley1054@gmail.com"
   },
   "footer": {
-    "privacy": "Aviso de privacidad"
+    "privacy": "Aviso de privacidad",
+    "impact": "Tablero de impacto"
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
@@ -579,5 +581,32 @@
     "sent": "Gracias. Revisaremos tu reporte.",
     "duplicate": "Ya reportaste {target, select, review {esta Reseña} other {este Voluntariado}}.",
     "error": "No pudimos enviar el reporte. Inténtalo de nuevo."
+  },
+  "impact": {
+    "metaTitle": "Tablero de impacto · Una Mano",
+    "metaDescription": "Horas confirmadas, voluntarios activos, organizaciones verificadas y voluntariados publicados en Una Mano por causa y ciudad.",
+    "title": "Tablero de impacto",
+    "lead": "Cifras reales acumuladas en Una Mano, sin datos personales ni ejemplos.",
+    "cta": "Buscar voluntariados",
+    "metrics": {
+      "confirmedHours": "Horas confirmadas",
+      "confirmedHoursHint": "Confirmadas por organizaciones al terminar cada jornada.",
+      "activeVolunteers": "Voluntarios activos",
+      "activeVolunteersHint": "Personas con más de 0 horas confirmadas.",
+      "verifiedOrganizations": "Organizaciones verificadas",
+      "verifiedOrganizationsHint": "Organizaciones reales revisadas por Una Mano.",
+      "publishedOpportunities": "Voluntariados publicados",
+      "publishedOpportunitiesHint": "Incluye convocatorias públicas verificadas."
+    },
+    "zeroStateTitle": "El tablero apenas empieza a llenarse",
+    "zeroStateBody": "Las horas confirmadas y los voluntarios activos se suman a medida que terminan las jornadas y cada organización confirma la asistencia. Los voluntariados de ejemplo no entran en estas cifras.",
+    "byCauseTitle": "Por causa",
+    "byCauseEmpty": "Todavía no hay voluntariados reales ni horas confirmadas por causa.",
+    "byCityTitle": "Por ciudad",
+    "byCityEmpty": "Todavía no hay voluntariados reales ni horas confirmadas por ciudad.",
+    "remote": "Remoto",
+    "opportunitiesCount": "{count, plural, =0 {0 voluntariados} one {# voluntariado} other {# voluntariados}}",
+    "hoursCount": "{hours} h confirmadas",
+    "methodology": "Excluye voluntariados y organizaciones de ejemplo y registros ocultos. Incluye convocatorias públicas reales. Las cifras se actualizan cada 5 minutos con totales agregados y nunca exponen datos individuales."
   }
 }
