@@ -38,14 +38,8 @@ export interface ProfilePreferences {
   digest_opt_in: boolean
 }
 
-export interface ProfileUpdatePayload {
+export type ProfileUpdatePayload = Omit<ProfilePreferences, 'display_name'> & {
   display_name: string
-  locale: Locale
-  home_city: string | null
-  home_lat: number | null
-  home_lng: number | null
-  favorite_causes: Cause[]
-  digest_opt_in: boolean
 }
 
 export function toProfileUpdate(

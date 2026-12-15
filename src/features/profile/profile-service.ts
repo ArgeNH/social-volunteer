@@ -1,20 +1,11 @@
 import type { ProfilePreferences, ProfileUpdatePayload } from './schema'
 
 import type { BackendClient } from '@/lib/backend/browser'
-import type { Cause } from '@/lib/causes'
 
 const PROFILE_COLUMNS =
   'display_name, locale, home_city, home_lat, home_lng, favorite_causes, digest_opt_in'
 
-interface ProfileRow {
-  display_name: string | null
-  locale: string
-  home_city: string | null
-  home_lat: number | null
-  home_lng: number | null
-  favorite_causes: Cause[]
-  digest_opt_in: boolean
-}
+type ProfileRow = Omit<ProfilePreferences, 'locale'> & { locale: string }
 
 function toPreferences(row: ProfileRow): ProfilePreferences {
   return {
