@@ -25,6 +25,9 @@ export function SiteFooter() {
         <Link href="/buscar" className="underline-offset-4 hover:underline">
           {tl('primary')}
         </Link>
+        <Link href="/impacto" className="underline-offset-4 hover:underline">
+          {t('impact')}
+        </Link>
         <Link href="/privacidad" className="underline-offset-4 hover:underline">
           {t('privacy')}
         </Link>
