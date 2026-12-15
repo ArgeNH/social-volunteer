@@ -37,19 +37,28 @@ export default async function DigestUnsubscribePage({
     secret: process.env.JOB_SECRET ?? '',
   })
 
+  const heading = result.ok
+    ? t('confirmedHeading')
+    : result.reason === 'error'
+      ? t('errorHeading')
+      : t('invalidHeading')
+  const body = result.ok
+    ? t('confirmedBody')
+    : result.reason === 'error'
+      ? t('errorBody')
+      : t('invalidBody')
+
   return (
     <PageShell title={t('title')} narrow>
       <div className="sticker flex flex-col items-start gap-5 bg-card p-6 sm:p-8">
         {result.ok && <Manito pose="saluda" className="w-[88px]" />}
         <h2
           style={{ fontFamily: 'var(--font-display)' }}
-          className="text-2xl font-extrabold text-ink sm:text-3xl"
+          className="text-2xl font-extrabold text-foreground sm:text-3xl"
         >
-          {result.ok ? t('confirmedHeading') : t('invalidHeading')}
+          {heading}
         </h2>
-        <p className="text-base leading-relaxed text-muted">
-          {result.ok ? t('confirmedBody') : t('invalidBody')}
-        </p>
+        <p className="text-base leading-relaxed text-muted">{body}</p>
         <div className="flex flex-wrap gap-3 pt-1">
           <Link href="/buscar" className="btn btn-primary">
             {t('explore')}

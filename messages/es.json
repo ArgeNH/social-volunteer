@@ -625,7 +625,7 @@
   },
   "profile": {
     "title": "Mi perfil",
-    "lead": "Configura tu nombre, ciudad base y preferencias del Resumen semanal.",
+    "lead": "Configura tu nombre, ciudad base y preferencias del resumen semanal.",
     "sections": {
       "account": "Datos personales",
       "location": "Ciudad base",
@@ -637,7 +637,7 @@
       "locale": "Idioma preferido",
       "home_city": "Ciudad base en Colombia",
       "favorite_causes": "Elige las causas que más te interesan",
-      "digest_opt_in": "Recibir el Resumen semanal por correo"
+      "digest_opt_in": "Recibir el resumen semanal por correo"
     },
     "locales": {
       "es": "Español",
@@ -645,11 +645,11 @@
     },
     "hints": {
       "display_name": "Entre 2 y 80 caracteres. Así te identificas en Una Mano.",
-      "home_city": "Usamos tu ciudad para mostrarte Voluntariados presenciales a 25 km en el Resumen semanal.",
+      "home_city": "Usamos tu ciudad para mostrarte voluntariados presenciales a 25 km en el resumen semanal.",
       "home_cityPlaceholder": "Ej. Bogotá, Medellín, Cali",
       "home_citySaved": "Ubicación guardada: {city} ({lat}, {lng})",
       "causes": "Si no marcas ninguna, incluimos todas las causas disponibles.",
-      "digest": "Enviamos un correo a la semana solo cuando hay Voluntariados nuevos que coinciden con tus preferencias. Si no configuras ciudad base, recibirás solo Voluntariados remotos; con ciudad base, también recibirás presenciales a 25 km."
+      "digest": "Enviamos un correo a la semana solo cuando hay voluntariados nuevos que coinciden con tus preferencias. Si no configuras ciudad base, recibirás solo voluntariados remotos; con ciudad base, también recibirás presenciales a 25 km."
     },
     "clearCity": "Limpiar ciudad",
     "submit": "Guardar preferencias",
@@ -672,6 +672,8 @@
     "confirmedBody": "Desactivamos el resumen semanal en tu cuenta. Si más adelante quieres volver a recibirlo, puedes activarlo desde tu perfil.",
     "invalidHeading": "Este enlace no es válido",
     "invalidBody": "El enlace para darte de baja está incompleto o fue alterado. No cambiamos nada en tu cuenta.",
+    "errorHeading": "No pudimos actualizar tu preferencia",
+    "errorBody": "Ocurrió un error temporal al desactivar el resumen semanal. Intenta de nuevo en unos minutos o cámbialo desde tu perfil.",
     "goToProfile": "Ir a mi perfil",
     "explore": "Explorar voluntariados"
   }

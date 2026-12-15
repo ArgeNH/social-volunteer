@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
+import type { ReactNode } from 'react'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
@@ -18,6 +19,71 @@ function barWidth(value: number, max: number): string {
   if (max <= 0 || value <= 0) return '0%'
   const pct = Math.max(6, Math.round((value / max) * 100))
   return `${String(Math.min(100, pct))}%`
+}
+
+interface BreakdownRow {
+  key: string
+  label: ReactNode
+  publishedOpportunities: number
+  confirmedHours: number
+  barColor?: string
+}
+
+function BreakdownCard({
+  title,
+  emptyLabel,
+  rows,
+  formatMeta,
+}: {
+  title: string
+  emptyLabel: string
+  rows: readonly BreakdownRow[]
+  formatMeta: (row: BreakdownRow) => string
+}) {
+  const usesHours = rows.some((row) => row.confirmedHours > 0)
+  const max = Math.max(
+    0,
+    ...rows.map((row) => (usesHours ? row.confirmedHours : row.publishedOpportunities)),
+  )
+
+  return (
+    <section className="sticker flex flex-col gap-5 p-6 md:p-8">
+      <h2 style={display} className="text-[24px] font-bold tracking-[-0.02em] text-foreground">
+        {title}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="rounded-xl bg-soft px-4 py-4 text-[15px] text-muted">{emptyLabel}</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {rows.map((row) => {
+            const weight = usesHours ? row.confirmedHours : row.publishedOpportunities
+            return (
+              <li key={row.key} className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-foreground">
+                    {row.label}
+                  </span>
+                  <span className="text-[14px] text-muted tabular-nums">{formatMeta(row)}</span>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="h-2.5 w-full overflow-hidden rounded-full bg-soft"
+                >
+                  <div
+                    className={`h-full rounded-full ${row.barColor ? '' : 'bg-indigo'}`}
+                    style={{
+                      width: barWidth(weight, max),
+                      ...(row.barColor ? { backgroundColor: row.barColor } : {}),
+                    }}
+                  />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
 }
 
 export async function generateMetadata({
@@ -74,21 +140,41 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
 
   const showZeroState = summary.confirmedHours === 0 || summary.activeVolunteers === 0
 
-  const causeUsesHours = summary.byCause.some((row) => row.confirmedHours > 0)
-  const causeMax = Math.max(
-    0,
-    ...summary.byCause.map((row) =>
-      causeUsesHours ? row.confirmedHours : row.publishedOpportunities,
-    ),
-  )
+  const formatMeta = (row: BreakdownRow) =>
+    `${t('opportunitiesCount', { count: row.publishedOpportunities })} · ${t('hoursCount', { hours: formatHours(row.confirmedHours) })}`
 
-  const cityUsesHours = summary.byCity.some((row) => row.confirmedHours > 0)
-  const cityMax = Math.max(
-    0,
-    ...summary.byCity.map((row) =>
-      cityUsesHours ? row.confirmedHours : row.publishedOpportunities,
+  const causeRows: BreakdownRow[] = summary.byCause.map((row) => {
+    const color = CAUSE_COLORS[row.cause]
+    return {
+      key: row.cause,
+      publishedOpportunities: row.publishedOpportunities,
+      confirmedHours: row.confirmedHours,
+      barColor: color,
+      label: (
+        <>
+          <span
+            aria-hidden="true"
+            className="size-3 shrink-0 rounded-full"
+            style={{ backgroundColor: color }}
+          />
+          {tc(row.cause)}
+        </>
+      ),
+    }
+  })
+
+  const cityRows: BreakdownRow[] = summary.byCity.map((row) => ({
+    key: row.isRemote ? '__remote__' : (row.city ?? '__unknown__'),
+    publishedOpportunities: row.publishedOpportunities,
+    confirmedHours: row.confirmedHours,
+    label: row.isRemote ? (
+      <span className="rounded-full bg-soft px-2.5 py-0.5 text-[14px] font-semibold text-foreground">
+        {t('remote')}
+      </span>
+    ) : (
+      row.city
     ),
-  )
+  }))
 
   return (
     <PageShell
@@ -137,102 +223,18 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
         )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="sticker flex flex-col gap-5 p-6 md:p-8">
-            <h2
-              style={display}
-              className="text-[24px] font-bold tracking-[-0.02em] text-foreground"
-            >
-              {t('byCauseTitle')}
-            </h2>
-            {summary.byCause.length === 0 ? (
-              <p className="rounded-xl bg-soft px-4 py-4 text-[15px] text-muted">
-                {t('byCauseEmpty')}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-4">
-                {summary.byCause.map((row) => {
-                  const weight = causeUsesHours ? row.confirmedHours : row.publishedOpportunities
-                  const color = CAUSE_COLORS[row.cause]
-                  return (
-                    <li key={row.cause} className="flex flex-col gap-2">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-foreground">
-                          <span
-                            aria-hidden="true"
-                            className="size-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: color }}
-                          />
-                          {tc(row.cause)}
-                        </span>
-                        <span className="text-[14px] text-muted tabular-nums">
-                          {t('opportunitiesCount', { count: row.publishedOpportunities })} ·{' '}
-                          {t('hoursCount', { hours: formatHours(row.confirmedHours) })}
-                        </span>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="h-2.5 w-full overflow-hidden rounded-full bg-soft"
-                      >
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: barWidth(weight, causeMax), backgroundColor: color }}
-                        />
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section className="sticker flex flex-col gap-5 p-6 md:p-8">
-            <h2
-              style={display}
-              className="text-[24px] font-bold tracking-[-0.02em] text-foreground"
-            >
-              {t('byCityTitle')}
-            </h2>
-            {summary.byCity.length === 0 ? (
-              <p className="rounded-xl bg-soft px-4 py-4 text-[15px] text-muted">
-                {t('byCityEmpty')}
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-4">
-                {summary.byCity.map((row) => {
-                  const weight = cityUsesHours ? row.confirmedHours : row.publishedOpportunities
-                  const key = row.isRemote ? '__remote__' : (row.city ?? '__unknown__')
-                  return (
-                    <li key={key} className="flex flex-col gap-2">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-foreground">
-                          {row.isRemote ? (
-                            <span className="rounded-full bg-soft px-2.5 py-0.5 text-[14px] font-semibold text-foreground">
-                              {t('remote')}
-                            </span>
-                          ) : (
-                            row.city
-                          )}
-                        </span>
-                        <span className="text-[14px] text-muted tabular-nums">
-                          {t('opportunitiesCount', { count: row.publishedOpportunities })} ·{' '}
-                          {t('hoursCount', { hours: formatHours(row.confirmedHours) })}
-                        </span>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="h-2.5 w-full overflow-hidden rounded-full bg-soft"
-                      >
-                        <div
-                          className="h-full rounded-full bg-indigo"
-                          style={{ width: barWidth(weight, cityMax) }}
-                        />
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
+          <BreakdownCard
+            title={t('byCauseTitle')}
+            emptyLabel={t('byCauseEmpty')}
+            rows={causeRows}
+            formatMeta={formatMeta}
+          />
+          <BreakdownCard
+            title={t('byCityTitle')}
+            emptyLabel={t('byCityEmpty')}
+            rows={cityRows}
+            formatMeta={formatMeta}
+          />
         </div>
 
         <p className="text-[14px] leading-relaxed text-muted">{t('methodology')}</p>

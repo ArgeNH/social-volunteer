@@ -83,7 +83,7 @@ export function SiteHeader() {
       className={`nav bg-indigo text-white print:hidden ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
     >
       <div
-        className={`wrap flex items-center justify-between gap-2 sm:gap-4 ${onLanding ? 'min-h-(--nav) flex-wrap py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'h-(--nav)'}`}
+        className={`wrap flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-4 ${onLanding ? 'min-h-(--nav) py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'min-h-(--nav) py-2.5 sm:h-(--nav) sm:flex-nowrap sm:py-0'}`}
       >
         <Link
           href="/"
@@ -116,14 +116,17 @@ export function SiteHeader() {
             ))}
           </nav>
         )}
+        {!onLanding && (
+          // On <sm interior pages, Buscar and Impacto take a compact second row so signed-out and signed-in mobile visitors both see them without horizontal overflow.
+          <div className="order-last flex w-full items-center gap-5 border-t border-white/15 pt-2 text-[14px] font-medium sm:order-none sm:ml-auto sm:w-auto sm:border-t-0 sm:pt-0 sm:text-[15px]">
+            {navLink('/buscar', t('search'))}
+            {navLink('/impacto', t('impact'))}
+          </div>
+        )}
         <nav
           aria-label={t('nav')}
           className="flex items-center gap-2 text-[15px] font-medium sm:gap-5"
         >
-          {!onLanding && navLink('/buscar', t('search'))}
-          {!onLanding && (
-            <span className="hidden sm:inline-flex">{navLink('/impacto', t('impact'))}</span>
-          )}
           {status === 'signedIn' && (
             <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
           )}
@@ -141,9 +144,6 @@ export function SiteHeader() {
               <details key={pathname} className={`relative ${narrow}`}>
                 <summary className="btn btn-sm btn-ghost-on-dark list-none">{t('menu')}</summary>
                 <div className="sticker absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 p-4 text-foreground [&_:focus-visible]:outline-link">
-                  {!onLanding && (
-                    <span className="sm:hidden">{navLink('/impacto', t('impact'))}</span>
-                  )}
                   {navLink('/perfil', t('profile'))}
                   {userLinks}
                   {mobileSignOutButton}

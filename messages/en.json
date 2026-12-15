@@ -625,19 +625,19 @@
   },
   "profile": {
     "title": "My profile",
-    "lead": "Set your display name, home city, and Weekly Digest preferences.",
+    "lead": "Set your display name, home city, and weekly digest preferences.",
     "sections": {
       "account": "Personal details",
       "location": "Home city",
       "causes": "Favorite causes",
-      "digest": "Weekly Digest"
+      "digest": "Weekly digest"
     },
     "fields": {
       "display_name": "Display name",
       "locale": "Preferred language",
       "home_city": "Home city in Colombia",
       "favorite_causes": "Pick the causes you care about most",
-      "digest_opt_in": "Receive the Weekly Digest by email"
+      "digest_opt_in": "Receive the weekly digest by email"
     },
     "locales": {
       "es": "Español",
@@ -645,11 +645,11 @@
     },
     "hints": {
       "display_name": "Between 2 and 80 characters. This is how you appear on Una Mano.",
-      "home_city": "We use your city to include in-person Opportunities within 25 km in your Weekly Digest.",
+      "home_city": "We use your city to include in-person opportunities within 25 km in your weekly digest.",
       "home_cityPlaceholder": "e.g. Bogotá, Medellín, Cali",
       "home_citySaved": "Saved location: {city} ({lat}, {lng})",
       "causes": "If you leave all unchecked, we include every available cause.",
-      "digest": "We send one email per week only when upcoming Opportunities match your preferences. Without a home city, you will receive remote Opportunities only; with a home city, you will also receive in-person Opportunities within 25 km."
+      "digest": "We send one email per week only when upcoming opportunities match your preferences. Without a home city, you will receive remote opportunities only; with a home city, you will also receive in-person opportunities within 25 km."
     },
     "clearCity": "Clear city",
     "submit": "Save preferences",
@@ -672,6 +672,8 @@
     "confirmedBody": "We turned off the weekly digest on your account. You can turn it back on anytime from your profile.",
     "invalidHeading": "This link is not valid",
     "invalidBody": "The unsubscribe link is incomplete or was tampered with. No changes were made to your account.",
+    "errorHeading": "We couldn't update your preference",
+    "errorBody": "A temporary error prevented us from turning off the weekly digest. Try again in a few minutes or update it from your profile.",
     "goToProfile": "Go to my profile",
     "explore": "Explore opportunities"
   }
