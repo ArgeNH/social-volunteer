@@ -43,6 +43,8 @@ export default defineConfig([
     '.amplify/**',
     'next-env.d.ts',
     'coverage/**',
+    'playwright-report/**',
+    'test-results/**',
     'src/lib/backend/types.ts',
   ]),
 ])
