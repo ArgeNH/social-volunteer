@@ -35,3 +35,15 @@ _Avoid_: Rating of an opportunity, testimonial
 **Report** (ES: **Reporte**):
 A signed-in user's flag that an **Opportunity** or a **Review** breaks the rules, which an admin either dismisses or resolves by hiding the target.
 _Avoid_: Complaint, denuncia
+
+**Active Volunteer** (ES: **Voluntario activo**):
+A volunteer with **Confirmed Hours** above zero in at least one **Session**.
+_Avoid_: Registered user, applicant
+
+**Impact Dashboard** (ES: **Tablero de impacto**):
+The public aggregate view of **Confirmed Hours**, **Active Volunteers**, verified organizations, and published **Opportunities** across causes and cities, excluding **Sample Opportunities** and hidden records.
+_Avoid_: Dashboard, analytics, estadísticas
+
+**Weekly Digest** (ES: **Resumen semanal**):
+An opt-in weekly email listing upcoming published **Opportunities** matching a volunteer's favorite causes and location, sent only when matches exist.
+_Avoid_: Newsletter, boletín
