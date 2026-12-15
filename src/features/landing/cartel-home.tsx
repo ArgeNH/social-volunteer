@@ -62,7 +62,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
               <span className="basis-full">{t('heroLine2')}</span>
             </h1>
             <div className="flex flex-wrap items-end justify-between gap-8">
-              <p className="max-w-[30em] flex-[1_1_420px] text-lg leading-[1.5] text-white/85 md:text-[21px]">
+              <p className="min-w-0 max-w-[30em] flex-[1_1_420px] text-lg leading-[1.5] text-white/85 md:text-[21px]">
                 {t(org ? 'heroLeadOrg' : 'heroLeadVol')}
               </p>
               {org ? (
@@ -165,10 +165,10 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
         )}
 
         <section className="wrap flex flex-wrap gap-14 py-24">
-          <h2 style={h2} className="flex-[1_1_520px] font-extrabold tracking-[-0.03em]">
+          <h2 style={h2} className="min-w-0 flex-[1_1_520px] font-extrabold tracking-[-0.03em]">
             {t('editorialTitle')}
           </h2>
-          <ol className="flex flex-[1_1_380px] flex-col">
+          <ol className="flex min-w-0 flex-[1_1_380px] flex-col">
             {(['step1', 'step2', 'step3'] as const).map((s) => (
               <li
                 key={s}
@@ -246,7 +246,10 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
             {BRAND}
             <span className="text-sun">.</span>
           </p>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/20 pt-[18px] text-[15px]">
+          <nav
+            aria-label={tp('nav')}
+            className="flex flex-wrap gap-x-6 gap-y-2 border-t border-white/20 pt-[18px] text-[15px]"
+          >
             <Link href="/buscar" className="underline-offset-4 hover:underline">
               {ts('title')}
             </Link>

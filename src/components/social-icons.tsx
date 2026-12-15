@@ -168,9 +168,9 @@ export function SocialLinkButton({
 }) {
   const platform = detectSocialPlatform(platformKey ? `${platformKey} ${href}` : href)
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="btn btn-sm btn-secondary">
+    <a href={href} target="_blank" rel="noreferrer" className="btn btn-sm btn-secondary max-w-full">
       <SocialIcon platform={platform} />
-      <span>{socialLabel(platform, label)}</span>
+      <span className="truncate">{socialLabel(platform, label)}</span>
     </a>
   )
 }

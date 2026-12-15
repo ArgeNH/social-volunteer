@@ -148,7 +148,7 @@ export function ProfileForm({
               maxLength={80}
               autoComplete="address-level2"
               placeholder={t('hints.home_cityPlaceholder')}
-              className="field-input flex-1"
+              className="field-input min-w-[180px] flex-1"
               value={homeCity}
               onChange={(e) => {
                 setHomeCity(e.target.value)
