@@ -114,6 +114,26 @@ describe('buildSitemap', () => {
         },
       },
       {
+        url: 'https://cerca.example/es/impacto',
+        alternates: {
+          languages: {
+            es: 'https://cerca.example/es/impacto',
+            en: 'https://cerca.example/en/impacto',
+            'x-default': 'https://cerca.example/es/impacto',
+          },
+        },
+      },
+      {
+        url: 'https://cerca.example/en/impacto',
+        alternates: {
+          languages: {
+            es: 'https://cerca.example/es/impacto',
+            en: 'https://cerca.example/en/impacto',
+            'x-default': 'https://cerca.example/es/impacto',
+          },
+        },
+      },
+      {
         url: 'https://cerca.example/es/creditos',
         alternates: {
           languages: {

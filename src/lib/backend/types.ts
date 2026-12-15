@@ -599,6 +599,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      impact_summary: { Args: never; Returns: Json }
       issue_certificate: { Args: { p_opportunity_id: string }; Returns: string }
       my_applications: {
         Args: never

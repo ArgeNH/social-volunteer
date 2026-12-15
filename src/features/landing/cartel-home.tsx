@@ -250,6 +250,9 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
             <Link href="/buscar" className="underline-offset-4 hover:underline">
               {ts('title')}
             </Link>
+            <Link href="/impacto" className="underline-offset-4 hover:underline">
+              {tp('impact')}
+            </Link>
             <Link href="/favoritos" className="underline-offset-4 hover:underline">
               {t('how3Favorites')}
             </Link>
