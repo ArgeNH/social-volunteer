@@ -1,0 +1,233 @@
+import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
+import { existsSync, readFileSync } from 'node:fs'
+
+import { createClient } from '@aws-amplifygen3/backend-client-js'
+import type { Page } from '@playwright/test'
+
+import { getImpactSummary, type ImpactSummary } from '@/features/impact/get-impact-summary'
+import type { Database } from '@/lib/backend/types'
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
+
+export interface E2EUser {
+  id: string
+  email: string
+  password: string
+  name: string
+}
+
+export interface E2EFixture {
+  orgUser: E2EUser
+  volunteerUser: E2EUser
+  orgId: string
+  orgName: string
+  opportunityId: string
+  opportunityTitle: string
+  sessionId: string
+  city: string
+  cause: 'environment'
+  baseline: ImpactSummary
+}
+
+export function canRunLocalE2E(baseURL: string | undefined): boolean {
+  if (!existsSync('amplify.local.json')) return false
+  try {
+    const parsed = new URL(baseURL ?? 'http://localhost:3000')
+    return LOCAL_HOSTS.has(parsed.hostname)
+  } catch {
+    return false
+  }
+}
+
+function localBackendClient() {
+  const local = JSON.parse(readFileSync('amplify.local.json', 'utf8')) as {
+    local?: { endpoint?: string }
+  }
+  const url = process.env.AMPLIFY_BACKEND_URL ?? local.local?.endpoint ?? 'http://localhost:3001'
+  const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? 'hpk_v1.local'
+  return createClient<Database>(url, key)
+}
+
+function adminSql(sql: string): string {
+  return execFileSync('aws', ['amplifygen3', 'local', 'db', 'query', sql], { encoding: 'utf8' })
+}
+
+function sqlOne(sql: string): string {
+  const rows = JSON.parse(adminSql(sql)) as Record<string, string>[]
+  const first = rows[0]
+  const value = first ? Object.values(first)[0] : undefined
+  if (value === undefined) throw new Error(`Expected row from SQL: ${sql}`)
+  return value
+}
+
+function escapeSql(value: string): string {
+  return value.replaceAll("'", "''")
+}
+
+async function createLocalUser(tag: string, name: string): Promise<E2EUser> {
+  const client = localBackendClient()
+  const email = `e2e-${tag}-${randomUUID().slice(0, 8)}@cerca.test`
+  const password = `E2ePass-${randomUUID()}`
+  const { data, error } = await client.auth.signUp.email({ email, password, name })
+  if (error) throw new Error(`E2E sign-up failed: ${JSON.stringify(error)}`)
+  const id = data.user?.id
+  if (!id) throw new Error('E2E sign-up returned no user id')
+  return { id, email, password, name }
+}
+
+function deleteLocalUser(email: string): void {
+  execFileSync(
+    'aws',
+    ['amplifygen3', 'local', 'backend', 'user', 'delete', '--email', email, '--yes'],
+    { stdio: 'ignore' },
+  )
+}
+
+export async function createE2EFixture(): Promise<E2EFixture> {
+  const client = localBackendClient()
+  const baseline = await getImpactSummary(client)
+  const suffix = randomUUID().slice(0, 8)
+  const orgUser = await createLocalUser('org', `Org E2E ${suffix}`)
+  let volunteerUser: E2EUser | undefined
+  let orgId: string | undefined
+
+  try {
+    volunteerUser = await createLocalUser('vol', `Voluntario E2E ${suffix}`)
+
+    const orgName = `Fundación E2E ${suffix}`
+    const opportunityTitle = `Jornada ambiental E2E ${suffix}`
+    const city = 'Bogotá'
+
+    orgId = sqlOne(
+      `insert into public.organizations
+         (owner_user_id, name, legal_id, description, city, region, status, verified_at, is_sample)
+       values (
+         '${escapeSql(orgUser.id)}',
+         '${escapeSql(orgName)}',
+         '900${suffix.slice(0, 6)}-1',
+         'Organización verificada creada para la prueba E2E de extremo a extremo.',
+         '${escapeSql(city)}',
+         'Bogotá D.C.',
+         'verified',
+         now(),
+         false
+       )
+       returning id`,
+    )
+
+    const opportunityId = sqlOne(
+      `insert into public.opportunities
+         (org_id, title, description, cause, is_remote, address, city, region, country,
+          lat, lng, schedule_type, duration_hours, auto_approve, status, is_sample)
+       values (
+         '${escapeSql(orgId)}',
+         '${escapeSql(opportunityTitle)}',
+         'Jornada de siembra y limpieza comunitaria para validar el ciclo completo de voluntariado.',
+         'environment',
+         false,
+         'Parque Simón Bolívar',
+         '${escapeSql(city)}',
+         'Bogotá D.C.',
+         'CO',
+         4.6097,
+         -74.0817,
+         'one_off',
+         3,
+         false,
+         'published',
+         false
+       )
+       returning id`,
+    )
+
+    const sessionId = sqlOne(
+      `insert into public.opportunity_sessions
+         (opportunity_id, starts_at, ends_at, spots_total)
+       values (
+         '${escapeSql(opportunityId)}',
+         now() + interval '1 day',
+         now() + interval '1 day 3 hours',
+         5
+       )
+       returning id`,
+    )
+
+    return {
+      orgUser,
+      volunteerUser,
+      orgId,
+      orgName,
+      opportunityId,
+      opportunityTitle,
+      sessionId,
+      city,
+      cause: 'environment',
+      baseline,
+    }
+  } catch (err) {
+    cleanupFixture({
+      orgUser,
+      ...(volunteerUser ? { volunteerUser } : {}),
+      ...(orgId ? { orgId } : {}),
+    })
+    throw err
+  }
+}
+
+export function moveSessionToPast(sessionId: string, durationHours: number): void {
+  const startHoursAgo = durationHours + 2
+  // Disable user triggers inside a single transaction solely to fast-forward
+  // this test session past its end time so the organization can confirm hours.
+  adminSql(
+    `begin;
+     alter table public.opportunity_sessions disable trigger user;
+     update public.opportunity_sessions
+     set starts_at = now() - interval '${String(startHoursAgo)} hours',
+         ends_at = now() - interval '2 hours'
+     where id = '${escapeSql(sessionId)}';
+     alter table public.opportunity_sessions enable trigger user;
+     commit;`,
+  )
+}
+
+export function cleanupFixture(fixture: Partial<E2EFixture>): void {
+  try {
+    if (fixture.orgId) {
+      const id = escapeSql(fixture.orgId)
+      adminSql(
+        `delete from public.certificates where opportunity_id in (
+           select id from public.opportunities where org_id = '${id}'
+         );
+         delete from public.email_log where application_id in (
+           select a.id from public.applications a
+           join public.opportunity_sessions s on s.id = a.session_id
+           join public.opportunities o on o.id = s.opportunity_id
+           where o.org_id = '${id}'
+         );
+         delete from public.applications where session_id in (
+           select s.id from public.opportunity_sessions s
+           join public.opportunities o on o.id = s.opportunity_id
+           where o.org_id = '${id}'
+         );
+         delete from public.organizations where id = '${id}';`,
+      )
+    }
+  } finally {
+    if (fixture.volunteerUser) deleteLocalUser(fixture.volunteerUser.email)
+    if (fixture.orgUser) deleteLocalUser(fixture.orgUser.email)
+  }
+}
+
+export async function signInInBrowser(
+  page: Page,
+  credentials: Pick<E2EUser, 'email' | 'password'>,
+): Promise<void> {
+  await page.goto('/es/ingresar')
+  await page.getByLabel('Correo').fill(credentials.email)
+  await page.getByLabel('Contraseña').fill(credentials.password)
+  await Promise.all([
+    page.waitForURL((url) => !url.pathname.endsWith('/ingresar')),
+    page.getByRole('button', { name: 'Ingresar' }).click(),
+  ])
+}
