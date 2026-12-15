@@ -136,12 +136,18 @@ export function SiteHeader() {
               <details key={pathname} className={`relative ${narrow}`}>
                 <summary className="btn btn-sm btn-ghost-on-dark list-none">{t('menu')}</summary>
                 <div className="sticker absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 p-4 text-foreground [&_:focus-visible]:outline-link">
+                  {navLink('/perfil', t('profile'))}
                   {userLinks}
                   {mobileSignOutButton}
                 </div>
               </details>
               <div className={`hidden items-center gap-4 ${wide}`}>
-                <span className="inline-flex items-center gap-2 font-semibold">
+                <Link
+                  href="/perfil"
+                  aria-current={isActive(pathname, '/perfil') ? 'page' : undefined}
+                  title={t('profile')}
+                  className="inline-flex items-center gap-2 font-semibold decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+                >
                   <span
                     aria-hidden
                     className="grid size-8 place-items-center rounded-full border-2 border-ink bg-sun text-[13px] font-bold text-ink"
@@ -149,8 +155,9 @@ export function SiteHeader() {
                     {initials(who)}
                   </span>
                   {/* From lg up the name truncates instead of pushing the page wide. */}
-                  <span className="max-w-40 truncate">{who}</span>
-                </span>
+                  <span className="max-w-40 truncate">{who || t('profile')}</span>
+                  <span className="sr-only"> — {t('profile')}</span>
+                </Link>
                 {signOutButton}
               </div>
             </>

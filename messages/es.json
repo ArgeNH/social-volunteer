@@ -30,6 +30,7 @@
     "myOrganization": "Mi organización",
     "registerOrganization": "Registrar organización",
     "myApplications": "Mis postulaciones",
+    "profile": "Mi perfil",
     "menu": "Menú",
     "audience": "Soy",
     "volunteers": "Voluntarios",
@@ -608,5 +609,48 @@
     "opportunitiesCount": "{count, plural, =0 {0 voluntariados} one {# voluntariado} other {# voluntariados}}",
     "hoursCount": "{hours} h confirmadas",
     "methodology": "Excluye voluntariados y organizaciones de ejemplo y registros ocultos. Incluye convocatorias públicas reales. Las cifras se actualizan cada 5 minutos con totales agregados y nunca exponen datos individuales."
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "lead": "Configura tu nombre, ciudad base y preferencias del Resumen semanal.",
+    "sections": {
+      "account": "Datos personales",
+      "location": "Ciudad base",
+      "causes": "Causas favoritas",
+      "digest": "Resumen semanal"
+    },
+    "fields": {
+      "display_name": "Nombre visible",
+      "locale": "Idioma preferido",
+      "home_city": "Ciudad base en Colombia",
+      "favorite_causes": "Elige las causas que más te interesan",
+      "digest_opt_in": "Recibir el Resumen semanal por correo"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "English"
+    },
+    "hints": {
+      "display_name": "Entre 2 y 80 caracteres. Así te identificas en Una Mano.",
+      "home_city": "Usamos tu ciudad para mostrarte Voluntariados presenciales a 25 km en el Resumen semanal.",
+      "home_cityPlaceholder": "Ej. Bogotá, Medellín, Cali",
+      "home_citySaved": "Ubicación guardada: {city} ({lat}, {lng})",
+      "causes": "Si no marcas ninguna, incluimos todas las causas disponibles.",
+      "digest": "Enviamos un correo a la semana solo cuando hay Voluntariados nuevos que coinciden con tus preferencias. Si no configuras ciudad base, recibirás solo Voluntariados remotos; con ciudad base, también recibirás presenciales a 25 km."
+    },
+    "clearCity": "Limpiar ciudad",
+    "submit": "Guardar preferencias",
+    "submitting": "Guardando…",
+    "saved": "Tus preferencias se guardaron.",
+    "errors": {
+      "display_name": "Escribe un nombre entre 2 y 80 caracteres.",
+      "locale": "Elige un idioma válido.",
+      "home_city": "La ciudad no puede superar los 80 caracteres.",
+      "home_city_not_found": "No encontramos esa ciudad en Colombia. Prueba con el nombre completo.",
+      "home_city_unavailable": "No pudimos ubicar esa ciudad en este momento. Intenta con una ciudad principal o más tarde.",
+      "favorite_causes": "Alguna causa seleccionada no es válida.",
+      "session": "Tu sesión venció. Ingresa de nuevo para guardar tus cambios.",
+      "unknown": "No pudimos guardar tus preferencias. Intenta de nuevo."
+    }
   }
 }

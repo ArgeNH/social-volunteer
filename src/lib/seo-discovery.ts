@@ -13,6 +13,7 @@ const PRIVATE_ROUTE_SEGMENTS = [
   '/registro',
   '/favoritos',
   '/mis-postulaciones',
+  '/perfil',
   '/admin',
   '/organizacion',
 ] as const

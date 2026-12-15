@@ -30,6 +30,7 @@
     "myOrganization": "My organization",
     "registerOrganization": "Register organization",
     "myApplications": "My applications",
+    "profile": "My profile",
     "menu": "Menu",
     "audience": "I am",
     "volunteers": "Volunteers",
@@ -608,5 +609,48 @@
     "opportunitiesCount": "{count, plural, =0 {0 opportunities} one {# opportunity} other {# opportunities}}",
     "hoursCount": "{hours} confirmed h",
     "methodology": "Excludes sample opportunities, sample organizations and hidden records. Includes real public calls. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
+  },
+  "profile": {
+    "title": "My profile",
+    "lead": "Set your display name, home city, and Weekly Digest preferences.",
+    "sections": {
+      "account": "Personal details",
+      "location": "Home city",
+      "causes": "Favorite causes",
+      "digest": "Weekly Digest"
+    },
+    "fields": {
+      "display_name": "Display name",
+      "locale": "Preferred language",
+      "home_city": "Home city in Colombia",
+      "favorite_causes": "Pick the causes you care about most",
+      "digest_opt_in": "Receive the Weekly Digest by email"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "English"
+    },
+    "hints": {
+      "display_name": "Between 2 and 80 characters. This is how you appear on Una Mano.",
+      "home_city": "We use your city to include in-person Opportunities within 25 km in your Weekly Digest.",
+      "home_cityPlaceholder": "e.g. Bogotá, Medellín, Cali",
+      "home_citySaved": "Saved location: {city} ({lat}, {lng})",
+      "causes": "If you leave all unchecked, we include every available cause.",
+      "digest": "We send one email per week only when upcoming Opportunities match your preferences. Without a home city, you will receive remote Opportunities only; with a home city, you will also receive in-person Opportunities within 25 km."
+    },
+    "clearCity": "Clear city",
+    "submit": "Save preferences",
+    "submitting": "Saving…",
+    "saved": "Your preferences have been saved.",
+    "errors": {
+      "display_name": "Enter a name between 2 and 80 characters.",
+      "locale": "Choose a valid language.",
+      "home_city": "City cannot exceed 80 characters.",
+      "home_city_not_found": "We couldn't find that city in Colombia. Try the full city name.",
+      "home_city_unavailable": "We couldn't locate that city right now. Try a major city or try again later.",
+      "favorite_causes": "One of the selected causes is not valid.",
+      "session": "Your session expired. Sign in again to save your changes.",
+      "unknown": "We couldn't save your preferences. Please try again."
+    }
   }
 }
