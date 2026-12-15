@@ -524,7 +524,18 @@
       "date": "Fecha",
       "organization": "Organización"
     },
-    "footer": "Una Mano · Voluntariado cerca de ti"
+    "footer": "Una Mano · Voluntariado cerca de ti",
+    "digest": {
+      "badge": "Resumen semanal",
+      "subject": "Tu resumen semanal de voluntariados",
+      "greeting": "Hola {name}, estos son algunos voluntariados próximos para ti:",
+      "remote": "Remoto",
+      "distanceKm": "{km} km",
+      "publicCall": "Convocatoria pública",
+      "cta": "Explorar más voluntariados",
+      "unsubscribe": "Dejar de recibir el resumen semanal",
+      "unsubscribeHint": "Puedes cambiar tus preferencias en cualquier momento."
+    }
   },
   "hours": {
     "none": "No hay horas por confirmar. Aparecen cuando termina una Fecha con voluntarios aprobados.",
@@ -654,5 +665,14 @@
       "session": "Tu sesión venció. Ingresa de nuevo para guardar tus cambios.",
       "unknown": "No pudimos guardar tus preferencias. Intenta de nuevo."
     }
+  },
+  "digestUnsubscribe": {
+    "title": "Resumen semanal",
+    "confirmedHeading": "Listo, ya no recibirás el resumen semanal",
+    "confirmedBody": "Desactivamos el resumen semanal en tu cuenta. Si más adelante quieres volver a recibirlo, puedes activarlo desde tu perfil.",
+    "invalidHeading": "Este enlace no es válido",
+    "invalidBody": "El enlace para darte de baja está incompleto o fue alterado. No cambiamos nada en tu cuenta.",
+    "goToProfile": "Ir a mi perfil",
+    "explore": "Explorar voluntariados"
   }
 }
