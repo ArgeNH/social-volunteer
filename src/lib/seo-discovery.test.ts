@@ -18,6 +18,8 @@ const EXPECTED_DISALLOWED = [
   '/en/mis-postulaciones',
   '/es/perfil',
   '/en/perfil',
+  '/es/baja-resumen',
+  '/en/baja-resumen',
   '/es/admin',
   '/en/admin',
   '/es/organizacion',

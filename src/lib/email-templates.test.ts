@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { renderEmail } from './email-templates'
+import { renderDigestEmail, renderEmail } from './email-templates'
 
 const vars = {
   opportunityTitle: 'Siembra <b>de árboles</b>',
@@ -32,4 +32,64 @@ test('every kind renders in both locales', () => {
       expect(m.subject).not.toMatch(/email\./)
       expect(m.text).not.toMatch(/email\./)
     }
+})
+
+const digestVars = {
+  volunteerName: 'Ana <script>',
+  exploreUrl: 'https://example.org/es/buscar',
+  unsubscribeUrl: 'https://example.org/es/baja-resumen?token=abc.def',
+  items: [
+    {
+      title: 'Siembra <b>urbana</b>',
+      orgName: 'Fundación Verde',
+      cause: 'environment' as const,
+      nextSessionAt: '2026-12-27T15:00:00Z',
+      isRemote: false,
+      city: 'Bogotá',
+      distanceKm: 3.4,
+      url: 'https://example.org/es/voluntariados/opp-1',
+      isPublicCall: false,
+    },
+    {
+      title: 'Tutoría virtual',
+      orgName: 'Red Educativa',
+      cause: 'education' as const,
+      nextSessionAt: '2026-12-28T16:00:00Z',
+      isRemote: true,
+      city: null,
+      distanceKm: null,
+      url: 'https://example.org/es/voluntariados/opp-2',
+      isPublicCall: true,
+    },
+  ],
+}
+
+test('renderDigestEmail renders ES html and text with escaped content, opportunity links, and unsubscribe link', () => {
+  const m = renderDigestEmail('es', digestVars)
+  expect(m.subject).toContain('resumen semanal')
+  expect(m.text).toContain('Siembra <b>urbana</b>')
+  expect(m.text).toContain('https://example.org/es/voluntariados/opp-1')
+  expect(m.text).toContain('https://example.org/es/voluntariados/opp-2')
+  expect(m.text).toContain('https://example.org/es/baja-resumen?token=abc.def')
+  expect(m.text).toContain('Remoto')
+  expect(m.html).toContain('&#60;script&#62;')
+  expect(m.html).toContain('&#60;b&#62;urbana&#60;/b&#62;')
+  expect(m.html).not.toContain('<script>')
+  expect(m.html).toContain('href="https://example.org/es/voluntariados/opp-1"')
+  expect(m.html).toContain('href="https://example.org/es/baja-resumen?token=abc.def"')
+  expect(m.html).toContain('Convocatoria pública')
+})
+
+test('renderDigestEmail renders EN html and text cleanly', () => {
+  const m = renderDigestEmail('en', {
+    ...digestVars,
+    exploreUrl: 'https://example.org/en/buscar',
+    unsubscribeUrl: 'https://example.org/en/baja-resumen?token=abc.def',
+  })
+  expect(m.subject).toContain('weekly volunteer digest')
+  expect(m.text).toContain('December 27')
+  expect(m.text).toContain('Remote')
+  expect(m.text).toContain('https://example.org/en/baja-resumen?token=abc.def')
+  expect(m.html).toContain('Public call')
+  expect(m.html).not.toMatch(/email\.digest/)
 })
