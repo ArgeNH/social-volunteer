@@ -11,6 +11,7 @@ import { resubmitOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrgPanelTabs } from '@/features/organizations/org-panel-tabs'
 import { OrganizationForm } from '@/features/organizations/organization-form'
+import { orgStatusPillClass } from '@/features/organizations/status-pill'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
@@ -79,12 +80,8 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     : { data: [], error: null }
   if (appsError) throw new Error(`organization applications failed: ${appsError.code}`)
 
-  const pill =
-    org?.status === 'verified'
-      ? 'bg-sun text-ink'
-      : org?.status === 'rejected'
-        ? 'bg-danger text-white dark:text-ink'
-        : 'bg-white/15 text-white'
+  const pill = orgStatusPillClass(org?.status, 'indigo')
+  const cardPill = orgStatusPillClass(org?.status, 'card')
 
   if (!org)
     return (
@@ -291,7 +288,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-2xl font-extrabold">{org.name}</h2>
-                    <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${pill}`}>
+                    <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${cardPill}`}>
                       {t(`status.${org.status}`)}
                     </span>
                   </div>

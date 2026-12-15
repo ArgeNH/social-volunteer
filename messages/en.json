@@ -36,7 +36,8 @@
     "volunteers": "Volunteers",
     "organizations": "Organizations",
     "search": "Search",
-    "impact": "Impact"
+    "impact": "Impact",
+    "nav": "Main navigation"
   },
   "auth": {
     "name": "Name",
@@ -181,7 +182,8 @@
   },
   "footer": {
     "privacy": "Privacy notice",
-    "impact": "Impact dashboard"
+    "impact": "Impact dashboard",
+    "nav": "Footer links"
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
@@ -197,13 +199,13 @@
     "heroLine1Org": "Ask for a",
     "heroHand": "hand",
     "heroLine2": "near you.",
-    "heroLeadVol": "Verified volunteering in your neighbourhood, with the date, the place and who organises it. No account needed to search.",
+    "heroLeadVol": "Verified volunteering in your neighborhood, with the date, the place and who organizes it. No account needed to search.",
     "heroLeadOrg": "Post your volunteering with dates and spots, and get applications from people who live nearby.",
     "heroCauseLabel": "What you want to do",
     "heroSearch": "Search",
     "registerOrg": "Register organization",
     "stickersLabel": "Volunteering nearby",
-    "editorialTitle": "Verified volunteering, with the date, the place and who organises it.",
+    "editorialTitle": "Verified volunteering, with the date, the place and who organizes it.",
     "step1Title": "Search by distance",
     "step1Body": "From 1 to 100 km, by cause and by date. No account.",
     "step2Title": "Apply for a date",
@@ -215,7 +217,7 @@
     "orgMetaTitle": "Una Mano for organizations: post volunteering near your community",
     "orgMetaDescription": "Register your organization, post volunteering with dates and spots, and get applications from people who live nearby.",
     "mapTitle": "Explore on the map",
-    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organises it.",
+    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organizes it.",
     "mapWhat": "What",
     "mapWhere": "Where",
     "mapWhen": "When",
@@ -278,7 +280,7 @@
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
-    "viewPublic": "View listing",
+    "viewPublic": "View opportunity",
     "spotsOccupied": "{used} / {total} spots",
     "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
     "tabs": {
@@ -447,7 +449,7 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Not approved",
-      "cancelled": "Cancelled"
+      "cancelled": "Canceled"
     },
     "errors": {
       "login": "Your session ended. Sign in again to apply.",
