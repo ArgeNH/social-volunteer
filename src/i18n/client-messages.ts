@@ -17,6 +17,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'opportunity',
   'opportunityForm',
   'organization',
+  'profile',
   'reports',
   'reviews',
   'search',
