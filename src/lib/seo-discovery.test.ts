@@ -16,6 +16,10 @@ const EXPECTED_DISALLOWED = [
   '/en/favoritos',
   '/es/mis-postulaciones',
   '/en/mis-postulaciones',
+  '/es/perfil',
+  '/en/perfil',
+  '/es/baja-resumen',
+  '/en/baja-resumen',
   '/es/admin',
   '/en/admin',
   '/es/organizacion',
@@ -110,6 +114,26 @@ describe('buildSitemap', () => {
             es: 'https://cerca.example/es/buscar',
             en: 'https://cerca.example/en/buscar',
             'x-default': 'https://cerca.example/es/buscar',
+          },
+        },
+      },
+      {
+        url: 'https://cerca.example/es/impacto',
+        alternates: {
+          languages: {
+            es: 'https://cerca.example/es/impacto',
+            en: 'https://cerca.example/en/impacto',
+            'x-default': 'https://cerca.example/es/impacto',
+          },
+        },
+      },
+      {
+        url: 'https://cerca.example/en/impacto',
+        alternates: {
+          languages: {
+            es: 'https://cerca.example/es/impacto',
+            en: 'https://cerca.example/en/impacto',
+            'x-default': 'https://cerca.example/es/impacto',
           },
         },
       },

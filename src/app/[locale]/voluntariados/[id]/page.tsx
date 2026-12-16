@@ -133,7 +133,9 @@ export default async function OpportunityPage({
               <span>{opp.organization.name}</span>
             )}
             {opp.organization.status === 'verified' && (
-              <span className="font-semibold text-sun">✓ {t('verified')}</span>
+              <span className="font-semibold text-sun">
+                <span aria-hidden="true">✓</span> {t('verified')}
+              </span>
             )}
             {rating !== null && (
               <Link
@@ -265,7 +267,7 @@ export default async function OpportunityPage({
                   target="_blank"
                   className="btn btn-sun w-full"
                 >
-                  {t('source')} ↗
+                  {t('source')} <span aria-hidden="true">↗</span>
                 </a>
               )}
               <div className="flex flex-wrap items-center gap-3">

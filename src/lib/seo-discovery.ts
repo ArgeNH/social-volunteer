@@ -13,6 +13,8 @@ const PRIVATE_ROUTE_SEGMENTS = [
   '/registro',
   '/favoritos',
   '/mis-postulaciones',
+  '/perfil',
+  '/baja-resumen',
   '/admin',
   '/organizacion',
 ] as const
@@ -61,6 +63,7 @@ const PUBLIC_STATIC_ROUTES = [
   '',
   '/para-organizaciones',
   '/buscar',
+  '/impacto',
   '/creditos',
   '/privacidad',
 ] as const

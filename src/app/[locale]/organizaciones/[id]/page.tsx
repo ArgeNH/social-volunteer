@@ -93,7 +93,9 @@ export default async function PublicOrganizationPage({
       eyebrow={
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {org.status === 'verified' ? (
-            <span className="rounded-full bg-sun px-3 py-1 text-ink">✓ {to('verified')}</span>
+            <span className="rounded-full bg-sun px-3 py-1 text-ink">
+              <span aria-hidden="true">✓</span> {to('verified')}
+            </span>
           ) : (
             <span className="rounded-full bg-white/15 px-3 py-1 text-white">
               {t(`status.${org.status}`)}

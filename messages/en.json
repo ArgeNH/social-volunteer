@@ -30,11 +30,14 @@
     "myOrganization": "My organization",
     "registerOrganization": "Register organization",
     "myApplications": "My applications",
+    "profile": "My profile",
     "menu": "Menu",
     "audience": "I am",
     "volunteers": "Volunteers",
     "organizations": "Organizations",
-    "search": "Search"
+    "search": "Search",
+    "impact": "Impact",
+    "nav": "Main navigation"
   },
   "auth": {
     "name": "Name",
@@ -178,7 +181,9 @@
     "contactEmail": "darley1054@gmail.com"
   },
   "footer": {
-    "privacy": "Privacy notice"
+    "privacy": "Privacy notice",
+    "impact": "Impact dashboard",
+    "nav": "Footer links"
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
@@ -194,13 +199,13 @@
     "heroLine1Org": "Ask for a",
     "heroHand": "hand",
     "heroLine2": "near you.",
-    "heroLeadVol": "Verified volunteering in your neighbourhood, with the date, the place and who organises it. No account needed to search.",
+    "heroLeadVol": "Verified volunteering in your neighborhood, with the date, the place and who organizes it. No account needed to search.",
     "heroLeadOrg": "Post your volunteering with dates and spots, and get applications from people who live nearby.",
     "heroCauseLabel": "What you want to do",
     "heroSearch": "Search",
     "registerOrg": "Register organization",
     "stickersLabel": "Volunteering nearby",
-    "editorialTitle": "Verified volunteering, with the date, the place and who organises it.",
+    "editorialTitle": "Verified volunteering, with the date, the place and who organizes it.",
     "step1Title": "Search by distance",
     "step1Body": "From 1 to 100 km, by cause and by date. No account.",
     "step2Title": "Apply for a date",
@@ -212,7 +217,7 @@
     "orgMetaTitle": "Una Mano for organizations: post volunteering near your community",
     "orgMetaDescription": "Register your organization, post volunteering with dates and spots, and get applications from people who live nearby.",
     "mapTitle": "Explore on the map",
-    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organises it.",
+    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organizes it.",
     "mapWhat": "What",
     "mapWhere": "Where",
     "mapWhen": "When",
@@ -275,7 +280,7 @@
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
-    "viewPublic": "View listing",
+    "viewPublic": "View opportunity",
     "spotsOccupied": "{used} / {total} spots",
     "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
     "tabs": {
@@ -444,7 +449,7 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Not approved",
-      "cancelled": "Cancelled"
+      "cancelled": "Canceled"
     },
     "errors": {
       "login": "Your session ended. Sign in again to apply.",
@@ -519,7 +524,18 @@
       "date": "Date",
       "organization": "Organization"
     },
-    "footer": "Una Mano · Volunteering near you"
+    "footer": "Una Mano · Volunteering near you",
+    "digest": {
+      "badge": "Weekly digest",
+      "subject": "Your weekly volunteer digest",
+      "greeting": "Hi {name}, here are upcoming opportunities for you:",
+      "remote": "Remote",
+      "distanceKm": "{km} km",
+      "publicCall": "Public call",
+      "cta": "Explore more opportunities",
+      "unsubscribe": "Unsubscribe from the weekly digest",
+      "unsubscribeHint": "You can update your preferences at any time."
+    }
   },
   "hours": {
     "none": "No hours to confirm. They show up once a session with approved volunteers has ended.",
@@ -579,5 +595,86 @@
     "sent": "Thanks. We will review your report.",
     "duplicate": "You already reported this {target, select, review {review} other {opportunity}}.",
     "error": "We could not send the report. Please try again."
+  },
+  "impact": {
+    "metaTitle": "Impact dashboard · Una Mano",
+    "metaDescription": "Confirmed hours, active volunteers, verified organizations and published opportunities on Una Mano by cause and city.",
+    "title": "Impact dashboard",
+    "lead": "Real cumulative impact on Una Mano, without personal data or sample opportunities.",
+    "cta": "Find volunteering",
+    "metrics": {
+      "confirmedHours": "Confirmed hours",
+      "confirmedHoursHint": "Confirmed by organizations after each session ends.",
+      "activeVolunteers": "Active volunteers",
+      "activeVolunteersHint": "People with more than 0 confirmed hours.",
+      "verifiedOrganizations": "Verified organizations",
+      "verifiedOrganizationsHint": "Real organizations reviewed by Una Mano.",
+      "publishedOpportunities": "Published opportunities",
+      "publishedOpportunitiesHint": "Includes verified public calls."
+    },
+    "zeroStateTitle": "The board is just getting started",
+    "zeroStateBody": "Confirmed hours and active volunteers grow as sessions finish and each organization confirms attendance. Sample opportunities are excluded from these numbers.",
+    "byCauseTitle": "By cause",
+    "byCauseEmpty": "No real opportunities or confirmed hours by cause yet.",
+    "byCityTitle": "By city",
+    "byCityEmpty": "No real opportunities or confirmed hours by city yet.",
+    "remote": "Remote",
+    "opportunitiesCount": "{count, plural, =0 {0 opportunities} one {# opportunity} other {# opportunities}}",
+    "hoursCount": "{hours} confirmed h",
+    "methodology": "Excludes sample opportunities, sample organizations and hidden records. Includes real public calls. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
+  },
+  "profile": {
+    "title": "My profile",
+    "lead": "Set your display name, home city, and weekly digest preferences.",
+    "sections": {
+      "account": "Personal details",
+      "location": "Home city",
+      "causes": "Favorite causes",
+      "digest": "Weekly digest"
+    },
+    "fields": {
+      "display_name": "Display name",
+      "locale": "Preferred language",
+      "home_city": "Home city in Colombia",
+      "favorite_causes": "Pick the causes you care about most",
+      "digest_opt_in": "Receive the weekly digest by email"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "English"
+    },
+    "hints": {
+      "display_name": "Between 2 and 80 characters. This is how you appear on Una Mano.",
+      "home_city": "We use your city to include in-person opportunities within 25 km in your weekly digest.",
+      "home_cityPlaceholder": "e.g. Bogotá, Medellín, Cali",
+      "home_citySaved": "Saved location: {city} ({lat}, {lng})",
+      "causes": "If you leave all unchecked, we include every available cause.",
+      "digest": "We send one email per week only when upcoming opportunities match your preferences. Without a home city, you will receive remote opportunities only; with a home city, you will also receive in-person opportunities within 25 km."
+    },
+    "clearCity": "Clear city",
+    "submit": "Save preferences",
+    "submitting": "Saving…",
+    "saved": "Your preferences have been saved.",
+    "errors": {
+      "display_name": "Enter a name between 2 and 80 characters.",
+      "locale": "Choose a valid language.",
+      "home_city": "City cannot exceed 80 characters.",
+      "home_city_not_found": "We couldn't find that city in Colombia. Try the full city name.",
+      "home_city_unavailable": "We couldn't locate that city right now. Try a major city or try again later.",
+      "favorite_causes": "One of the selected causes is not valid.",
+      "session": "Your session expired. Sign in again to save your changes.",
+      "unknown": "We couldn't save your preferences. Please try again."
+    }
+  },
+  "digestUnsubscribe": {
+    "title": "Weekly digest",
+    "confirmedHeading": "You are unsubscribed from the weekly digest",
+    "confirmedBody": "We turned off the weekly digest on your account. You can turn it back on anytime from your profile.",
+    "invalidHeading": "This link is not valid",
+    "invalidBody": "The unsubscribe link is incomplete or was tampered with. No changes were made to your account.",
+    "errorHeading": "We couldn't update your preference",
+    "errorBody": "A temporary error prevented us from turning off the weekly digest. Try again in a few minutes or update it from your profile.",
+    "goToProfile": "Go to my profile",
+    "explore": "Explore opportunities"
   }
 }

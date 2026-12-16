@@ -126,6 +126,24 @@ export type Database = {
           },
         ]
       }
+      digest_log: {
+        Row: {
+          sent_at: string
+          user_id: string
+          week_key: string
+        }
+        Insert: {
+          sent_at?: string
+          user_id: string
+          week_key: string
+        }
+        Update: {
+          sent_at?: string
+          user_id?: string
+          week_key?: string
+        }
+        Relationships: []
+      }
       email_log: {
         Row: {
           application_id: string
@@ -586,6 +604,39 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["application_status"]
       }
+      digest_opportunities_for_user: {
+        Args: {
+          p_days?: number
+          p_favorite_causes?: Database["public"]["Enums"]["cause"][]
+          p_home_lat?: number
+          p_home_lng?: number
+          p_limit?: number
+          p_radius_km?: number
+        }
+        Returns: {
+          cause: Database["public"]["Enums"]["cause"]
+          city: string
+          distance_km: number
+          id: string
+          is_remote: boolean
+          next_session_at: string
+          org_name: string
+          source_url: string
+          title: string
+        }[]
+      }
+      due_digest_subscribers: {
+        Args: { p_week_key: string }
+        Returns: {
+          display_name: string
+          email: string
+          favorite_causes: Database["public"]["Enums"]["cause"][]
+          home_lat: number
+          home_lng: number
+          locale: string
+          user_id: string
+        }[]
+      }
       due_reminders: {
         Args: never
         Returns: {
@@ -599,6 +650,7 @@ export type Database = {
           starts_at: string
         }[]
       }
+      impact_summary: { Args: never; Returns: Json }
       issue_certificate: { Args: { p_opportunity_id: string }; Returns: string }
       my_applications: {
         Args: never

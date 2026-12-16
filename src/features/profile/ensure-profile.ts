@@ -3,7 +3,7 @@ import type { BackendClient } from '@/lib/backend/browser'
 /** Creates the user's profile once; an existing profile is left untouched. */
 export async function ensureProfile(
   client: BackendClient,
-  user: { id: string; name?: string },
+  user: { id: string; name?: string | undefined },
   locale: 'es' | 'en',
 ): Promise<void> {
   // ON CONFLICT DO NOTHING: a non-admin duplicate insert would otherwise come back as an opaque 409.

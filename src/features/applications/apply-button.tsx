@@ -268,7 +268,18 @@ export function ApplySessions({
               onClick={() => dialogRef.current?.close()}
               className="btn btn-sm btn-ghost px-2.5"
             >
-              ✕
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
           </div>
           {target && (

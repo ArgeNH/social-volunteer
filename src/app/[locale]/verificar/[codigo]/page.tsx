@@ -51,16 +51,19 @@ export default async function VerifyCertificatePage({
 
   return (
     <main className="mx-auto flex w-full max-w-[816px] flex-1 flex-col gap-6 px-6 py-12 print:max-w-none print:p-0">
-      <article className="sticker flex flex-col gap-5 p-8 text-center md:p-12 print:border-0 print:shadow-none">
-        <h1 style={display} className="text-4xl font-extrabold tracking-[-0.02em]">
+      <article className="sticker flex flex-col gap-5 p-5 text-center sm:p-8 md:p-12 print:border-0 print:shadow-none">
+        <h1
+          style={display}
+          className="text-3xl font-extrabold tracking-[-0.02em] break-words sm:text-4xl"
+        >
           {t('title')}
         </h1>
         <p className="text-muted">{t('statement')}</p>
-        <p style={display} className="text-3xl font-bold">
+        <p style={display} className="text-2xl font-bold break-words sm:text-3xl">
           {cert.volunteer_name}
         </p>
         <p>{t('gave', { hours: cert.total_hours })}</p>
-        <p style={display} className="text-2xl font-bold">
+        <p style={display} className="text-xl font-bold break-words sm:text-2xl">
           {cert.opportunity_title}
         </p>
         <p>
@@ -76,9 +79,9 @@ export default async function VerifyCertificatePage({
         </div>
         <p className="text-sm text-muted">{t('issued', { date: day(cert.issued_at) })}</p>
         <p className="text-sm">
-          {t('code')}: <strong className="font-mono">{cert.code}</strong>
+          {t('code')}: <strong className="font-mono break-all">{cert.code}</strong>
         </p>
-        <p className="text-xs text-muted">
+        <p className="text-[13px] text-muted break-all">
           {t('verifyAt', { url: localizedUrl(locale, `/verificar/${cert.code}`) })}
         </p>
       </article>
