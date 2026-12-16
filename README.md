@@ -4,7 +4,7 @@
 
 Proyecto construido para el hackathon **AWS Amplify Your Ideas** (`#social-good`) con **AWS Amplify Gen 3** y el **AWS Agent Toolkit**.
 
-- **Producción:** [https://social-volunteer.argenh.dev](https://social-volunteer.argenh.dev) _(entorno `production` en `us-east-2`; sujeto al despliegue final de [#61](https://github.com/ArgeNH/social-volunteer/issues/61))_
+- **Producción:** [https://social-volunteer.argenh.dev](https://social-volunteer.argenh.dev) _(entorno `production` en `us-east-2`)_
 - **Vocabulario de dominio:** [`GLOSSARY.md`](GLOSSARY.md)
 - **Sistema visual (Noche andina):** [`DESIGN.md`](DESIGN.md) y [`docs/brand-guidelines.md`](docs/brand-guidelines.md)
 - **Concepto y diseño inicial:** [`docs/concepto.html`](docs/concepto.html) · [`docs/superpowers/specs/2026-12-09-cerca-design.md`](docs/superpowers/specs/2026-12-09-cerca-design.md)
