@@ -2,6 +2,7 @@ import type { Locale } from '@/i18n/routing'
 import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS, type Cause } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
+import { orgBadge, type OrgBadgeInput } from '@/lib/org-badge'
 import { resolveLocale } from '@/lib/seo'
 
 export const OG_IMAGE_SIZE = {
@@ -49,10 +50,7 @@ export interface OpportunityOgInput {
   recurrence_text: string | null
   is_sample: boolean
   source_url: string | null
-  organization: {
-    name: string
-    status: string
-  }
+  organization: OrgBadgeInput & { name: string }
   sessions: readonly OpportunityOgSession[]
 }
 
@@ -65,8 +63,7 @@ export interface OpportunityOgCard {
   brand: string
   title: string
   organization: string
-  verified: boolean
-  verifiedLabel: string
+  orgBadge: string | null
   causeLabel: string
   causeColor: string
   tag: OpportunityOgTag | null
@@ -122,6 +119,7 @@ const OPPORTUNITY_COPY: Record<
   Locale,
   {
     verified: string
+    unclaimed: string
     sample: string
     publicCall: string
     remote: string
@@ -133,6 +131,7 @@ const OPPORTUNITY_COPY: Record<
 > = {
   es: {
     verified: 'Verificada',
+    unclaimed: 'Sin administrador en Una Mano',
     sample: 'Ejemplo',
     publicCall: 'Convocatoria pública',
     remote: 'Remoto',
@@ -143,6 +142,7 @@ const OPPORTUNITY_COPY: Record<
   },
   en: {
     verified: 'Verified',
+    unclaimed: 'No administrator on Una Mano',
     sample: 'Sample',
     publicCall: 'Public call',
     remote: 'Remote',
@@ -207,6 +207,7 @@ export function buildOpportunityOgCard(
 ): OpportunityOgCard {
   const resolved = resolveLocale(locale)
   const copy = OPPORTUNITY_COPY[resolved]
+  const badge = orgBadge(opp.organization)
   const title = truncateText(opp.title, 96)
   const organization = truncateText(opp.organization.name, 64)
   const tag: OpportunityOgTag | null = opp.is_sample
@@ -219,8 +220,7 @@ export function buildOpportunityOgCard(
     brand: BRAND,
     title,
     organization,
-    verified: opp.organization.status === 'verified',
-    verifiedLabel: copy.verified,
+    orgBadge: badge && copy[badge],
     causeLabel: CAUSE_LABELS[resolved][opp.cause],
     causeColor: CAUSE_COLORS[opp.cause],
     tag,

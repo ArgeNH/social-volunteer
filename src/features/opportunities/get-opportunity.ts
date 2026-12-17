@@ -1,5 +1,6 @@
 import type { BackendClient } from '@/lib/backend/browser'
 import type { Tables } from '@/lib/backend/types'
+import type { OrgBadgeInput } from '@/lib/org-badge'
 
 export type OpportunitySession = Pick<
   Tables<'opportunity_sessions'>,
@@ -7,7 +8,7 @@ export type OpportunitySession = Pick<
 >
 
 export type OpportunityDetail = Tables<'opportunities'> & {
-  organization: Pick<Tables<'organizations'>, 'name' | 'status' | 'website'>
+  organization: Pick<Tables<'organizations'>, 'name' | 'website'> & OrgBadgeInput
   sessions: (OpportunitySession & {
     spots_left: number
   })[]
@@ -24,7 +25,7 @@ export async function getOpportunity(
   const { data, error } = await client
     .from('opportunities')
     .select(
-      '*, organization:organizations!inner(name, status, website), sessions:opportunity_sessions(id, starts_at, ends_at, spots_total)',
+      '*, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(id, starts_at, ends_at, spots_total)',
     )
     .eq('id', id)
     .maybeSingle()

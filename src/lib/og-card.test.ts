@@ -14,6 +14,8 @@ const BASE_OPPORTUNITY: OpportunityOgInput = {
   organization: {
     name: 'Fundación Cerros Vivos',
     status: 'verified',
+    owner_user_id: 'user-1',
+    is_sample: false,
   },
   sessions: [
     {
@@ -63,8 +65,7 @@ describe('buildOpportunityOgCard', () => {
     expect(card.brand).toBe('Una Mano')
     expect(card.title).toBe('Siembra de árboles nativos en los cerros orientales')
     expect(card.organization).toBe('Fundación Cerros Vivos')
-    expect(card.verified).toBe(true)
-    expect(card.verifiedLabel).toBe('Verificada')
+    expect(card.orgBadge).toBe('Verificada')
     expect(card.causeLabel).toBe('Ambiente')
     expect(card.causeColor).toBe('#1b7f3b')
     expect(card.tag).toBeNull()
@@ -94,7 +95,7 @@ describe('buildOpportunityOgCard', () => {
     )
 
     expect(card.causeLabel).toBe('Education')
-    expect(card.verifiedLabel).toBe('Verified')
+    expect(card.orgBadge).toBe('Verified')
     expect(card.modalityLabel).toBe('In person')
     expect(card.schedule).toMatch(/Dec 20/)
     expect(card.schedule).not.toMatch(/12:00|00:00/)
@@ -157,6 +158,15 @@ describe('buildOpportunityOgCard', () => {
     expect(card.tag).toEqual({ kind: 'public_call', label: 'Public call' })
   })
 
+  test('labels an Unclaimed Organization instead of showing it as verified', () => {
+    const opp = {
+      ...BASE_OPPORTUNITY,
+      organization: { ...BASE_OPPORTUNITY.organization, owner_user_id: null },
+    }
+    expect(buildOpportunityOgCard('es', opp, NOW).orgBadge).toBe('Sin administrador en Una Mano')
+    expect(buildOpportunityOgCard('en', opp, NOW).orgBadge).toBe('No administrator on Una Mano')
+  })
+
   test('marks Sample Opportunities, handles missing schedule/location, and truncates long titles', () => {
     const longTitle =
       'Jornada comunitaria extraordinaria de acompañamiento escolar, lectura compartida y talleres creativos para niños y niñas en el sur de la ciudad'
@@ -169,14 +179,19 @@ describe('buildOpportunityOgCard', () => {
         address: null,
         city: null,
         recurrence_text: null,
-        organization: { name: 'Red Vecinal', status: 'pending' },
+        organization: {
+          name: 'Red Vecinal',
+          status: 'verified',
+          owner_user_id: null,
+          is_sample: true,
+        },
         sessions: [],
       },
       NOW,
     )
 
     expect(card.tag).toEqual({ kind: 'sample', label: 'Ejemplo' })
-    expect(card.verified).toBe(false)
+    expect(card.orgBadge).toBeNull()
     expect(card.location).toBe('Presencial')
     expect(card.schedule).toBe('Consultar fechas')
     expect(card.title.length).toBeLessThanOrEqual(96)

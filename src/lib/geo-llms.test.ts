@@ -11,6 +11,7 @@ import {
 import type { BackendClient } from '@/lib/backend/browser'
 
 const SITE_URL = 'https://cerca.example'
+const MANAGED = { status: 'verified', owner_user_id: 'user-1', is_sample: false } as const
 
 function makeOpportunity(overrides: Partial<LlmsOpportunity> = {}): LlmsOpportunity {
   return {
@@ -27,7 +28,7 @@ function makeOpportunity(overrides: Partial<LlmsOpportunity> = {}): LlmsOpportun
     source_url: null,
     is_sample: false,
     created_at: '2026-12-01T12:00:00+00:00',
-    organization: { name: 'Fundación Verde', website: 'https://verde.example' },
+    organization: { name: 'Fundación Verde', website: 'https://verde.example', ...MANAGED },
     sessions: [
       {
         starts_at: '2026-12-20T14:00:00+00:00',
@@ -50,7 +51,7 @@ describe('buildLlmsTxt', () => {
       city: null,
       region: null,
       source_url: 'https://aliado.example/convocatoria',
-      organization: { name: 'Red Educativa', website: null },
+      organization: { name: 'Red Educativa', website: null, ...MANAGED, owner_user_id: null },
     })
     const sample = makeOpportunity({
       id: '33333333-3333-4333-8333-333333333333',
@@ -82,6 +83,11 @@ describe('buildLlmsTxt', () => {
     expect(output).toContain(
       '- [Mentoría digital](https://cerca.example/es/voluntariados/22222222-2222-4222-8222-222222222222) ([EN](https://cerca.example/en/voluntariados/22222222-2222-4222-8222-222222222222)):',
     )
+
+    // Only organizations with an administrator are presented as verified
+    expect(output).toContain(': Fundación Verde (verified) · ')
+    expect(output).toContain(': Red Educativa (no administrator on Una Mano) · ')
+    expect(output).not.toContain('with verified organizations')
 
     // Sample Opportunities are excluded
     expect(output).not.toContain('Ejemplo de voluntariado')
@@ -118,7 +124,7 @@ describe('buildLlmsFullTxt', () => {
       country: null,
       recurrence_text: 'Todos los miércoles, 18:00',
       source_url: 'https://aliado.example/convocatoria',
-      organization: { name: 'Red Educativa', website: null },
+      organization: { name: 'Red Educativa', website: null, ...MANAGED, owner_user_id: null },
       sessions: [],
     })
     const sample = makeOpportunity({
@@ -134,6 +140,7 @@ describe('buildLlmsFullTxt', () => {
     // Direct onsite Opportunity
     expect(output).toContain('## Siembra en los cerros')
     expect(output).toContain('- Organization: Fundación Verde (https://verde.example)')
+    expect(output).toContain('- Organization status: Verified')
     expect(output).toContain(
       '- Modality & Location: In-person — Cra 7 # 45-10, Bogotá, Cundinamarca, CO',
     )
@@ -150,6 +157,9 @@ describe('buildLlmsFullTxt', () => {
     // Remote Public Call with recurrence_text and external source_url
     expect(output).toContain('## Mentoría digital')
     expect(output).toContain('- Organization: Red Educativa')
+    expect(output).toContain(
+      '- Organization status: No administrator on Una Mano (details transcribed from its public call)',
+    )
     expect(output).toContain(
       '- Type: Public Call (external application: https://aliado.example/convocatoria)',
     )

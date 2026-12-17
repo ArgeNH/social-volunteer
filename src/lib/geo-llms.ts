@@ -1,6 +1,7 @@
 import type { BackendClient } from '@/lib/backend/browser'
 import { BRAND } from '@/lib/brand'
 import { getSiteUrl } from '@/lib/env'
+import { orgBadge, type OrgBadgeInput } from '@/lib/org-badge'
 import { localizedUrl, normalizeOrigin } from '@/lib/seo'
 
 export interface LlmsSession {
@@ -22,7 +23,7 @@ export interface LlmsOpportunity {
   source_url: string | null
   is_sample: boolean
   created_at: string
-  organization: {
+  organization: OrgBadgeInput & {
     name: string
     website: string | null
   }
@@ -75,7 +76,7 @@ export function buildLlmsTxt(siteUrl: string, opportunities: LlmsOpportunity[]):
   const lines: string[] = [
     `# ${BRAND}`,
     '',
-    `> ${BRAND} (Cerca) is a bilingual (Spanish/English) local volunteering platform connecting volunteers with verified organizations and civic initiatives in Colombia.`,
+    `> ${BRAND} (Cerca) is a bilingual (Spanish/English) local volunteering platform connecting volunteers with organizations and civic initiatives in Colombia. Organizations marked as verified have an administrator approved by ${BRAND}; the rest are listed from their own public calls.`,
     '',
     '## Public Pages',
     '',
@@ -101,7 +102,13 @@ export function buildLlmsTxt(siteUrl: string, opportunities: LlmsOpportunity[]):
       const location = formatLocationShort(opp)
       const title = collapseWhitespace(opp.title)
       const org = collapseWhitespace(opp.organization.name)
-      lines.push(`- [${title}](${esUrl}) ([EN](${enUrl})): ${org} · ${location} · ${kind}`)
+      const badge = orgBadge(opp.organization)
+      const orgNote = badge
+        ? ` (${badge === 'verified' ? 'verified' : `no administrator on ${BRAND}`})`
+        : ''
+      lines.push(
+        `- [${title}](${esUrl}) ([EN](${enUrl})): ${org}${orgNote} · ${location} · ${kind}`,
+      )
     }
   }
 
@@ -136,6 +143,13 @@ export function buildLlmsFullTxt(
 
     lines.push('', `## ${collapseWhitespace(opp.title)}`, '')
     lines.push(`- Organization: ${orgText}`)
+    const badge = orgBadge(opp.organization)
+    if (badge === 'verified') lines.push('- Organization status: Verified')
+    if (badge === 'unclaimed') {
+      lines.push(
+        `- Organization status: No administrator on ${BRAND} (details transcribed from its public call)`,
+      )
+    }
     if (opp.source_url) {
       lines.push(`- Type: Public Call (external application: ${opp.source_url})`)
     }
@@ -153,7 +167,7 @@ export function buildLlmsFullTxt(
 }
 
 const LLMS_OPPORTUNITY_SELECT =
-  'id, title, description, cause, is_remote, address, city, region, country, recurrence_text, source_url, is_sample, created_at, organization:organizations!inner(name, website), sessions:opportunity_sessions(starts_at, ends_at)'
+  'id, title, description, cause, is_remote, address, city, region, country, recurrence_text, source_url, is_sample, created_at, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(starts_at, ends_at)'
 
 export async function loadLlmsOpportunities(client: BackendClient): Promise<LlmsOpportunity[]> {
   const { data, error } = await client
