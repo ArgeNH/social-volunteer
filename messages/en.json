@@ -125,6 +125,7 @@
   "opportunity": {
     "back": "Back to search",
     "verified": "Verified",
+    "unclaimed": "No administrator on Una Mano",
     "remote": "Remote: you can take part from anywhere.",
     "where": "Where",
     "mapAlt": "Map of the location: {place}",
@@ -608,9 +609,9 @@
       "activeVolunteers": "Active volunteers",
       "activeVolunteersHint": "People with more than 0 confirmed hours.",
       "verifiedOrganizations": "Verified organizations",
-      "verifiedOrganizationsHint": "Real organizations reviewed by Una Mano.",
+      "verifiedOrganizationsHint": "Real organizations with an administrator approved by Una Mano.",
       "publishedOpportunities": "Published opportunities",
-      "publishedOpportunitiesHint": "Includes verified public calls."
+      "publishedOpportunitiesHint": "Includes public calls from organizations with no administrator on Una Mano."
     },
     "zeroStateTitle": "The board is just getting started",
     "zeroStateBody": "Confirmed hours and active volunteers grow as sessions finish and each organization confirms attendance. Sample opportunities are excluded from these numbers.",
@@ -621,7 +622,7 @@
     "remote": "Remote",
     "opportunitiesCount": "{count, plural, =0 {0 opportunities} one {# opportunity} other {# opportunities}}",
     "hoursCount": "{hours} confirmed h",
-    "methodology": "Excludes sample opportunities, sample organizations and hidden records. Includes real public calls. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
+    "methodology": "Excludes sample opportunities, sample organizations and hidden records. Only organizations with an administrator on Una Mano count as verified; public calls from the others still count as published opportunities. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
   },
   "profile": {
     "title": "My profile",

@@ -9,12 +9,32 @@ A volunteer activity published on Una Mano that people can discover and particip
 _Avoid_: Listing, post, gig, oportunidad (in Spanish UI)
 
 **Public Call**:
-An **Opportunity** sourced from an external organization whose application happens on that organization's own site rather than inside Una Mano.
+An **Opportunity** sourced from an external organization whose application happens on that organization's own site rather than inside Una Mano. It stops being a **Public Call** once its **Verified Organization** starts receiving applications in Una Mano.
 _Avoid_: External listing, scraped opportunity
+
+**Undated Opportunity** (ES: **Sin fecha publicada**):
+A **Public Call** whose source invites people to sign up without stating when the activity happens. It is never presented as permanent, because the source does not say so.
+_Avoid_: Permanent call, ongoing opportunity, voluntariado permanente
 
 **Sample Opportunity**:
 A non-real example **Opportunity** shown to illustrate how Una Mano works, never indexed as a real volunteer event or open for applications.
 _Avoid_: Fake opportunity, demo listing
+
+**Organization** (ES: **Organización**):
+An entity that runs **Opportunities**. Branches that manage their own volunteers, such as each Cruz Roja seccional, are separate **Organizations**.
+_Avoid_: NGO, foundation (as a generic term), account
+
+**Verified Organization** (ES: **Organización verificada**):
+An **Organization** represented by a responsible person whom an admin has approved. Copying a **Public Call** from an organization's site never makes it verified.
+_Avoid_: Trusted organization, real organization
+
+**Unclaimed Organization** (ES: **Sin administrador en Una Mano**):
+A real **Organization** listed only because Una Mano transcribed its **Public Calls**, with no approved person representing it yet.
+_Avoid_: Unverified organization, pending organization, sin reclamar (in Spanish UI)
+
+**Claim** (ES: **Solicitud de administración**):
+A person's request to represent an **Unclaimed Organization** and all its **Opportunities**, which an admin approves or rejects after confirming it through a channel published on the organization's official site.
+_Avoid_: Reclamo (in Colombia it means a complaint), ownership request, takeover
 
 **Session** (ES: **Fecha** / **Jornada**):
 A single dated occurrence of an **Opportunity** with a start and end time.

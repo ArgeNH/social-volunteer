@@ -125,6 +125,7 @@
   "opportunity": {
     "back": "Volver a la búsqueda",
     "verified": "Verificada",
+    "unclaimed": "Sin administrador en Una Mano",
     "remote": "Remoto: puedes participar desde cualquier lugar.",
     "where": "Dónde",
     "mapAlt": "Mapa de la ubicación: {place}",
@@ -608,9 +609,9 @@
       "activeVolunteers": "Voluntarios activos",
       "activeVolunteersHint": "Personas con más de 0 horas confirmadas.",
       "verifiedOrganizations": "Organizaciones verificadas",
-      "verifiedOrganizationsHint": "Organizaciones reales revisadas por Una Mano.",
+      "verifiedOrganizationsHint": "Organizaciones reales con un administrador aprobado por Una Mano.",
       "publishedOpportunities": "Voluntariados publicados",
-      "publishedOpportunitiesHint": "Incluye convocatorias públicas verificadas."
+      "publishedOpportunitiesHint": "Incluye convocatorias públicas de organizaciones sin administrador en Una Mano."
     },
     "zeroStateTitle": "El tablero apenas empieza a llenarse",
     "zeroStateBody": "Las horas confirmadas y los voluntarios activos se suman a medida que terminan las jornadas y cada organización confirma la asistencia. Los voluntariados de ejemplo no entran en estas cifras.",
@@ -621,7 +622,7 @@
     "remote": "Remoto",
     "opportunitiesCount": "{count, plural, =0 {0 voluntariados} one {# voluntariado} other {# voluntariados}}",
     "hoursCount": "{hours} h confirmadas",
-    "methodology": "Excluye voluntariados y organizaciones de ejemplo y registros ocultos. Incluye convocatorias públicas reales. Las cifras se actualizan cada 5 minutos con totales agregados y nunca exponen datos individuales."
+    "methodology": "Excluye voluntariados y organizaciones de ejemplo y registros ocultos. Solo cuentan como verificadas las organizaciones con administrador en Una Mano; las convocatorias públicas de las demás sí suman como voluntariados publicados. Las cifras se actualizan cada 5 minutos con totales agregados y nunca exponen datos individuales."
   },
   "profile": {
     "title": "Mi perfil",

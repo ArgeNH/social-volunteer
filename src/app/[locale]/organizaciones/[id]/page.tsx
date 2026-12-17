@@ -10,6 +10,7 @@ import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { userBackend } from '@/lib/backend/server'
 import { CAUSE_COLORS } from '@/lib/causes'
+import { orgBadge } from '@/lib/org-badge'
 import { buildPublicMetadata } from '@/lib/seo'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -26,7 +27,9 @@ async function loadOrganization(locale: Locale, id: string) {
   const client = (await userBackend(locale)) ?? publicBackend(locale)
   const { data: org } = await client
     .from('organizations')
-    .select('id, name, description, city, region, website, socials, status')
+    .select(
+      'id, name, description, city, region, website, socials, status, owner_user_id, is_sample',
+    )
     .eq('id', id)
     .maybeSingle()
   if (!org) return null
@@ -74,6 +77,7 @@ export default async function PublicOrganizationPage({
   if (!data) notFound()
 
   const { org, opps, reviews } = data
+  const badge = orgBadge(org)
   const t = await getTranslations({ locale, namespace: 'organization' })
   const to = await getTranslations({ locale, namespace: 'opportunity' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
@@ -92,13 +96,17 @@ export default async function PublicOrganizationPage({
       title={org.name}
       eyebrow={
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-          {org.status === 'verified' ? (
+          {badge === 'verified' ? (
             <span className="rounded-full bg-sun px-3 py-1 text-ink">
               <span aria-hidden="true">✓</span> {to('verified')}
             </span>
           ) : (
             <span className="rounded-full bg-white/15 px-3 py-1 text-white">
-              {t(`status.${org.status}`)}
+              {org.is_sample
+                ? ts('sample')
+                : badge === 'unclaimed'
+                  ? to('unclaimed')
+                  : t(`status.${org.status}`)}
             </span>
           )}
           <span className="text-white/85">

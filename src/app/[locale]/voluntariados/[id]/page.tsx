@@ -20,6 +20,7 @@ import { CAUSE_COLORS } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 import { buildBreadcrumbJsonLd, buildEventJsonLd } from '@/lib/json-ld'
+import { orgBadge } from '@/lib/org-badge'
 import { buildOpportunityMetadata, localizedUrl } from '@/lib/seo'
 
 // One backend call per request, shared by generateMetadata and the page.
@@ -66,6 +67,7 @@ export default async function OpportunityPage({
   )
   if (reviewsError) throw new Error(`organization reviews failed: ${reviewsError.code}`)
   const rating = averageRating(reviews)
+  const badge = orgBadge(opp.organization)
   const languageName = new Intl.DisplayNames([locale], { type: 'language' })
   const includes = opp.includes as Record<string, unknown>
   const included = INCLUDES.filter((k) => includes[k] === true)
@@ -132,11 +134,12 @@ export default async function OpportunityPage({
             ) : (
               <span>{opp.organization.name}</span>
             )}
-            {opp.organization.status === 'verified' && (
+            {badge === 'verified' && (
               <span className="font-semibold text-sun">
                 <span aria-hidden="true">✓</span> {t('verified')}
               </span>
             )}
+            {badge === 'unclaimed' && <span className="font-semibold">{t('unclaimed')}</span>}
             {rating !== null && (
               <Link
                 href={`/organizaciones/${opp.org_id}`}

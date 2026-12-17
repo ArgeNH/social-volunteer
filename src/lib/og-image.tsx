@@ -259,7 +259,7 @@ export function renderOpportunityOgImage(
             }}
           >
             <span>{card.organization}</span>
-            {card.verified ? (
+            {card.orgBadge ? (
               <span
                 style={{
                   padding: '4px 14px',
@@ -270,7 +270,7 @@ export function renderOpportunityOgImage(
                   fontWeight: 700,
                 }}
               >
-                {card.verifiedLabel}
+                {card.orgBadge}
               </span>
             ) : null}
           </div>

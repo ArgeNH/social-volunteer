@@ -29,6 +29,7 @@ interface ImpactSummaryPayload {
 type User = Awaited<ReturnType<typeof newUser>>
 
 const TEST_CITY = `ImpactCity-${randomUUID().slice(0, 8)}`
+const UNCLAIMED_CITY = `UnclaimedCity-${randomUUID().slice(0, 8)}`
 const HIDDEN_CITY = `HiddenCity-${randomUUID().slice(0, 8)}`
 const SAMPLE_CITY = `SampleCity-${randomUUID().slice(0, 8)}`
 
@@ -153,6 +154,23 @@ beforeAll(async () => {
     name: 'Org Impacto Pendiente',
     status: 'pending',
     isSample: false,
+  })
+
+  // 4. Unclaimed real org: not counted as verified, but its Public Call is (+1 published)
+  const unclaimedOrg = makeOrg({
+    ownerId: null,
+    name: 'Org Impacto Sin Administrador',
+    status: 'verified',
+    isSample: false,
+  })
+  makeOpp({
+    orgId: unclaimedOrg,
+    title: 'Convocatoria pública sin administrador',
+    cause: 'hunger_poverty',
+    isRemote: false,
+    city: UNCLAIMED_CITY,
+    status: 'published',
+    sourceUrl: 'https://org.example/convocatoria-sin-administrador',
   })
 
   // Published on-site real Opportunity (+1 published, environment, TEST_CITY)
@@ -321,9 +339,25 @@ describe('impact_summary RPC', () => {
     const after = await fetchSummary(anon())
 
     expect(after.verified_organizations - baseline.verified_organizations).toBe(1)
-    expect(after.published_opportunities - baseline.published_opportunities).toBe(2)
+    expect(after.published_opportunities - baseline.published_opportunities).toBe(3)
     expect(after.active_volunteers - baseline.active_volunteers).toBe(1)
     expect(after.confirmed_hours - baseline.confirmed_hours).toBeCloseTo(4, 5)
+  })
+
+  test('counts an organization as verified only once it has an administrator', async () => {
+    const before = await fetchSummary(anon())
+    const orgId = makeOrg({
+      ownerId: null,
+      name: 'Org Impacto Por Administrar',
+      status: 'verified',
+      isSample: false,
+    })
+    const unclaimed = await fetchSummary(anon())
+    expect(unclaimed.verified_organizations).toBe(before.verified_organizations)
+
+    adminSql(`update public.organizations set owner_user_id = '${viewer.id}' where id = '${orgId}'`)
+    const claimed = await fetchSummary(anon())
+    expect(claimed.verified_organizations - before.verified_organizations).toBe(1)
   })
 
   test('breaks down by cause and city with a separate remote row and excludes sample/hidden cities', async () => {
@@ -349,6 +383,13 @@ describe('impact_summary RPC', () => {
       is_remote: false,
       published_opportunities: 1,
       confirmed_hours: 4,
+    })
+
+    expect(after.by_city.find((c) => c.city === UNCLAIMED_CITY)).toEqual({
+      city: UNCLAIMED_CITY,
+      is_remote: false,
+      published_opportunities: 1,
+      confirmed_hours: 0,
     })
 
     const remoteBefore = baseline.by_city.find((c) => c.is_remote)

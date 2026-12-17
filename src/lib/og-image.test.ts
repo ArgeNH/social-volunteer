@@ -18,6 +18,8 @@ const SAMPLE_OPP: OpportunityOgInput = {
   organization: {
     name: 'Red de Humedales',
     status: 'verified',
+    owner_user_id: 'user-1',
+    is_sample: false,
   },
   sessions: [
     {
