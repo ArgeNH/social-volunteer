@@ -10,6 +10,7 @@ import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import { CAUSE_COLORS, type Cause } from '@/lib/causes'
+import { isSeveralCities } from '@/lib/public-call'
 
 interface Saved {
   id: string
@@ -18,6 +19,7 @@ interface Saved {
   org: string
   city: string | null
   isRemote: boolean
+  severalCities: boolean
 }
 
 export function FavoritesList() {
@@ -36,7 +38,7 @@ export function FavoritesList() {
     void backend(locale)
       .from('favorites')
       .select(
-        'created_at, opportunity:opportunities!inner(id, title, cause, city, is_remote, organization:organizations!inner(name))',
+        'created_at, opportunity:opportunities!inner(id, title, cause, city, lat, is_remote, organization:organizations!inner(name))',
       )
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {
@@ -52,6 +54,7 @@ export function FavoritesList() {
                 org: o.organization.name,
                 city: o.city,
                 isRemote: o.is_remote,
+                severalCities: isSeveralCities(o),
               })),
         )
       })
@@ -104,7 +107,9 @@ export function FavoritesList() {
               />
               {tc(r.cause)}
             </span>
-            <span className="text-muted">{r.isRemote ? ts('remote') : (r.city ?? '')}</span>
+            <span className="text-muted">
+              {r.isRemote ? ts('remote') : r.severalCities ? ts('severalCities') : (r.city ?? '')}
+            </span>
           </div>
           <div className="flex flex-1 flex-col gap-2 p-4">
             <h2

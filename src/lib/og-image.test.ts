@@ -15,6 +15,7 @@ const SAMPLE_OPP: OpportunityOgInput = {
   recurrence_text: null,
   is_sample: false,
   source_url: null,
+  lat: 4.62,
   organization: {
     name: 'Red de Humedales',
     status: 'verified',

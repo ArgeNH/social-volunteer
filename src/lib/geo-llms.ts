@@ -2,6 +2,7 @@ import type { BackendClient } from '@/lib/backend/browser'
 import { BRAND } from '@/lib/brand'
 import { getSiteUrl } from '@/lib/env'
 import { orgBadge, type OrgBadgeInput } from '@/lib/org-badge'
+import { isSeveralCities, isUndated } from '@/lib/public-call'
 import { localizedUrl, normalizeOrigin } from '@/lib/seo'
 
 export interface LlmsSession {
@@ -17,6 +18,7 @@ export interface LlmsOpportunity {
   is_remote: boolean
   address: string | null
   city: string | null
+  lat: number | null
   region: string | null
   country: string | null
   recurrence_text: string | null
@@ -36,13 +38,15 @@ function collapseWhitespace(text: string): string {
 
 function formatLocationShort(opp: LlmsOpportunity): string {
   if (opp.is_remote) return 'Remote'
-  const parts = [opp.city, opp.region, opp.country].filter((p): p is string => Boolean(p?.trim()))
+  const city = isSeveralCities(opp) ? 'Several cities' : opp.city
+  const parts = [city, opp.region, opp.country].filter((p): p is string => Boolean(p?.trim()))
   return parts.length > 0 ? parts.join(', ') : 'In-person'
 }
 
 function formatLocationFull(opp: LlmsOpportunity): string {
   if (opp.is_remote) return 'Remote'
-  const parts = [opp.address, opp.city, opp.region, opp.country].filter((p): p is string =>
+  const city = isSeveralCities(opp) ? 'Several cities' : opp.city
+  const parts = [opp.address, city, opp.region, opp.country].filter((p): p is string =>
     Boolean(p?.trim()),
   )
   return parts.length > 0 ? `In-person — ${parts.join(', ')}` : 'In-person'
@@ -66,7 +70,8 @@ function formatSchedule(opp: LlmsOpportunity, now: number): string {
     parts.push(collapseWhitespace(opp.recurrence_text))
   }
 
-  return parts.length > 0 ? parts.join('; ') : 'Schedule to be confirmed'
+  if (parts.length > 0) return parts.join('; ')
+  return isUndated(opp) ? 'No date published by the source' : 'Schedule to be confirmed'
 }
 
 export function buildLlmsTxt(siteUrl: string, opportunities: LlmsOpportunity[]): string {
@@ -167,7 +172,7 @@ export function buildLlmsFullTxt(
 }
 
 const LLMS_OPPORTUNITY_SELECT =
-  'id, title, description, cause, is_remote, address, city, region, country, recurrence_text, source_url, is_sample, created_at, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(starts_at, ends_at)'
+  'id, title, description, cause, is_remote, address, city, region, country, lat, recurrence_text, source_url, is_sample, created_at, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(starts_at, ends_at)'
 
 export async function loadLlmsOpportunities(client: BackendClient): Promise<LlmsOpportunity[]> {
   const { data, error } = await client

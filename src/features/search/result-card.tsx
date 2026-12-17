@@ -26,6 +26,7 @@ export function ResultCard({
   const format = useFormatter()
   const where = resultLocationLabel(result, {
     remote: t('remote'),
+    severalCities: t('severalCities'),
     distance: (km) => t('distance', { km: format.number(km, { maximumFractionDigits: 1 }) }),
   })
   return (
@@ -68,13 +69,15 @@ export function ResultCard({
         <p className="text-sm text-muted">
           {result.org_name}
           {' · '}
-          {t('next', {
-            date: format.dateTime(new Date(result.next_session_at), {
-              dateStyle: 'medium',
-              ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
-              timeZone: 'America/Bogota',
-            }),
-          })}
+          {result.next_session_at === null
+            ? t('undated')
+            : t('next', {
+                date: format.dateTime(new Date(result.next_session_at), {
+                  dateStyle: 'medium',
+                  ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
+                  timeZone: 'America/Bogota',
+                }),
+              })}
         </p>
         {action && <div className="mt-2">{action}</div>}
       </div>

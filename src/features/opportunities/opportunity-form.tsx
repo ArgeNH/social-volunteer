@@ -502,7 +502,7 @@ export function OpportunityForm({
                 max={99}
                 className="field-input"
                 required
-                defaultValue={o?.min_age ?? im?.min_age ?? 18}
+                defaultValue={o ? (o.min_age ?? '') : (im?.min_age ?? 18)}
               />,
             )}
             {row(

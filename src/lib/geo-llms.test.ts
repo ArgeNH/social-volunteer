@@ -26,6 +26,7 @@ function makeOpportunity(overrides: Partial<LlmsOpportunity> = {}): LlmsOpportun
     country: 'CO',
     recurrence_text: null,
     source_url: null,
+    lat: 4.62,
     is_sample: false,
     created_at: '2026-12-01T12:00:00+00:00',
     organization: { name: 'Fundación Verde', website: 'https://verde.example', ...MANAGED },
@@ -170,6 +171,21 @@ describe('buildLlmsFullTxt', () => {
     // Sample Opportunity excluded
     expect(output).not.toContain('Ejemplo oculto')
     expect(output).not.toContain('33333333-3333-4333-8333-333333333333')
+  })
+
+  test('an Undated Opportunity in several cities says the source gives no date', () => {
+    const output = buildLlmsFullTxt(SITE_URL, [
+      makeOpportunity({
+        address: null,
+        city: null,
+        region: null,
+        lat: null,
+        source_url: 'https://aliado.example/convocatoria',
+        sessions: [],
+      }),
+    ])
+    expect(output).toContain('- Modality & Location: In-person — Several cities')
+    expect(output).toContain('- Schedule: No date published by the source')
   })
 
   test('renders a clean fallback message when no active opportunities exist', () => {

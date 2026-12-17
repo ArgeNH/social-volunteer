@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import { adminSql, anon } from './helpers'
 
@@ -90,6 +90,7 @@ interface Args {
   p_from?: string
   p_to?: string
   p_q?: string
+  p_sort?: string
 }
 
 async function search(args: Args = {}) {
@@ -190,4 +191,142 @@ test('opportunity_places counts only searchable opportunities', async () => {
   if (error) throw new Error(JSON.stringify(error))
   // near1, near5, far30, remote, animals, education, beach: drafts, unverified and expired don't count.
   expect(data.find((p) => p.city === city)?.total).toBe(7)
+})
+
+describe('public calls without a date, an address or a city', () => {
+  const org = randomUUID()
+  const callCity = `Cali Prueba ${randomUUID().slice(0, 6)}`
+  const call = {
+    sampleNear: randomUUID(),
+    datedFar: randomUUID(),
+    datedNearLate: randomUUID(),
+    datedNowhere: randomUUID(),
+    undatedPin: randomUUID(),
+    undatedCity: randomUUID(),
+    undatedNationwide: randomUUID(),
+    pastCall: randomUUID(),
+    undatedOwn: randomUUID(),
+  }
+  const soon = new Date(Date.now() + 2 * 86_400_000).toISOString()
+  const callsOf = (rows: { id: string }[]) =>
+    idsOf(rows).filter((id) => (Object.values(call) as string[]).includes(id))
+
+  function insertCall(o: {
+    id: string
+    km?: number
+    city?: string | null
+    starts?: string
+    sample?: boolean
+    external?: boolean
+  }) {
+    const at = o.km === undefined ? 'null, null' : `${String(C.lat + o.km * KM)}, ${String(C.lng)}`
+    const place = o.city === null ? 'null' : `'${o.city ?? callCity}'`
+    const source = o.external === false ? 'null' : "'https://example.org/voluntariado'"
+    const session = o.starts
+      ? `insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+         values ('${o.id}', '${o.starts}', '${o.starts}'::timestamptz + interval '2 hours', 1);`
+      : ''
+    return `insert into public.opportunities (id, org_id, title, description, cause, city, lat, lng, schedule_type, duration_hours, status, is_sample, source_url)
+      values ('${o.id}', '${org}', 'Convocatoria', 'Prueba', 'health', ${place}, ${at}, 'recurring', 2, 'published', ${String(o.sample ?? false)}, ${source});
+      ${session}`
+  }
+
+  beforeAll(() => {
+    adminSql(`insert into public.organizations (id, name, legal_id, description, city, region, status) values
+      ('${org}', 'Org convocatorias', '1-3', 'x', '${callCity}', 'Región Prueba', 'verified');
+      ${insertCall({ id: call.sampleNear, km: 1, starts: soon, sample: true, external: false })}
+      ${insertCall({ id: call.datedFar, km: 5, starts: soon })}
+      ${insertCall({ id: call.datedNearLate, km: 2, starts: future })}
+      ${insertCall({ id: call.datedNowhere, city: null, starts: soon })}
+      ${insertCall({ id: call.undatedPin, km: 1 })}
+      ${insertCall({ id: call.undatedCity })}
+      ${insertCall({ id: call.undatedNationwide, city: null })}
+      ${insertCall({ id: call.pastCall, km: 1, starts: past })}
+      ${insertCall({ id: call.undatedOwn, km: 1, external: false })}`)
+  })
+
+  afterAll(() => {
+    adminSql(`delete from public.organizations where id = '${org}'`)
+  })
+
+  test('a call that never had sessions appears without a date; one whose sessions passed does not', async () => {
+    const rows = await search()
+    expect(rows.find((r) => r.id === call.undatedPin)?.next_session_at).toBeNull()
+    expect(idsOf(rows)).not.toContain(call.pastCall)
+    // Only Public Calls can be undated.
+    expect(idsOf(rows)).not.toContain(call.undatedOwn)
+  })
+
+  test('real before samples, dated before undated, local before several cities, by distance inside', async () => {
+    expect(callsOf(await search({ p_city: callCity }))).toEqual([
+      call.datedNearLate,
+      call.datedFar,
+      call.datedNowhere,
+      call.undatedPin,
+      call.undatedCity,
+      call.undatedNationwide,
+      call.sampleNear,
+    ])
+  })
+
+  test('sorting by date keeps the same groups', async () => {
+    expect(callsOf(await search({ p_city: callCity, p_sort: 'date' }))).toEqual([
+      call.datedFar,
+      call.datedNearLate,
+      call.datedNowhere,
+      call.undatedPin,
+      call.undatedCity,
+      call.undatedNationwide,
+      call.sampleNear,
+    ])
+  })
+
+  test('any date filter leaves undated calls out', async () => {
+    const dated = [call.datedNearLate, call.datedFar, call.datedNowhere, call.sampleNear]
+    const from = new Date().toISOString()
+    const to = new Date(Date.now() + 30 * 86_400_000).toISOString()
+    expect(callsOf(await search({ p_city: callCity, p_from: from }))).toEqual(dated)
+    expect(callsOf(await search({ p_city: callCity, p_to: to }))).toEqual(dated)
+  })
+
+  test('a call without coordinates appears for its city, with no pin or distance', async () => {
+    const row = (await search({ p_city: callCity })).find((r) => r.id === call.undatedCity)
+    expect(row).toMatchObject({ lat: null, lng: null, distance_km: null, city: callCity })
+    // A radius alone cannot tell whether it is near.
+    expect(idsOf(await search())).not.toContain(call.undatedCity)
+    expect(idsOf(await search({ p_city: 'Otra ciudad' }))).not.toContain(call.undatedCity)
+  })
+
+  test('a call in several cities appears for any place and any radius, but is never remote', async () => {
+    const { data } = await anon().rpc('search_opportunities', {
+      p_city: 'Otra ciudad',
+      p_region: 'Otra región',
+      p_country: 'CO',
+    })
+    expect(idsOf(data ?? [])).toContain(call.undatedNationwide)
+    expect(idsOf(await search({ p_radius_km: 1 }))).toContain(call.undatedNationwide)
+    expect(idsOf(await search({ p_mode: 'remote' }))).not.toContain(call.undatedNationwide)
+  })
+
+  test('opportunity_places lists cities that only have undated calls', async () => {
+    const { data, error } = await anon().rpc('opportunity_places')
+    if (error) throw new Error(JSON.stringify(error))
+    // Three dated or sample with a pin, two undated with a city; past and own undated don't count.
+    expect(data.find((p) => p.city === callCity)?.total).toBe(5)
+  })
+
+  test('the database still requires coordinates for onsite opportunities that are not public calls', () => {
+    expect(() => adminSql(insertCall({ id: randomUUID(), external: false }))).toThrow(
+      /opportunities_onsite_needs_coordinates/,
+    )
+  })
+
+  test('cost and minimum age stay empty when the source does not state them', async () => {
+    const { data } = await anon()
+      .from('opportunities')
+      .select('cost, min_age')
+      .eq('id', call.undatedCity)
+      .single()
+    expect(data).toEqual({ cost: null, min_age: null })
+  })
 })

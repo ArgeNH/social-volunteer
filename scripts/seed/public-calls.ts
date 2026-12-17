@@ -5,7 +5,10 @@ import type { SeedOpp, SeedOrg, SeedSession } from './generate'
 
 export type PublicOrg = SeedOrg & { is_sample: false }
 
-export type PublicCall = SeedOpp & {
+export type PublicCall = Omit<SeedOpp, 'min_age'> & {
+  /** null when the source does not state it; never a guess. Same for `cost`. */
+  min_age: number | null
+  cost: string | null
   sourceUrl: string
   status: 'draft' | 'published'
   is_sample: false
@@ -88,7 +91,8 @@ export const PUBLIC_CALLS: PublicCall[] = [
     recurrence_text:
       'Lunes a viernes de 8:00 a. m. a 4:00 p. m. y sábados de 8:00 a. m. a 12:00 m. Aquí se listan los sábados.',
     duration_hours: 4,
-    min_age: 18,
+    min_age: null,
+    cost: null,
     skills: [],
     languages: ['es'],
     contact: 'Gestión social: +57 312 501 4578',
@@ -116,6 +120,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
       'El curso empieza entre el 22 y el 30 de enero; el horario lo confirma la Cruz Roja.',
     duration_hours: 8,
     min_age: 14,
+    cost: 'La inscripción y el curso tienen costo; se pagan a la Cruz Roja.',
     skills: ['empatía para trabajar con comunidades'],
     languages: ['es'],
     contact: 'Teléfono (601) 746 09 09, opción 1 · WhatsApp 317 363 8993',

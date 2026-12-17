@@ -215,6 +215,7 @@ export type Database = {
           cause: Database["public"]["Enums"]["cause"]
           city: string | null
           contact: string | null
+          cost: string | null
           country: string | null
           created_at: string
           description: string
@@ -227,7 +228,7 @@ export type Database = {
           languages: string[]
           lat: number | null
           lng: number | null
-          min_age: number
+          min_age: number | null
           org_id: string
           recurrence_text: string | null
           region: string | null
@@ -243,6 +244,7 @@ export type Database = {
           cause: Database["public"]["Enums"]["cause"]
           city?: string | null
           contact?: string | null
+          cost?: string | null
           country?: string | null
           created_at?: string
           description: string
@@ -255,7 +257,7 @@ export type Database = {
           languages?: string[]
           lat?: number | null
           lng?: number | null
-          min_age?: number
+          min_age?: number | null
           org_id: string
           recurrence_text?: string | null
           region?: string | null
@@ -271,6 +273,7 @@ export type Database = {
           cause?: Database["public"]["Enums"]["cause"]
           city?: string | null
           contact?: string | null
+          cost?: string | null
           country?: string | null
           created_at?: string
           description?: string
@@ -283,7 +286,7 @@ export type Database = {
           languages?: string[]
           lat?: number | null
           lng?: number | null
-          min_age?: number
+          min_age?: number | null
           org_id?: string
           recurrence_text?: string | null
           region?: string | null
@@ -770,6 +773,7 @@ export type Database = {
           p_q?: string
           p_radius_km?: number
           p_region?: string
+          p_sort?: string
           p_to?: string
         }
         Returns: {

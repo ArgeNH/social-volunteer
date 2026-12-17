@@ -11,6 +11,7 @@ import { publicBackend } from '@/lib/backend/public-server'
 import { userBackend } from '@/lib/backend/server'
 import { CAUSE_COLORS } from '@/lib/causes'
 import { orgBadge } from '@/lib/org-badge'
+import { isSeveralCities, isUndated } from '@/lib/public-call'
 import { buildPublicMetadata } from '@/lib/seo'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -35,7 +36,9 @@ async function loadOrganization(locale: Locale, id: string) {
   if (!org) return null
   const { data: opps } = await client
     .from('opportunities')
-    .select('id, title, cause, city, is_remote, sessions:opportunity_sessions(starts_at)')
+    .select(
+      'id, title, cause, city, lat, is_remote, source_url, sessions:opportunity_sessions(starts_at)',
+    )
     .eq('org_id', org.id)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
@@ -153,7 +156,11 @@ export default async function PublicOrganizationPage({
                     {tc(o.cause)}
                   </span>
                   <span className="text-muted">
-                    {o.is_remote ? ts('remote') : (o.city ?? org.city)}
+                    {o.is_remote
+                      ? ts('remote')
+                      : isSeveralCities(o)
+                        ? ts('severalCities')
+                        : (o.city ?? org.city)}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4">
@@ -168,6 +175,7 @@ export default async function PublicOrganizationPage({
                       {o.title}
                     </Link>
                   </h2>
+                  {isUndated(o) && <p className="text-sm text-muted">{ts('undated')}</p>}
                   {nextMs !== undefined && (
                     <p className="text-sm text-muted">
                       {ts('next', {

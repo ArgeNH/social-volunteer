@@ -156,6 +156,8 @@ export function buildEventJsonLd({
     ? 'https://schema.org/OnlineEventAttendanceMode'
     : 'https://schema.org/OfflineEventAttendanceMode'
   const eventStatus = 'https://schema.org/EventScheduled'
+  // A Public Call may charge (its cost is free text), so it never claims to be free.
+  const free = opportunity.source_url === null ? { isAccessibleForFree: true } : {}
   const additionalSessions = sorted.filter((s) => s !== primary)
 
   return {
@@ -169,7 +171,7 @@ export function buildEventJsonLd({
     endDate: toIso8601(primary.ends_at),
     eventStatus,
     eventAttendanceMode,
-    isAccessibleForFree: true,
+    ...free,
     location,
     organizer: {
       '@type': 'Organization',
@@ -185,7 +187,7 @@ export function buildEventJsonLd({
             endDate: toIso8601(session.ends_at),
             eventStatus,
             eventAttendanceMode,
-            isAccessibleForFree: true,
+            ...free,
             location,
           })),
         }
