@@ -166,7 +166,7 @@ export default async function OpportunityPage({
               <h2 className="text-[28px] font-extrabold">{t('when')}</h2>
               {opp.recurrence_text && <p>{opp.recurrence_text}</p>}
               {/* For real calls the source's own wording (recurrence text) carries hours and spots. */}
-              {!opp.source_url && (
+              {!opp.source_url && opp.duration_hours !== null && (
                 <p className="text-muted">{t('duration', { hours: opp.duration_hours })}</p>
               )}
               {opp.sessions.length === 0 ? (
