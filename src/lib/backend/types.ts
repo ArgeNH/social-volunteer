@@ -219,7 +219,7 @@ export type Database = {
           country: string | null
           created_at: string
           description: string
-          duration_hours: number
+          duration_hours: number | null
           hidden_at: string | null
           id: string
           includes: Json
@@ -248,7 +248,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           description: string
-          duration_hours: number
+          duration_hours?: number | null
           hidden_at?: string | null
           id?: string
           includes?: Json
@@ -277,7 +277,7 @@ export type Database = {
           country?: string | null
           created_at?: string
           description?: string
-          duration_hours?: number
+          duration_hours?: number | null
           hidden_at?: string | null
           id?: string
           includes?: Json

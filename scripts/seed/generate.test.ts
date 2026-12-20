@@ -78,9 +78,10 @@ describe('toSql', () => {
     expect(toSql(d)).toContain("'Café d''Ana'")
   })
 
-  test('only touches sample rows and the public calls', () => {
+  test('only touches sample rows and the public calls nobody manages', () => {
     const sql = toSql(data)
-    expect(sql).not.toMatch(/owner_user_id/)
+    expect(sql).not.toMatch(/owner_user_id = /)
+    expect(sql).toContain('where organizations.owner_user_id is null')
     expect(sql).toContain('delete from public.organizations where is_sample and id not in (')
     for (const c of PUBLIC_CALLS) expect(sql).toContain(`'${c.sourceUrl}'`)
   })
@@ -90,7 +91,9 @@ describe('toSql', () => {
     // A delete of a current org or opportunity would cascade into favorites.
     expect(sql).not.toContain('delete from public.organizations where is_sample;')
     expect(sql).not.toContain('delete from public.organizations where id in (')
-    expect(sql.match(/on conflict \(id\) do update set/g)?.length).toBe(3)
-    expect(sql).toContain('delete from public.opportunity_sessions where opportunity_id in (')
+    expect(sql.match(/on conflict \(id\) do update set/g)?.length).toBe(2)
+    expect(sql).toContain(
+      'delete from public.opportunity_sessions where opportunity_id in (select id from seed_opportunities)',
+    )
   })
 })

@@ -25,6 +25,29 @@ Recomendación:
 4. Publicar hechos con redacción propia y enlace a la fuente. Pedir permiso para textos e imágenes.
 5. Decidir cómo mostrar las convocatorias sin fecha. 12 de las 15 no traen una sesión con día y hora, y no hay que inventarla.
 
+## Segunda consulta: 20 de diciembre de 2026
+
+Se volvió a abrir cada fuente antes de transcribir. Los formularios de ABACO y Cruz Roja Atlántico se cargan con JavaScript y se comprobaron en un navegador. No se envió ninguno.
+
+**Transcritas en `scripts/seed/public-calls.ts`, todas en borrador hasta que el autor apruebe su identificador:** 12 convocatorias en 16 fichas, porque Pies Descalzos nombra cinco lugares. Son las n.º 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 y 15 de esta nota.
+
+| Descartada                | Motivo                                                                                                |
+| ------------------------- | ----------------------------------------------------------------------------------------------------- |
+| n.º 1, TECHO Medellín     | La jornada fue el 19 de diciembre. El listado de TECHO devuelve 0 actividades en las categorías 1 a 6 |
+| n.º 3, Parques Nacionales | Cerró el 16 de diciembre                                                                              |
+| n.º 4, Fundación SACIAR   | Invita a unirse, pero no publica formulario, correo ni teléfono para inscribirse                      |
+
+Datos que cambiaron o se completaron:
+
+- **Edad en Cruz Roja Atlántico:** la tabla es una imagen. Dice infantiles 7, prejuveniles 10, juveniles 13, y Damas Grises y Socorristas 18.
+- **Cruz Roja La Guajira:** el pie de página da la sede, Calle 15 No. 8-69, Riohacha.
+- **Patrulla Aérea:** el año 2027 sigue siendo una inferencia. La apoya que los seis rangos caen de viernes a domingo en 2027 y no en 2026.
+- **Costo:** ninguna de las 12 lo informa.
+
+Coordenadas: solo Granitos de Paz tiene pin. Amazon Location encontró esa dirección exacta. Para las de Cali y Barranquilla devolvió otra placa, y la de Cruz Roja Bolívar es interpolada, así que se publican con dirección y sin pin.
+
+Pies Descalzos, Operación Sonrisa y ABACO no publican sede en las páginas consultadas. Su organización aparece como «Varias ciudades, Colombia».
+
 ## Convocatorias verificadas
 
 Ninguna fuente publica coordenadas del lugar de la actividad, salvo los rangos del parque Utría. Hay que geocodificar y revisar cada dirección.
