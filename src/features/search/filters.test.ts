@@ -50,6 +50,15 @@ test('keeps keywords up to 300 characters and drops longer ones', () => {
   expect(p('a'.repeat(301)).q).toBeUndefined()
 })
 
+test('days of the week travel in the URL and reach the database', () => {
+  const p = (q: string) => parseSearchParams(new URLSearchParams(q))
+  expect(p('days=6,0,6').weekdays).toEqual([0, 6])
+  expect(p('days=7').weekdays).toBeUndefined()
+  expect(p('days=').weekdays).toBeUndefined()
+  expect(p(toSearchParams(p('days=0,6')).toString())).toEqual(p('days=0,6'))
+  expect(toRpcArgs(p('days=6')).p_weekdays).toEqual([6])
+})
+
 describe('toSearchParams', () => {
   test('round-trips through toSearchParams', () => {
     const f = parseSearchParams(new URLSearchParams(full))

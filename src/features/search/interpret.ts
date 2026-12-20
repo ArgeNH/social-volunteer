@@ -34,13 +34,23 @@ const modelOutput = z.object({
   when: z.enum(WHEN).nullish().catch(null),
   from: z.iso.date().nullish().catch(null),
   to: z.iso.date().nullish().catch(null),
-  keywords: z.string().nullish().catch(null),
+  // Asked for as text, but small models often send a list.
+  keywords: z
+    .union([z.string(), z.array(z.string()).transform((words) => words.join(' '))])
+    .nullish()
+    .catch(null),
 })
 
 export type Interpretation = Pick<
   SearchFilters,
-  'cause' | 'country' | 'region' | 'city' | 'mode' | 'from' | 'to' | 'q'
+  'cause' | 'country' | 'region' | 'city' | 'mode' | 'from' | 'to' | 'weekdays' | 'q'
 >
+
+export interface InterpretedSentence {
+  filters: Interpretation
+  /** A place the sentence names that no Voluntariado has; it travels inside `q`. */
+  place?: string
+}
 
 const fold = (s: string) =>
   s
@@ -67,36 +77,105 @@ export function resolveWhen(when: string, today: string): [string, string] {
   return [at(n), at(n)]
 }
 
+const DAYS: Record<string, number> = {
+  domingo: 0,
+  lunes: 1,
+  martes: 2,
+  miercoles: 3,
+  jueves: 4,
+  viernes: 5,
+  sabado: 6,
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+}
+const DAY = `(?:${Object.keys(DAYS).join('|')})`
+// "los lunes y miércoles", "every Tuesday, Thursday and Friday"
+const REPEATED = new RegExp(
+  `\\b(?:los|cada|every|each) ${DAY}s?(?:(?:,| y| e| o| and| or|, and|, or) (?:los )?${DAY}s?)*\\b`,
+  'g',
+)
+// A plural repeats on its own; "lunes" to "viernes" are the same in both numbers.
+const PLURAL = /\b(?:domingos|sabados|(?:sun|mon|tues|wednes|thurs|fri|satur)days)\b/g
+const WEEKENDS = /\bfines de semana\b|\bweekends\b|\b(?:cada|every) (?:fin de semana|weekend)\b/
+const WORKDAYS =
+  /\bentre semana\b|\bweekdays\b|\blunes a viernes\b|\bmonday (?:to|through) friday\b/
+
+/** The days a sentence repeats on ("los sábados", "on weekends"); none for "este sábado". */
+export function recurringDays(text: string): number[] {
+  const t = fold(text)
+  const days = new Set<number>()
+  for (const m of [...(t.match(REPEATED) ?? []), ...(t.match(PLURAL) ?? [])])
+    for (const [name, n] of Object.entries(DAYS)) if (m.includes(name)) days.add(n)
+  if (WEEKENDS.test(t)) [0, 6].forEach((n) => days.add(n))
+  if (WORKDAYS.test(t)) [1, 2, 3, 4, 5].forEach((n) => days.add(n))
+  return [...days].sort()
+}
+
+// The model sometimes answers with a date nobody asked for: it counts only next to words like these.
+const MONTHS =
+  'enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|january|february|march|april|may|june|july|august|september|october|november|december'
+const CALENDAR = new RegExp(`\\d|\\b(?:${MONTHS}|mes|meses|months?|navidad|christmas)\\b`)
+const RELATIVE = new RegExp(
+  `\\b(?:hoy|manana|today|tonight|tomorrow|finde|semanas?|weeks?|weekends?|${DAY}s?)\\b`,
+)
+
+const MODE_WORDS = {
+  remote: /remot|virtual|online|en linea|a distancia|desde (?:mi )?casa|from home/,
+  onsite: /presencial|en persona|in[- ]person|on-?site/,
+}
+const DATE_WORD = new RegExp(`^(?:fin|fines|${DAY}s?|semanas?|finde|weekends?|${MONTHS})$`)
+
 /**
  * Turns the model's raw answer into search filters plus keywords. `now` gives today in Bogotá,
- * which relative dates count from; a place not in `places` becomes a keyword. Null when the
- * answer is not valid JSON or says nothing usable: the caller then runs a simple search.
+ * which relative dates count from; a place not in `places` becomes a keyword. A date, place or
+ * mode that `text` never mentions is dropped. Null when the answer is not valid JSON or says nothing
+ * usable: the caller then runs a simple search.
  */
 export function interpretModelOutput(
   raw: string,
   now: Date,
   places: Pick<Place, 'country' | 'region' | 'city'>[],
-): Interpretation | null {
+  text: string,
+): InterpretedSentence | null {
   const r = modelOutput.safeParse(modelJson(raw))
   if (!r.success) return null
   const o = r.data
 
   const today = todayInBogota(now)
-  let [from, to] = o.when ? resolveWhen(o.when, today) : [o.from, o.to]
+  const said = fold(text)
+  const weekdays = recurringDays(text)
+  let from: string | null | undefined
+  let to: string | null | undefined
+  if (weekdays.length > 0) {
+    // "los sábados" is no single date, whatever the model chose; "los sábados de enero" has a range.
+    if (CALENDAR.test(said)) [from, to] = [o.from, o.to]
+  } else if (CALENDAR.test(said) || RELATIVE.test(said)) {
+    ;[from, to] = o.when ? resolveWhen(o.when, today) : [o.from, o.to]
+  }
   if (from && from < today) from = undefined
   if (to && (to < today || (from && to < from))) to = undefined
 
-  const keywords = [o.keywords?.trim()]
-  const place = o.place ? places.find((p) => fold(p.city) === fold(o.place ?? '')) : undefined
-  if (o.place && !place) keywords.push(o.place)
+  // Dates have their own filters; as keywords they would match any text that names a day.
+  const keywords = (o.keywords ?? '').split(/\s+/).filter((w) => !DATE_WORD.test(fold(w)))
+  const named = o.place && said.includes(fold(o.place)) ? o.place : undefined
+  const place = named ? places.find((p) => fold(p.city) === fold(named)) : undefined
+  const unknownPlace = place ? undefined : named
+  if (unknownPlace) keywords.push(unknownPlace)
   const q = keywords.filter(Boolean).join(' ').slice(0, QUERY_MAX_LENGTH)
 
-  const f: Interpretation = { mode: o.mode ?? 'any' }
+  const mode = o.mode && o.mode !== 'any' && MODE_WORDS[o.mode].test(said) ? o.mode : 'any'
+  const f: Interpretation = { mode }
   if (o.cause) f.cause = o.cause
   if (place) Object.assign(f, { country: place.country, region: place.region, city: place.city })
   if (from) f.from = from
   if (to) f.to = to
+  if (weekdays.length > 0) f.weekdays = weekdays
   if (q) f.q = q
   if (Object.keys(f).length === 1 && f.mode === 'any') return null
-  return f
+  return { filters: f, ...(unknownPlace ? { place: unknownPlace } : {}) }
 }

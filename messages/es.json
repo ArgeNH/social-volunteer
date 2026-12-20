@@ -94,6 +94,12 @@
     },
     "from": "Desde",
     "to": "Hasta",
+    "weekdays": "Días de la semana",
+    "widened": {
+      "keywords": "No había resultados con todo lo que pediste. Quitamos las palabras clave.",
+      "dates": "No había resultados con todo lo que pediste. Quitamos las fechas y los días.",
+      "both": "No había resultados con todo lo que pediste. Quitamos las palabras clave, las fechas y los días."
+    },
     "clear": "Limpiar filtros",
     "queryLabel": "Cuéntanos qué quieres hacer",
     "queryPlaceholder": "Ej.: enseñar a leer a niños los sábados",

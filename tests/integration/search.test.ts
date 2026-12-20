@@ -91,6 +91,7 @@ interface Args {
   p_to?: string
   p_q?: string
   p_sort?: string
+  p_weekdays?: number[]
 }
 
 async function search(args: Args = {}) {
@@ -287,6 +288,8 @@ describe('public calls without a date, an address or a city', () => {
     const to = new Date(Date.now() + 30 * 86_400_000).toISOString()
     expect(callsOf(await search({ p_city: callCity, p_from: from }))).toEqual(dated)
     expect(callsOf(await search({ p_city: callCity, p_to: to }))).toEqual(dated)
+    const everyDay = [0, 1, 2, 3, 4, 5, 6]
+    expect(callsOf(await search({ p_city: callCity, p_weekdays: everyDay }))).toEqual(dated)
   })
 
   test('a call without coordinates appears for its city, with no pin or distance', async () => {
@@ -328,5 +331,40 @@ describe('public calls without a date, an address or a city', () => {
       .eq('id', call.undatedCity)
       .single()
     expect(data).toEqual({ cost: null, min_age: null })
+  })
+})
+
+describe('day of the week', () => {
+  const org = randomUUID()
+  const opp = randomUUID()
+  // 23:00 on a Saturday in Bogotá is already Sunday in UTC.
+  const saturday = new Date()
+  saturday.setUTCDate(saturday.getUTCDate() + 7 + ((7 - saturday.getUTCDay()) % 7))
+  saturday.setUTCHours(4, 0, 0, 0)
+  const thursday = new Date(saturday.getTime() - 2 * 86_400_000)
+
+  beforeAll(() => {
+    adminSql(`insert into public.organizations (id, name, legal_id, description, city, region, status) values
+      ('${org}', 'Org días', '1-4', 'x', 'Ciudad días', 'Región Prueba', 'verified');
+      ${insertOpp({ id: opp, org, starts: thursday.toISOString() })}
+      insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+      values ('${opp}', '${saturday.toISOString()}', '${saturday.toISOString()}'::timestamptz + interval '1 hour', 5);`)
+  })
+
+  afterAll(() => {
+    adminSql(`delete from public.organizations where id = '${org}'`)
+  })
+
+  test('keeps opportunities with a session on those days in Bogotá time, and shows that session', async () => {
+    const row = (await search({ p_weekdays: [6] })).find((r) => r.id === opp)
+    expect(Date.parse(row?.next_session_at ?? '')).toBe(saturday.getTime())
+    expect(idsOf(await search({ p_weekdays: [0] }))).not.toContain(opp)
+    expect(idsOf(await search({ p_weekdays: [0, 4] }))).toContain(opp)
+  })
+
+  test('combines with a date range, and an empty list filters nothing', async () => {
+    const p_to = new Date(saturday.getTime() - 86_400_000).toISOString()
+    expect(idsOf(await search({ p_weekdays: [6], p_to }))).not.toContain(opp)
+    expect(idsOf(await search({ p_weekdays: [] }))).toContain(opp)
   })
 })

@@ -94,6 +94,12 @@
     },
     "from": "From",
     "to": "To",
+    "weekdays": "Days of the week",
+    "widened": {
+      "keywords": "Nothing matched everything you asked for. We removed the keywords.",
+      "dates": "Nothing matched everything you asked for. We removed the dates and days.",
+      "both": "Nothing matched everything you asked for. We removed the keywords, dates and days."
+    },
     "clear": "Clear filters",
     "queryLabel": "Tell us what you want to do",
     "queryPlaceholder": "E.g. teach kids to read on Saturdays",

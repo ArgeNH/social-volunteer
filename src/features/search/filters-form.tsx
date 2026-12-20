@@ -1,11 +1,12 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import { patchFilters, type SearchFilters, type SearchMode } from './filters'
 import type { Place } from './search-opportunities'
 
 const RADII = [1, 2, 5, 10, 25, 50, 100] as const
+const DAYS = [1, 2, 3, 4, 5, 6, 0] as const // the week starts on Monday in Colombia
 const MODES: SearchMode[] = ['any', 'onsite', 'remote']
 
 const placeKey = (p: { country?: string | null; region?: string | null; city?: string | null }) =>
@@ -21,6 +22,11 @@ export function FiltersForm({
   onChange: (f: SearchFilters) => void
 }) {
   const t = useTranslations('search')
+  const locale = useLocale()
+  const dayName = (d: number, weekday: 'short' | 'long') =>
+    new Intl.DateTimeFormat(locale, { weekday, timeZone: 'UTC' }).format(
+      new Date(Date.UTC(2024, 0, 7 + d)), // 2024-01-07 is a Sunday
+    )
   // Borderless inside the white pill (DESIGN.md › Buscar): the pill is the field's frame.
   const field =
     'w-full min-w-0 rounded-lg bg-transparent py-1 text-base font-medium focus-visible:outline-2 focus-visible:outline-link'
@@ -116,6 +122,34 @@ export function FiltersForm({
           }}
         />
       </label>
+      <div
+        role="group"
+        aria-label={t('weekdays')}
+        className="col-span-full flex flex-wrap items-center gap-2 px-3.5 py-2"
+      >
+        <span aria-hidden className="text-[13px] font-semibold text-muted">
+          {t('weekdays')}
+        </span>
+        {DAYS.map((d) => {
+          const on = filters.weekdays?.includes(d) ?? false
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={on}
+              aria-label={dayName(d, 'long')}
+              onClick={() => {
+                const rest = (filters.weekdays ?? []).filter((x) => x !== d)
+                const next = on ? rest : [...rest, d].sort()
+                onChange(patchFilters(filters, { weekdays: next.length > 0 ? next : undefined }))
+              }}
+              className="h-10 rounded-full border-2 border-foreground/20 px-3 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-indigo aria-pressed:text-white"
+            >
+              {dayName(d, 'short')}
+            </button>
+          )
+        })}
+      </div>
     </fieldset>
   )
 }
