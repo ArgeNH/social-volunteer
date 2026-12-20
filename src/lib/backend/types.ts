@@ -232,8 +232,10 @@ export type Database = {
           org_id: string
           recurrence_text: string | null
           region: string | null
+          reviewed_on: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills: string[]
+          source_modified_on: string | null
           source_url: string | null
           status: Database["public"]["Enums"]["opp_status"]
           title: string
@@ -261,8 +263,10 @@ export type Database = {
           org_id: string
           recurrence_text?: string | null
           region?: string | null
+          reviewed_on?: string | null
           schedule_type: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_modified_on?: string | null
           source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title: string
@@ -290,8 +294,10 @@ export type Database = {
           org_id?: string
           recurrence_text?: string | null
           region?: string | null
+          reviewed_on?: string | null
           schedule_type?: Database["public"]["Enums"]["schedule_type"]
           skills?: string[]
+          source_modified_on?: string | null
           source_url?: string | null
           status?: Database["public"]["Enums"]["opp_status"]
           title?: string
@@ -565,12 +571,28 @@ export type Database = {
           title: string
         }[]
       }
+      admin_public_calls: {
+        Args: never
+        Returns: {
+          id: string
+          org_name: string
+          reviewed_on: string
+          source_modified_on: string
+          source_url: string
+          title: string
+          visible: boolean
+        }[]
+      }
       admin_resolve_reports: {
         Args: {
           p_action: string
           p_target_id: string
           p_target_type: Database["public"]["Enums"]["report_target"]
         }
+        Returns: undefined
+      }
+      admin_review_public_call: {
+        Args: { p_action: string; p_id: string }
         Returns: undefined
       }
       application_recipients: {
@@ -742,6 +764,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      recently_reviewed: { Args: { p_reviewed_on: string }; Returns: boolean }
       resubmit_organization: {
         Args: {
           p_city: string

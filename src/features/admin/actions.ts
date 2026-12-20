@@ -37,6 +37,27 @@ export async function decideOrganization(
   return { ok: true }
 }
 
+const callInput = z.object({ id: z.uuid(), action: z.enum(['reviewed', 'closed']) })
+
+/** Marks a Public Call as reviewed today or closed; the SQL function checks is_admin. */
+export async function reviewPublicCall(
+  id: string,
+  action: 'reviewed' | 'closed',
+): Promise<{ ok: boolean }> {
+  const parsed = callInput.safeParse({ id, action })
+  if (!parsed.success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { error } = await client.rpc('admin_review_public_call', {
+    p_id: parsed.data.id,
+    p_action: parsed.data.action,
+  })
+  if (error) return { ok: false }
+  // Either one can add the call to every public page or take it down.
+  revalidatePath('/', 'layout')
+  return { ok: true }
+}
+
 const resolveInput = z.object({
   targetType: z.enum(['opportunity', 'review']),
   targetId: z.uuid(),

@@ -44,6 +44,9 @@ Datos que cambiaron o se completaron:
 - **Patrulla Aérea:** el año 2027 sigue siendo una inferencia. La apoya que los seis rangos caen de viernes a domingo en 2027 y no en 2026.
 - **Costo:** ninguna de las 12 lo informa.
 
+- **Cruz Roja Bogotá** (ya publicada): su tabla de ciclos se releyó ese día y sigue igual. Banco de Alimentos de Bogotá solo se comprobó que responde, así que conserva como revisión el 10 de diciembre.
+- **Último cambio de cada fuente:** se tomó de la API de WordPress. Patrulla Aérea no lo informa de forma fiable: su `Last-Modified` es la hora de la petición. De Pies Descalzos, TECHO y ABACO queda sin dato.
+
 Coordenadas: solo Granitos de Paz tiene pin. Amazon Location encontró esa dirección exacta. Para las de Cali y Barranquilla devolvió otra placa, y la de Cruz Roja Bolívar es interpolada, así que se publican con dirección y sin pin.
 
 Pies Descalzos, Operación Sonrisa y ABACO no publican sede en las páginas consultadas. Su organización aparece como «Varias ciudades, Colombia».

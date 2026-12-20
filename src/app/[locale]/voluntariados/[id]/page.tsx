@@ -17,11 +17,11 @@ import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS } from '@/lib/causes'
-import { isAllDay } from '@/lib/dates'
+import { isAllDay, todayInBogota } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 import { buildBreadcrumbJsonLd, buildEventJsonLd } from '@/lib/json-ld'
 import { orgBadge } from '@/lib/org-badge'
-import { isSeveralCities, isUndated } from '@/lib/public-call'
+import { isSeveralCities, isUndated, oldSourceYear } from '@/lib/public-call'
 import { buildOpportunityMetadata, localizedUrl } from '@/lib/seo'
 
 // One backend call per request, shared by generateMetadata and the page.
@@ -78,6 +78,7 @@ export default async function OpportunityPage({
     !opp.is_remote && opp.lat !== null && opp.lng !== null && key
       ? `https://maps.geo.us-east-2.amazonaws.com/v2/static/map?style=Standard&width=640&height=320&zoom=15&center=${String(opp.lng)},${String(opp.lat)}&key=${encodeURIComponent(key)}`
       : null
+  const unchangedSince = oldSourceYear(opp.source_modified_on, todayInBogota(new Date()))
   const range = (s: { starts_at: string; ends_at: string }) =>
     format.dateTimeRange(new Date(s.starts_at), new Date(s.ends_at), {
       dateStyle: 'full',
@@ -289,6 +290,21 @@ export default async function OpportunityPage({
                   {t('source')} <span aria-hidden="true">↗</span>
                   <span className="sr-only">{t('newTab')}</span>
                 </a>
+              )}
+              {opp.source_url && opp.reviewed_on && (
+                <p className="text-sm text-muted">
+                  {t('reviewedOn', {
+                    date: format.dateTime(new Date(opp.reviewed_on), {
+                      dateStyle: 'long',
+                      timeZone: 'UTC',
+                    }),
+                  })}
+                </p>
+              )}
+              {opp.source_url && unchangedSince && (
+                <p className="rounded-xl border-l-4 border-sun bg-soft px-3 py-2 text-sm">
+                  {t('oldSource', { year: unchangedSince })}
+                </p>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <OpportunityFavorite opportunityId={opp.id} />

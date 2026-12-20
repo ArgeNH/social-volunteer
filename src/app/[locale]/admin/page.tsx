@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
+import { PublicCallCard, type PublicCallRow } from '@/features/admin/public-call-card'
 import { ReportCard } from '@/features/admin/report-card'
 import { ReviewCard } from '@/features/admin/review-card'
 import { Link, redirect } from '@/i18n/navigation'
@@ -21,7 +22,9 @@ export async function generateMetadata({
 
 export default async function AdminPage({ params, searchParams }: PageProps<'/[locale]/admin'>) {
   const locale = (await params).locale as Locale
-  const tab = (await searchParams).tab === 'reportes' ? 'reports' : 'organizations'
+  const { tab: wanted } = await searchParams
+  const tab =
+    wanted === 'reportes' ? 'reports' : wanted === 'convocatorias' ? 'calls' : 'organizations'
   const t = await getTranslations({ locale, namespace: 'admin' })
   const client = await userBackend(locale)
   const user = client && (await getServerUser())
@@ -32,17 +35,22 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
     .eq('user_id', user.id)
     .maybeSingle()
   if (!profile?.is_admin) notFound()
-  const [orgsResult, reportsResult] = await Promise.all([
+  const [orgsResult, reportsResult, callsResult] = await Promise.all([
     client.rpc('pending_organizations'),
     client.rpc('admin_open_reports'),
+    client.rpc('admin_public_calls'),
   ])
   if (orgsResult.error) throw new Error(`pending organizations failed: ${orgsResult.error.code}`)
   if (reportsResult.error) throw new Error(`open reports failed: ${reportsResult.error.code}`)
+  if (callsResult.error) throw new Error(`public calls failed: ${callsResult.error.code}`)
   const orgs = orgsResult.data
   const reports = reportsResult.data
+  const calls: PublicCallRow[] = callsResult.data
   const tabs = [
     ['organizations', '/admin', t('tabs.organizations'), orgs.length],
     ['reports', '/admin?tab=reportes', t('tabs.reports'), reports.length],
+    // Counts what needs attention: the calls hidden for lack of a review.
+    ['calls', '/admin?tab=convocatorias', t('tabs.calls'), calls.filter((c) => !c.visible).length],
   ] as const
   const empty = (text: string) => (
     <div className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
@@ -70,7 +78,20 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
           </Link>
         ))}
       </nav>
-      {tab === 'reports' ? (
+      {tab === 'calls' ? (
+        calls.length === 0 ? (
+          empty(t('calls.empty'))
+        ) : (
+          <>
+            <p className="sticker mb-6 p-5">{t('calls.intro')}</p>
+            <ul className="flex flex-col gap-6">
+              {calls.map((c) => (
+                <PublicCallCard key={c.id} call={c} />
+              ))}
+            </ul>
+          </>
+        )
+      ) : tab === 'reports' ? (
         reports.length === 0 ? (
           empty(t('reports.empty'))
         ) : (

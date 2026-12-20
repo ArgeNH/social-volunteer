@@ -48,6 +48,7 @@ afterAll(() => {
   adminSql(`delete from public.applications a using public.opportunity_sessions s
       where s.id = a.session_id and s.opportunity_id = '${CALL}';
     delete from public.org_members where org_id = '${ORG}';
+    update public.opportunities set status = 'published' where id = '${CALL}';
     update public.organizations set owner_user_id = null where id = '${ORG}'`)
   load()
   deleteCreatedUsers()
@@ -75,6 +76,23 @@ test('loading again keeps everything of a managed organization, applications inc
   load()
 
   expect(managed()).toEqual(before)
+})
+
+test('loading again never reopens a closed call nor moves its review date back', () => {
+  const CALIDRIS = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1005'
+  const state = () =>
+    rows(`select status, reviewed_on from public.opportunities where id = '${CALIDRIS}'`)
+  adminSql(
+    `update public.opportunities set status = 'closed', reviewed_on = '2030-01-01' where id = '${CALIDRIS}'`,
+  )
+  try {
+    load()
+    expect(state()).toEqual([{ status: 'closed', reviewed_on: '2030-01-01' }])
+  } finally {
+    adminSql(
+      `update public.opportunities set status = 'published', reviewed_on = null where id = '${CALIDRIS}'`,
+    )
+  }
 })
 
 test('loading again still refreshes the organizations nobody manages', () => {
