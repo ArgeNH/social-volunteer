@@ -3,7 +3,7 @@ import 'server-only'
 import { createHash } from 'node:crypto'
 
 import { QUERY_MAX_LENGTH } from './filters'
-import { WEEKDAYS, WHEN, interpretModelOutput, type Interpretation } from './interpret'
+import { WEEKDAYS, WHEN, interpretModelOutput, type InterpretedSentence } from './interpret'
 import type { Place } from './search-opportunities'
 
 import type { BackendClient } from '@/lib/backend/browser'
@@ -13,7 +13,7 @@ import { todayInBogota } from '@/lib/dates'
 import { parseServerEnv } from '@/lib/env'
 
 export type NlSearchResult =
-  | { kind: 'ai'; filters: Interpretation }
+  | ({ kind: 'ai' } & InterpretedSentence)
   /** Over the limit, no model configured, or a bad answer: search the text as keywords. */
   | { kind: 'simple' }
   | { kind: 'tooLong' }
@@ -23,13 +23,13 @@ function systemPrompt(now: Date, places: Pick<Place, 'city'>[]): string {
   const weekday = WEEKDAYS[new Date(today).getUTCDay()] ?? ''
   return `You turn a volunteer's search sentence (Spanish or English) into JSON filters.
 Today in Bogotá is ${weekday} ${today}.
-Answer with ONE JSON object and nothing else, with these keys (null when not said):
+Answer with ONE JSON object and nothing else, with these keys. Use null for anything the sentence does not say; never guess a date or a place:
 - "cause": one of ${CAUSES.join(', ')}
 - "place": the city or place named, copied as written; known cities: ${places.map((p) => p.city).join(', ') || 'none'}
-- "mode": "onsite", "remote" or "any"
-- "when": one of ${WHEN.join(', ')} for relative days ("este sábado" is "saturday")
-- "from", "to": YYYY-MM-DD, only for explicit dates
-- "keywords": the remaining words that describe the activity, without the cause, place or dates`
+- "mode": "remote" or "onsite" only when the sentence says so (from home, online, in person); otherwise null
+- "when": one of ${WHEN.join(', ')} for relative days ("este sábado" is "saturday"); null for repeated days such as "los sábados" or "on Saturdays"
+- "from", "to": YYYY-MM-DD, only for explicit dates or months, never before today
+- "keywords": ONE string, not a list, with 2 to 4 words in SPANISH for the activity, always translated ("tutoring" is "tutorías"), without the place, the dates or words like "ayudar", "quiero" or "voluntariado"; null if only the cause is left`
 }
 
 /**
@@ -68,8 +68,8 @@ export async function interpretSearch(deps: {
       text,
       maxTokens: 200,
     })
-    const filters = interpretModelOutput(raw, deps.now, places)
-    return filters ? { kind: 'ai', filters } : { kind: 'simple' }
+    const sentence = interpretModelOutput(raw, deps.now, places, text)
+    return sentence ? { kind: 'ai', ...sentence } : { kind: 'simple' }
   } catch {
     return { kind: 'simple' }
   }

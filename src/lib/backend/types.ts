@@ -775,6 +775,7 @@ export type Database = {
           p_region?: string
           p_sort?: string
           p_to?: string
+          p_weekdays?: number[]
         }
         Returns: {
           cause: Database["public"]["Enums"]["cause"]

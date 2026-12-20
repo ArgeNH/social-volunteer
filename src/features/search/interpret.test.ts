@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { interpretModelOutput } from './interpret'
+import { interpretModelOutput as interpret, recurringDays } from './interpret'
 
 const places = [
   { country: 'Colombia', region: 'Bogotá D.C.', city: 'Bogotá', total: 12 },
@@ -8,6 +8,11 @@ const places = [
 ]
 // 22:00 on Friday 18 December in Bogotá, already Saturday 19 in UTC.
 const fridayNight = new Date('2026-12-19T03:00:00Z')
+
+// Filters only; `text` says enough for every place and date the cases below use.
+const said = 'hoy, 24 de diciembre, en Chía o Chapinero, remoto'
+const interpretModelOutput = (raw: string, now: Date, p: typeof places, text = said) =>
+  interpret(raw, now, p, text)?.filters ?? null
 
 const out = (o: Record<string, unknown>) => JSON.stringify(o)
 
@@ -97,4 +102,85 @@ describe('interpretModelOutput', () => {
     const r = interpretModelOutput(out({ keywords: 'a'.repeat(400) }), fridayNight, places)
     expect(r?.q).toHaveLength(300)
   })
+})
+
+describe('only what the sentence says', () => {
+  const ask = (text: string, o: Record<string, unknown>) =>
+    interpret(out(o), fridayNight, places, text)
+
+  test('a recurring day filters by weekday, whatever date the model made up', () => {
+    const model = {
+      cause: 'education',
+      when: 'saturday',
+      from: '2026-12-19',
+      to: '2026-12-19',
+      keywords: 'leer niños',
+    }
+    const filters = { cause: 'education', mode: 'any', weekdays: [6], q: 'leer niños' }
+    expect(ask('quiero enseñar a leer a niños los sábados', model)?.filters).toEqual(filters)
+    expect(ask('teach kids to read on Saturdays', model)?.filters).toEqual(filters)
+  })
+
+  test('a single day stays a date', () => {
+    expect(ask('ayudar este sábado', { when: 'saturday' })?.filters).toEqual({
+      mode: 'any',
+      from: '2026-12-19',
+      to: '2026-12-19',
+    })
+  })
+
+  test('a recurring day keeps an explicit range', () => {
+    const r = ask('los sábados de enero', { from: '2027-01-01', to: '2027-01-31' })
+    expect(r?.filters).toEqual({
+      mode: 'any',
+      weekdays: [6],
+      from: '2027-01-01',
+      to: '2027-01-31',
+    })
+  })
+
+  test('a date, a place or a mode the sentence never names is dropped', () => {
+    const r = ask('algo al aire libre para conocer gente', {
+      place: 'Bogotá',
+      mode: 'remote',
+      when: 'this_weekend',
+      from: '2026-12-19',
+      keywords: 'aire libre',
+    })
+    expect(r).toEqual({ filters: { mode: 'any', q: 'aire libre' } })
+  })
+
+  test('keywords sent as a list count, without the words of the date', () => {
+    const r = ask('ayudar con perros este fin de semana', {
+      when: 'this_weekend',
+      keywords: ['perros', 'fin', 'semana'],
+    })
+    expect(r?.filters).toEqual({ mode: 'any', from: '2026-12-19', to: '2026-12-20', q: 'perros' })
+  })
+
+  test('a named place without results of its own is kept apart from the keywords', () => {
+    expect(ask('perros en Chapinero', { place: 'Chapinero', keywords: 'perros' })).toEqual({
+      filters: { mode: 'any', q: 'perros Chapinero' },
+      place: 'Chapinero',
+    })
+  })
+})
+
+test.each([
+  ['los sábados', [6]],
+  ['todos los lunes y miércoles', [1, 3]],
+  ['cada domingo', [0]],
+  ['every Tuesday, Thursday and Friday', [2, 4, 5]],
+  ['on Saturdays', [6]],
+  ['los fines de semana', [0, 6]],
+  ['on weekends', [0, 6]],
+  ['entre semana', [1, 2, 3, 4, 5]],
+  ['de lunes a viernes', [1, 2, 3, 4, 5]],
+  ['este sábado', []],
+  ['el próximo lunes', []],
+  ['this weekend', []],
+  ['este fin de semana', []],
+  ['algo con perros', []],
+])('recurringDays(%s)', (text, days) => {
+  expect(recurringDays(text)).toEqual(days)
 })

@@ -25,6 +25,7 @@ import {
 } from './filters'
 import { FiltersForm } from './filters-form'
 import type { InitialSearchData } from './initial-search'
+import type { Interpretation } from './interpret'
 import { ResultCard } from './result-card'
 import {
   listPlaces,
@@ -32,6 +33,7 @@ import {
   type Place,
   type SearchResult,
 } from './search-opportunities'
+import { applySentence, widenSentence, type Removed } from './sentence-search'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
@@ -91,6 +93,10 @@ export function SearchView({
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
   const [queryTooLong, setQueryTooLong] = useState(false)
   const [simpleSearch, setSimpleSearch] = useState(false)
+  // What the last sentence set: the next one replaces that, never the filters chosen by hand.
+  const sentence = useRef<Interpretation | null>(null)
+  // Belongs to one search: any later change of filters hides it.
+  const [widened, setWidened] = useState<{ query: string; removed: Removed[] } | null>(null)
   const [interpreting, startInterpreting] = useTransition()
   const session = useSession().status
   const favoriteIds = useFavoriteIds(session)
@@ -201,6 +207,7 @@ export function SearchView({
                 setQueryDraft('')
                 setQueryTooLong(false)
                 setSimpleSearch(false)
+                sentence.current = null
                 update({ radiusKm: filters.radiusKm, mode: 'any' })
               }}
             >
@@ -228,17 +235,25 @@ export function SearchView({
                   setQueryTooLong(true)
                 } else if (r.kind === 'simple') {
                   setSimpleSearch(true)
-                  update(patchFilters(filters, { q }))
+                  const said: Interpretation = { mode: 'any', q }
+                  update(applySentence(filters, sentence.current, said))
+                  sentence.current = said
                 } else {
-                  // The sentence replaces the filters it can set; a place replaces the point.
-                  const keep = r.filters.city ? {} : { lat: filters.lat, lng: filters.lng }
-                  update(
-                    patchFilters(
-                      { radiusKm: filters.radiusKm, mode: 'any' },
-                      { sort: filters.sort, ...keep, ...r.filters },
-                    ),
-                  )
-                  setQueryDraft(r.filters.q ?? '')
+                  const asked = applySentence(filters, sentence.current, r.filters)
+                  sentence.current = r.filters
+                  const wide = await widenSentence(asked, r, async (f) => {
+                    const rows = await searchOpportunities(backend(locale), {
+                      ...f,
+                      ...searchCenter(f),
+                    })
+                    return rows.length
+                  }).catch(() => ({ filters: asked, removed: [] }))
+                  setWidened({
+                    query: toSearchParams(wide.filters).toString(),
+                    removed: wide.removed,
+                  })
+                  update(wide.filters)
+                  setQueryDraft(wide.filters.q ?? '')
                 }
               })
             }}
@@ -300,6 +315,14 @@ export function SearchView({
               </p>
             )}
           </form>
+          {widened?.query === query && widened.removed.length > 0 && (
+            <p
+              role="status"
+              className="rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+            >
+              {t(`widened.${widened.removed.length > 1 ? 'both' : (widened.removed[0] ?? 'both')}`)}
+            </p>
+          )}
           {geo === 'denied' && (
             <p
               role="status"
