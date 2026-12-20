@@ -29,7 +29,7 @@ Recomendación:
 
 Se volvió a abrir cada fuente antes de transcribir. Los formularios de ABACO y Cruz Roja Atlántico se cargan con JavaScript y se comprobaron en un navegador. No se envió ninguno.
 
-**Transcritas en `scripts/seed/public-calls.ts`, todas en borrador hasta que el autor apruebe su identificador:** 12 convocatorias en 16 fichas, porque Pies Descalzos nombra cinco lugares. Son las n.º 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 y 15 de esta nota.
+**Transcritas en `scripts/seed/public-calls.ts`, aprobadas por el autor ese mismo día:** 12 convocatorias en 16 fichas, porque Pies Descalzos nombra cinco lugares. Son las n.º 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 y 15 de esta nota.
 
 | Descartada                | Motivo                                                                                                |
 | ------------------------- | ----------------------------------------------------------------------------------------------------- |

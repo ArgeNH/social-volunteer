@@ -24,6 +24,23 @@ export type PublicCall = Omit<SeedOpp, 'min_age' | 'duration_hours'> & {
 export const APPROVED_BY_AUTHOR: string[] = [
   '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1001', // Banco de Alimentos, approved 2026-12-10
   '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1002', // Cruz Roja ciclo 1, approved 2026-12-10
+  // Approved 2026-12-20:
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1003', // Patrulla Aérea
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1004', // Banco de Alimentos de Cali
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1005', // Calidris
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1006', // Cruz Roja Atlántico
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1007', // Cruz Roja Bolívar
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1008', // Cruz Roja La Guajira
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1009', // Granitos de Paz
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1010', // Pies Descalzos, Barranquilla
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1011', // Pies Descalzos, Cartagena
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1012', // Pies Descalzos, Chocó
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1013', // Pies Descalzos, La Guajira
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1014', // Pies Descalzos, Norte de Santander
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1015', // TECHO
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1016', // Fundación Natura
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1017', // Operación Sonrisa
+  '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1018', // ABACO
 ]
 
 const BANCO = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0001'

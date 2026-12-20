@@ -55,6 +55,8 @@ describe('public calls', () => {
   test('only the calls the author approved are published', () => {
     const sql = toSql({ orgs: [], opportunities: [], sessions: [] })
     expect(sql.match(/'published'/g)).toHaveLength(APPROVED_BY_AUTHOR.length)
-    expect(sql.match(/'draft'/g)).toHaveLength(PUBLIC_CALLS.length - APPROVED_BY_AUTHOR.length)
+    expect(sql.match(/'draft'/g) ?? []).toHaveLength(
+      PUBLIC_CALLS.length - APPROVED_BY_AUTHOR.length,
+    )
   })
 })
