@@ -11,6 +11,7 @@ const BASE_OPPORTUNITY: OpportunityOgInput = {
   recurrence_text: 'Todos los sábados por la mañana',
   is_sample: false,
   source_url: null,
+  lat: 4.62,
   organization: {
     name: 'Fundación Cerros Vivos',
     status: 'verified',
@@ -156,6 +157,26 @@ describe('buildOpportunityOgCard', () => {
     expect(card.location).toBe('Remote')
     expect(card.schedule).toBe('Todos los sábados por la mañana')
     expect(card.tag).toEqual({ kind: 'public_call', label: 'Public call' })
+  })
+
+  test('an Undated Opportunity in several cities says so in both languages', () => {
+    const opp = {
+      ...BASE_OPPORTUNITY,
+      address: null,
+      city: null,
+      lat: null,
+      recurrence_text: null,
+      source_url: 'https://org.example/call',
+      sessions: [],
+    }
+    expect(buildOpportunityOgCard('es', opp, NOW)).toMatchObject({
+      schedule: 'Sin fecha publicada',
+      location: 'Varias ciudades',
+    })
+    expect(buildOpportunityOgCard('en', opp, NOW)).toMatchObject({
+      schedule: 'No date published',
+      location: 'Several cities',
+    })
   })
 
   test('labels an Unclaimed Organization instead of showing it as verified', () => {

@@ -286,6 +286,19 @@ describe('buildEventJsonLd', () => {
     })
   })
 
+  test('an Undated Opportunity emits no event, and a Public Call never claims to be free', () => {
+    const source_url = 'https://external.org/call'
+    const build = (o: Parameters<typeof makeOpportunity>[0]) =>
+      buildEventJsonLd({
+        locale: 'es',
+        opportunity: makeOpportunity(o),
+        siteUrl: SITE_URL,
+        now: NOW,
+      })
+    expect(build({ source_url, sessions: [] })).toBeNull()
+    expect(JSON.stringify(build({ source_url }))).not.toContain('isAccessibleForFree')
+  })
+
   test('selects earliest upcoming Session as primary and attaches remaining Sessions as subEvent entries', () => {
     const result = buildEventJsonLd({
       locale: 'es',

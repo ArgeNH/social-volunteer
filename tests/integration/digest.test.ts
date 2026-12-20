@@ -62,7 +62,8 @@ async function createOppWithSession(
     lat?: number
     lng?: number
     city?: string
-    daysFromNow: number
+    /** null creates no session. */
+    daysFromNow: number | null
     isSample?: boolean
     hidden?: boolean
     sourceUrl?: string
@@ -92,6 +93,7 @@ async function createOppWithSession(
     .single()
   if (error) throw new Error(`opp insert failed: ${JSON.stringify(error)}`)
 
+  if (opts.daysFromNow === null) return opp.id
   const start = new Date(Date.now() + opts.daysFromNow * 86_400_000)
   const end = new Date(start.getTime() + 2 * 3_600_000)
   const { error: sessErr } = await sr.from('opportunity_sessions').insert({
@@ -190,6 +192,14 @@ describe('Weekly Digest integration', () => {
       daysFromNow: 25,
     })
 
+    const oppUndated = await createOppWithSession(verifiedOrg, {
+      title: `Undated ${tag}`,
+      cause: 'environment',
+      isRemote: true,
+      daysFromNow: null,
+      sourceUrl: 'https://example.org/convocatoria',
+    })
+
     const sr = serviceRole()
 
     // User WITH Bogotá home city + causes [environment, education]
@@ -210,6 +220,7 @@ describe('Weekly Digest integration', () => {
     expect(withCityIds).not.toContain(oppSampleOrg)
     expect(withCityIds).not.toContain(oppHidden)
     expect(withCityIds).not.toContain(oppTooFarInFuture)
+    expect(withCityIds).not.toContain(oppUndated)
 
     // User WITHOUT home city -> remote ONLY
     const withoutCity = await sr.rpc('digest_opportunities_for_user', {

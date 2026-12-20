@@ -3,6 +3,7 @@ import { BRAND } from '@/lib/brand'
 import { CAUSE_COLORS, type Cause } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
 import { orgBadge, type OrgBadgeInput } from '@/lib/org-badge'
+import { isSeveralCities, isUndated } from '@/lib/public-call'
 import { resolveLocale } from '@/lib/seo'
 
 export const OG_IMAGE_SIZE = {
@@ -47,6 +48,7 @@ export interface OpportunityOgInput {
   is_remote: boolean
   address: string | null
   city: string | null
+  lat: number | null
   recurrence_text: string | null
   is_sample: boolean
   source_url: string | null
@@ -127,6 +129,8 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: string
     locationLabel: string
     checkDates: string
+    undated: string
+    severalCities: string
   }
 > = {
   es: {
@@ -139,6 +143,8 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: 'Cuándo',
     locationLabel: 'Dónde',
     checkDates: 'Consultar fechas',
+    undated: 'Sin fecha publicada',
+    severalCities: 'Varias ciudades',
   },
   en: {
     verified: 'Verified',
@@ -150,6 +156,8 @@ const OPPORTUNITY_COPY: Record<
     scheduleLabel: 'When',
     locationLabel: 'Where',
     checkDates: 'Check dates',
+    undated: 'No date published',
+    severalCities: 'Several cities',
   },
 }
 
@@ -179,12 +187,13 @@ function resolveSchedule(locale: Locale, opp: OpportunityOgInput, now: number): 
   if (upcoming[0]) return formatSessionDate(locale, upcoming[0])
   const recurrence = opp.recurrence_text?.trim()
   if (recurrence) return truncateText(recurrence, 72)
-  return OPPORTUNITY_COPY[locale].checkDates
+  return OPPORTUNITY_COPY[locale][isUndated(opp) ? 'undated' : 'checkDates']
 }
 
 function resolveLocation(locale: Locale, opp: OpportunityOgInput): string {
   const copy = OPPORTUNITY_COPY[locale]
   if (opp.is_remote) return copy.remote
+  if (isSeveralCities(opp)) return copy.severalCities
   const place = [opp.address, opp.city]
     .map((part) => part?.trim())
     .filter(Boolean)

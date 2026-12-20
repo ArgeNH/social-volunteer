@@ -63,6 +63,10 @@ describe('toRpcArgs', () => {
     expect(toRpcArgs(parseSearchParams(new URLSearchParams('q=educación'))).p_q).toBe('educación')
   })
 
+  test('passes the chosen order as p_sort', () => {
+    expect(toRpcArgs(parseSearchParams(new URLSearchParams('sort=date'))).p_sort).toBe('date')
+  })
+
   test('maps dates to Bogotá day bounds', () => {
     const args = toRpcArgs(parseSearchParams(new URLSearchParams(full)))
     expect(args).toEqual({

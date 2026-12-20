@@ -21,6 +21,7 @@ import { isAllDay } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 import { buildBreadcrumbJsonLd, buildEventJsonLd } from '@/lib/json-ld'
 import { orgBadge } from '@/lib/org-badge'
+import { isSeveralCities, isUndated } from '@/lib/public-call'
 import { buildOpportunityMetadata, localizedUrl } from '@/lib/seo'
 
 // One backend call per request, shared by generateMetadata and the page.
@@ -169,7 +170,11 @@ export default async function OpportunityPage({
                 <p className="text-muted">{t('duration', { hours: opp.duration_hours })}</p>
               )}
               {opp.sessions.length === 0 ? (
-                <p>{t('noSessions')}</p>
+                <p>
+                  {isUndated({ ...opp, sessions: opp.allSessions })
+                    ? ts('undated')
+                    : t('noSessions')}
+                </p>
               ) : opp.is_sample || opp.source_url ? (
                 <>
                   {/* No apply button: samples take none; public calls take them at their source link. */}
@@ -203,7 +208,16 @@ export default async function OpportunityPage({
             <div className="flex flex-wrap gap-6">
               <section className={`flex-[1_1_260px] ${card}`}>
                 <h2 className="text-[22px] font-bold">{t('requirements')}</h2>
-                <p>{t('minAge', { age: opp.min_age })}</p>
+                {opp.min_age !== null ? (
+                  <p>{t('minAge', { age: opp.min_age })}</p>
+                ) : (
+                  opp.source_url && <p>{t('minAgeUnknown')}</p>
+                )}
+                {opp.cost ? (
+                  <p>{t('cost', { cost: opp.cost })}</p>
+                ) : (
+                  opp.source_url && <p>{t('costUnknown')}</p>
+                )}
                 {opp.skills.length > 0 && <p>{t('skills', { list: format.list(opp.skills) })}</p>}
                 {opp.languages.length > 0 && (
                   <p>
@@ -262,15 +276,18 @@ export default async function OpportunityPage({
             )}
             <div className="flex flex-col gap-3 p-6">
               <h2 className="text-[22px] font-bold">{t('where')}</h2>
-              <p>{opp.is_remote ? t('remote') : place}</p>
+              <p>
+                {opp.is_remote ? t('remote') : isSeveralCities(opp) ? ts('severalCities') : place}
+              </p>
               {opp.source_url && (
                 <a
                   href={opp.source_url}
                   rel="noopener noreferrer"
                   target="_blank"
-                  className="btn btn-sun w-full"
+                  className="btn btn-primary w-full"
                 >
                   {t('source')} <span aria-hidden="true">↗</span>
+                  <span className="sr-only">{t('newTab')}</span>
                 </a>
               )}
               <div className="flex flex-wrap items-center gap-3">

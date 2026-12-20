@@ -127,6 +127,7 @@ export function toRpcArgs(f: SearchFilters): SearchArgs {
   if (f.region) args.p_region = f.region
   if (f.city) args.p_city = f.city
   if (f.q) args.p_q = f.q
+  if (f.sort === 'date') args.p_sort = f.sort
   if (f.from) args.p_from = new Date(`${f.from}T00:00:00.000${BOGOTA_OFFSET}`).toISOString()
   if (f.to) args.p_to = new Date(`${f.to}T23:59:59.999${BOGOTA_OFFSET}`).toISOString()
   return args
