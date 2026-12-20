@@ -91,11 +91,11 @@ function makeOpp(opts: {
   return one(
     `insert into public.opportunities
        (org_id, title, description, cause, is_remote, city, region, lat, lng,
-        schedule_type, duration_hours, auto_approve, status, is_sample, hidden_at, source_url)
+        schedule_type, duration_hours, auto_approve, status, is_sample, hidden_at, source_url, reviewed_on)
      values
        ('${opts.orgId}', '${opts.title}', 'Prueba impacto', '${opts.cause}', ${String(opts.isRemote)},
         ${citySql}, 'Cundinamarca', ${latSql}, ${lngSql},
-        'one_off', 3, true, '${opts.status}', ${String(opts.isSample ?? false)}, ${hiddenSql}, ${sourceSql})
+        'one_off', 3, true, '${opts.status}', ${String(opts.isSample ?? false)}, ${hiddenSql}, ${sourceSql}, now()::date)
      returning id`,
   )
 }
