@@ -59,6 +59,7 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) no cambian.
 
 - Cargar con `next/font/google` en `src/app/[locale]/layout.tsx`: `Outfit` como `--font-display` y `Work_Sans` como `--font-body`, ambas variables (sin `weight`: un archivo cubre todos los pesos, y el código ya usa 500, 600 y 700). Los nombres de las variables no cambian.
 - Outfit solo en títulos y en el wordmark; nunca en párrafos.
+- Excepción: `src/app/global-error.tsx` usa `system-ui`, porque sustituye al layout que carga las fuentes.
 - Etiquetas en minúscula normal (sentence case), sin mayúsculas espaciadas.
 - Texto mínimo de 14 px; 13 px solo en notas al pie.
 

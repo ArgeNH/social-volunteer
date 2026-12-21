@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { EMPTY_IMPACT_SUMMARY, getImpactSummary, loadImpactSummary } from './get-impact-summary'
 
@@ -92,7 +92,17 @@ describe('getImpactSummary', () => {
 })
 
 describe('loadImpactSummary', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('throws at runtime instead of showing zeros as real figures', async () => {
+    const { client } = fakeRpcClient({ data: null, error: { code: '503' } })
+    await expect(loadImpactSummary(client)).rejects.toThrow('impact_summary failed: 503')
+  })
+
   test('falls back to EMPTY_IMPACT_SUMMARY when the client factory throws (e.g. CI build without env)', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build')
     const summary = await loadImpactSummary(() => {
       throw new Error('AMPLIFY_BACKEND_URL missing')
     })

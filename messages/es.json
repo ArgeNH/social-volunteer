@@ -189,8 +189,7 @@
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
     "search": "Buscar voluntariados",
-    "loading": "Cargando tus favoritos…",
-    "loadError": "No pudimos cargar tus favoritos."
+    "loading": "Cargando tus favoritos…"
   },
   "privacy": {
     "title": "Aviso de privacidad",
@@ -851,7 +850,7 @@
   "errorPage": {
     "title": "No pudimos cargar la página",
     "body": "Algo falló de nuestro lado. Inténtalo de nuevo en unos segundos.",
-    "retry": "Intentar de nuevo",
+    "retry": "Reintentar",
     "search": "Buscar voluntariados"
   }
 }
