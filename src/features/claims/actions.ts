@@ -14,14 +14,7 @@ import { userBackend } from '@/lib/backend/server'
 /** `errors` maps a field name (or `form`) to a key under `claims.errors`. */
 export async function requestClaim(_prev: FormState, form: FormData): Promise<FormState> {
   const orgId = z.uuid().safeParse(form.get('org_id'))
-  const parsed = claimSchema.safeParse(
-    Object.fromEntries(
-      Object.keys(claimSchema.shape).map((k) => {
-        const v = form.get(k)
-        return [k, typeof v === 'string' ? v : '']
-      }),
-    ),
-  )
+  const parsed = claimSchema.safeParse(Object.fromEntries(form))
   if (!orgId.success) return { ok: false, errors: { form: 'unknown' } }
   if (!parsed.success)
     return {
@@ -39,7 +32,8 @@ export async function requestClaim(_prev: FormState, form: FormData): Promise<Fo
   const { error } = await client.rpc('request_organization_claim', {
     p_org_id: orgId.data,
     p_role_title: d.role_title,
-    p_legal_id: d.legal_id,
+    p_kind: d.kind,
+    ...(d.kind === 'manage' ? { p_legal_id: d.legal_id } : {}),
     p_email: d.email,
     p_message: d.message,
   })
@@ -78,7 +72,7 @@ export async function decideClaim(
   if (error) return { ok: false, error: claimErrorKey(error) }
   await notifyClaimDecision(d.id)
   revalidatePath('/[locale]/admin', 'page')
-  // An approval changes the badge everywhere the organization appears.
+  // An approval changes the badge everywhere the organization appears, or removes it from there.
   if (d.decision === 'approved') revalidatePath('/', 'layout')
   return { ok: true }
 }

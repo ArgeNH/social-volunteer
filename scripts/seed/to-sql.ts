@@ -43,7 +43,8 @@ const idList = (ids: string[]) => ids.map(lit).join(', ')
  * Re-runnable SQL. Orgs and opportunities are upserted by their fixed ids, never deleted while
  * current, so rows that point at them (favorites) survive; only their sessions are replaced.
  * An organization with an administrator is left alone, with its opportunities, and so is any
- * opportunity that already has applications. Samples no longer generated are removed.
+ * opportunity that already has applications. A rejected one without an administrator asked not to
+ * appear: it stays out for good, with any call added later. Samples no longer generated are removed.
  */
 export function toSql(data: SeedData): string {
   const orgs: Row[] = [
@@ -78,7 +79,7 @@ export function toSql(data: SeedData): string {
     insert(
       'public.organizations',
       orgs,
-      `${updateAll(Object.keys(orgs[0] ?? {}))}\nwhere organizations.owner_user_id is null`,
+      `${updateAll(Object.keys(orgs[0] ?? {}))}\nwhere organizations.owner_user_id is null and organizations.status <> 'rejected'`,
     ),
     `update public.organizations set verified_at = now() where verified_at is null and owner_user_id is null and id in (${idList([...data.orgs, ...PUBLIC_ORGS].map((o) => o.id))});`,
     'create temp table seed_opportunities (like public.opportunities including defaults) on commit drop;',
@@ -92,7 +93,7 @@ export function toSql(data: SeedData): string {
       ].map((x) => pick({ ...x }, sessionCols)),
     ),
     `delete from seed_opportunities s where exists (
-  select from public.organizations g where g.owner_user_id is not null
+  select from public.organizations g where (g.owner_user_id is not null or g.status = 'rejected')
     and g.id in (s.org_id, (select o.org_id from public.opportunities o where o.id = s.id))
 ) or exists (
   select from public.applications a join public.opportunity_sessions x on x.id = a.session_id

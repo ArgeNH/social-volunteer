@@ -14,6 +14,7 @@ import { adminSql, deleteCreatedUsers, newUser } from './helpers'
 // Banco de Alimentos de Bogotá and its published call.
 const ORG = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0001'
 const CALL = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1001'
+const CALIDRIS = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1005'
 const SAMPLE_ORG_FILTER = "is_sample and name like '%(ejemplo)%'"
 
 const dir = mkdtempSync(join(tmpdir(), 'seed-'))
@@ -79,7 +80,6 @@ test('loading again keeps everything of a managed organization, applications inc
 })
 
 test('loading again never reopens a closed call nor moves its review date back', () => {
-  const CALIDRIS = '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1005'
   const state = () =>
     rows(`select status, reviewed_on from public.opportunities where id = '${CALIDRIS}'`)
   adminSql(
@@ -92,6 +92,24 @@ test('loading again never reopens a closed call nor moves its review date back',
     adminSql(
       `update public.opportunities set status = 'published', reviewed_on = null where id = '${CALIDRIS}'`,
     )
+  }
+})
+
+test('loading again never brings back an organization that asked to be left out', () => {
+  const [org] = rows(`select org_id as id from public.opportunities where id = '${CALIDRIS}'`)
+  const id = String(org?.id)
+  // Its call is missing, as if it had been added to the seed after the removal.
+  adminSql(`update public.organizations set status = 'rejected' where id = '${id}';
+    delete from public.opportunities where org_id = '${id}'`)
+  try {
+    load()
+    expect(
+      rows(`select status, owner_user_id from public.organizations where id = '${id}'`),
+    ).toEqual([{ status: 'rejected', owner_user_id: null }])
+    expect(rows(`select id from public.opportunities where org_id = '${id}'`)).toEqual([])
+  } finally {
+    adminSql(`update public.organizations set status = 'verified' where id = '${id}'`)
+    load()
   }
 })
 

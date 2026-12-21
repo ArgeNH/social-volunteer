@@ -81,7 +81,9 @@ describe('toSql', () => {
   test('only touches sample rows and the public calls nobody manages', () => {
     const sql = toSql(data)
     expect(sql).not.toMatch(/owner_user_id = /)
-    expect(sql).toContain('where organizations.owner_user_id is null')
+    expect(sql).toContain(
+      "where organizations.owner_user_id is null and organizations.status <> 'rejected'",
+    )
     expect(sql).toContain('delete from public.organizations where is_sample and id not in (')
     for (const c of PUBLIC_CALLS) expect(sql).toContain(`'${c.sourceUrl}'`)
   })

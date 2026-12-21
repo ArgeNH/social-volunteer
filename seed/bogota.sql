@@ -30,7 +30,7 @@ insert into public.organizations (id, name, legal_id, website, description, city
   ('6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0013', 'Operación Sonrisa Colombia', 'fuente: operacionsonrisa.org.co', 'https://operacionsonrisa.org.co', 'Fundación que ofrece cirugía y atención integral a niños y niñas con labio fisurado y paladar hendido.', 'Varias ciudades', 'Colombia', 'verified', false),
   ('6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0014', 'ABACO, Bancos de Alimentos de Colombia', 'fuente: abaco.org.co', 'https://abaco.org.co', 'Asociación que reúne 26 bancos de alimentos de Colombia.', 'Varias ciudades', 'Colombia', 'verified', false)
 on conflict (id) do update set name = excluded.name, legal_id = excluded.legal_id, website = excluded.website, description = excluded.description, city = excluded.city, region = excluded.region, status = excluded.status, is_sample = excluded.is_sample
-where organizations.owner_user_id is null;
+where organizations.owner_user_id is null and organizations.status <> 'rejected';
 
 update public.organizations set verified_at = now() where verified_at is null and owner_user_id is null and id in ('99525dce-71ba-4c55-a8a8-97d431dce29c', 'e43f927b-600d-40ab-a27f-d36a576d610d', '861542ae-8094-41cb-acc1-f52a4cd39f81', 'ee9920ed-0c44-492e-a03d-86213fde2500', '80e2ee2c-1603-4688-a55e-82eca5c8733d', '4b2cb622-00b4-4be7-a4f0-8b01c2b0714a', 'a0446a53-344e-4ed2-a8ca-b81c6eb75f86', '6d2828cc-5799-49d3-a849-dfa01c08a5ce', 'f253cba5-86df-4b08-a106-0e12fb7421ab', 'e4d4ca84-96e7-4992-ab4e-17d23fc4d6d3', '19457607-305f-49c0-a6f5-c9b9c73dd585', '4b9ef40b-da0a-4b51-a4d4-ba1e98134af7', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0001', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0002', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0003', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0004', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0005', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0006', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0007', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0008', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0009', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0010', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0011', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0012', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0013', '6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c0014');
 create temp table seed_opportunities (like public.opportunities including defaults) on commit drop;
@@ -347,7 +347,7 @@ insert into seed_sessions (opportunity_id, starts_at, ends_at, spots_total) valu
   ('6f1c2a10-0b1e-4c51-9a6e-2d0a5b1c1003', '2027-06-25T00:00:00-05:00', '2027-06-27T23:59:00-05:00', 1);
 
 delete from seed_opportunities s where exists (
-  select from public.organizations g where g.owner_user_id is not null
+  select from public.organizations g where (g.owner_user_id is not null or g.status = 'rejected')
     and g.id in (s.org_id, (select o.org_id from public.opportunities o where o.id = s.id))
 ) or exists (
   select from public.applications a join public.opportunity_sessions x on x.id = a.session_id

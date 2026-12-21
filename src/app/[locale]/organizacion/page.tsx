@@ -88,8 +88,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   if (!org) {
     // Someone who asked to manage a listed organization follows it from here.
     const { data: claims, error: claimsError } = await client
-      .from('organization_claims')
-      .select('id, status, reason, organization:organizations!inner(id, name)')
+      .rpc('my_claims')
       .order('created_at', { ascending: false })
     if (claimsError) throw new Error(`claims failed: ${claimsError.code}`)
     const tClaims = await getTranslations({ locale, namespace: 'claims' })
@@ -110,10 +109,10 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 <li key={c.id} className="sticker flex flex-col gap-2 p-6">
                   <h3 className="text-xl font-bold">
                     <Link
-                      href={`/organizaciones/${c.organization.id}/administrar`}
+                      href={`/organizaciones/${c.organization_id}/administrar`}
                       className="underline"
                     >
-                      {c.organization.name}
+                      {c.org_name}
                     </Link>
                   </h3>
                   <ClaimStatus claim={c} />

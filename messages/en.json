@@ -164,7 +164,7 @@
     "notFoundBody": "It may have been closed, or the link may be incomplete.",
     "reviewedOn": "Reviewed on {date}",
     "oldSource": "The organization's page hasn't changed since {year}. Confirm with them before you go.",
-    "claimLink": "Is this your organization? Manage it"
+    "claimLink": "Is this your organization? Manage it or ask us to remove it"
   },
   "favorites": {
     "title": "My favorites",
@@ -183,7 +183,7 @@
     "controllerTitle": "Data controller",
     "controller": "Arge Niño, responsible for Una Mano. Contact for anything about your data: <mail>{email}</mail>.",
     "dataTitle": "What data we handle",
-    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours. If you ask to manage an organization, also your role, its tax ID (NIT), the work email and the message you send; only you and the team reviewing the request see them. If we approve it, the NIT becomes part of the organization's public data.",
+    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours. If you ask to manage an organization or not to have it listed, also your role, the work email and the message you send and, only to manage it, its tax ID (NIT); only you and the team reviewing the request see them. If we approve you to manage it, the NIT becomes part of the organization's public data.",
     "purposeTitle": "What we use it for",
     "purpose": "To create and keep your account, manage your applications to opportunities and email you about them. We don't sell or share your data for commercial purposes.",
     "rightsTitle": "Your rights",
@@ -342,7 +342,7 @@
       "organizations": "Pending organizations",
       "reports": "Reports",
       "calls": "Public calls",
-      "claims": "Administration requests"
+      "claims": "Organization requests"
     },
     "reports": {
       "empty": "There are no open reports.",
@@ -363,7 +363,7 @@
       "closeWarning": "It will stop showing, and you can't reopen it from here.",
       "confirmClose": "Confirm closing"
     },
-    "claimsEmpty": "There are no pending administration requests."
+    "claimsEmpty": "There are no pending requests."
   },
   "opportunityForm": {
     "newTitle": "New opportunity",
@@ -599,6 +599,18 @@
         "body": "We reviewed your request to manage {org} and didn't approve it.",
         "cta": "See my request"
       }
+    },
+    "removal": {
+      "approved": {
+        "subject": "{org} no longer appears on Una Mano",
+        "body": "We approved your request: we closed {org}'s opportunities and hid its page. We won't load them again.",
+        "cta": "See my request"
+      },
+      "rejected": {
+        "subject": "We didn't approve your request to remove {org}",
+        "body": "We reviewed your request not to have {org} listed on Una Mano and didn't approve it.",
+        "cta": "See my request"
+      }
     }
   },
   "hours": {
@@ -742,8 +754,8 @@
     "explore": "Explore opportunities"
   },
   "claims": {
-    "title": "Manage this organization",
-    "intro": "Ask to represent {org} on Una Mano. We confirm each request through a channel published on its official site before approving it.",
+    "title": "Request about this organization",
+    "intro": "Ask to represent {org} on Una Mano or, if you prefer, not to have it listed. We confirm each request through a channel published on its official site before approving it.",
     "optional": "(optional)",
     "fields": {
       "role_title": "Your role",
@@ -761,7 +773,7 @@
       "legal_id": "Use 5 to 30 characters: numbers, letters, dots or hyphens.",
       "email": "Enter a valid email.",
       "message": "Use at most 1000 characters.",
-      "has_organization": "Your account already manages an organization, and only one is allowed per account. Use another account to request this one.",
+      "has_organization": "Your account already manages an organization, and only one is allowed per account. To manage this one, use another account.",
       "not_claimable": "This organization already has an administrator or doesn't accept requests.",
       "already_pending": "You already have a pending request for this organization.",
       "not_pending": "This request was already decided.",
@@ -784,7 +796,7 @@
     "again": "Request again",
     "yours": "You manage this organization.",
     "goToPanel": "Go to my organization",
-    "mine": "My administration requests",
+    "mine": "My requests",
     "facts": {
       "role_title": "Role",
       "legal_id": "NIT",
@@ -803,6 +815,16 @@
       "already_pending": "We couldn't save the decision. Try again.",
       "not_pending": "This request was already decided. Reload the page.",
       "unknown": "We couldn't save the decision. Try again."
-    }
+    },
+    "kindLegend": "What would you like to ask for?",
+    "kinds": {
+      "manage": "I want to manage it",
+      "remove": "I'd rather it not appear"
+    },
+    "removeHelp": "If we approve it, we'll close its opportunities and permanently hide its page. You won't have to manage it.",
+    "removed": "The organization and its opportunities no longer appear on Una Mano, and we won't load them again.",
+    "orgRemoved": "We already removed this organization from Una Mano after another request.",
+    "removalWarning": "Approving closes its opportunities and permanently takes its page offline. Nobody becomes its administrator.",
+    "approveRemoval": "Approve and remove"
   }
 }

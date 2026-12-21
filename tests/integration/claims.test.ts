@@ -20,8 +20,12 @@ const org = {
   sample: randomUUID(),
   owned: randomUUID(),
   mail: randomUUID(),
+  gone: randomUUID(),
+  goneRace: randomUUID(),
 }
 const call = randomUUID()
+const goneCall = randomUUID()
+const goneDraft = randomUUID()
 let ana: User
 let beto: User
 let owner: User
@@ -36,6 +40,13 @@ const ask = (u: User, orgId: string, extra: object = {}) =>
     p_legal_id: '900.123.456-7',
     p_email: 'Contacto@Example.org',
     ...extra,
+  })
+const askRemoval = (u: User, orgId: string) =>
+  u.client.rpc('request_organization_claim', {
+    p_org_id: orgId,
+    p_kind: 'remove',
+    p_role_title: 'Dirección',
+    p_email: 'contacto@example.org',
   })
 const decide = (u: User, id: string, decision: 'approved' | 'rejected', reason?: string) =>
   u.client.rpc('admin_decide_claim', {
@@ -64,11 +75,15 @@ beforeAll(async () => {
       ${insert(org.main, 'Org reclamable')}, ${insert(org.second, 'Org segunda')},
       ${insert(org.race, 'Org carrera')}, ${insert(org.raceA, 'Org carrera A')}, ${insert(org.raceB, 'Org carrera B')},
       ${insert(org.sample, 'Org ejemplo', true)}, ${insert(org.owned, 'Org con dueño', false, owner.id)},
-      ${insert(org.mail, 'Org correo')};
+      ${insert(org.mail, 'Org correo')}, ${insert(org.gone, 'Org que no quiere aparecer')},
+      ${insert(org.goneRace, 'Org carrera de baja')};
     insert into public.opportunities (id, org_id, title, description, cause, city, schedule_type, status, source_url, reviewed_on)
-      values ('${call}', '${org.main}', 'Convocatoria', 'Prueba', 'health', 'Cali', 'one_off', 'published', 'https://example.org/v', now()::date);
+      values ('${call}', '${org.main}', 'Convocatoria', 'Prueba', 'health', 'Cali', 'one_off', 'published', 'https://example.org/v', now()::date),
+        ('${goneCall}', '${org.gone}', 'Convocatoria retirable', 'Prueba', 'health', 'Cali', 'one_off', 'published', 'https://example.org/g', now()::date),
+        ('${goneDraft}', '${org.gone}', 'Borrador retirable', 'Prueba', 'health', 'Cali', 'one_off', 'draft', 'https://example.org/d', now()::date);
     insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
-      values ('${call}', now() + interval '5 days', now() + interval '6 days', 5)`)
+      values ('${call}', now() + interval '5 days', now() + interval '6 days', 5),
+        ('${goneCall}', now() + interval '5 days', now() + interval '6 days', 5)`)
 })
 
 afterAll(() => {
@@ -264,4 +279,108 @@ test('only the server reads who gets the emails', async () => {
     p_claim_id: randomUUID(),
   })
   expect(error).not.toBeNull()
+})
+
+test('asking to be left out needs no NIT, only an organization without an administrator', async () => {
+  const eva = await newUser('claim-eva')
+  // Managing still needs it.
+  const noNit = await eva.client.rpc('request_organization_claim', {
+    p_org_id: org.gone,
+    p_role_title: 'Dirección',
+    p_email: 'contacto@example.org',
+  })
+  expect(noNit.error).not.toBeNull()
+  expect((await askRemoval(eva, org.owned)).error?.message).toContain('not_claimable')
+  expect((await askRemoval(eva, org.sample)).error?.message).toContain('not_claimable')
+  const signedOut = await anon().rpc('request_organization_claim', {
+    p_org_id: org.gone,
+    p_kind: 'remove',
+    p_role_title: 'Dirección',
+    p_email: 'contacto@example.org',
+  })
+  expect(signedOut.error).not.toBeNull()
+
+  const { data: id, error } = await askRemoval(eva, org.gone)
+  expect(error).toBeNull()
+  const { data: open } = await admin.client.rpc('admin_open_claims')
+  expect(open?.find((c) => c.id === id)).toMatchObject({ kind: 'remove', legal_id: null })
+  expect((await decide(eva, String(id), 'approved')).error).not.toBeNull()
+  await decide(admin, String(id), 'rejected', 'No contestan')
+})
+
+test('approving a removal hides the organization everywhere and gives it to nobody', async () => {
+  const [fabio, gina] = [await newUser('claim-fabio'), await newUser('claim-gina')]
+  const reader = anon()
+  const found = async () =>
+    (await reader.rpc('search_opportunities', { p_q: 'retirable' })).data?.length
+  const impact = async () => {
+    const { data } = await reader.rpc('impact_summary')
+    return (data as { published_opportunities: number }).published_opportunities
+  }
+  expect(await found()).toBe(1)
+  const before = await impact()
+
+  // Whoever already manages another organization can ask too: nothing is handed over.
+  const { data: removal, error } = await askRemoval(owner, org.gone)
+  expect(error).toBeNull()
+  await claimed(fabio, org.gone)
+  expect((await askRemoval(gina, org.gone)).error).toBeNull()
+  expect((await decide(admin, String(removal), 'approved')).error).toBeNull()
+
+  expect(await found()).toBe(0)
+  expect(await impact()).toBe(before - 1)
+  // The page, the sitemap and the catalogs read these two tables as a visitor.
+  for (const u of [reader, owner.client]) {
+    expect((await u.from('organizations').select('id').eq('id', org.gone)).data).toEqual([])
+    expect((await u.from('opportunities').select('id').eq('org_id', org.gone)).data).toEqual([])
+  }
+  expect(
+    rows(`select status from public.opportunities where org_id = '${org.gone}' group by status`),
+  ).toEqual([{ status: 'closed' }])
+  expect(
+    rows(`select g.owner_user_id, count(m.*) as members from public.organizations g
+      left join public.org_members m on m.org_id = g.id where g.id = '${org.gone}' group by g.id`),
+  ).toEqual([{ owner_user_id: null, members: '0' }])
+
+  // Everyone reads their own result, although the organization is hidden from them.
+  expect((await owner.client.rpc('my_claims')).data).toMatchObject([
+    { org_name: 'Org que no quiere aparecer', kind: 'remove', status: 'approved', reason: null },
+  ])
+  for (const u of [fabio, gina])
+    expect((await u.client.rpc('my_claims')).data).toMatchObject([
+      { organization_id: org.gone, status: 'rejected', reason: 'org_removed' },
+    ])
+  expect((await anon().rpc('my_claims')).error).not.toBeNull()
+  expect((await ask(ana, org.gone)).error?.message).toMatch(/not_claimable|has_organization/)
+  expect((await askRemoval(gina, org.gone)).error?.message).toContain('not_claimable')
+
+  const sent: EmailMessage[] = []
+  await notifyClaimDecision(String(removal), {
+    db: serviceRole(),
+    send: (m) => {
+      sent.push(m)
+      return Promise.resolve()
+    },
+  })
+  expect(sent.map((m) => m.to).sort()).toEqual([owner.email, fabio.email, gina.email].sort())
+  const done = sent.find((m) => m.to === owner.email)
+  expect(done?.subject).toBe('Org que no quiere aparecer ya no aparece en Una Mano')
+  expect(done?.text).toContain(`/es/organizaciones/${org.gone}/administrar`)
+})
+
+test('a removal and a handover approved at once leave only one of them done', async () => {
+  const [hugo, ines] = [await newUser('claim-hugo'), await newUser('claim-ines')]
+  const { data: removal } = await askRemoval(hugo, org.goneRace)
+  const handover = await claimed(ines, org.goneRace)
+  const results = await Promise.all(
+    [String(removal), handover].map((id) => decide(admin, id, 'approved')),
+  )
+  expect(results.filter((r) => r.error === null)).toHaveLength(1)
+  const [state] = rows(
+    `select status, owner_user_id from public.organizations where id = '${org.goneRace}'`,
+  )
+  expect([
+    { status: 'rejected', owner_user_id: null },
+    { status: 'verified', owner_user_id: ines.id },
+  ]).toContainEqual(state)
 })
