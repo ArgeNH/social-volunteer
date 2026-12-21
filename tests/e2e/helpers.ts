@@ -65,7 +65,7 @@ function escapeSql(value: string): string {
   return value.replaceAll("'", "''")
 }
 
-async function createLocalUser(tag: string, name: string): Promise<E2EUser> {
+export async function createLocalUser(tag: string, name: string): Promise<E2EUser> {
   const client = localBackendClient()
   const email = `e2e-${tag}-${randomUUID().slice(0, 8)}@cerca.test`
   const password = `E2ePass-${randomUUID()}`
@@ -76,11 +76,34 @@ async function createLocalUser(tag: string, name: string): Promise<E2EUser> {
   return { id, email, password, name }
 }
 
-function deleteLocalUser(email: string): void {
+export function deleteLocalUser(email: string): void {
   execFileSync(
     'aws',
     ['amplifygen3', 'local', 'backend', 'user', 'delete', '--email', email, '--yes'],
     { stdio: 'ignore' },
+  )
+}
+
+interface MailpitMessage {
+  Subject: string
+  HTML: string
+}
+
+/** The emails the local mail catcher holds for one address. */
+export async function localEmailsTo(email: string): Promise<MailpitMessage[]> {
+  const status = JSON.parse(
+    execFileSync('aws', ['amplifygen3', 'local', 'status'], { encoding: 'utf8' }),
+  ) as { data: { mail: { ui?: string } } }
+  const url = status.data.mail.ui
+  if (!url) throw new Error('The local mail catcher is not running: aws amplifygen3 local run')
+  const query = encodeURIComponent(`to:"${email}"`)
+  const list = (await (await fetch(`${url}/api/v1/search?query=${query}`)).json()) as {
+    messages: { ID: string }[]
+  }
+  return Promise.all(
+    list.messages.map(
+      async (m) => (await (await fetch(`${url}/api/v1/message/${m.ID}`)).json()) as MailpitMessage,
+    ),
   )
 }
 

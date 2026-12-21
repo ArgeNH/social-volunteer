@@ -9,7 +9,13 @@ import { ensureProfile } from '@/features/profile/ensure-profile'
 import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 
-const text = (v: FormDataEntryValue | null): string => (typeof v === 'string' ? v : '')
+export const text = (v: FormDataEntryValue | null): string => (typeof v === 'string' ? v : '')
+
+export const field =
+  'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base focus-visible:outline-2 focus-visible:outline-link'
+// Sits on the indigo page: its own blue focus ring, since sun on white is invisible.
+export const card =
+  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-6 text-foreground shadow-[8px_8px_0_#ffd21f] md:p-8 [&_:focus-visible]:outline-link'
 
 export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?: string }) {
   const t = useTranslations('auth')
@@ -71,11 +77,8 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
     if (err) setError(authErrorKey(err))
   }
 
-  const field =
-    'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base focus-visible:outline-2 focus-visible:outline-link'
   return (
-    // Sits on the indigo page: its own blue focus ring, since sun on white is invisible.
-    <div className="flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-6 text-foreground shadow-[8px_8px_0_#ffd21f] md:p-8 [&_:focus-visible]:outline-link">
+    <div className={card}>
       <h2 className="text-[32px] font-extrabold">{t(`${mode}.title`)}</h2>
       <button
         type="button"
@@ -139,6 +142,11 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
           />
           {mode === 'signUp' && <span className="font-normal text-muted">{t('passwordHint')}</span>}
         </label>
+        {mode === 'signIn' && (
+          <Link href="/restablecer" className="self-start text-sm underline">
+            {t('forgot')}
+          </Link>
+        )}
         {mode === 'signUp' && (
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-indigo" />
