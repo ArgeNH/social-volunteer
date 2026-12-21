@@ -12,10 +12,26 @@ test('an email matches the site only through its domain', () => {
 })
 
 test('validates the claim and trims it', () => {
-  const ok = { role_title: ' Dirección ', legal_id: '900123456-7', email: ' A@B.org ', message: '' }
+  const ok = {
+    kind: 'manage',
+    role_title: ' Dirección ',
+    legal_id: '900123456-7',
+    email: ' A@B.org ',
+    message: '',
+  }
   expect(claimSchema.parse(ok)).toEqual({ ...ok, role_title: 'Dirección', email: 'a@b.org' })
   for (const bad of [{ role_title: 'x' }, { legal_id: '¡no!' }, { email: 'nada' }])
     expect(claimSchema.safeParse({ ...ok, ...bad }).success).toBe(false)
+})
+
+test('only managing needs a NIT', () => {
+  const rest = { role_title: 'Dirección', email: 'a@b.org', message: '' }
+  expect(claimSchema.safeParse({ ...rest, kind: 'manage' }).success).toBe(false)
+  expect(claimSchema.parse({ ...rest, kind: 'remove', legal_id: 'x' })).toEqual({
+    ...rest,
+    kind: 'remove',
+  })
+  expect(claimSchema.safeParse({ ...rest, kind: 'otra' }).success).toBe(false)
 })
 
 test('maps database errors, with a fallback', () => {

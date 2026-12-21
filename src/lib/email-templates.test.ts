@@ -35,7 +35,11 @@ test('every kind renders in both locales', () => {
 })
 
 test('the claim email states the decision and escapes the reason', () => {
-  const claim = { orgName: 'Saciar <i>', url: 'https://example.org/es/organizacion' }
+  const claim = {
+    claimKind: 'manage' as const,
+    orgName: 'Saciar <i>',
+    url: 'https://example.org/es/organizacion',
+  }
   const yes = renderClaimEmail('approved', 'es', { ...claim, reason: null })
   expect(yes.subject).toBe('Ya puedes administrar Saciar <i> en Una Mano')
   expect(yes.text).toContain(claim.url)
@@ -48,11 +52,27 @@ test('the claim email states the decision and escapes the reason', () => {
 })
 
 test('a claim lost to another person explains it in the language of the requester', () => {
-  const vars = { orgName: 'Saciar', url: 'https://example.org', reason: 'other_approved' }
+  const vars = {
+    claimKind: 'manage' as const,
+    orgName: 'Saciar',
+    url: 'https://example.org',
+    reason: 'other_approved',
+  }
   expect(renderClaimEmail('rejected', 'es', vars).text).toContain('la solicitud de otra persona')
   const en = renderClaimEmail('rejected', 'en', vars)
   expect(en.text).toContain("another person's request")
   expect(en.html + en.text + en.subject).not.toMatch(/other_approved|email\.|claims\./)
+})
+
+test('the email about a removal never offers to manage the organization', () => {
+  const vars = { claimKind: 'remove' as const, orgName: 'Saciar', url: 'https://example.org' }
+  const yes = renderClaimEmail('approved', 'es', { ...vars, reason: null })
+  expect(yes.subject).toBe('Saciar ya no aparece en Una Mano')
+  expect(yes.text).not.toMatch(/administrar/)
+  const no = renderClaimEmail('rejected', 'en', { ...vars, reason: 'org_removed' })
+  expect(no.subject).toBe("We didn't approve your request to remove Saciar")
+  expect(no.text).toContain('after another request')
+  expect(no.html + no.text).not.toMatch(/org_removed|email\.|claims\./)
 })
 
 const digestVars = {

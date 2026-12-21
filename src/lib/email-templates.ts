@@ -3,8 +3,9 @@ import { createTranslator } from 'next-intl'
 import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 
-import { OTHER_APPROVED } from '@/features/claims/schema'
+import { automaticReason } from '@/features/claims/schema'
 import type { Locale } from '@/i18n/routing'
+import type { Enums } from '@/lib/backend/types'
 import { BRAND } from '@/lib/brand'
 import type { Cause } from '@/lib/causes'
 
@@ -170,6 +171,7 @@ export function renderEmail(
 export type ClaimDecision = 'approved' | 'rejected'
 
 export interface ClaimEmailVars {
+  claimKind: Enums<'claim_kind'>
   orgName: string
   /** Why it was rejected; null when approved. */
   reason: string | null
@@ -183,17 +185,19 @@ export function renderClaimEmail(
 ): { subject: string; text: string; html: string } {
   const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
   const tClaims = createTranslator({ locale, messages: messages[locale], namespace: 'claims' })
-  const subject = t(`claim.${decision}.subject`, { org: vars.orgName })
+  const copy = vars.claimKind === 'remove' ? 'removal' : 'claim'
+  const automatic = automaticReason(vars.reason)
+  const subject = t(`${copy}.${decision}.subject`, { org: vars.orgName })
   const reason =
     vars.reason &&
     tClaims('reason', {
-      reason: vars.reason === OTHER_APPROVED ? tClaims('otherApproved') : vars.reason,
+      reason: automatic ? tClaims(automatic) : vars.reason,
     })
   const paragraphs = [
-    t(`claim.${decision}.body`, { org: vars.orgName }),
+    t(`${copy}.${decision}.body`, { org: vars.orgName }),
     ...(reason ? [reason] : []),
   ]
-  const cta = t(`claim.${decision}.cta`)
+  const cta = t(`${copy}.${decision}.cta`)
   const badge = BADGE_STYLE[decision]
 
   const html = wrapEmailHtml({

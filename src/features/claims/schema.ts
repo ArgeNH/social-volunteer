@@ -2,15 +2,29 @@ import { z } from 'zod'
 
 import { organizationSchema } from '@/features/organizations/schema'
 
-export const claimSchema = z.object({
+const requester = {
   role_title: z.string().trim().min(2).max(80),
-  legal_id: organizationSchema.shape.legal_id,
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   message: z.string().trim().max(1000),
-})
+}
+/** `manage` asks to represent the organization; `remove`, that it does not appear at all. */
+export const claimSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('manage'),
+    legal_id: organizationSchema.shape.legal_id,
+    ...requester,
+  }),
+  z.object({ kind: z.literal('remove'), ...requester }),
+])
 
-/** Set by the database when another claim of the same organization was approved. */
-export const OTHER_APPROVED = 'other_approved'
+/** Reasons set by the database when approving another claim settled this one, and their message. */
+const AUTOMATIC_REASONS = { other_approved: 'otherApproved', org_removed: 'orgRemoved' } as const
+
+/** The key under `claims` of an automatic reason; null when an admin wrote it. */
+export const automaticReason = (reason: string | null) =>
+  reason !== null && Object.hasOwn(AUTOMATIC_REASONS, reason)
+    ? AUTOMATIC_REASONS[reason as keyof typeof AUTOMATIC_REASONS]
+    : null
 
 /** Messages raised by the claim functions, checked as substrings: the gateway may wrap them. */
 export const CLAIM_ERRORS = [

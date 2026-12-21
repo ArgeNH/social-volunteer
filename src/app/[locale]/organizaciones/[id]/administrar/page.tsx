@@ -40,16 +40,29 @@ export default async function ClaimOrganizationPage({ params }: Props) {
       .maybeSingle(),
     getMyOrganization(client),
     client
-      .from('organization_claims')
-      .select('id, status, reason')
+      .rpc('my_claims')
       .eq('organization_id', id)
       .order('created_at', { ascending: false })
       .limit(1),
   ])
   if (error) throw new Error(`organization failed: ${error.code}`)
   if (claimsError) throw new Error(`claims failed: ${claimsError.code}`)
-  if (org?.status !== 'verified' || org.is_sample) notFound()
   const last = claims[0]
+  if (org?.status !== 'verified' || org.is_sample) {
+    if (!last) notFound()
+    // Once removed, the organization is hidden from everyone; whoever asked still reads the result.
+    return (
+      <PageShell
+        narrow
+        back={{ href: '/organizacion', label: t(mine ? 'goToPanel' : 'mine') }}
+        title={last.org_name}
+      >
+        <div className="sticker px-6 pt-6 pb-7 md:px-7">
+          <ClaimStatus claim={last} />
+        </div>
+      </PageShell>
+    )
+  }
   const panel = (
     <Link href="/organizacion" className="btn btn-primary self-start">
       {t('goToPanel')}
@@ -74,15 +87,11 @@ export default async function ClaimOrganizationPage({ params }: Props) {
             {last && <ClaimStatus claim={last} />}
             {org.owner_user_id !== null ? (
               <p>{t('errors.not_claimable')}</p>
-            ) : last?.status === 'pending' ? null : mine ? (
-              <>
-                <p>{t('errors.has_organization')}</p>
-                {panel}
-              </>
-            ) : (
+            ) : last?.status === 'pending' ? null : (
               <>
                 {last && <h2 className="text-2xl font-bold">{t('again')}</h2>}
-                <ClaimForm organizationId={org.id} />
+                {mine && <p>{t('errors.has_organization')}</p>}
+                <ClaimForm organizationId={org.id} canManage={!mine} />
               </>
             )}
           </>

@@ -11,10 +11,11 @@ import type { Database } from '@/lib/backend/types'
 
 type Row = Database['public']['Functions']['admin_open_claims']['Returns'][number]
 /** The generated type marks every returned column non-null. */
-export type OpenClaim = Omit<Row, 'org_website' | 'message' | 'account_name'> & {
+export type OpenClaim = Omit<Row, 'org_website' | 'message' | 'account_name' | 'legal_id'> & {
   org_website: string | null
   message: string | null
   account_name: string | null
+  legal_id: string | null
 }
 
 export function ClaimCard({ claim }: { claim: OpenClaim }) {
@@ -35,7 +36,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
   }
   const facts = [
     ['role_title', claim.role_title],
-    ['legal_id', claim.legal_id],
+    ...(claim.legal_id ? [['legal_id', claim.legal_id] as const] : []),
     ['email', claim.email],
     ['account', [claim.account_name, claim.account_email].filter(Boolean).join(' · ')],
     [
@@ -56,6 +57,11 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
           </Link>
         </h2>
         <p className="text-muted">{claim.org_city}</p>
+        <p
+          className={`mt-2 inline-block rounded-full px-3 py-0.5 text-sm font-semibold ${claim.kind === 'remove' ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+        >
+          {t(`kinds.${claim.kind}`)}
+        </p>
       </div>
       <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
         {facts.map(([key, value]) => (
@@ -81,6 +87,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
             </a>
           )}
         </p>
+        {claim.kind === 'remove' && <p className="font-semibold">{t('removalWarning')}</p>}
       </div>
       {rejecting && (
         <div className="flex flex-col gap-1.5">
@@ -115,7 +122,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
             }}
             className="btn btn-sm btn-primary"
           >
-            {ta('approve')}
+            {claim.kind === 'remove' ? t('approveRemoval') : ta('approve')}
           </button>
         )}
         <button

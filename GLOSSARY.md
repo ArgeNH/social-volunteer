@@ -36,6 +36,10 @@ _Avoid_: Unverified organization, pending organization, sin reclamar (in Spanish
 A person's request to represent an **Unclaimed Organization** and all its **Opportunities**, which an admin approves or rejects after confirming it through a channel published on the organization's official site.
 _Avoid_: Reclamo (in Colombia it means a complaint), ownership request, takeover
 
+**Removal Request** (ES: **Prefiero que no aparezca**):
+A person's request that an **Unclaimed Organization** not appear on Una Mano. Once an admin confirms and approves it, its **Opportunities** close, its page stops being public and no later load brings it back; nobody becomes its administrator.
+_Avoid_: Deletion, opt-out, baja
+
 **Session** (ES: **Fecha** / **Jornada**):
 A single dated occurrence of an **Opportunity** with a start and end time.
 _Avoid_: Slot, shift, event date, sesión (in user-facing Spanish UI)

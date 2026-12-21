@@ -19,7 +19,9 @@ export async function notifyClaimDecision(
       if (r.status === 'pending') continue
       const locale = asLocale(r.locale)
       const path =
-        r.status === 'approved' ? 'organizacion' : `organizaciones/${r.organization_id}/administrar`
+        r.status === 'approved' && r.kind === 'manage'
+          ? 'organizacion'
+          : `organizaciones/${r.organization_id}/administrar`
       const result = await sendClaimEmail(
         {
           kind: r.status,
@@ -27,7 +29,12 @@ export async function notifyClaimDecision(
           cycle: r.decided_at,
           to: r.email,
           locale,
-          vars: { orgName: r.org_name, reason: r.reason, url: `${origin}/${locale}/${path}` },
+          vars: {
+            claimKind: r.kind,
+            orgName: r.org_name,
+            reason: r.reason,
+            url: `${origin}/${locale}/${path}`,
+          },
         },
         { ...deps, db },
       )

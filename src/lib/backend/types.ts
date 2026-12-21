@@ -389,7 +389,8 @@ export type Database = {
           decided_at: string | null
           email: string
           id: string
-          legal_id: string
+          kind: Database["public"]["Enums"]["claim_kind"]
+          legal_id: string | null
           message: string | null
           organization_id: string
           reason: string | null
@@ -402,7 +403,8 @@ export type Database = {
           decided_at?: string | null
           email: string
           id?: string
-          legal_id: string
+          kind?: Database["public"]["Enums"]["claim_kind"]
+          legal_id?: string | null
           message?: string | null
           organization_id: string
           reason?: string | null
@@ -415,7 +417,8 @@ export type Database = {
           decided_at?: string | null
           email?: string
           id?: string
-          legal_id?: string
+          kind?: Database["public"]["Enums"]["claim_kind"]
+          legal_id?: string | null
           message?: string | null
           organization_id?: string
           reason?: string | null
@@ -635,6 +638,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          kind: Database["public"]["Enums"]["claim_kind"]
           legal_id: string
           message: string
           org_city: string
@@ -712,6 +716,7 @@ export type Database = {
           claim_id: string
           decided_at: string
           email: string
+          kind: Database["public"]["Enums"]["claim_kind"]
           locale: string
           org_name: string
           organization_id: string
@@ -792,6 +797,18 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
         }[]
       }
+      my_claims: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["claim_kind"]
+          org_name: string
+          organization_id: string
+          reason: string
+          status: Database["public"]["Enums"]["claim_status"]
+        }[]
+      }
       my_review_options: {
         Args: never
         Returns: {
@@ -870,7 +887,8 @@ export type Database = {
       request_organization_claim: {
         Args: {
           p_email: string
-          p_legal_id: string
+          p_kind?: Database["public"]["Enums"]["claim_kind"]
+          p_legal_id?: string
           p_message?: string
           p_org_id: string
           p_role_title: string
@@ -968,6 +986,7 @@ export type Database = {
         | "equality_inclusion"
         | "children_elderly"
         | "emergencies"
+      claim_kind: "manage" | "remove"
       claim_status: "pending" | "approved" | "rejected"
       member_role: "owner" | "member"
       opp_status: "draft" | "published" | "closed"
@@ -1114,6 +1133,7 @@ export const Constants = {
         "children_elderly",
         "emergencies",
       ],
+      claim_kind: ["manage", "remove"],
       claim_status: ["pending", "approved", "rejected"],
       member_role: ["owner", "member"],
       opp_status: ["draft", "published", "closed"],
