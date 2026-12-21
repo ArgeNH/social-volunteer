@@ -86,6 +86,7 @@ export interface EventOpportunityInput {
   lat: number | null
   lng: number | null
   source_url: string | null
+  cost: string | null
   organization: {
     name: string
     website: string | null
@@ -156,8 +157,12 @@ export function buildEventJsonLd({
     ? 'https://schema.org/OnlineEventAttendanceMode'
     : 'https://schema.org/OfflineEventAttendanceMode'
   const eventStatus = 'https://schema.org/EventScheduled'
-  // A Public Call may charge (its cost is free text), so it never claims to be free.
-  const free = opportunity.source_url === null ? { isAccessibleForFree: true } : {}
+  // A Public Call may charge (its cost is free text), so it never claims to be free. A known cost
+  // stays after the organization starts receiving applications here.
+  const free =
+    opportunity.source_url === null && opportunity.cost === null
+      ? { isAccessibleForFree: true }
+      : {}
   const additionalSessions = sorted.filter((s) => s !== primary)
 
   return {

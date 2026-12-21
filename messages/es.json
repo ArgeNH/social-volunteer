@@ -449,6 +449,22 @@
     "chipPlaceholder": "Escribe y presiona Enter…",
     "chipSuggestions": "Sugeridas:",
     "removeChip": "Quitar {value}",
+    "receive": {
+      "external": "Las postulaciones llegan a tu <link>sitio oficial</link>. Si quieres, puedes recibirlas en Una Mano.",
+      "button": "Recibir postulaciones aquí",
+      "warning": "Quitaremos el enlace a tu sitio oficial y las personas se postularán en Una Mano. No podrás volver a poner el enlace.",
+      "confirm": "Sí, recibirlas aquí",
+      "cancel": "Cancelar",
+      "missingTitle": "Para recibir postulaciones aquí falta:",
+      "missing": {
+        "sessions": "Agregar una fecha futura con cupos.",
+        "spots": "Confirmar los cupos de las fechas. Las copiamos de tu sitio y no sabemos cuántas personas pueden ir.",
+        "duration_hours": "Indicar cuántas horas dura cada jornada.",
+        "min_age": "Indicar la edad mínima, de 18 años o más.",
+        "lat": "Poner el punto en el mapa o marcar que es remota."
+      },
+      "complete": "Completar los datos"
+    },
     "hiddenByModeration": "Oculto por moderación",
     "import": {
       "open": "Importar desde texto",

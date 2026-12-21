@@ -317,6 +317,7 @@ export type Database = {
           ends_at: string
           id: string
           opportunity_id: string
+          spots_confirmed: boolean
           spots_total: number
           starts_at: string
         }
@@ -324,6 +325,7 @@ export type Database = {
           ends_at: string
           id?: string
           opportunity_id: string
+          spots_confirmed?: boolean
           spots_total: number
           starts_at: string
         }
@@ -331,6 +333,7 @@ export type Database = {
           ends_at?: string
           id?: string
           opportunity_id?: string
+          spots_confirmed?: boolean
           spots_total?: number
           starts_at?: string
         }
@@ -839,6 +842,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      receive_applications_here: { Args: { p_id: string }; Returns: string[] }
       recently_reviewed: { Args: { p_reviewed_on: string }; Returns: boolean }
       request_organization_claim: {
         Args: {

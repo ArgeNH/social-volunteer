@@ -449,6 +449,22 @@
     "chipPlaceholder": "Type and press Enter…",
     "chipSuggestions": "Suggestions:",
     "removeChip": "Remove {value}",
+    "receive": {
+      "external": "Applications go to your <link>official site</link>. If you like, you can receive them on Una Mano.",
+      "button": "Receive applications here",
+      "warning": "We'll remove the link to your official site and people will apply on Una Mano. You won't be able to add the link back.",
+      "confirm": "Yes, receive them here",
+      "cancel": "Cancel",
+      "missingTitle": "To receive applications here, you still need to:",
+      "missing": {
+        "sessions": "Add a future session with spots.",
+        "spots": "Confirm the spots of the sessions. We copied them from your site and don't know how many people can come.",
+        "duration_hours": "Say how many hours each session lasts.",
+        "min_age": "Set the minimum age, 18 or older.",
+        "lat": "Put the pin on the map or mark it as remote."
+      },
+      "complete": "Complete the details"
+    },
     "hiddenByModeration": "Hidden by moderation",
     "import": {
       "open": "Import from text",

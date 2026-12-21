@@ -175,6 +175,69 @@ export async function createE2EFixture(): Promise<E2EFixture> {
   }
 }
 
+/** An Unclaimed Organization with one transcribed Public Call, and the three people of the claim. */
+export async function createClaimFixture() {
+  const suffix = randomUUID().slice(0, 8)
+  const orgName = `Fundación por administrar ${suffix}`
+  const opportunityTitle = `Convocatoria transcrita ${suffix}`
+  const users: E2EUser[] = []
+  let orgId: string | undefined
+  const cleanup = () => {
+    try {
+      cleanupFixture(orgId ? { orgId } : {})
+    } finally {
+      for (const u of users) deleteLocalUser(u.email)
+    }
+  }
+  const user = async (tag: string, name: string) => {
+    const u = await createLocalUser(tag, name)
+    users.push(u)
+    return u
+  }
+  try {
+    const representative = await user('rep', `Representante E2E ${suffix}`)
+    const adminUser = await user('admin', `Admin E2E ${suffix}`)
+    const volunteerUser = await user('vol', `Voluntario E2E ${suffix}`)
+    adminSql(
+      `insert into public.profiles (user_id, is_admin) values ('${escapeSql(adminUser.id)}', true)
+       on conflict (user_id) do update set is_admin = true`,
+    )
+    orgId = sqlOne(
+      `insert into public.organizations (name, legal_id, description, website, city, region, status)
+       values ('${orgName}', 'fuente: example.org', 'Organización transcrita para la prueba E2E.',
+         'https://example.org', 'Cali', 'Valle del Cauca', 'verified')
+       returning id`,
+    )
+    const opportunityId = sqlOne(
+      `insert into public.opportunities
+         (org_id, title, description, cause, city, region, country, lat, lng, schedule_type,
+          status, source_url, reviewed_on)
+       values ('${orgId}', '${opportunityTitle}',
+         'Convocatoria transcrita del sitio oficial para probar la activación.', 'health',
+         'Cali', 'Valle del Cauca', 'CO', 3.4516, -76.532, 'one_off', 'published',
+         'https://example.org/voluntariado', now()::date)
+       returning id`,
+    )
+    adminSql(
+      `insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+       values ('${opportunityId}', now() + interval '5 days', now() + interval '5 days 3 hours', 30)`,
+    )
+    return {
+      representative,
+      adminUser,
+      volunteerUser,
+      orgId,
+      orgName,
+      opportunityId,
+      opportunityTitle,
+      cleanup,
+    }
+  } catch (err) {
+    cleanup()
+    throw err
+  }
+}
+
 export function moveSessionToPast(sessionId: string, durationHours: number): void {
   const startHoursAgo = durationHours + 2
   // Disable user triggers inside a single transaction solely to fast-forward
