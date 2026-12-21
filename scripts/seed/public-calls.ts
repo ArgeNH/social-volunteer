@@ -10,6 +10,10 @@ export type PublicCall = Omit<SeedOpp, 'min_age' | 'duration_hours'> & {
   min_age: number | null
   duration_hours: number | null
   cost: string | null
+  /** Day the source was last opened and compared, YYYY-MM-DD. */
+  reviewed_on: string
+  /** Day the source says it last changed; null when it does not say. */
+  source_modified_on: string | null
   sourceUrl: string
   is_sample: false
   city: string | null
@@ -252,6 +256,8 @@ const UNDATED = {
   duration_hours: null,
   min_age: null,
   cost: null,
+  reviewed_on: '2026-12-20',
+  source_modified_on: null,
   skills: [],
   languages: [],
   contact: null,
@@ -295,6 +301,8 @@ export const PUBLIC_CALLS: PublicCall[] = [
     cost: null,
     skills: [],
     languages: ['es'],
+    reviewed_on: '2026-12-10',
+    source_modified_on: '2025-12-22',
     contact: 'Gestión social: +57 312 501 4578',
     sourceUrl: 'https://www.bancodealimentos.org.co/ayudanos-a-ayudar/voluntariado-corporativo/',
     is_sample: false,
@@ -322,6 +330,8 @@ export const PUBLIC_CALLS: PublicCall[] = [
     cost: 'La inscripción y el curso tienen costo; se pagan a la Cruz Roja.',
     skills: ['empatía para trabajar con comunidades'],
     languages: ['es'],
+    reviewed_on: '2026-12-20',
+    source_modified_on: null,
     contact: 'Teléfono (601) 746 09 09, opción 1 · WhatsApp 317 363 8993',
     sourceUrl: 'https://www.cruzrojabogota.org.co/haztevoluntario',
     is_sample: false,
@@ -371,6 +381,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     region: 'Valle del Cauca',
     contact: 'info@bancalimentos.org · (602) 881 2066',
     sourceUrl: 'https://www.bancodealimentoscali.org/voluntarios/',
+    source_modified_on: '2022-12-19',
   },
   {
     ...UNDATED,
@@ -385,6 +396,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     min_age: 18,
     contact: 'calidris@calidris.org.co',
     sourceUrl: 'https://calidris.org.co/voluntariado/',
+    source_modified_on: '2024-07-07',
   },
   {
     ...UNDATED,
@@ -398,6 +410,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     region: 'Atlántico',
     min_age: 7,
     sourceUrl: 'https://cruzrojaatlantico.org/voluntariado/',
+    source_modified_on: '2025-07-21',
   },
   {
     ...UNDATED,
@@ -412,6 +425,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     min_age: 7,
     contact: 'bolivar@cruzrojacolombiana.org',
     sourceUrl: 'https://cruzrojabolivar.org/voluntariado/',
+    source_modified_on: '2025-11-05',
   },
   {
     ...UNDATED,
@@ -426,6 +440,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     min_age: 7,
     contact: 'atencionalcliente.guajira@cruzrojacolombiana.org',
     sourceUrl: 'https://www.cruzrojaguajira.org/hazte-voluntario/',
+    source_modified_on: '2025-03-28',
   },
   {
     ...UNDATED,
@@ -443,6 +458,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     lng: -75.49849,
     recurrence_text: 'Tú propones el periodo y el horario.',
     sourceUrl: 'https://granitosdepaz.org.co/personas/',
+    source_modified_on: '2024-05-20',
   },
   ...PIES_PLACES.map(([id, city, region]): PublicCall => ({
     ...UNDATED,
@@ -481,6 +497,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
     skills: ['título profesional en un área afín'],
     contact: 'fundacionnatura@natura.org.co',
     sourceUrl: 'https://natura.org.co/voluntariados/',
+    source_modified_on: '2024-12-11',
   },
   {
     ...UNDATED,
@@ -494,6 +511,7 @@ export const PUBLIC_CALLS: PublicCall[] = [
       'Hay programas cada mes, de miércoles a domingo; la fuente no publica las fechas.',
     skills: ['título en salud o ingeniería biomédica'],
     sourceUrl: 'https://operacionsonrisa.org.co/hazte-voluntario/',
+    source_modified_on: '2026-09-02',
   },
   {
     ...UNDATED,

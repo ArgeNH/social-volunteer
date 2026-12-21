@@ -161,7 +161,9 @@
     "copied": "Enlace copiado",
     "shareFailed": "No pudimos compartir. Copia la dirección de la barra del navegador.",
     "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
-    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto."
+    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto.",
+    "reviewedOn": "Revisada el {date}",
+    "oldSource": "La página de la organización no cambia desde {year}. Confirma con ella antes de ir."
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -332,7 +334,8 @@
     "error": "No pudimos guardar la decisión. Inténtalo de nuevo.",
     "tabs": {
       "organizations": "Organizaciones pendientes",
-      "reports": "Reportes"
+      "reports": "Reportes",
+      "calls": "Convocatorias públicas"
     },
     "reports": {
       "empty": "No hay reportes abiertos.",
@@ -340,6 +343,18 @@
       "review": "Reseña sobre {org}",
       "dismiss": "Descartar",
       "hide": "Ocultar {target, select, review {Reseña} other {Voluntariado}}"
+    },
+    "calls": {
+      "empty": "No hay convocatorias públicas publicadas.",
+      "intro": "Abre la fuente y márcala como revisada si sigue igual. Sin revisión en 30 días, la de una organización sin administrador deja de mostrarse.",
+      "hidden": "No se muestra",
+      "reviewedOn": "Revisada el {date}",
+      "neverReviewed": "Sin revisar",
+      "sourceChanged": "La fuente cambió el {date}",
+      "markReviewed": "Marcar como revisada hoy",
+      "close": "Cerrar",
+      "closeWarning": "Dejará de mostrarse y no podrás reabrirla desde aquí.",
+      "confirmClose": "Confirmar cierre"
     }
   },
   "opportunityForm": {

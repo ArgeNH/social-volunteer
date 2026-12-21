@@ -227,8 +227,8 @@ describe('public calls without a date, an address or a city', () => {
       ? `insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
          values ('${o.id}', '${o.starts}', '${o.starts}'::timestamptz + interval '2 hours', 1);`
       : ''
-    return `insert into public.opportunities (id, org_id, title, description, cause, city, lat, lng, schedule_type, duration_hours, status, is_sample, source_url)
-      values ('${o.id}', '${org}', 'Convocatoria', 'Prueba', 'health', ${place}, ${at}, 'recurring', 2, 'published', ${String(o.sample ?? false)}, ${source});
+    return `insert into public.opportunities (id, org_id, title, description, cause, city, lat, lng, schedule_type, duration_hours, status, is_sample, source_url, reviewed_on)
+      values ('${o.id}', '${org}', 'Convocatoria', 'Prueba', 'health', ${place}, ${at}, 'recurring', 2, 'published', ${String(o.sample ?? false)}, ${source}, now()::date);
       ${session}`
   }
 

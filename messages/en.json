@@ -161,7 +161,9 @@
     "copied": "Link copied",
     "shareFailed": "We couldn't share. Copy the address from the browser bar.",
     "notFoundTitle": "This opportunity doesn't exist or is no longer published",
-    "notFoundBody": "It may have been closed, or the link may be incomplete."
+    "notFoundBody": "It may have been closed, or the link may be incomplete.",
+    "reviewedOn": "Reviewed on {date}",
+    "oldSource": "The organization's page hasn't changed since {year}. Confirm with them before you go."
   },
   "favorites": {
     "title": "My favorites",
@@ -332,7 +334,8 @@
     "error": "We could not save the decision. Please try again.",
     "tabs": {
       "organizations": "Pending organizations",
-      "reports": "Reports"
+      "reports": "Reports",
+      "calls": "Public calls"
     },
     "reports": {
       "empty": "There are no open reports.",
@@ -340,6 +343,18 @@
       "review": "Review of {org}",
       "dismiss": "Dismiss",
       "hide": "Hide {target, select, review {review} other {opportunity}}"
+    },
+    "calls": {
+      "empty": "There are no published public calls.",
+      "intro": "Open the source and mark the call as reviewed if nothing changed. Without a review in 30 days, the call of an organization with no administrator stops showing.",
+      "hidden": "Not showing",
+      "reviewedOn": "Reviewed on {date}",
+      "neverReviewed": "Not reviewed",
+      "sourceChanged": "Source changed on {date}",
+      "markReviewed": "Mark as reviewed today",
+      "close": "Close",
+      "closeWarning": "It will stop showing, and you can't reopen it from here.",
+      "confirmClose": "Confirm closing"
     }
   },
   "opportunityForm": {

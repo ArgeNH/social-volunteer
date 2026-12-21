@@ -24,10 +24,17 @@ function insert(table: string, rows: Row[], onConflict = ''): string {
   return `insert into ${table} (${cols.join(', ')}) values\n${values.join(',\n')}${onConflict};\n`
 }
 
-const updateAll = (cols: string[]) =>
+/** What an admin decided stays: a closed call is not reopened, nor its review date moved back. */
+const KEEP: Record<string, string> = {
+  status:
+    "case when opportunities.status = 'closed' then opportunities.status else excluded.status end",
+  reviewed_on: 'greatest(opportunities.reviewed_on, excluded.reviewed_on)',
+}
+
+const updateAll = (cols: string[], keep: Record<string, string> = {}) =>
   `\non conflict (id) do update set ${cols
     .filter((c) => c !== 'id')
-    .map((c) => `${c} = excluded.${c}`)
+    .map((c) => `${c} = ${keep[c] ?? `excluded.${c}`}`)
     .join(', ')}`
 
 const idList = (ids: string[]) => ids.map(lit).join(', ')
@@ -91,7 +98,7 @@ export function toSql(data: SeedData): string {
   select from public.applications a join public.opportunity_sessions x on x.id = a.session_id
   where x.opportunity_id = s.id
 );`,
-    `insert into public.opportunities (${cols.join(', ')}) select ${cols.join(', ')} from seed_opportunities${updateAll(cols)};`,
+    `insert into public.opportunities (${cols.join(', ')}) select ${cols.join(', ')} from seed_opportunities${updateAll(cols, KEEP)};`,
     'delete from public.opportunity_sessions where opportunity_id in (select id from seed_opportunities);',
     `insert into public.opportunity_sessions (${sessionCols.join(', ')}) select ${sessionCols.join(', ')} from seed_sessions where opportunity_id in (select id from seed_opportunities);`,
     'commit;',
