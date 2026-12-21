@@ -17,7 +17,11 @@ test('claim → approve → add a Fecha → receive applications here → apply'
 
     await test.step('The representative asks to manage the organization', async () => {
       await signInInBrowser(repPage, data.representative)
-      await repPage.goto(`/es/organizaciones/${data.orgId}/administrar`)
+      // Registering an organization that is already listed leads to its request.
+      await repPage.goto('/es/organizacion/registro')
+      await repPage.getByLabel('Sitio web').fill('https://WWW.example.org/nosotros')
+      await repPage.getByRole('link', { name: `Administrar ${data.orgName}` }).click()
+      await repPage.waitForURL(`**/es/organizaciones/${data.orgId}/administrar`)
       await repPage.getByLabel('Tu cargo').fill('Coordinación')
       await repPage.getByLabel('NIT de la organización').fill('900.123.456-7')
       await repPage.getByLabel('Correo institucional').fill('contacto@example.org')

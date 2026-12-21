@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { hasLocale } from 'next-intl'
 import { z } from 'zod'
 
+import { notifyClaimDecision } from './notify'
 import { claimErrorKey, claimSchema } from './schema'
 
 import type { FormState } from '@/features/organizations/actions'
@@ -75,6 +76,7 @@ export async function decideClaim(
     ...(d.decision === 'rejected' ? { p_reason: d.reason } : {}),
   })
   if (error) return { ok: false, error: claimErrorKey(error) }
+  await notifyClaimDecision(d.id)
   revalidatePath('/[locale]/admin', 'page')
   // An approval changes the badge everywhere the organization appears.
   if (d.decision === 'approved') revalidatePath('/', 'layout')

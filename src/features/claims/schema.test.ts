@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { claimErrorKey, claimSchema, emailMatchesSite } from './schema'
+import { claimErrorKey, claimSchema, emailMatchesSite, sameSite } from './schema'
 
 test('an email matches the site only through its domain', () => {
   expect(emailMatchesSite('info@calidris.org.co', 'https://calidris.org.co')).toBe(true)
@@ -21,4 +21,25 @@ test('validates the claim and trims it', () => {
 test('maps database errors, with a fallback', () => {
   expect(claimErrorKey({ message: 'P0001: has_organization' })).toBe('has_organization')
   expect(claimErrorKey({ message: 'boom' })).toBe('unknown')
+})
+
+test('two sites are the same when their domain is, whatever the www, case or path', () => {
+  expect(sameSite('https://WWW.Saciar.org.co/voluntariado?x=1', 'https://saciar.org.co')).toBe(true)
+  expect(sameSite('https://saciar.org.co', 'https://otrasaciar.org.co')).toBe(false)
+  expect(sameSite('https://sac', 'https://saciar.org.co')).toBe(false)
+  expect(sameSite('no es un sitio', 'no es un sitio')).toBe(false)
+  expect(sameSite('', '')).toBe(false)
+})
+
+test('social networks and form builders never count as the same site', () => {
+  for (const url of [
+    'https://www.instagram.com/fundacion',
+    'https://m.facebook.com/fundacion',
+    'https://x.com/fundacion',
+    'https://docs.google.com/forms/d/1',
+    'https://forms.gle/abc',
+    'https://linktr.ee/fundacion',
+  ])
+    expect(sameSite(url, url)).toBe(false)
+  expect(sameSite('https://fedex.com', 'https://fedex.com')).toBe(true)
 })

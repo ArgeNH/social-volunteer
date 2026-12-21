@@ -3,6 +3,7 @@ import { createTranslator } from 'next-intl'
 import en from '../../messages/en.json'
 import es from '../../messages/es.json'
 
+import { OTHER_APPROVED } from '@/features/claims/schema'
 import type { Locale } from '@/i18n/routing'
 import { BRAND } from '@/lib/brand'
 import type { Cause } from '@/lib/causes'
@@ -164,6 +165,58 @@ export function renderEmail(
     text: `${body}\n\n${t('link')}: ${vars.url}`,
     html,
   }
+}
+
+export type ClaimDecision = 'approved' | 'rejected'
+
+export interface ClaimEmailVars {
+  orgName: string
+  /** Why it was rejected; null when approved. */
+  reason: string | null
+  url: string
+}
+
+export function renderClaimEmail(
+  decision: ClaimDecision,
+  locale: Locale,
+  vars: ClaimEmailVars,
+): { subject: string; text: string; html: string } {
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
+  const tClaims = createTranslator({ locale, messages: messages[locale], namespace: 'claims' })
+  const subject = t(`claim.${decision}.subject`, { org: vars.orgName })
+  const reason =
+    vars.reason &&
+    tClaims('reason', {
+      reason: vars.reason === OTHER_APPROVED ? tClaims('otherApproved') : vars.reason,
+    })
+  const paragraphs = [
+    t(`claim.${decision}.body`, { org: vars.orgName }),
+    ...(reason ? [reason] : []),
+  ]
+  const cta = t(`claim.${decision}.cta`)
+  const badge = BADGE_STYLE[decision]
+
+  const html = wrapEmailHtml({
+    locale,
+    subject,
+    headerBg: '#1e2a78',
+    headerFg: '#ffffff',
+    dotColor: '#ffd21f',
+    badgeBg: badge.bg,
+    badgeFg: badge.fg,
+    badgeLabel: tClaims(`status.${decision}`),
+    bodyHtml: paragraphs
+      .map(
+        (p) =>
+          `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#141833;white-space:pre-line;">${escapeHtml(p)}</p>`,
+      )
+      .join('\n'),
+    ctaUrl: vars.url,
+    ctaLabel: cta,
+    footerHtml: escapeHtml(t('footer')),
+  })
+
+  return { subject, text: [...paragraphs, `${cta}: ${vars.url}`].join('\n\n'), html }
 }
 
 export interface DigestOpportunityItem {

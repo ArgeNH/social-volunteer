@@ -27,6 +27,17 @@ export default async function RegisterOrganizationPage({
   if (!client) return redirect({ href: '/ingresar', locale })
   // One organization per user: the panel is the place to see or fix it.
   if (await getMyOrganization(client)) return redirect({ href: '/organizacion', locale })
+  // Same condition as request_organization_claim: only these can be asked for.
+  const { data: listed, error } = await client
+    .from('organizations')
+    .select('id, name, city, website')
+    .is('owner_user_id', null)
+    .eq('is_sample', false)
+    .eq('status', 'verified')
+    .not('website', 'is', null)
+    .order('name')
+  // Only a suggestion: registering goes on without it.
+  if (error) console.error('[organizations] listed failed', error.code)
 
   return (
     <PageShell
@@ -36,7 +47,7 @@ export default async function RegisterOrganizationPage({
       band={<p className="max-w-prose text-lg text-white/85">{t('registerIntro')}</p>}
     >
       <div className="sticker px-6 pt-6 pb-7 md:px-7">
-        <OrganizationForm action={registerOrganization} />
+        <OrganizationForm action={registerOrganization} listed={listed ?? []} />
       </div>
     </PageShell>
   )

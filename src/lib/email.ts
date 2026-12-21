@@ -5,7 +5,14 @@ import nodemailer from 'nodemailer'
 import type { BackendClient } from '@/lib/backend/browser'
 import { isDuplicateError } from '@/lib/backend/errors'
 import type { Locale } from '@/i18n/routing'
-import { type EmailKind, type EmailVars, renderEmail } from '@/lib/email-templates'
+import {
+  type ClaimDecision,
+  type ClaimEmailVars,
+  type EmailKind,
+  type EmailVars,
+  renderClaimEmail,
+  renderEmail,
+} from '@/lib/email-templates'
 import { parseServerEnv } from '@/lib/env'
 
 export type { EmailKind, EmailVars }
@@ -33,8 +40,49 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     .sendMail({ from: env.EMAIL_FROM, ...msg })
 }
 
+interface SendDeps {
+  db?: BackendClient
+  send?: (msg: EmailMessage) => Promise<void>
+}
+
 /** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
-export async function sendApplicationEmail(
+async function sendLogged(
+  log: { kind: EmailKind; cycle: string } & ({ application_id: string } | { claim_id: string }),
+  to: string,
+  render: () => Omit<EmailMessage, 'to'>,
+  deps: SendDeps,
+): Promise<'sent' | 'duplicate' | 'failed'> {
+  try {
+    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
+    const send = deps.send ?? sendEmail
+    const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
+    if (insertError) {
+      return isDuplicateError(insertError) ? 'duplicate' : 'failed'
+    }
+    let patch: { sent_at: string } | { error: string }
+    try {
+      await send({ to, ...render() })
+      patch = { sent_at: new Date().toISOString() }
+    } catch (e) {
+      patch = { error: e instanceof Error ? e.message : 'send failed' }
+    }
+    const [column, id] =
+      'claim_id' in log
+        ? (['claim_id', log.claim_id] as const)
+        : (['application_id', log.application_id] as const)
+    await db
+      .from('email_log')
+      .update(patch)
+      .eq('kind', log.kind)
+      .eq(column, id)
+      .eq('cycle', log.cycle)
+    return 'error' in patch ? 'failed' : 'sent'
+  } catch {
+    return 'failed'
+  }
+}
+
+export function sendApplicationEmail(
   input: {
     kind: EmailKind
     applicationId: string
@@ -43,33 +91,33 @@ export async function sendApplicationEmail(
     locale: Locale
     vars: EmailVars
   },
-  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
-): Promise<'sent' | 'duplicate' | 'failed'> {
-  try {
-    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
-    const send = deps.send ?? sendEmail
-    const { kind, applicationId, cycle, to } = input
-    const { error: insertError } = await db
-      .from('email_log')
-      .insert({ kind, application_id: applicationId, cycle, recipient: to })
-    if (insertError) {
-      return isDuplicateError(insertError) ? 'duplicate' : 'failed'
-    }
-    let patch: { sent_at: string } | { error: string }
-    try {
-      await send({ to, ...renderEmail(kind, input.locale, input.vars) })
-      patch = { sent_at: new Date().toISOString() }
-    } catch (e) {
-      patch = { error: e instanceof Error ? e.message : 'send failed' }
-    }
-    await db
-      .from('email_log')
-      .update(patch)
-      .eq('kind', kind)
-      .eq('application_id', applicationId)
-      .eq('cycle', cycle)
-    return 'error' in patch ? 'failed' : 'sent'
-  } catch {
-    return 'failed'
-  }
+  deps: SendDeps = {},
+) {
+  const { kind, applicationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, application_id: applicationId, cycle },
+    to,
+    () => renderEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendClaimEmail(
+  input: {
+    kind: ClaimDecision
+    claimId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: ClaimEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, claimId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, claim_id: claimId, cycle },
+    to,
+    () => renderClaimEmail(kind, locale, vars),
+    deps,
+  )
 }

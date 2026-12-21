@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { renderDigestEmail, renderEmail } from './email-templates'
+import { renderClaimEmail, renderDigestEmail, renderEmail } from './email-templates'
 
 const vars = {
   opportunityTitle: 'Siembra <b>de árboles</b>',
@@ -32,6 +32,27 @@ test('every kind renders in both locales', () => {
       expect(m.subject).not.toMatch(/email\./)
       expect(m.text).not.toMatch(/email\./)
     }
+})
+
+test('the claim email states the decision and escapes the reason', () => {
+  const claim = { orgName: 'Saciar <i>', url: 'https://example.org/es/organizacion' }
+  const yes = renderClaimEmail('approved', 'es', { ...claim, reason: null })
+  expect(yes.subject).toBe('Ya puedes administrar Saciar <i> en Una Mano')
+  expect(yes.text).toContain(claim.url)
+  expect(yes.text).not.toContain('Motivo')
+  expect(yes.html).not.toContain('<i>')
+
+  const no = renderClaimEmail('rejected', 'es', { ...claim, reason: 'No <b>contestan</b>' })
+  expect(no.text).toContain('Motivo: No <b>contestan</b>')
+  expect(no.html).toContain('No &#60;b&#62;contestan&#60;/b&#62;')
+})
+
+test('a claim lost to another person explains it in the language of the requester', () => {
+  const vars = { orgName: 'Saciar', url: 'https://example.org', reason: 'other_approved' }
+  expect(renderClaimEmail('rejected', 'es', vars).text).toContain('la solicitud de otra persona')
+  const en = renderClaimEmail('rejected', 'en', vars)
+  expect(en.text).toContain("another person's request")
+  expect(en.html + en.text + en.subject).not.toMatch(/other_approved|email\.|claims\./)
 })
 
 const digestVars = {
