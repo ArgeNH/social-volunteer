@@ -57,7 +57,8 @@ async function sendLogged(
     const send = deps.send ?? sendEmail
     const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
     if (insertError) {
-      return isDuplicateError(insertError) ? 'duplicate' : 'failed'
+      if (isDuplicateError(insertError)) return 'duplicate'
+      throw new Error(insertError.message)
     }
     let patch: { sent_at: string } | { error: string }
     try {
@@ -70,14 +71,17 @@ async function sendLogged(
       'claim_id' in log
         ? (['claim_id', log.claim_id] as const)
         : (['application_id', log.application_id] as const)
-    await db
+    const { error: updateError } = await db
       .from('email_log')
       .update(patch)
       .eq('kind', log.kind)
       .eq(column, id)
       .eq('cycle', log.cycle)
+    // The email already went out or failed; only its trace is missing.
+    if (updateError) console.error('[email] log update failed', updateError.message)
     return 'error' in patch ? 'failed' : 'sent'
-  } catch {
+  } catch (e) {
+    console.error('[email] log failed', e)
     return 'failed'
   }
 }

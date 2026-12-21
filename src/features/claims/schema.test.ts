@@ -25,6 +25,8 @@ test('maps database errors, with a fallback', () => {
 
 test('two sites are the same when their domain is, whatever the www, case or path', () => {
   expect(sameSite('https://WWW.Saciar.org.co/voluntariado?x=1', 'https://saciar.org.co')).toBe(true)
+  expect(sameSite('https://techo.org', 'https://colombia.techo.org')).toBe(true)
+  expect(sameSite('https://voluntarios.saciar.org.co', 'https://www.saciar.org.co')).toBe(true)
   expect(sameSite('https://saciar.org.co', 'https://otrasaciar.org.co')).toBe(false)
   expect(sameSite('https://sac', 'https://saciar.org.co')).toBe(false)
   expect(sameSite('no es un sitio', 'no es un sitio')).toBe(false)
@@ -39,6 +41,8 @@ test('social networks and form builders never count as the same site', () => {
     'https://docs.google.com/forms/d/1',
     'https://forms.gle/abc',
     'https://linktr.ee/fundacion',
+    'https://www.threads.com/@fundacion',
+    'https://tally.so/r/abc',
   ])
     expect(sameSite(url, url)).toBe(false)
   expect(sameSite('https://fedex.com', 'https://fedex.com')).toBe(true)

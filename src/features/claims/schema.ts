@@ -27,6 +27,9 @@ export const claimErrorKey = (e: { message?: string }) =>
 const siteHost = (url: string | null) =>
   url && URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : null
 
+/** The same domain, or one above or below the other: techo.org and colombia.techo.org. */
+const related = (a: string, b: string) => a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`)
+
 /** Shared by everyone who has a profile or a form there, so they say nothing about the owner. */
 const GENERIC_DOMAINS = [
   'facebook.com',
@@ -39,6 +42,7 @@ const GENERIC_DOMAINS = [
   'youtu.be',
   'linkedin.com',
   'threads.net',
+  'threads.com',
   'whatsapp.com',
   'wa.me',
   't.me',
@@ -52,16 +56,16 @@ const GENERIC_DOMAINS = [
   'typeform.com',
   'jotform.com',
   'surveymonkey.com',
+  'tally.so',
+  'airtable.com',
 ]
 
 /** Whether two websites share their domain, ignoring social networks and form builders. */
 export function sameSite(a: string | null, b: string | null): boolean {
-  const host = siteHost(a)
-  return (
-    host !== null &&
-    host === siteHost(b) &&
-    !GENERIC_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))
-  )
+  const [hostA, hostB] = [siteHost(a), siteHost(b)]
+  if (!hostA || !hostB) return false
+  const generic = GENERIC_DOMAINS.some((d) => hostA === d || hostA.endsWith(`.${d}`))
+  return !generic && related(hostA, hostB)
 }
 
 /**
@@ -72,5 +76,5 @@ export function emailMatchesSite(email: string, website: string | null): boolean
   const domain = email.split('@').at(-1)?.toLowerCase()
   const host = siteHost(website)
   if (!domain || !host) return false
-  return host === domain || host.endsWith(`.${domain}`) || domain.endsWith(`.${host}`)
+  return related(host, domain)
 }
