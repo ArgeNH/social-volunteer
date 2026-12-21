@@ -163,7 +163,8 @@
     "notFoundTitle": "This opportunity doesn't exist or is no longer published",
     "notFoundBody": "It may have been closed, or the link may be incomplete.",
     "reviewedOn": "Reviewed on {date}",
-    "oldSource": "The organization's page hasn't changed since {year}. Confirm with them before you go."
+    "oldSource": "The organization's page hasn't changed since {year}. Confirm with them before you go.",
+    "claimLink": "Is this your organization? Manage it"
   },
   "favorites": {
     "title": "My favorites",
@@ -182,7 +183,7 @@
     "controllerTitle": "Data controller",
     "controller": "Arge Niño, responsible for Una Mano. Contact for anything about your data: <mail>{email}</mail>.",
     "dataTitle": "What data we handle",
-    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours.",
+    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours. If you ask to manage an organization, also your role, its tax ID (NIT), the work email and the message you send; only you and the team reviewing the request see them. If we approve it, the NIT becomes part of the organization's public data.",
     "purposeTitle": "What we use it for",
     "purpose": "To create and keep your account, manage your applications to opportunities and email you about them. We don't sell or share your data for commercial purposes.",
     "rightsTitle": "Your rights",
@@ -335,7 +336,8 @@
     "tabs": {
       "organizations": "Pending organizations",
       "reports": "Reports",
-      "calls": "Public calls"
+      "calls": "Public calls",
+      "claims": "Administration requests"
     },
     "reports": {
       "empty": "There are no open reports.",
@@ -355,7 +357,8 @@
       "close": "Close",
       "closeWarning": "It will stop showing, and you can't reopen it from here.",
       "confirmClose": "Confirm closing"
-    }
+    },
+    "claimsEmpty": "There are no pending administration requests."
   },
   "opportunityForm": {
     "newTitle": "New opportunity",
@@ -704,5 +707,69 @@
     "errorBody": "A temporary error prevented us from turning off the weekly digest. Try again in a few minutes or update it from your profile.",
     "goToProfile": "Go to my profile",
     "explore": "Explore opportunities"
+  },
+  "claims": {
+    "title": "Manage this organization",
+    "intro": "Ask to represent {org} on Una Mano. We confirm each request through a channel published on its official site before approving it.",
+    "optional": "(optional)",
+    "fields": {
+      "role_title": "Your role",
+      "legal_id": "Organization's tax ID (NIT)",
+      "email": "Work email",
+      "message": "Message"
+    },
+    "hints": {
+      "role_title": "For example: volunteer coordinator.",
+      "legal_id": "5 to 30 characters: numbers, letters, dots or hyphens.",
+      "email": "Preferably one on the organization's domain. Only the Una Mano team sees it."
+    },
+    "errors": {
+      "role_title": "Enter a role of 2 to 80 characters.",
+      "legal_id": "Use 5 to 30 characters: numbers, letters, dots or hyphens.",
+      "email": "Enter a valid email.",
+      "message": "Use at most 1000 characters.",
+      "has_organization": "Your account already manages an organization, and only one is allowed per account. Use another account to request this one.",
+      "not_claimable": "This organization already has an administrator or doesn't accept requests.",
+      "already_pending": "You already have a pending request for this organization.",
+      "not_pending": "This request was already decided.",
+      "session": "Your session ended. Sign in again to continue.",
+      "unknown": "We couldn't send the request. Try again."
+    },
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "status": {
+      "pending": "Request pending",
+      "approved": "Request approved",
+      "rejected": "Request rejected"
+    },
+    "statusHelp": {
+      "pending": "We're confirming it with the organization. You'll see the decision here.",
+      "approved": "You can now manage the organization and its opportunities."
+    },
+    "reason": "Reason: {reason}",
+    "otherApproved": "We approved another person's request for this organization.",
+    "again": "Request again",
+    "yours": "You manage this organization.",
+    "goToPanel": "Go to my organization",
+    "mine": "My administration requests",
+    "facts": {
+      "role_title": "Role",
+      "legal_id": "NIT",
+      "email": "Work email",
+      "account": "Account",
+      "date": "Date"
+    },
+    "domainMatches": "The email matches the official site's domain. It's a hint, not proof: anyone can type someone else's email.",
+    "domainDiffers": "The email doesn't match the official site's domain.",
+    "confirmFirst": "Before approving, confirm the request through a channel published on the official site.",
+    "officialSite": "Open the official site",
+    "rejectReason": "Reason for rejection (the requester will see it)",
+    "decideErrors": {
+      "has_organization": "This person already manages another organization. Reject the request and tell them why.",
+      "not_claimable": "The organization already has an administrator.",
+      "already_pending": "We couldn't save the decision. Try again.",
+      "not_pending": "This request was already decided. Reload the page.",
+      "unknown": "We couldn't save the decision. Try again."
+    }
   }
 }

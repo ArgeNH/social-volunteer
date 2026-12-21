@@ -163,7 +163,8 @@
     "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
     "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto.",
     "reviewedOn": "Revisada el {date}",
-    "oldSource": "La página de la organización no cambia desde {year}. Confirma con ella antes de ir."
+    "oldSource": "La página de la organización no cambia desde {year}. Confirma con ella antes de ir.",
+    "claimLink": "¿Es tu organización? Adminístrala"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -182,7 +183,7 @@
     "controllerTitle": "Responsable del tratamiento",
     "controller": "Arge Niño, responsable de Una Mano. Contacto para todo lo relacionado con tus datos: <mail>{email}</mail>.",
     "dataTitle": "Qué datos tratamos",
-    "data": "Tu nombre, tu correo, tu idioma preferido y los voluntariados que guardas como favoritos. Más adelante, cuando existan esas funciones, también tus postulaciones y las horas de voluntariado registradas.",
+    "data": "Tu nombre, tu correo, tu idioma preferido y los voluntariados que guardas como favoritos. Más adelante, cuando existan esas funciones, también tus postulaciones y las horas de voluntariado registradas. Si pides administrar una organización, también tu cargo, el NIT, el correo institucional y el mensaje que envíes; solo los ven tú y el equipo que revisa la solicitud. Si la aprobamos, el NIT pasa a los datos públicos de la organización.",
     "purposeTitle": "Para qué los usamos",
     "purpose": "Para crear y mantener tu cuenta, gestionar tus postulaciones a voluntariados y enviarte avisos por correo relacionados con ellas. No vendemos ni cedemos tus datos con fines comerciales.",
     "rightsTitle": "Tus derechos",
@@ -335,7 +336,8 @@
     "tabs": {
       "organizations": "Organizaciones pendientes",
       "reports": "Reportes",
-      "calls": "Convocatorias públicas"
+      "calls": "Convocatorias públicas",
+      "claims": "Solicitudes de administración"
     },
     "reports": {
       "empty": "No hay reportes abiertos.",
@@ -355,7 +357,8 @@
       "close": "Cerrar",
       "closeWarning": "Dejará de mostrarse y no podrás reabrirla desde aquí.",
       "confirmClose": "Confirmar cierre"
-    }
+    },
+    "claimsEmpty": "No hay solicitudes de administración pendientes."
   },
   "opportunityForm": {
     "newTitle": "Nuevo voluntariado",
@@ -704,5 +707,69 @@
     "errorBody": "Ocurrió un error temporal al desactivar el resumen semanal. Intenta de nuevo en unos minutos o cámbialo desde tu perfil.",
     "goToProfile": "Ir a mi perfil",
     "explore": "Explorar voluntariados"
+  },
+  "claims": {
+    "title": "Administrar esta organización",
+    "intro": "Pide representar a {org} en Una Mano. Confirmaremos la solicitud por un canal publicado en su sitio oficial antes de aprobarla.",
+    "optional": "(opcional)",
+    "fields": {
+      "role_title": "Tu cargo",
+      "legal_id": "NIT de la organización",
+      "email": "Correo institucional",
+      "message": "Mensaje"
+    },
+    "hints": {
+      "role_title": "Por ejemplo: coordinación de voluntariado.",
+      "legal_id": "De 5 a 30 caracteres: números, letras, puntos o guiones.",
+      "email": "Mejor uno del dominio de la organización. Solo lo ve el equipo de Una Mano."
+    },
+    "errors": {
+      "role_title": "Escribe un cargo de 2 a 80 caracteres.",
+      "legal_id": "Usa de 5 a 30 caracteres: números, letras, puntos o guiones.",
+      "email": "Escribe un correo válido.",
+      "message": "Escribe máximo 1000 caracteres.",
+      "has_organization": "Tu cuenta ya administra una organización y solo se permite una por cuenta. Usa otra cuenta para solicitar esta.",
+      "not_claimable": "Esta organización ya tiene administrador o no admite solicitudes.",
+      "already_pending": "Ya tienes una solicitud pendiente para esta organización.",
+      "not_pending": "Esta solicitud ya se decidió.",
+      "session": "Ingresa de nuevo para continuar.",
+      "unknown": "No pudimos enviar la solicitud. Inténtalo de nuevo."
+    },
+    "submit": "Enviar solicitud",
+    "submitting": "Enviando…",
+    "status": {
+      "pending": "Solicitud pendiente",
+      "approved": "Solicitud aprobada",
+      "rejected": "Solicitud rechazada"
+    },
+    "statusHelp": {
+      "pending": "Estamos confirmándola con la organización. Verás aquí la decisión.",
+      "approved": "Ya puedes administrar la organización y sus voluntariados."
+    },
+    "reason": "Motivo: {reason}",
+    "otherApproved": "Aprobamos la solicitud de otra persona para esta organización.",
+    "again": "Solicitar de nuevo",
+    "yours": "Tú administras esta organización.",
+    "goToPanel": "Ir a mi organización",
+    "mine": "Mis solicitudes de administración",
+    "facts": {
+      "role_title": "Cargo",
+      "legal_id": "NIT",
+      "email": "Correo institucional",
+      "account": "Cuenta",
+      "date": "Fecha"
+    },
+    "domainMatches": "El correo coincide con el dominio del sitio oficial. Es una pista, no una prueba: cualquiera puede escribir un correo ajeno.",
+    "domainDiffers": "El correo no coincide con el dominio del sitio oficial.",
+    "confirmFirst": "Antes de aprobar, confirma la solicitud por un canal publicado en el sitio oficial.",
+    "officialSite": "Abrir el sitio oficial",
+    "rejectReason": "Motivo del rechazo (lo verá quien hizo la solicitud)",
+    "decideErrors": {
+      "has_organization": "Esta persona ya administra otra organización. Rechaza la solicitud e indícale el motivo.",
+      "not_claimable": "La organización ya tiene administrador.",
+      "already_pending": "No pudimos guardar la decisión. Inténtalo de nuevo.",
+      "not_pending": "Esta solicitud ya se decidió. Recarga la página.",
+      "unknown": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    }
   }
 }

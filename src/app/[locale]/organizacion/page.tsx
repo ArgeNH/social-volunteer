@@ -8,6 +8,7 @@ import { OrgApplications } from '@/features/applications/org-applications'
 import { OrgHours } from '@/features/applications/org-hours'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
+import { ClaimStatus } from '@/features/claims/claim-status'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrgPanelTabs } from '@/features/organizations/org-panel-tabs'
 import { OrganizationForm } from '@/features/organizations/organization-form'
@@ -83,7 +84,14 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   const pill = orgStatusPillClass(org?.status, 'indigo')
   const cardPill = orgStatusPillClass(org?.status, 'card')
 
-  if (!org)
+  if (!org) {
+    // Someone who asked to manage a listed organization follows it from here.
+    const { data: claims, error: claimsError } = await client
+      .from('organization_claims')
+      .select('id, status, reason, organization:organizations!inner(id, name)')
+      .order('created_at', { ascending: false })
+    if (claimsError) throw new Error(`claims failed: ${claimsError.code}`)
+    const tClaims = await getTranslations({ locale, namespace: 'claims' })
     return (
       <PageShell narrow title={t('panelTitle')}>
         <section className="sticker flex flex-col items-start gap-4 p-6 md:p-8">
@@ -93,8 +101,29 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
             {t('registerCta')}
           </Link>
         </section>
+        {claims.length > 0 && (
+          <section className="mt-8 flex flex-col gap-4">
+            <h2 className="text-2xl font-bold">{tClaims('mine')}</h2>
+            <ul className="flex flex-col gap-4">
+              {claims.map((c) => (
+                <li key={c.id} className="sticker flex flex-col gap-2 p-6">
+                  <h3 className="text-xl font-bold">
+                    <Link
+                      href={`/organizaciones/${c.organization.id}/administrar`}
+                      className="underline"
+                    >
+                      {c.organization.name}
+                    </Link>
+                  </h3>
+                  <ClaimStatus claim={c} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </PageShell>
     )
+  }
 
   const pendingCount = apps.filter((a) => a.status === 'pending').length
   const hoursRows = endedApproved(apps)

@@ -133,6 +133,14 @@ export default async function PublicOrganizationPage({
               <SocialLinkButton key={key} href={url} platformKey={key} />
             ))}
           </div>
+          {badge === 'unclaimed' && (
+            <Link
+              href={`/organizaciones/${org.id}/administrar`}
+              className="font-semibold text-link underline underline-offset-2"
+            >
+              {to('claimLink')}
+            </Link>
+          )}
           <span className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
             {t('activeOpportunities', { count: opps.length })}
           </span>
