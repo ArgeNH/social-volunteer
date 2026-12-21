@@ -63,3 +63,26 @@ test.describe('Public smoke (ES & EN)', () => {
     })
   }
 })
+
+const MISSING_ROUTES = [
+  { path: '/es/no-existe', lang: 'es', heading: /no encontramos esta página/i },
+  { path: '/en/does/not-exist', lang: 'en', heading: /couldn't find this page/i },
+] as const
+
+test.describe('Missing pages (ES & EN)', () => {
+  for (const { path, lang, heading } of MISSING_ROUTES) {
+    test(`${path} responds 404 with the site's own page`, async ({ page }) => {
+      const response = await page.goto(path)
+      expect(response?.status()).toBe(404)
+
+      await expect(page.locator('html')).toHaveAttribute('lang', lang)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+      await expect(page.getByRole('banner')).toBeVisible()
+      await expect(page.getByRole('contentinfo')).toBeVisible()
+
+      // The header and footer link to the search too: check the page's own way out.
+      await page.getByRole('main').getByRole('link').click()
+      await expect(page).toHaveURL(new RegExp(`/${lang}/buscar$`))
+    })
+  }
+})
