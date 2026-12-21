@@ -22,3 +22,17 @@ export function backend(locale: 'es' | 'en' = 'es'): BackendClient {
   )
   return client
 }
+
+/** Requests a password-reset email in the language on screen. */
+export function requestPasswordReset(email: string, locale: 'es' | 'en') {
+  // Not `backend()`: it keeps the language of the first page after switching without a reload.
+  const oneOff = createClient<Database>(
+    publicEnv.AMPLIFY_BACKEND_URL,
+    publicEnv.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
+    { auth: { sessionStore: 'memory', locale } },
+  )
+  return oneOff.auth.requestPasswordReset({
+    email,
+    redirectTo: `${window.location.origin}/${locale}/restablecer`,
+  })
+}

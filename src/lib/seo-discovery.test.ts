@@ -12,6 +12,8 @@ const EXPECTED_DISALLOWED = [
   '/en/ingresar',
   '/es/registro',
   '/en/registro',
+  '/es/restablecer',
+  '/en/restablecer',
   '/es/favoritos',
   '/en/favoritos',
   '/es/mis-postulaciones',

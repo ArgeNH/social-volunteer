@@ -44,6 +44,7 @@
     "email": "Correo",
     "password": "Contraseña",
     "passwordHint": "Mínimo 10 caracteres.",
+    "forgot": "¿Olvidaste tu contraseña?",
     "submitting": "Enviando…",
     "google": "Continuar con Google",
     "orEmail": "o con tu correo",
@@ -63,11 +64,26 @@
       "hero": "Te damos la bienvenida.",
       "lead": "Crea tu cuenta para guardar favoritos y postularte. Para buscar no la necesitas."
     },
+    "reset": {
+      "title": "Recuperar contraseña",
+      "hero": "Vuelve a entrar.",
+      "lead": "Te enviamos un enlace por correo para crear una contraseña nueva.",
+      "submit": "Enviar enlace",
+      "sent": "Si hay una cuenta con ese correo, en unos minutos recibirás un enlace. Funciona una sola vez y vence en 1 hora. Si ya no sirve, vuelve aquí y pide otro.",
+      "back": "Volver a ingresar",
+      "newTitle": "Crear contraseña nueva",
+      "newPassword": "Contraseña nueva",
+      "newSubmit": "Guardar contraseña",
+      "done": "Tu contraseña cambió. Ya puedes ingresar con la nueva.",
+      "signIn": "Ingresar",
+      "another": "Pedir otro enlace"
+    },
     "errors": {
       "invalidCredentials": "Correo o contraseña incorrectos.",
       "passwordTooShort": "La contraseña debe tener al menos 10 caracteres.",
       "userExists": "Ya existe una cuenta con ese correo.",
       "emailNotVerified": "Confirma tu correo antes de ingresar. Te enviamos un enlace nuevo.",
+      "invalidLink": "Este enlace ya no funciona: venció, ya se usó o está incompleto.",
       "network": "No hay conexión. Intenta de nuevo.",
       "unknown": "Algo salió mal. Intenta de nuevo."
     },

@@ -44,6 +44,7 @@
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 10 characters.",
+    "forgot": "Forgot your password?",
     "submitting": "Sending…",
     "google": "Continue with Google",
     "orEmail": "or with email",
@@ -63,11 +64,26 @@
       "hero": "Welcome.",
       "lead": "Create your account to save favorites and apply. You don't need one to search."
     },
+    "reset": {
+      "title": "Reset password",
+      "hero": "Get back in.",
+      "lead": "We'll email you a link to create a new password.",
+      "submit": "Send link",
+      "sent": "If there's an account with that email, you'll get a link in a few minutes. It works once and expires in 1 hour. If it stops working, come back here and request another.",
+      "back": "Back to sign in",
+      "newTitle": "Create a new password",
+      "newPassword": "New password",
+      "newSubmit": "Save password",
+      "done": "Your password was changed. You can now sign in with the new one.",
+      "signIn": "Sign in",
+      "another": "Request another link"
+    },
     "errors": {
       "invalidCredentials": "Wrong email or password.",
       "passwordTooShort": "The password needs at least 10 characters.",
       "userExists": "An account with that email already exists.",
       "emailNotVerified": "Confirm your email before signing in. We sent you a new link.",
+      "invalidLink": "This link no longer works: it expired, was already used or is incomplete.",
       "network": "No connection. Try again.",
       "unknown": "Something went wrong. Try again."
     },

@@ -11,6 +11,7 @@ const AI_TRAINING_CRAWLERS = ['GPTBot', 'ClaudeBot', 'Google-Extended']
 const PRIVATE_ROUTE_SEGMENTS = [
   '/ingresar',
   '/registro',
+  '/restablecer',
   '/favoritos',
   '/mis-postulaciones',
   '/perfil',
