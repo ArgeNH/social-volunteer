@@ -4,7 +4,7 @@ import type { OrgBadgeInput } from '@/lib/org-badge'
 
 export type OpportunitySession = Pick<
   Tables<'opportunity_sessions'>,
-  'id' | 'starts_at' | 'ends_at' | 'spots_total'
+  'id' | 'starts_at' | 'ends_at' | 'spots_total' | 'spots_confirmed'
 >
 
 export type OpportunityDetail = Tables<'opportunities'> & {
@@ -25,7 +25,7 @@ export async function getOpportunity(
   const { data, error } = await client
     .from('opportunities')
     .select(
-      '*, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(id, starts_at, ends_at, spots_total)',
+      '*, organization:organizations!inner(name, website, status, owner_user_id, is_sample), sessions:opportunity_sessions(id, starts_at, ends_at, spots_total, spots_confirmed)',
     )
     .eq('id', id)
     .maybeSingle()

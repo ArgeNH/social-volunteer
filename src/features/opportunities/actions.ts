@@ -162,6 +162,25 @@ export async function setOpportunityStatus(
   return { ok: true }
 }
 
+/**
+ * "Recibir postulaciones aquí": turns a Public Call into a normal Voluntariado. `missing` holds keys
+ * of `opportunityForm.receive.missing`; empty means it is on. The SQL function checks who asks.
+ */
+export async function receiveApplicationsHere(
+  id: string,
+): Promise<{ missing: string[] } | { error: 'session' | 'unknown' }> {
+  const parsed = z.uuid().safeParse(id)
+  if (!parsed.success) return { error: 'unknown' }
+  // The locale only picks the language of auth messages.
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { error: 'session' }
+  const { data, error } = await client.rpc('receive_applications_here', { p_id: parsed.data })
+  if (error) return { error: 'unknown' }
+  // It stops being a Public Call everywhere it is listed.
+  if (data.length === 0) revalidatePath('/', 'layout')
+  return { missing: data }
+}
+
 /** "Importar desde texto": prefills the new Voluntariado form; saves nothing. Verified orgs only. */
 export async function importOpportunityAction(
   text: unknown,

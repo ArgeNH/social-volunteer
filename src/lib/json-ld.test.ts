@@ -26,6 +26,7 @@ function makeOpportunity(overrides: Partial<EventOpportunityInput> = {}): EventO
     lat: 4.6351,
     lng: -74.0652,
     source_url: null,
+    cost: null,
     organization: {
       name: 'Fundación Cerros Vivos',
       website: 'https://cerrosvivos.org',
@@ -297,6 +298,8 @@ describe('buildEventJsonLd', () => {
       })
     expect(build({ source_url, sessions: [] })).toBeNull()
     expect(JSON.stringify(build({ source_url }))).not.toContain('isAccessibleForFree')
+    // Nor one that stopped being a Public Call but charges.
+    expect(JSON.stringify(build({ cost: 'El curso se paga' }))).not.toContain('isAccessibleForFree')
   })
 
   test('selects earliest upcoming Session as primary and attaches remaining Sessions as subEvent entries', () => {

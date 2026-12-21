@@ -6,6 +6,7 @@ import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
 import { OrgApplications } from '@/features/applications/org-applications'
 import { OrgHours } from '@/features/applications/org-hours'
+import { ReceiveApplications } from '@/features/opportunities/receive-applications'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
 import { resubmitOrganization } from '@/features/organizations/actions'
 import { ClaimStatus } from '@/features/claims/claim-status'
@@ -60,7 +61,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     ? await client
         .from('opportunities')
         .select(
-          'id, title, cause, status, hidden_at, sessions:opportunity_sessions(id, starts_at, spots_total)',
+          'id, title, cause, status, hidden_at, source_url, sessions:opportunity_sessions(id, starts_at, spots_total)',
         )
         .eq('org_id', org.id)
         .order('created_at', { ascending: false })
@@ -305,6 +306,9 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                         </div>
                         <StatusButtons id={o.id} status={o.status} hidden={o.hidden_at !== null} />
                       </div>
+                      {o.source_url && !o.hidden_at && (
+                        <ReceiveApplications id={o.id} sourceUrl={o.source_url} />
+                      )}
                     </li>
                   )
                 })}

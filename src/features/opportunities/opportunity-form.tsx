@@ -181,6 +181,9 @@ export function OpportunityForm({
   const [state, formAction, pending] = useActionState(saveOpportunity, { ok: false })
   const errors = state.errors ?? {}
   const o = opportunity
+  // The spots of a transcribed date are a guess: the organization has to write its own.
+  const spots =
+    o?.source_url && o.sessions.some((s) => !s.spots_confirmed) ? undefined : schedule?.spots
   const im = imported?.values
   const review = new Set(imported?.review)
   const reviewTag = (name: string) =>
@@ -209,7 +212,7 @@ export function OpportunityForm({
     title: o?.title ?? im?.title ?? '',
     cause: o?.cause ?? im?.cause,
     city: o?.city ?? im?.city ?? '',
-    spots: schedule?.spots ? String(schedule.spots) : '',
+    spots: spots ? String(spots) : '',
   })
   const includes = (o?.includes ?? im?.includes ?? {}) as Record<string, unknown>
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
@@ -408,7 +411,7 @@ export function OpportunityForm({
                   max={500}
                   className="field-input"
                   required
-                  defaultValue={schedule?.spots ?? ''}
+                  defaultValue={spots ?? ''}
                 />,
               )}
             </div>
