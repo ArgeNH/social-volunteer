@@ -370,6 +370,56 @@ export type Database = {
           },
         ]
       }
+      organization_claims: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          email: string
+          id: string
+          legal_id: string
+          message: string | null
+          organization_id: string
+          reason: string | null
+          requester_id: string
+          role_title: string
+          status: Database["public"]["Enums"]["claim_status"]
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          email: string
+          id?: string
+          legal_id: string
+          message?: string | null
+          organization_id: string
+          reason?: string | null
+          requester_id: string
+          role_title: string
+          status?: Database["public"]["Enums"]["claim_status"]
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          email?: string
+          id?: string
+          legal_id?: string
+          message?: string | null
+          organization_id?: string
+          reason?: string | null
+          requester_id?: string
+          role_title?: string
+          status?: Database["public"]["Enums"]["claim_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_claims_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organizations: {
         Row: {
           city: string
@@ -548,6 +598,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_decide_claim: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["claim_status"]
+          p_id: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
       admin_decide_organization: {
         Args: {
           p_decision: Database["public"]["Enums"]["org_status"]
@@ -555,6 +613,23 @@ export type Database = {
           p_reason?: string
         }
         Returns: undefined
+      }
+      admin_open_claims: {
+        Args: never
+        Returns: {
+          account_email: string
+          account_name: string
+          created_at: string
+          email: string
+          id: string
+          legal_id: string
+          message: string
+          org_city: string
+          org_name: string
+          org_website: string
+          organization_id: string
+          role_title: string
+        }[]
       }
       admin_open_reports: {
         Args: never
@@ -765,6 +840,16 @@ export type Database = {
         }
       }
       recently_reviewed: { Args: { p_reviewed_on: string }; Returns: boolean }
+      request_organization_claim: {
+        Args: {
+          p_email: string
+          p_legal_id: string
+          p_message?: string
+          p_org_id: string
+          p_role_title: string
+        }
+        Returns: string
+      }
       resubmit_organization: {
         Args: {
           p_city: string
@@ -856,6 +941,7 @@ export type Database = {
         | "equality_inclusion"
         | "children_elderly"
         | "emergencies"
+      claim_status: "pending" | "approved" | "rejected"
       member_role: "owner" | "member"
       opp_status: "draft" | "published" | "closed"
       org_status: "pending" | "verified" | "rejected"
@@ -1001,6 +1087,7 @@ export const Constants = {
         "children_elderly",
         "emergencies",
       ],
+      claim_status: ["pending", "approved", "rejected"],
       member_role: ["owner", "member"],
       opp_status: ["draft", "published", "closed"],
       org_status: ["pending", "verified", "rejected"],

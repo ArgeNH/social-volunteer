@@ -310,6 +310,14 @@ export default async function OpportunityPage({
                 <OpportunityFavorite opportunityId={opp.id} />
                 <ShareButton title={opp.title} />
               </div>
+              {badge === 'unclaimed' && (
+                <Link
+                  href={`/organizaciones/${opp.org_id}/administrar`}
+                  className="text-sm font-semibold text-link underline underline-offset-2"
+                >
+                  {t('claimLink')}
+                </Link>
+              )}
               <ReportButton targetType="opportunity" targetId={opp.id} />
             </div>
           </aside>

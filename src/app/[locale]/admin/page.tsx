@@ -7,6 +7,7 @@ import { PageShell } from '@/components/page-shell'
 import { PublicCallCard, type PublicCallRow } from '@/features/admin/public-call-card'
 import { ReportCard } from '@/features/admin/report-card'
 import { ReviewCard } from '@/features/admin/review-card'
+import { ClaimCard, type OpenClaim } from '@/features/claims/claim-card'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getServerUser, userBackend } from '@/lib/backend/server'
@@ -24,7 +25,13 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
   const locale = (await params).locale as Locale
   const { tab: wanted } = await searchParams
   const tab =
-    wanted === 'reportes' ? 'reports' : wanted === 'convocatorias' ? 'calls' : 'organizations'
+    wanted === 'reportes'
+      ? 'reports'
+      : wanted === 'convocatorias'
+        ? 'calls'
+        : wanted === 'solicitudes'
+          ? 'claims'
+          : 'organizations'
   const t = await getTranslations({ locale, namespace: 'admin' })
   const client = await userBackend(locale)
   const user = client && (await getServerUser())
@@ -35,19 +42,23 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
     .eq('user_id', user.id)
     .maybeSingle()
   if (!profile?.is_admin) notFound()
-  const [orgsResult, reportsResult, callsResult] = await Promise.all([
+  const [orgsResult, reportsResult, callsResult, claimsResult] = await Promise.all([
     client.rpc('pending_organizations'),
     client.rpc('admin_open_reports'),
     client.rpc('admin_public_calls'),
+    client.rpc('admin_open_claims'),
   ])
   if (orgsResult.error) throw new Error(`pending organizations failed: ${orgsResult.error.code}`)
   if (reportsResult.error) throw new Error(`open reports failed: ${reportsResult.error.code}`)
   if (callsResult.error) throw new Error(`public calls failed: ${callsResult.error.code}`)
+  if (claimsResult.error) throw new Error(`open claims failed: ${claimsResult.error.code}`)
   const orgs = orgsResult.data
   const reports = reportsResult.data
   const calls: PublicCallRow[] = callsResult.data
+  const claims: OpenClaim[] = claimsResult.data
   const tabs = [
     ['organizations', '/admin', t('tabs.organizations'), orgs.length],
+    ['claims', '/admin?tab=solicitudes', t('tabs.claims'), claims.length],
     ['reports', '/admin?tab=reportes', t('tabs.reports'), reports.length],
     // Counts what needs attention: the calls hidden for lack of a review.
     ['calls', '/admin?tab=convocatorias', t('tabs.calls'), calls.filter((c) => !c.visible).length],
@@ -78,7 +89,17 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
           </Link>
         ))}
       </nav>
-      {tab === 'calls' ? (
+      {tab === 'claims' ? (
+        claims.length === 0 ? (
+          empty(t('claimsEmpty'))
+        ) : (
+          <ul className="flex flex-col gap-6">
+            {claims.map((c) => (
+              <ClaimCard key={c.id} claim={c} />
+            ))}
+          </ul>
+        )
+      ) : tab === 'calls' ? (
         calls.length === 0 ? (
           empty(t('calls.empty'))
         ) : (
