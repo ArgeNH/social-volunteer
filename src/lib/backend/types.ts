@@ -146,7 +146,8 @@ export type Database = {
       }
       email_log: {
         Row: {
-          application_id: string
+          application_id: string | null
+          claim_id: string | null
           cycle: string
           error: string | null
           id: number
@@ -155,7 +156,8 @@ export type Database = {
           sent_at: string | null
         }
         Insert: {
-          application_id: string
+          application_id?: string | null
+          claim_id?: string | null
           cycle: string
           error?: string | null
           id?: never
@@ -164,7 +166,8 @@ export type Database = {
           sent_at?: string | null
         }
         Update: {
-          application_id?: string
+          application_id?: string | null
+          claim_id?: string | null
           cycle?: string
           error?: string | null
           id?: never
@@ -178,6 +181,13 @@ export type Database = {
             columns: ["application_id"]
             isOneToOne: false
             referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_log_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: true
+            referencedRelation: "organization_claims"
             referencedColumns: ["id"]
           },
         ]
@@ -696,6 +706,19 @@ export type Database = {
         }[]
       }
       cancel_application: { Args: { p_id: string }; Returns: undefined }
+      claim_decision_recipients: {
+        Args: { p_claim_id: string }
+        Returns: {
+          claim_id: string
+          decided_at: string
+          email: string
+          locale: string
+          org_name: string
+          organization_id: string
+          reason: string
+          status: Database["public"]["Enums"]["claim_status"]
+        }[]
+      }
       confirm_hours: {
         Args: { p_hours: number; p_id: string }
         Returns: undefined

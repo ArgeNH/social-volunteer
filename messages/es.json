@@ -317,7 +317,12 @@
       "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
     },
     "reviewsComingSoonTitle": "Reseñas de voluntarios",
-    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas."
+    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas.",
+    "listed": {
+      "title": "{count, plural, one {Esta organización ya está en Una Mano y no tiene administrador} other {Estas organizaciones ya están en Una Mano y no tienen administrador}}",
+      "help": "Si es la tuya, pide administrarla para no duplicarla. Si es otra sede o seccional, continúa con el registro.",
+      "claim": "Administrar {org}"
+    }
   },
   "admin": {
     "title": "Administración",
@@ -582,6 +587,18 @@
       "cta": "Explorar más voluntariados",
       "unsubscribe": "Dejar de recibir el resumen semanal",
       "unsubscribeHint": "Puedes cambiar tus preferencias en cualquier momento."
+    },
+    "claim": {
+      "approved": {
+        "subject": "Ya puedes administrar {org} en Una Mano",
+        "body": "Aprobamos tu solicitud de administración de {org}. Ya puedes editar sus datos y sus voluntariados. Las inscripciones seguirán en su sitio oficial hasta que actives las postulaciones en Una Mano.",
+        "cta": "Ir a mi organización"
+      },
+      "rejected": {
+        "subject": "No aprobamos tu solicitud para administrar {org}",
+        "body": "Revisamos tu solicitud de administración de {org} y no la aprobamos.",
+        "cta": "Ver mi solicitud"
+      }
     }
   },
   "hours": {

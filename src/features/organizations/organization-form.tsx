@@ -1,11 +1,13 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { startTransition, useActionState } from 'react'
+import { type ChangeEvent, startTransition, useActionState, useState } from 'react'
 
 import type { FormState } from './actions'
 
 import { SocialIcon, type SocialPlatform } from '@/components/social-icons'
+import { sameSite } from '@/features/claims/schema'
+import { Link } from '@/i18n/navigation'
 import type { Tables } from '@/lib/backend/types'
 
 type Org = Tables<'organizations'>
@@ -80,15 +82,20 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
 export function OrganizationForm({
   action,
   organization,
+  listed = [],
 }: {
   action: (prev: FormState, form: FormData) => Promise<FormState>
   /** A rejected organization to fix and resubmit; omitted when registering. */
   organization?: Org
+  /** Organizations nobody manages yet, suggested when they share the typed website. */
+  listed?: Pick<Org, 'id' | 'name' | 'city' | 'website'>[]
 }) {
   const t = useTranslations('organization')
   const locale = useLocale()
   const [state, formAction, pending] = useActionState(action, { ok: false })
   const errors = state.errors ?? {}
+  const [website, setWebsite] = useState('')
+  const matches = listed.filter((o) => sameSite(o.website, website.trim()))
 
   const renderField = (f: FieldDef) => {
     const error = errors[f.name]
@@ -123,6 +130,13 @@ export function OrganizationForm({
             type={f.type ?? 'text'}
             {...(f.pattern ? { pattern: f.pattern } : {})}
             {...(f.type === 'url' ? { placeholder: 'https://' } : {})}
+            {...(f.name === 'website'
+              ? {
+                  onChange: (e: ChangeEvent<HTMLInputElement>) => {
+                    setWebsite(e.target.value)
+                  },
+                }
+              : {})}
           />
         )}
         {f.hintKey && !error && <p className="text-xs text-muted">{t(`hints.${f.hintKey}`)}</p>}
@@ -164,6 +178,27 @@ export function OrganizationForm({
       <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
         <StepHeader num={2} title={t('steps.links')} hint={t('steps.linksHint')} />
         <div className="grid gap-4 sm:grid-cols-2">{LINK_FIELDS.map(renderField)}</div>
+        <div role="status">
+          {matches.length > 0 && (
+            <div className="mt-4 flex flex-col gap-2 rounded-xl border-l-4 border-sun bg-soft px-3 py-2 text-sm">
+              <p className="font-semibold">{t('listed.title', { count: matches.length })}</p>
+              <p>{t('listed.help')}</p>
+              <ul className="flex flex-col gap-1">
+                {matches.map((o) => (
+                  <li key={o.id}>
+                    <Link
+                      href={`/organizaciones/${o.id}/administrar`}
+                      className="font-semibold text-link underline"
+                    >
+                      {t('listed.claim', { org: o.name })}
+                    </Link>
+                    {o.city && ` · ${o.city}`}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">

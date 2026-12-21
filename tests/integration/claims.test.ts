@@ -1,8 +1,13 @@
 import { randomUUID } from 'node:crypto'
 
-import { afterAll, beforeAll, expect, test } from 'vitest'
+import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 
-import { adminSql, anon, deleteCreatedUsers, newUser } from './helpers'
+import { adminSql, anon, deleteCreatedUsers, newUser, serviceRole } from './helpers'
+
+import { notifyClaimDecision } from '@/features/claims/notify'
+import type { EmailMessage } from '@/lib/email'
+
+vi.mock('server-only', () => ({}))
 
 type User = Awaited<ReturnType<typeof newUser>>
 
@@ -14,6 +19,7 @@ const org = {
   raceB: randomUUID(),
   sample: randomUUID(),
   owned: randomUUID(),
+  mail: randomUUID(),
 }
 const call = randomUUID()
 let ana: User
@@ -57,7 +63,8 @@ beforeAll(async () => {
     insert into public.organizations (id, name, legal_id, description, city, region, status, is_sample, owner_user_id) values
       ${insert(org.main, 'Org reclamable')}, ${insert(org.second, 'Org segunda')},
       ${insert(org.race, 'Org carrera')}, ${insert(org.raceA, 'Org carrera A')}, ${insert(org.raceB, 'Org carrera B')},
-      ${insert(org.sample, 'Org ejemplo', true)}, ${insert(org.owned, 'Org con dueño', false, owner.id)};
+      ${insert(org.sample, 'Org ejemplo', true)}, ${insert(org.owned, 'Org con dueño', false, owner.id)},
+      ${insert(org.mail, 'Org correo')};
     insert into public.opportunities (id, org_id, title, description, cause, city, schedule_type, status, source_url, reviewed_on)
       values ('${call}', '${org.main}', 'Convocatoria', 'Prueba', 'health', 'Cali', 'one_off', 'published', 'https://example.org/v', now()::date);
     insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
@@ -195,4 +202,66 @@ test('one person approved for two organizations at once gets only one', async ()
   expect(
     rows(`select count(*) as n from public.organizations where owner_user_id = '${caro.id}'`),
   ).toEqual([{ n: '1' }])
+})
+
+test('everyone whose claim was decided gets one email, in their language', async () => {
+  const [first, winner, loser] = [
+    await newUser('claim-first'),
+    await newUser('claim-winner'),
+    await newUser('claim-loser'),
+  ]
+  adminSql(`insert into public.profiles (user_id, locale) values ('${loser.id}', 'en')
+    on conflict (user_id) do update set locale = 'en'`)
+  const sent: EmailMessage[] = []
+  const deps = {
+    db: serviceRole(),
+    send: (m: EmailMessage) => {
+      sent.push(m)
+      return Promise.resolve()
+    },
+  }
+
+  const early = await claimed(first, org.mail)
+  // Not decided yet: nothing to say.
+  await notifyClaimDecision(early, deps)
+  expect(sent).toEqual([])
+  await decide(admin, early, 'rejected', 'No contestan')
+  await notifyClaimDecision(early, deps)
+  expect(sent.map((m) => m.to)).toEqual([first.email])
+  expect(sent[0]?.text).toContain('Motivo: No contestan')
+  expect(sent[0]?.text).toContain(`/es/organizaciones/${org.mail}/administrar`)
+
+  const won = await claimed(winner, org.mail)
+  await claimed(loser, org.mail)
+  await decide(admin, won, 'approved')
+  await notifyClaimDecision(won, deps)
+  await notifyClaimDecision(won, deps)
+  const last = sent.slice(1)
+  expect(last.map((m) => m.to).sort()).toEqual([winner.email, loser.email].sort())
+  expect(last.find((m) => m.to === winner.email)?.text).toContain('/es/organizacion')
+  expect(last.find((m) => m.to === loser.email)?.text).toContain("another person's request")
+})
+
+test('a failed email leaves the decision in place and its error in the log', async () => {
+  const quiet = vi.spyOn(console, 'error').mockReturnValue()
+  const dora = await newUser('claim-dora')
+  const id = await claimed(dora, org.second)
+  await decide(admin, id, 'rejected', 'No contestan')
+  await notifyClaimDecision(id, {
+    db: serviceRole(),
+    send: () => Promise.reject(new Error('SES down')),
+  })
+  expect(quiet).toHaveBeenCalled()
+  quiet.mockRestore()
+  expect(
+    rows(`select c.status, l.sent_at, l.error from public.organization_claims c
+      join public.email_log l on l.claim_id = c.id where c.id = '${id}'`),
+  ).toEqual([{ status: 'rejected', sent_at: null, error: 'SES down' }])
+})
+
+test('only the server reads who gets the emails', async () => {
+  const { error } = await admin.client.rpc('claim_decision_recipients', {
+    p_claim_id: randomUUID(),
+  })
+  expect(error).not.toBeNull()
 })
