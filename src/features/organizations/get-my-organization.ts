@@ -5,12 +5,8 @@ import type { Tables } from '@/lib/backend/types'
 export async function getMyOrganization(
   client: BackendClient,
 ): Promise<Tables<'organizations'> | null> {
-  // org_members only shows the caller's own rows, so no user id is needed.
-  const { data, error } = await client
-    .from('org_members')
-    .select('organizations(*)')
-    .eq('role', 'owner')
-    .maybeSingle()
+  // The table hides the NIT from everyone; this function returns it to its administrator.
+  const { data, error } = await client.rpc('my_organization').maybeSingle()
   if (error) throw new Error(`my organization failed: ${error.code}`)
-  return data?.organizations ?? null
+  return data
 }

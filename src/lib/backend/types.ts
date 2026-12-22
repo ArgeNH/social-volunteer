@@ -809,6 +809,32 @@ export type Database = {
           status: Database["public"]["Enums"]["claim_status"]
         }[]
       }
+      my_organization: {
+        Args: never
+        Returns: {
+          city: string
+          country: string
+          created_at: string
+          description: string
+          id: string
+          is_sample: boolean
+          legal_id: string
+          name: string
+          owner_user_id: string | null
+          region: string
+          rejection_reason: string | null
+          socials: Json
+          status: Database["public"]["Enums"]["org_status"]
+          verified_at: string | null
+          website: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "organizations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       my_review_options: {
         Args: never
         Returns: {
