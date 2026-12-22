@@ -103,7 +103,8 @@ describe('loadInitialSearch', () => {
       radius: '25',
     })
 
-    expect(initial.query).toBe('city=Medell%C3%ADn&cause=animals&mode=remote&radius=25')
+    // In the app's own order: the host may sort the parameters before they get here.
+    expect(initial.query).toBe('radius=25&cause=animals&city=Medell%C3%ADn&mode=remote')
     expect(initial.results).toEqual([sampleOpportunity])
     expect(initial.places).toEqual([samplePlace])
     expect(calls[0]).toEqual({
