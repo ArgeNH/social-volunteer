@@ -8,7 +8,7 @@ describe('safeNext', () => {
   })
   it('keeps the filters of the page it came from', () => {
     const { query } = signInHref('/buscar?q=perros&causa=animals')
-    expect(safeNext(query.next)).toBe('/buscar?q=perros&causa=animals')
+    expect(safeNext('next' in query ? query.next : '')).toBe('/buscar?q=perros&causa=animals')
   })
   it('drops other sites and junk', () => {
     for (const v of ['//evil.com', '/\\evil.com', 'https://evil.com', 'x', '', undefined, ['/a']])

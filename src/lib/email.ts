@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n/routing'
 import {
   type ChangeEmailVars,
   type ChangeKind,
-  type ClaimDecision,
+  type Decision,
   type ClaimEmailVars,
   type EmailKind,
   type EmailVars,
@@ -47,12 +47,12 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     .sendMail({ from: env.EMAIL_FROM, ...msg })
 }
 
-interface SendDeps {
+export interface SendDeps {
   db?: BackendClient
   send?: (msg: EmailMessage) => Promise<void>
 }
 
-/** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
+/** Logs first (the unique key makes a repeat a no-op, unless it failed), then sends. Never throws. */
 async function sendLogged(
   log: { kind: EmailKind | ChangeKind | 'to_review'; cycle: string } & (
     | { application_id: string }
@@ -69,8 +69,17 @@ async function sendLogged(
     const send = deps.send ?? sendEmail
     const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
     if (insertError) {
-      if (isDuplicateError(insertError)) return 'duplicate'
-      throw new Error(insertError.message)
+      if (!isDuplicateError(insertError)) throw new Error(insertError.message)
+      // A failed one is sent again; clearing its error first keeps two callers from both doing it.
+      const { data: retry, error: retryError } = await db
+        .from('email_log')
+        .update({ error: null })
+        .match({ ...log, recipient: to })
+        .is('sent_at', null)
+        .not('error', 'is', null)
+        .select('id')
+      if (retryError) throw new Error(retryError.message)
+      if (retry.length === 0) return 'duplicate'
     }
     let patch: { sent_at: string } | { error: string }
     try {
@@ -134,7 +143,7 @@ export function sendChangeEmail(
 
 export function sendClaimEmail(
   input: {
-    kind: ClaimDecision
+    kind: Decision
     claimId: string
     cycle: string
     to: string
@@ -154,7 +163,7 @@ export function sendClaimEmail(
 
 export function sendOrganizationEmail(
   input: {
-    kind: ClaimDecision
+    kind: Decision
     organizationId: string
     cycle: string
     to: string

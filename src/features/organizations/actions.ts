@@ -1,6 +1,7 @@
 'use server'
 
 import { hasLocale } from 'next-intl'
+import { z } from 'zod'
 
 import { organizationSchema } from './schema'
 
@@ -76,16 +77,17 @@ export async function registerOrganization(_prev: FormState, form: FormData): Pr
 }
 
 export async function resubmitOrganization(_prev: FormState, form: FormData): Promise<FormState> {
+  const orgId = z.uuid().safeParse(form.get('org_id'))
+  if (!orgId.success) return { ok: false, errors: { form: 'unknown' } }
   const parsed = parse(form)
   if (!parsed.success) return fieldErrors(parsed.error.issues)
   const locale = localeOf(form)
   const client = await userBackend(locale)
   if (!client) return { ok: false, errors: { form: 'session' } }
   const d = parsed.data
-  const orgId = str(form, 'org_id')
   // The SQL function checks ownership and the rejected status; the id is not trusted.
   const { error } = await client.rpc('resubmit_organization', {
-    p_org_id: orgId,
+    p_org_id: orgId.data,
     p_name: d.name,
     p_legal_id: d.legal_id,
     // shortcut: generated Args type p_website as non-null, so "no website" is stored as ''.
@@ -96,7 +98,7 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
     p_region: d.region,
   })
   if (error) return { ok: false, errors: { form: 'unknown' } }
-  await notifyAdmins('organization', orgId)
+  await notifyAdmins('organization', orgId.data)
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }

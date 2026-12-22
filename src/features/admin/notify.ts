@@ -1,9 +1,8 @@
 import 'server-only'
 
 import { asLocale } from '@/features/applications/notify'
-import type { BackendClient } from '@/lib/backend/browser'
 import type { Enums } from '@/lib/backend/types'
-import { type EmailMessage, sendReviewRequestEmail } from '@/lib/email'
+import { type SendDeps, sendReviewRequestEmail } from '@/lib/email'
 import type { ReviewTopic } from '@/lib/email-templates'
 import { getSiteUrl } from '@/lib/env'
 
@@ -19,7 +18,7 @@ const PATH: Record<ReviewTopic, string> = {
 export async function notifyAdmins(
   subject: 'organization' | 'claim' | Enums<'report_target'>,
   id: string,
-  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
+  deps: SendDeps = {},
 ): Promise<void> {
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()

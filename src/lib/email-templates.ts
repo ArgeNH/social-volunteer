@@ -243,7 +243,7 @@ export function renderChangeEmail(
   return { subject, text: [body, list, hint, `${cta}: ${vars.url}`].join('\n\n'), html }
 }
 
-export type ClaimDecision = 'approved' | 'rejected'
+export type Decision = 'approved' | 'rejected'
 
 export interface ClaimEmailVars {
   claimKind: Enums<'claim_kind'>
@@ -254,7 +254,7 @@ export interface ClaimEmailVars {
 }
 
 export function renderClaimEmail(
-  decision: ClaimDecision,
+  decision: Decision,
   locale: Locale,
   vars: ClaimEmailVars,
 ): { subject: string; text: string; html: string } {
@@ -276,7 +276,6 @@ export function renderClaimEmail(
     paragraphs: [t(`${copy}.${decision}.body`, { org: vars.orgName }), ...(reason ? [reason] : [])],
     cta: t(`${copy}.${decision}.cta`),
     url: vars.url,
-    footer: t('footer'),
   })
 }
 
@@ -289,7 +288,7 @@ export interface OrganizationEmailVars {
 
 /** The decision on a registered organization, for its administrator. */
 export function renderOrganizationEmail(
-  decision: ClaimDecision,
+  decision: Decision,
   locale: Locale,
   vars: OrganizationEmailVars,
 ): { subject: string; text: string; html: string } {
@@ -305,7 +304,6 @@ export function renderOrganizationEmail(
     ],
     cta: t('organization.cta'),
     url: vars.url,
-    footer: t('footer'),
   })
 }
 
@@ -326,7 +324,6 @@ export function renderReviewRequestEmail(
     paragraphs: [t(`toReview.${topic}.body`, { name: vars.name })],
     cta: t('toReview.cta'),
     url: vars.url,
-    footer: t('footer'),
   })
 }
 
@@ -339,9 +336,9 @@ function renderNotice(opts: {
   paragraphs: string[]
   cta: string
   url: string
-  footer: string
 }): { subject: string; text: string; html: string } {
-  const { locale, subject, badge, badgeLabel, paragraphs, cta, url, footer } = opts
+  const { locale, subject, badge, badgeLabel, paragraphs, cta, url } = opts
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
   const html = wrapEmailHtml({
     locale,
     subject,
@@ -359,7 +356,7 @@ function renderNotice(opts: {
       .join('\n'),
     ctaUrl: url,
     ctaLabel: cta,
-    footerHtml: escapeHtml(footer),
+    footerHtml: escapeHtml(t('footer')),
   })
   return { subject, text: [...paragraphs, `${cta}: ${url}`].join('\n\n'), html }
 }

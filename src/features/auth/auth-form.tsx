@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { authErrorKey, type AuthErrorKey } from './errors'
+import { withNext } from './next-path'
 
 import { ensureProfile } from '@/features/profile/ensure-profile'
 import { Link } from '@/i18n/navigation'
@@ -151,7 +152,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
           {mode === 'signUp' && <span className="font-normal text-muted">{t('passwordHint')}</span>}
         </label>
         {mode === 'signIn' && (
-          <Link href="/restablecer" className="self-start text-sm underline">
+          <Link href={withNext('/restablecer', next)} className="self-start text-sm underline">
             {t('forgot')}
           </Link>
         )}
@@ -183,10 +184,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
         {t(`${mode}.switchPrompt`)}{' '}
         <Link
           className="underline"
-          href={{
-            pathname: mode === 'signIn' ? '/registro' : '/ingresar',
-            ...(next ? { query: { next } } : {}),
-          }}
+          href={withNext(mode === 'signIn' ? '/registro' : '/ingresar', next)}
         >
           {t(`${mode}.switchLink`)}
         </Link>

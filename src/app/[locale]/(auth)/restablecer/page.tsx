@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
+import { safeNext } from '@/features/auth/next-path'
 import { ResetPasswordForm } from '@/features/auth/reset-password-form'
 import { buildPrivateMetadata, resolveLocale } from '@/lib/seo'
 
@@ -15,10 +16,10 @@ export async function generateMetadata({
 export default async function ResetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string | string[] }>
+  searchParams: Promise<{ token?: string | string[]; next?: string | string[] }>
 }) {
   const t = await getTranslations('auth')
-  const { token } = await searchParams
+  const { token, next } = await searchParams
   const value = typeof token === 'string' ? token : ''
   return (
     <main className="flex-1 bg-indigo text-white">
@@ -35,7 +36,7 @@ export default async function ResetPasswordPage({
           )}
         </div>
         {/* The key drops the used form's state when asking for another link. */}
-        <ResetPasswordForm key={value} token={value} />
+        <ResetPasswordForm key={value} token={value} next={safeNext(next)} />
       </div>
     </main>
   )

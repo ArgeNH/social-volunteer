@@ -2,8 +2,7 @@ import 'server-only'
 
 import { asLocale } from './notify'
 
-import type { BackendClient } from '@/lib/backend/browser'
-import { type EmailMessage, sendChangeEmail } from '@/lib/email'
+import { type SendDeps, sendChangeEmail } from '@/lib/email'
 import { parseServerEnv } from '@/lib/env'
 
 // shortcut: the action waits for every email, ten at a time; move to a queue if one opportunity
@@ -14,10 +13,7 @@ const BATCH = 10
  * Emails everyone whose application this opportunity cancelled or moved and who has not been told
  * yet: one email per person, with all their dates. Never throws: the change is already saved.
  */
-export async function notifyChanges(
-  opportunityId: string,
-  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
-): Promise<void> {
+export async function notifyChanges(opportunityId: string, deps: SendDeps = {}): Promise<void> {
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
     const { data, error } = await db.rpc('change_notices', { p_opportunity_id: opportunityId })

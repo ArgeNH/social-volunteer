@@ -206,6 +206,30 @@ test('one email per reported target until it is resolved', async () => {
   expect(toOurAdmins()).toHaveLength(2)
 })
 
+test('an email that failed goes out with the next report', async () => {
+  const quiet = vi.spyOn(console, 'error').mockReturnValue()
+  const target = one(
+    `insert into public.opportunities
+       (org_id, title, description, cause, is_remote, schedule_type, duration_hours, status)
+     values ('${orgId}', 'Aviso fallido', 'Prueba', 'environment', true, 'one_off', 2, 'published')
+     returning id`,
+  )
+  const reporter = await newUser('notice-r4')
+  await reporter.client
+    .from('reports')
+    .insert({ target_type: 'opportunity', target_id: target, reason: 'scam' })
+  await notifyAdmins('opportunity', target, {
+    ...deps,
+    send: () => Promise.reject(new Error('SES down')),
+  })
+  expect(quiet).toHaveBeenCalled()
+  quiet.mockRestore()
+  sent.length = 0
+  await notifyAdmins('opportunity', target, deps)
+  await notifyAdmins('opportunity', target, deps)
+  expect(toOurAdmins()).toHaveLength(2)
+})
+
 test('a reported review names its organization, not its text', async () => {
   const author = await newUser('notice-author')
   const reviewId = one(

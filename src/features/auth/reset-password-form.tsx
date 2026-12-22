@@ -5,12 +5,13 @@ import { useState } from 'react'
 
 import { card, field, text } from './auth-form'
 import { authErrorKey, type AuthErrorKey } from './errors'
+import { signInHref, withNext } from './next-path'
 
 import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 
 /** Without a token asks for the emailed link; with one, for the new password. */
-export function ResetPasswordForm({ token }: { token: string }) {
+export function ResetPasswordForm({ token, next }: { token: string; next: string }) {
   const t = useTranslations('auth')
   const locale = useLocale() as 'es' | 'en'
   const [error, setError] = useState<AuthErrorKey | null>(null)
@@ -24,7 +25,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       ? await backend(locale).auth.resetPassword({ token, newPassword: text(form.get('password')) })
       : await backend(locale).auth.requestPasswordReset({
           email: text(form.get('email')),
-          redirectTo: `${window.location.origin}/${locale}/restablecer`,
+          redirectTo: `${window.location.origin}/${locale}/restablecer${next ? `?next=${encodeURIComponent(next)}` : ''}`,
         })
     setPending(false)
     // The rate limit may count only addresses with an account: showing it would reveal them.
@@ -64,7 +65,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
             </p>
           )}
           {error === 'invalidLink' ? (
-            <Link href="/restablecer" className="btn btn-sun">
+            <Link href={withNext('/restablecer', next)} className="btn btn-sun">
               {t('reset.another')}
             </Link>
           ) : (
@@ -75,11 +76,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
         </form>
       )}
       {done && token ? (
-        <Link href="/ingresar" className="btn btn-sun">
+        <Link href={signInHref(next)} className="btn btn-sun">
           {t('reset.signIn')}
         </Link>
       ) : (
-        <Link href="/ingresar" className="self-start text-sm underline">
+        <Link href={signInHref(next)} className="self-start text-sm underline">
           {t('reset.back')}
         </Link>
       )}

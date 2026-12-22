@@ -1,14 +1,13 @@
 import 'server-only'
 
 import { asLocale } from '@/features/applications/notify'
-import type { BackendClient } from '@/lib/backend/browser'
-import { type EmailMessage, sendOrganizationEmail } from '@/lib/email'
+import { type SendDeps, sendOrganizationEmail } from '@/lib/email'
 import { getSiteUrl } from '@/lib/env'
 
 /** Emails the organization's administrator its decision. Never throws: it is already saved. */
 export async function notifyOrganizationDecision(
   organizationId: string,
-  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
+  deps: SendDeps = {},
 ): Promise<void> {
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()

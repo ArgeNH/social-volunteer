@@ -3,7 +3,10 @@ export function safeNext(value: string | string[] | undefined): string {
   return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : ''
 }
 
-/** The sign-in page that comes back to `next`: a path without the locale. */
-export function signInHref(next: string) {
-  return { pathname: '/ingresar', query: { next } }
+/** An auth page that keeps where to go after signing in. */
+export function withNext(pathname: string, next: string) {
+  return { pathname, query: next ? { next } : {} }
 }
+
+/** The sign-in page that comes back to `next`: a path without the locale. */
+export const signInHref = (next: string) => withNext('/ingresar', next)
