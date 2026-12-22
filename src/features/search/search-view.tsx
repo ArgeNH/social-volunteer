@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   startTransition,
@@ -48,6 +48,15 @@ import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
+interface Answer {
+  key: string
+  rows: SearchResult[] | null
+}
+
+// Going back from a result paints the list at once, so the browser can restore the scroll. The
+// page's own data is no use there: it belongs to the first address, before any filter.
+let lastAnswer: Answer | null = null
+
 export interface MapSlotProps {
   results: SearchResult[]
   center: { lat: number; lng: number }
@@ -70,12 +79,10 @@ export function SearchView({
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const address = params.toString()
-  // Ahead of the address while it loads: the next choice builds on this one, not on the old address.
-  const [query, setQuery] = useOptimistic(address)
+  // useSearchParams follows in a transition, which waits for the AI: show each choice at once.
+  const [query, setQuery] = useOptimistic(params.toString())
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
   // For answers that arrive later, such as the location or the AI: other filters may have changed.
   const latestFilters = useRef(filters)
@@ -89,9 +96,10 @@ export function SearchView({
   const initialSearchKey =
     initial && initial.results !== null ? `${initial.query}|${locale}|0` : null
   const hydratedSearchKey = useRef<string | null>(initialSearchKey)
-  const [answer, setAnswer] = useState<{ key: string; rows: SearchResult[] | null } | null>(() =>
-    initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null,
-  )
+  const [answer, setAnswer] = useState<Answer | null>(() => {
+    if (lastAnswer?.key === key) return lastAnswer
+    return initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null
+  })
   const status: Status = answer?.key !== key ? 'loading' : answer.rows === null ? 'error' : 'ready'
   const results = answer?.key === key ? (answer.rows ?? []) : []
   const hydratedPlacesLocale = useRef<string | null>(
@@ -122,24 +130,28 @@ export function SearchView({
 
   const update = useCallback(
     (f: SearchFilters) => {
+      // A location or an AI answer can arrive after leaving: never write over another page's address.
+      if (window.location.pathname !== pathname) return
       const qs = toSearchParams(f).toString()
       startTransition(() => {
         setQuery(qs)
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+        // Not router.replace: the results load here, and page requests that overlap can answer
+        // out of order and reload an older address.
+        window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname)
       })
     },
-    [router, pathname, setQuery],
+    [pathname, setQuery],
   )
 
   useEffect(() => {
-    // Results wait for the address, so going back from one returns to this same search.
-    if (query !== address) return
     if (hydratedSearchKey.current === key) return
     hydratedSearchKey.current = null
     let live = true
     searchOpportunities(backend(locale), { ...filters, ...searchCenter(filters) }).then(
       (rows) => {
-        if (live) setAnswer({ key, rows })
+        if (!live) return
+        lastAnswer = { key, rows }
+        setAnswer(lastAnswer)
       },
       () => {
         if (live) setAnswer({ key, rows: null })
@@ -148,7 +160,7 @@ export function SearchView({
     return () => {
       live = false
     }
-  }, [filters, locale, key, query, address])
+  }, [filters, locale, key])
 
   useEffect(() => {
     if (hydratedPlacesLocale.current === locale) return

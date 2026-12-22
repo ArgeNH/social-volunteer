@@ -136,16 +136,17 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     })
   }
 
-  test('filters chosen in a row are all kept, even while the page is slow to answer', async ({
+  test('filters chosen in a row are all kept, without asking the server for the page', async ({
     page,
   }) => {
     await page.goto('/es/buscar')
     await page.getByRole('button', { name: 'Filtros', exact: true }).press('Enter')
     await expect(page.getByLabel('Modalidad')).toBeVisible()
-    const { promise: held, resolve: answer } = Promise.withResolvers<undefined>()
-    await page.route(/\/es\/buscar\?/, async (route) => {
-      await held
-      await route.continue()
+    // Left unanswered on purpose. Several in flight can answer out of order, and Next then reloads
+    // an older address. The bare address with _rsc is only the header link's prefetch.
+    const pageRequests: string[] = []
+    await page.route(/\/es\/buscar\?(?!_rsc)/, (route) => {
+      pageRequests.push(route.request().url())
     })
 
     await page.getByLabel('Modalidad').selectOption('remote')
@@ -154,17 +155,29 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await page.getByRole('button', { name: 'Educación' }).click()
     await page.getByLabel('Ordenar por').selectOption('date')
 
-    // The controls follow at once. The results wait for the address: one opened before it changed
-    // would come back to a search without the filters.
     await expect(page.getByRole('button', { name: 'Filtros: 2 activos' })).toBeVisible()
-    await page.waitForTimeout(500)
-    const results = page.locator('#results-heading')
-    await expect(results).toHaveText('Buscando voluntariados…')
-    await expect(page).toHaveURL('/es/buscar')
-
-    answer(undefined)
-    await expect(results).not.toHaveText('Buscando voluntariados…')
+    await expect(page.locator('#results-heading')).not.toHaveText('Buscando voluntariados…')
     await expect(page).toHaveURL('/es/buscar?cause=education&mode=remote&days=0%2C6&sort=date')
+    expect(pageRequests).toEqual([])
+  })
+
+  test('going back from a result returns to the same place in the filtered list', async ({
+    page,
+  }) => {
+    await page.goto('/es/buscar')
+    await page.getByRole('button', { name: 'Filtros', exact: true }).press('Enter')
+    const results = page.locator('#results-heading')
+    const all = await results.innerText()
+    await page.getByLabel('Modalidad').selectOption('remote')
+    await expect(results).not.toHaveText(new RegExp(`^(${all}|Buscando.*)$`))
+
+    const last = page.getByRole('article').last()
+    const title = await last.getByRole('link').first().innerText()
+    await last.getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/es\/voluntariados\//)
+    await page.goBack()
+    await expect(page).toHaveURL('/es/buscar?mode=remote')
+    await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
   test('on a desktop the filters stay in view, without the button', async ({ page }) => {
