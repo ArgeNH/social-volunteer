@@ -7,6 +7,8 @@ const PUBLIC_ROUTES = [
   { path: '/en/buscar', heading: /weekend|opportunities/i },
   { path: '/es/impacto', heading: /tablero de impacto/i },
   { path: '/en/impacto', heading: /impact/i },
+  { path: '/es/privacidad', heading: /aviso de privacidad/i },
+  { path: '/en/privacidad', heading: /privacy notice/i },
 ] as const
 
 test.describe('Public smoke (ES & EN)', () => {

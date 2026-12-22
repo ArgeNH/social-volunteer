@@ -6,7 +6,17 @@ import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
 import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
-const SECTIONS = ['controller', 'data', 'purpose', 'rights', 'channel', 'age', 'transfer'] as const
+const SECTIONS = [
+  'controller',
+  'data',
+  'purpose',
+  'sharing',
+  'providers',
+  'rights',
+  'channel',
+  'age',
+  'transfer',
+] as const
 
 export async function generateMetadata({
   params,
@@ -43,6 +53,15 @@ export default async function PrivacyPage({ params }: PageProps<'/[locale]/priva
           <section key={s} className="flex flex-col gap-2 border-t-2 border-foreground pt-5">
             <h2 className="text-2xl font-extrabold">{t(`${s}Title`)}</h2>
             <p>{t.rich(s, { email, mail })}</p>
+            {t.has(`${s}Items`) && (
+              <ul className="flex list-disc flex-col gap-2 pl-5">
+                {Object.keys(t.raw(`${s}Items`) as Record<string, string>).map((item) => (
+                  <li key={item}>
+                    {t.rich(`${s}Items.${item}`, { b: (chunks) => <strong>{chunks}</strong> })}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
       </article>

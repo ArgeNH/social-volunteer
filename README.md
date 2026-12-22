@@ -19,7 +19,7 @@ Quienes quieren ayudar en su ciudad suelen toparse con convocatorias dispersas e
 
 **Una Mano** resuelve el ciclo completo en un solo lugar:
 
-1. **Descubrimiento local con mapa y lenguaje natural:** búsqueda por radio geográfico (PostGIS/`earthdistance`), causa, modalidad (presencial o remota), mapa interactivo y búsqueda en lenguaje natural con Amazon Bedrock (`/buscar`).
+1. **Descubrimiento local con mapa y lenguaje natural:** búsqueda por radio geográfico (`earthdistance` de PostgreSQL), causa, modalidad (presencial o remota), mapa interactivo y búsqueda en lenguaje natural con Amazon Bedrock (`/buscar`).
 2. **Transparencia y confianza:** organizaciones verificadas por moderación (`/admin`), distinción explícita entre **Voluntariados** con inscripción interna, **Convocatorias públicas** (_Public Calls_, enlace externo a la organización) y **Ejemplos** (_Sample Opportunities_, nunca indexados ni abiertos a postulación).
 3. **Ciclo completo del voluntario:** postulación por **Fecha** (`/voluntariados/[id]`), favoritos (`/favoritos`), seguimiento en `/mis-postulaciones`, recordatorios automáticos 24 h antes, **Horas confirmadas** por la organización al terminar la **Jornada**, **Certificado** con código público verificable (`/verificar/[code]`) y **Reseñas** (_Reviews_) habilitadas solo con horas confirmadas > 0.
 4. **Herramientas para organizaciones:** registro y perfil público (`/organizaciones/[id]`), publicación de **Voluntariados** y **Fechas**, importador asistido con IA desde texto libre (`/organizacion`), gestión de postulaciones y confirmación de horas.
@@ -47,34 +47,51 @@ flowchart LR
   AmplifyWeb --> SES["Amazon SES SMTP (us-east-2)"]
   AmplifyBackend --> SES
 
-  Scheduler["Amazon EventBridge Scheduler + API Destinations"] -->|"POST /api/jobs/reminders (cada hora)"| AmplifyWeb
-  Scheduler -->|"POST /api/jobs/digest (jueves 8:00 COT / 13:00 UTC)"| AmplifyWeb
+  Rules["Amazon EventBridge (reglas programadas)"] --> Destinations["Destinos de API (conexión con x-job-secret)"]
+  Destinations -->|"POST /api/jobs/reminders (cada hora)"| AmplifyWeb
+  Destinations -->|"POST /api/jobs/digest (jueves 8:00 COT / 13:00 UTC)"| AmplifyWeb
 ```
 
 ### Servicios de AWS utilizados
 
-| Servicio (región `us-east-2`)    | Rol en Una Mano                                                                                                                         | Detalles clave                                                                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **AWS Amplify Gen 3**            | Hosting Next.js 16 (App Router, SSR/ISR, `next-intl`) + Backend administrado (PostgreSQL con RLS + Auth)                                | 30 migraciones SQL en [`migrations/`](migrations/); extensiones `earthdistance`, `unaccent` y `pg_trgm`; Auth con correo/contraseña y Google OAuth; entornos `preview` y `production` aislados.                                                                                                                                                                                                       |
-| **Amazon Bedrock**               | Búsqueda en lenguaje natural (`/buscar`) e importación estructurada de **Voluntariados** para organizaciones                            | Modelo `us.amazon.nova-micro-v1:0` vía integración Bedrock de Amplify. Degrada a búsqueda simple si no está configurado. Cuotas por IP/hora, globales/día y por organización/día registradas en `public.ai_usage`.                                                                                                                                                                                    |
-| **Amazon SES**                   | Correos de autenticación (verificación/recuperación) y transaccionales (postulaciones, decisiones, recordatorios y **Resumen semanal**) | SMTP en `email-smtp.us-east-2.amazonaws.com:587` con TLS obligatorio; dominio `social-volunteer.argenh.dev` verificado con DKIM/DMARC y acceso a producción concedido.                                                                                                                                                                                                                                |
-| **Amazon Location Service**      | Mapas interactivos en `/buscar`, selector de ubicación para organizaciones y geocodificación de ciudad base en `/perfil`                | API key pública restringida por dominio con `geo-maps:GetTile`, `geo-maps:GetStaticMap` y `geo-places:Geocode` (`places.geo`) consumida con MapLibre GL JS y Places v2. Si falta la clave, el mapa degrada con aviso y la lista sigue funcionando; si `geo-places:Geocode` aún no está habilitado en la clave, `/perfil` usa un catálogo integrado de ciudades principales de Colombia como respaldo. |
-| **Amazon EventBridge Scheduler** | Ejecución programada de jobs HTTP autenticados por cabecera `x-job-secret` (`timingSafeEqual`)                                          | **Recordatorios:** cada hora (`POST /api/jobs/reminders`, 24 h antes de la **Fecha**, idempotente en `email_log`). **Resumen semanal:** jueves 8:00 a. m. COT / `13:00 UTC` (`POST /api/jobs/digest`, idempotente en `digest_log`).                                                                                                                                                                   |
+| Servicio (región `us-east-2`) | Rol en Una Mano                                                                                                                           | Detalles clave                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **AWS Amplify Gen 3**         | Hosting Next.js 16 (App Router, SSR/ISR, `next-intl`) + Backend administrado (PostgreSQL con RLS + Auth)                                  | Migraciones SQL en [`migrations/`](migrations/); extensiones `earthdistance`, `unaccent` y `pg_trgm`; Auth con correo/contraseña y Google OAuth; entornos `preview` y `production` aislados.                                                                                                                                                                                                          |
+| **Amazon Bedrock**            | Búsqueda en lenguaje natural (`/buscar`) e importación estructurada de **Voluntariados** para organizaciones                              | Modelo `us.amazon.nova-micro-v1:0` vía integración Bedrock de Amplify. Degrada a búsqueda simple si no está configurado. Cuotas por IP/hora, globales/día y por organización/día registradas en `public.ai_usage`.                                                                                                                                                                                    |
+| **Amazon SES**                | Correos de autenticación (verificación/recuperación) y transaccionales (postulaciones, decisiones, recordatorios y **Resumen semanal**)   | SMTP en `email-smtp.us-east-2.amazonaws.com:587` con TLS obligatorio; dominio `social-volunteer.argenh.dev` verificado con DKIM/DMARC y acceso a producción concedido.                                                                                                                                                                                                                                |
+| **Amazon Location Service**   | Mapas interactivos en `/buscar`, selector de ubicación para organizaciones y geocodificación de ciudad base en `/perfil`                  | API key pública restringida por dominio con `geo-maps:GetTile`, `geo-maps:GetStaticMap` y `geo-places:Geocode` (`places.geo`) consumida con MapLibre GL JS y Places v2. Si falta la clave, el mapa degrada con aviso y la lista sigue funcionando; si `geo-places:Geocode` aún no está habilitado en la clave, `/perfil` usa un catálogo integrado de ciudades principales de Colombia como respaldo. |
+| **Amazon EventBridge**        | Reglas programadas que llaman a destinos de API, con una conexión que agrega la cabecera `x-job-secret` (comparada con `timingSafeEqual`) | **Recordatorios:** cada hora (`POST /api/jobs/reminders`, 24 h antes de la **Fecha**, idempotente en `email_log`). **Resumen semanal:** jueves 8:00 a. m. COT / `13:00 UTC` (`POST /api/jobs/digest`, idempotente en `digest_log`). Cada entorno tiene sus dos reglas y sus dos destinos.                                                                                                             |
 
 ---
 
-## Costos estimados y topes de gasto (< $10 USD/mes)
+## Costos y topes de gasto (< $10 USD/mes)
 
-Diseñado para operar dentro de la capa gratuita o por debajo de **$1.50 USD/mes** en tráfico comunitario/hackathon, con margen amplio bajo el tope de **$10 USD/mes**:
+### Costo medido: del 10 al 21 de diciembre de 2026
+
+**$0.33 USD en 12 días**, sumando `preview`, `production` y el desarrollo. Fuente: AWS Cost Explorer, consultado el 21 de diciembre; AWS puede ajustar las cifras hasta cerrar el mes. Incluye el tráfico de desarrollo y pruebas.
+
+| Servicio                                           | Uso medido                                                        | Costo medido (USD) |
+| -------------------------------------------------- | ----------------------------------------------------------------- | ------------------ |
+| **Amazon Location Service**                        | 2 029 tiles, 463 peticiones de mapa base y 10 búsquedas de ciudad | $0.318             |
+| **Amazon SES**                                     | 12 correos                                                        | $0.002             |
+| **Amazon Bedrock** (`us.amazon.nova-micro-v1:0`)   | ~13 000 tokens de entrada y ~3 000 de salida                      | $0.001             |
+| **Amazon EventBridge**                             | 345 llamadas a los destinos de API                                | < $0.001           |
+| **AWS Amplify Gen 3**                              | Plan Basic, sin cargos en Cost Explorer                           | $0.00              |
+| **Otros** (Cost Explorer, Secrets Manager y otros) | Consultas de administración                                       | $0.011             |
+| **Total medido**                                   |                                                                   | **$0.33**          |
+
+### Costo estimado al mes
+
+Proyección con tráfico comunitario bajo, no una medición. El mapa es el gasto principal: al ritmo medido serían unos $0.80 al mes.
 
 | Servicio                                         | Plan / Uso estimado mensual                                                                       | Costo estimado (USD/mes) |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------ |
 | **AWS Amplify Gen 3**                            | Plan Basic (gratuito): hosting Next.js, PostgreSQL administrado y Auth dentro de cuotas gratuitas | $0.00                    |
 | **Amazon Bedrock** (`us.amazon.nova-micro-v1:0`) | Hasta 500 búsquedas NL/día e importaciones puntuales (~500–2 000 invocaciones/mes)                | $0.05 – $0.50            |
 | **Amazon SES**                                   | Correos de auth, notificaciones, recordatorios y **Resumen semanal** (< 1 000 correos/mes)        | $0.00 – $0.10            |
-| **Amazon Location Service**                      | Carga de tiles de mapa (tráfico comunitario bajo)                                                 | $0.00 – $0.40            |
-| **Amazon EventBridge**                           | ~720 invocaciones/mes (recordatorios) + ~4/mes (**Resumen semanal**)                              | $0.00 – $0.05            |
-| **Total estimado**                               |                                                                                                   | **< $1.50 USD/mes**      |
+| **Amazon Location Service**                      | Carga de tiles de mapa (tráfico comunitario bajo)                                                 | $0.10 – $1.00            |
+| **Amazon EventBridge**                           | ~1 450 llamadas/mes entre `preview` y `production` (recordatorios y **Resumen semanal**)          | < $0.01                  |
+| **Total estimado**                               |                                                                                                   | **< $2 USD/mes**         |
 
 ### Topes y controles configurados
 
@@ -244,7 +261,7 @@ aws amplifygen3 app get --app cerca
 aws amplifygen3 backend resume
 ```
 
-**Relación con los jobs programados:** en operación normal, los disparadores de **EventBridge Scheduler** (recordatorios cada hora en `/api/jobs/reminders` y **Resumen semanal** los jueves a las 8:00 a. m. COT / `13:00 UTC` en `/api/jobs/digest`) ejercitan el backend periódicamente. Si el backend se encontrara pausado (por ejemplo, tras agotar cuota mensual o desactivar temporalmente los schedules), esos endpoints devolverán error hasta ejecutar `aws amplifygen3 backend resume`.
+**Relación con los jobs programados:** en operación normal, las reglas de **EventBridge** (recordatorios cada hora en `/api/jobs/reminders` y **Resumen semanal** los jueves a las 8:00 a. m. COT / `13:00 UTC` en `/api/jobs/digest`) ejercitan el backend periódicamente. Si el backend se encontrara pausado (por ejemplo, tras agotar cuota mensual o desactivar temporalmente las reglas), esos endpoints devolverán error hasta ejecutar `aws amplifygen3 backend resume`.
 
 ---
 
