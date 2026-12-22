@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const PUBLIC_ROUTES = [
   { path: '/es', heading: /mano/i },
@@ -108,6 +108,12 @@ const FOLDED_FILTERS = [
   },
 ] as const
 
+/** The map, shown or not. Without a map key, as in a local stack, a notice takes its place. */
+const mapOrNotice = (page: Page) =>
+  page
+    .getByRole('region', { name: 'Mapa', includeHidden: true })
+    .or(page.getByText('El mapa no está disponible en este momento.'))
+
 test.describe('Search filters on a phone (ES & EN)', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
@@ -180,25 +186,47 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
-  test('the map loads only once it is opened, and stays loaded', async ({ page }) => {
-    // Without a map key, as in a local stack, a notice takes the map's place.
-    const map = page
-      .getByRole('region', { name: 'Mapa', includeHidden: true })
-      .or(page.getByText('El mapa no está disponible en este momento.'))
+  test('the map loads only once it is opened, and only once', async ({ page }) => {
+    const map = mapOrNotice(page)
     const paid: string[] = []
     page.on('request', (r) => {
       if (r.url().includes('maps.geo.')) paid.push(r.url())
     })
     await page.goto('/es/buscar')
-    await expect(page.getByRole('article').first()).toBeVisible()
+    // This link needs JavaScript: from here on a hidden map would load.
+    await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible()
     await page.waitForTimeout(1000)
     await expect(map).toHaveCount(0)
     expect(paid).toEqual([])
 
-    await page.getByRole('button', { name: 'Mapa' }).click()
-    await expect(map).toBeVisible()
-    await page.getByRole('button', { name: 'Lista' }).click()
-    await expect(map).toHaveCount(1)
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole('button', { name: 'Mapa' }).click()
+      await expect(map).toBeVisible()
+      await page.getByRole('button', { name: 'Lista' }).click()
+      await expect(map).toBeHidden()
+      await expect(map).toHaveCount(1)
+    }
+    expect(paid.filter((url) => url.includes('/descriptor')).length).toBeLessThanOrEqual(1)
+  })
+
+  test('a shared link shows the results of the server, without searching again', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    let searches = 0
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && r.url().includes('/rpc/search_opportunities')) searches++
+    })
+    // As the hosting does: the server gets the parameters sorted, the browser keeps its own order.
+    await page.addInitScript(() => {
+      history.replaceState(null, '', '/es/buscar?mode=remote&days=6')
+    })
+    await page.goto('/es/buscar?days=6&mode=remote')
+    await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible()
+    await page.waitForTimeout(1000)
+    expect(errors).toEqual([])
+    expect(searches).toBe(0)
   })
 
   test('on a desktop the filters and the map stay in view, without the buttons', async ({
@@ -208,10 +236,6 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await page.goto('/es/buscar')
     await expect(page.getByLabel('Modalidad')).toBeVisible()
     await expect(page.getByRole('button', { name: /^Filtros/ })).toBeHidden()
-    await expect(
-      page
-        .getByRole('region', { name: 'Mapa' })
-        .or(page.getByText('El mapa no está disponible en este momento.')),
-    ).toBeVisible()
+    await expect(mapOrNotice(page)).toBeVisible()
   })
 })

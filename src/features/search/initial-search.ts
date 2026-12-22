@@ -1,4 +1,4 @@
-import { parseSearchParams, searchCenter } from './filters'
+import { parseSearchParams, searchCenter, toSearchParams } from './filters'
 import {
   listPlaces,
   searchOpportunities,
@@ -10,6 +10,7 @@ import type { BackendClient } from '@/lib/backend/browser'
 import type { RawSearchParams } from '@/lib/seo'
 
 export interface InitialSearchData {
+  /** The filters as the app writes them, whatever the order in the address. */
   query: string
   results: SearchResult[] | null
   places: Place[] | null
@@ -40,7 +41,7 @@ export async function loadInitialSearch(
     listPlaces(client),
   ])
   return {
-    query: urlParams.toString(),
+    query: toSearchParams(filters).toString(),
     results: resultsOutcome.status === 'fulfilled' ? resultsOutcome.value : null,
     places: placesOutcome.status === 'fulfilled' ? placesOutcome.value : null,
   }

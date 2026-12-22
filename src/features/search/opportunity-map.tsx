@@ -7,6 +7,7 @@ import { Map as MlMap, NavigationControl, setWorkerUrl, type GeoJSONSource } fro
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { MapUnavailable } from './map-unavailable'
 import type { MapSlotProps } from './search-view'
 
 import { CAUSE_COLORS } from '@/lib/causes'
@@ -150,18 +151,14 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
   }, [ready, selectedId, results])
 
   if (!key || failed) {
-    return (
-      <p role="status" className="rounded border border-current/20 p-4 text-sm">
-        {t('mapUnavailable')}
-      </p>
-    )
+    return <MapUnavailable />
   }
   return (
     <div
       ref={el}
       role="region"
       aria-label={t('viewMap')}
-      className="h-[60vh] min-h-80 w-full overflow-hidden rounded border border-current/20 lg:h-[calc(100vh-2rem)]"
+      className="h-[60vh] min-h-80 w-full overflow-hidden lg:h-[calc(100vh-2rem)]"
     />
   )
 }

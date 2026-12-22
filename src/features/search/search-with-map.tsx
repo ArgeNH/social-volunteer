@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import type { InitialSearchData } from './initial-search'
+import { MapUnavailable } from './map-unavailable'
 import { SearchView, type MapSlotProps } from './search-view'
 
 function MapSkeleton() {
@@ -16,29 +17,34 @@ function MapSkeleton() {
 }
 
 // MapLibre touches window and WebGL: load it only in the browser with a height-reserving skeleton.
-const OpportunityMap = dynamic(() => import('./opportunity-map').then((m) => m.OpportunityMap), {
-  ssr: false,
-  loading: MapSkeleton,
-})
+const OpportunityMap = dynamic<MapSlotProps>(
+  () =>
+    import('./opportunity-map').then(
+      (m) => m.OpportunityMap,
+      // Without this, a failed download takes the whole search down with it.
+      () => MapUnavailable,
+    ),
+  { ssr: false, loading: MapSkeleton },
+)
 
-/** Loads the map once its place is on screen: every map is paid for, and phones start on the list. */
+/** Loads the map once its slot is on or near the screen: it is paid per use, and phones start on the list. */
 function MapOnView(props: MapSlotProps) {
-  const place = useRef<HTMLDivElement>(null)
+  const slot = useRef<HTMLDivElement>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
-    if (seen || !place.current) return
+    if (seen || !slot.current) return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) setSeen(true)
       },
       { rootMargin: '200px' },
     )
-    observer.observe(place.current)
+    observer.observe(slot.current)
     return () => {
       observer.disconnect()
     }
   }, [seen])
-  return <div ref={place}>{seen ? <OpportunityMap {...props} /> : <MapSkeleton />}</div>
+  return <div ref={slot}>{seen ? <OpportunityMap {...props} /> : <MapSkeleton />}</div>
 }
 
 export function SearchWithMap({

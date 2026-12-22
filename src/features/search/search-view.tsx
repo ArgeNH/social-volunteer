@@ -82,7 +82,10 @@ export function SearchView({
   const pathname = usePathname()
   const params = useSearchParams()
   // useSearchParams follows in a transition, which waits for the AI: show each choice at once.
-  const [query, setQuery] = useOptimistic(params.toString())
+  // Rewritten in the app's order: the host sorts the parameters, so the server sees another text.
+  const [query, setQuery] = useOptimistic(
+    toSearchParams(parseSearchParams(new URLSearchParams(params))).toString(),
+  )
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
   // For answers that arrive later, such as the location or the AI: other filters may have changed.
   const latestFilters = useRef(filters)
