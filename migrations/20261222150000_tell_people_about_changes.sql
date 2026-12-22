@@ -2,10 +2,9 @@
 -- Every change happens here in one transaction; the server then emails whoever change_notices lists.
 
 alter table public.applications
-  -- Set when the organization or moderation cancelled it. Older than applied_at means the person
-  -- applied again afterwards, so it no longer counts.
-  add column withdrawn_at timestamptz,
-  add column withdrawn_by text check (withdrawn_by in ('organization', 'moderation')),
+  -- Only when the organization or moderation cancelled it: both stay null if the volunteer did.
+  add column cancelled_at timestamptz,
+  add column cancelled_by text check (cancelled_by in ('organization', 'moderation')),
   -- The last move to another date, and the date it came from.
   add column moved_at timestamptz,
   add column previous_starts_at timestamptz,
@@ -16,41 +15,47 @@ alter table public.opportunity_sessions add column cancelled_at timestamptz;
 alter policy "sessions_select_visible" on public.opportunity_sessions
   using (cancelled_at is null and opportunity_id in (select id from public.opportunities));
 
-create function public.refuse_cancelled_session() returns trigger
+-- Also forgets the earlier change when someone applies again.
+create function public.open_application() returns trigger
 language plpgsql set search_path = public, pg_temp as $$
 begin
   if exists (select from public.opportunity_sessions
              where id = new.session_id and cancelled_at is not null) then
     raise exception 'session_not_open' using errcode = 'P0001';
   end if;
+  if tg_op = 'UPDATE' and old.status = 'cancelled' then
+    new.cancelled_at := null;
+    new.cancelled_by := null;
+    new.moved_at := null;
+  end if;
   return new;
 end;
 $$;
-revoke execute on function public.refuse_cancelled_session() from public, anon, authenticated;
-create trigger applications_refuse_cancelled_session
+revoke execute on function public.open_application() from public, anon, authenticated;
+create trigger applications_open
   before insert or update of status on public.applications
   for each row when (new.status in ('pending', 'approved'))
-  execute function public.refuse_cancelled_session();
+  execute function public.open_application();
 
 -- A trigger, so closing, unpublishing and moderation all go through it.
-create function public.withdraw_applications() returns trigger
+create function public.cancel_future_applications() returns trigger
 language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   -- Same lock as apply_to_session: waits for an application in progress, and the next one sees it closed.
   perform 1 from public.opportunity_sessions
     where opportunity_id = new.id and starts_at > now() order by id for update;
   update public.applications a
-    set status = 'cancelled', withdrawn_at = now(),
-      withdrawn_by = case when new.hidden_at is null then 'organization' else 'moderation' end
+    set status = 'cancelled', cancelled_at = now(),
+      cancelled_by = case when new.hidden_at is null then 'organization' else 'moderation' end
     from public.opportunity_sessions s
     where s.id = a.session_id and s.opportunity_id = new.id and s.starts_at > now()
       and a.status in ('pending', 'approved');
   return null;
 end;
 $$;
-revoke execute on function public.withdraw_applications() from public, anon, authenticated;
-create trigger opportunities_withdraw_applications after update of status on public.opportunities
-  for each row when (new.status <> 'published') execute function public.withdraw_applications();
+revoke execute on function public.cancel_future_applications() from public, anon, authenticated;
+create trigger opportunities_cancel_future_applications after update of status on public.opportunities
+  for each row when (new.status <> 'published') execute function public.cancel_future_applications();
 
 -- Cancels a future date. p_move takes its people to the date starting at p_to; false cancels their
 -- applications; null is only accepted when nobody is waiting for it.
@@ -82,7 +87,12 @@ begin
     if not found then
       raise exception 'no_target' using errcode = 'P0001';
     end if;
-    -- Whoever already applied to the new date, whatever came of it, keeps that answer.
+    -- The new date can already have an application of the same person. A cancelled one gives way,
+    -- and so does a pending one to an approval; any other stays, and the old date is cancelled.
+    delete from public.applications x using public.applications a
+      where x.session_id = v_new and a.session_id = p_id and x.volunteer_id = a.volunteer_id
+        and ((x.status = 'cancelled' and a.status in ('pending', 'approved'))
+          or (x.status = 'pending' and a.status = 'approved'));
     update public.applications a
       set session_id = v_new, moved_at = now(),
         previous_starts_at = v_old.starts_at, previous_ends_at = v_old.ends_at
@@ -97,13 +107,52 @@ begin
   end if;
 
   update public.applications
-    set status = 'cancelled', withdrawn_at = now(), withdrawn_by = 'organization'
+    set status = 'cancelled', cancelled_at = now(), cancelled_by = 'organization'
     where session_id = p_id and status in ('pending', 'approved');
   update public.opportunity_sessions set cancelled_at = now() where id = p_id;
 end;
 $$;
 revoke execute on function public.replace_session(uuid, timestamptz, boolean) from public, anon;
 grant execute on function public.replace_session(uuid, timestamptz, boolean) to authenticated;
+
+create or replace function public.decide_application(p_id uuid, p_decision public.application_status)
+returns public.application_status
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_uid text := (select auth.uid());
+  v_session_id uuid;
+  v_app public.applications;
+  v_org_id uuid;
+  v_spots int;
+begin
+  if v_uid is null then
+    raise exception 'not_authenticated' using errcode = '42501';
+  end if;
+  if p_decision not in ('approved', 'rejected') then
+    raise exception 'decision must be approved or rejected' using errcode = '22023';
+  end if;
+  select a.session_id into v_session_id from public.applications a where a.id = p_id;
+  -- Same lock order as apply_to_session: session first, then the application.
+  select o.org_id, s.spots_total into v_org_id, v_spots
+    from public.opportunity_sessions s join public.opportunities o on o.id = s.opportunity_id
+    where s.id = v_session_id for update of s;
+  if not found or not exists (
+    select 1 from public.org_members m where m.org_id = v_org_id and m.user_id = v_uid) then
+    raise exception 'not_allowed' using errcode = '42501';
+  end if;
+  select a.* into v_app from public.applications a where a.id = p_id for update;
+  -- It can have moved to another date while this waited for the lock: those spots were not checked.
+  if v_app.session_id <> v_session_id or v_app.status <> 'pending' then
+    raise exception 'not_pending' using errcode = 'P0001';
+  end if;
+  if p_decision = 'approved' and (select count(*) from public.applications a
+      where a.session_id = v_session_id and a.status = 'approved') >= v_spots then
+    raise exception 'no_spots' using errcode = 'P0001';
+  end if;
+  update public.applications a set status = p_decision, decided_at = now() where a.id = p_id;
+  return p_decision;
+end;
+$$;
 
 -- Saves the dates of the edit form all at once, so a failure never leaves the old and the new date.
 -- Invoker: the policies on opportunity_sessions decide what the caller can write.
@@ -134,19 +183,19 @@ grant execute on function public.save_opportunity_sessions(uuid, jsonb, jsonb, u
 create function public.change_notices(p_opportunity_id uuid)
 returns table (
   kind text, application_id uuid, cycle timestamptz, email text, locale text, volunteer_name text,
-  opportunity_title text, org_name text, withdrawn_by text, starts_at timestamptz,
+  opportunity_title text, org_name text, cancelled_by text, starts_at timestamptz,
   ends_at timestamptz, previous_starts_at timestamptz, previous_ends_at timestamptz
 )
 language sql stable security definer set search_path = public, pg_temp as $$
   with changed as (
     select a.*,
       case when a.status = 'cancelled' then 'cancelled' else 'moved' end as change,
-      case when a.status = 'cancelled' then a.withdrawn_at else a.moved_at end as changed_at
+      case when a.status = 'cancelled' then a.cancelled_at else a.moved_at end as changed_at
     from public.applications a
     where a.status <> 'rejected'
   )
   select c.change, c.id, c.changed_at, u.email::text, coalesce(p.locale, 'es'),
-    coalesce(p.display_name, u.name)::text, o.title, g.name, c.withdrawn_by, s.starts_at,
+    coalesce(p.display_name, u.name)::text, o.title, g.name, c.cancelled_by, s.starts_at,
     s.ends_at, c.previous_starts_at, c.previous_ends_at
   from changed c
   join public.opportunity_sessions s on s.id = c.session_id
@@ -154,7 +203,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   join public.organizations g on g.id = o.org_id
   join auth."user" u on u.id = c.volunteer_id
   left join public.profiles p on p.user_id = c.volunteer_id
-  where o.id = p_opportunity_id and s.starts_at > now() and c.changed_at >= c.applied_at
+  where o.id = p_opportunity_id and s.starts_at > now() and c.changed_at is not null
     and not exists (
       select from public.email_log l join public.applications x on x.id = l.application_id
       where x.volunteer_id = c.volunteer_id and l.kind = c.change and l.cycle = c.changed_at)
@@ -199,7 +248,7 @@ create function public.my_applications()
 returns table (
   id uuid, status public.application_status, applied_at timestamptz, starts_at timestamptz,
   ends_at timestamptz, opportunity_id uuid, opportunity_title text, org_name text, hours numeric,
-  withdrawn_by text, is_public boolean
+  cancelled_by text, is_public boolean
 )
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 #variable_conflict use_column
@@ -209,7 +258,7 @@ begin
   end if;
   return query
     select a.id, a.status, a.applied_at, s.starts_at, s.ends_at, o.id, o.title, g.name, a.hours,
-      case when a.status = 'cancelled' and a.withdrawn_at >= a.applied_at then a.withdrawn_by end,
+      a.cancelled_by,
       o.status = 'published' and o.hidden_at is null and g.status = 'verified'
     from public.applications a
     join public.opportunity_sessions s on s.id = a.session_id

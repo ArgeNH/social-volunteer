@@ -574,7 +574,7 @@
       "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo.",
       "session_started": "No puedes cancelar una postulación cuando la fecha ya empezó."
     },
-    "withdrawn": {
+    "cancelledBy": {
       "organization": "Cancelada por la organización",
       "moderation": "Cancelada: ya no está disponible"
     }

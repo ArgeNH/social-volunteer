@@ -1,3 +1,6 @@
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { adminSql, anon, deleteCreatedUsers, newUser, serviceRole } from './helpers'
@@ -150,15 +153,15 @@ describe('closing an opportunity', () => {
     expect((await close(opp)).error).toBeNull()
 
     expect(await mine(v)).toEqual([
-      expect.objectContaining({ status: 'approved', hours: 3, withdrawn_by: null }),
+      expect.objectContaining({ status: 'approved', hours: 3, cancelled_by: null }),
       expect.objectContaining({
         status: 'cancelled',
-        withdrawn_by: 'organization',
+        cancelled_by: 'organization',
         is_public: false,
       }),
     ])
     expect(await mine(waiting)).toEqual([
-      expect.objectContaining({ status: 'cancelled', withdrawn_by: 'organization' }),
+      expect.objectContaining({ status: 'cancelled', cancelled_by: 'organization' }),
     ])
   })
 
@@ -183,6 +186,19 @@ describe('closing an opportunity', () => {
     expect(await notify(opp)).toEqual([])
   })
 
+  test('someone who applied while it was closing is told too', async () => {
+    const opp = makeOpportunity('Justo al cerrar')
+    const v = await volunteer('justthen')
+    const id = await apply(v, makeSession(opp, inDays(7)))
+    // The closing started before this application, and waited for it.
+    adminSql(
+      `update public.applications set applied_at = now() + interval '1 minute' where id = '${id}'`,
+    )
+    await close(opp)
+    expect((await mine(v))[0]?.cancelled_by).toBe('organization')
+    expect(await notify(opp)).toHaveLength(1)
+  })
+
   test('a failed email does not undo the change', async () => {
     const opp = makeOpportunity('Correo caído')
     const v = await volunteer('smtp')
@@ -201,10 +217,10 @@ describe('closing an opportunity', () => {
     await owner.client.from('opportunities').update({ status: 'published' }).eq('id', opp)
     await apply(v, s)
     expect(await mine(v)).toEqual([
-      expect.objectContaining({ status: 'approved', withdrawn_by: null, is_public: true }),
+      expect.objectContaining({ status: 'approved', cancelled_by: null, is_public: true }),
     ])
     await v.client.rpc('cancel_application', { p_id: id })
-    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', withdrawn_by: null })
+    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', cancelled_by: null })
     expect(await notify(opp)).toEqual([])
   })
 
@@ -218,7 +234,7 @@ describe('closing an opportunity', () => {
       p_action: 'hide',
     })
     expect(error).toBeNull()
-    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', withdrawn_by: 'moderation' })
+    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', cancelled_by: 'moderation' })
     const [mail] = await notify(opp)
     expect(mail?.text).toContain('ya no está disponible en Una Mano')
     expect(mail?.text).not.toContain('Org cambios canceló')
@@ -256,7 +272,7 @@ describe('changing a date with applications', () => {
     expect(Date.parse(dates[0]?.starts_at ?? '')).toBe(Date.parse(to))
     expect(dates[0]?.spots_total).toBe(2)
     const [moved] = await mine(a)
-    expect(moved).toMatchObject({ status: 'approved', withdrawn_by: null })
+    expect(moved).toMatchObject({ status: 'approved', cancelled_by: null })
     expect(Date.parse(moved?.starts_at ?? '')).toBe(Date.parse(to))
 
     const sent = await notify(opp)
@@ -287,10 +303,71 @@ describe('changing a date with applications', () => {
       p_move: true,
     })
     expect(error).toBeNull()
-    expect((await mine(v)).map((m) => [m.status, m.withdrawn_by])).toEqual([
+    expect((await mine(v)).map((m) => [m.status, m.cancelled_by])).toEqual([
       ['cancelled', 'organization'],
       ['approved', null],
     ])
+  })
+
+  test('an approval is never lost to a pending or cancelled application on the new date', async () => {
+    const opp = makeOpportunity('Conserva la aprobación')
+    const [pending, cancelled] = [await volunteer('keepp'), await volunteer('keepc')]
+    const s = makeSession(opp, inDays(7))
+    const to = inDays(9)
+    const target = makeSession(opp, to)
+    await apply(pending, s)
+    await apply(cancelled, s)
+    await apply(pending, target)
+    adminSql(`update public.applications set status = 'pending' where session_id = '${target}'`)
+    await cancelled.client.rpc('cancel_application', { p_id: await apply(cancelled, target) })
+    const { error } = await owner.client.rpc('save_opportunity_sessions', {
+      p_opportunity_id: opp,
+      p_insert: [],
+      p_update: [],
+      p_remove: [],
+      p_replace: [{ id: s, to }],
+      p_move: true,
+    })
+    expect(error).toBeNull()
+    for (const v of [pending, cancelled])
+      expect((await mine(v)).map((m) => [m.status, Date.parse(m.starts_at)])).toEqual([
+        ['approved', Date.parse(to)],
+      ])
+    expect((await notify(opp)).map((m) => m.subject)).toEqual(
+      Array(2).fill('Cambió la fecha de Conserva la aprobación'),
+    )
+  })
+
+  test('an approval that waited for a move does not skip the spots of the new date', async () => {
+    const opp = makeOpportunity('Aprobar a la vez', false)
+    const v = await volunteer('race')
+    const s = makeSession(opp, inDays(7))
+    const other = makeSession(opp, inDays(9))
+    const id = await apply(v, s)
+    const move = promisify(execFile)('aws', [
+      'amplifygen3',
+      'local',
+      'db',
+      'query',
+      `do $$ begin
+         perform 1 from public.opportunity_sessions where id = '${s}' for update;
+         perform pg_sleep(4);
+         update public.applications set session_id = '${other}' where id = '${id}';
+       end $$`,
+    ])
+    await vi.waitUntil(
+      () =>
+        one(`select count(*)::text from pg_stat_activity where state = 'active'
+                 and query like '%pg_sleep%' and pid <> pg_backend_pid()`) !== '0',
+      { timeout: 4000, interval: 100 },
+    )
+    const { error } = await owner.client.rpc('decide_application', {
+      p_id: id,
+      p_decision: 'approved',
+    })
+    await move
+    expect(error?.message).toContain('not_pending')
+    expect((await mine(v))[0]?.status).toBe('pending')
   })
 
   test('cancelling closes the old date everywhere and tells people', async () => {
@@ -301,7 +378,7 @@ describe('changing a date with applications', () => {
     expect((await replace(opp, s, inDays(30), false)).error).toBeNull()
 
     expect((await publicDates(opp)).map((d) => d.id)).not.toContain(s)
-    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', withdrawn_by: 'organization' })
+    expect((await mine(v))[0]).toMatchObject({ status: 'cancelled', cancelled_by: 'organization' })
     const late = await (await volunteer('late')).client.rpc('apply_to_session', { p_session_id: s })
     expect(late.error?.message).toContain('session_not_open')
     const digest = await serviceRole().rpc('digest_opportunities_for_user', { p_limit: 20 })
@@ -316,7 +393,7 @@ describe('changing a date with applications', () => {
     await v.client.rpc('cancel_application', { p_id: await apply(v, s) })
     expect((await replace(opp, s, inDays(9))).error).toBeNull()
     expect(await publicDates(opp)).toHaveLength(1)
-    expect((await mine(v))[0]?.withdrawn_by).toBeNull()
+    expect((await mine(v))[0]?.cancelled_by).toBeNull()
     expect(await notify(opp)).toEqual([])
   })
 

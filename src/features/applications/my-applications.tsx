@@ -25,7 +25,7 @@ export interface MyApplication {
   org: string
   hours: number | null
   /** Who cancelled it, when it was not the volunteer. */
-  withdrawnBy: 'organization' | 'moderation' | null
+  cancelledBy: 'organization' | 'moderation' | null
   /** Whether its page can still be opened. */
   isPublic: boolean
 }
@@ -154,7 +154,9 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                       <span
                         className={`rounded-full px-3 py-0.5 text-[13px] font-semibold ${pill(r.status)}`}
                       >
-                        {r.withdrawnBy ? t(`withdrawn.${r.withdrawnBy}`) : t(`status.${r.status}`)}
+                        {r.cancelledBy
+                          ? t(`cancelledBy.${r.cancelledBy}`)
+                          : t(`status.${r.status}`)}
                       </span>
                       <span className="text-sm font-semibold text-muted">{r.when}</span>
                     </div>

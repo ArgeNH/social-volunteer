@@ -574,7 +574,7 @@
       "cancel": "We couldn't cancel your application. Please try again.",
       "session_started": "You can't cancel an application after the date has started."
     },
-    "withdrawn": {
+    "cancelledBy": {
       "organization": "Canceled by the organization",
       "moderation": "Canceled: no longer available"
     }

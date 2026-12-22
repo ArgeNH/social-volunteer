@@ -39,7 +39,7 @@ export async function notifyChanges(
             volunteerName: r.volunteer_name,
             opportunityTitle: r.opportunity_title,
             orgName: r.org_name,
-            byModeration: r.withdrawn_by === 'moderation',
+            byModeration: r.cancelled_by === 'moderation',
             dates: rows.map((d) => ({
               startsAt: d.starts_at,
               endsAt: d.ends_at,

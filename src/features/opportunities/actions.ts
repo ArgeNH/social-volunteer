@@ -14,6 +14,7 @@ import { redirect } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { adminBackend } from '@/lib/backend/admin'
 import { userBackend } from '@/lib/backend/server'
+import type { Enums } from '@/lib/backend/types'
 
 /** `errors` maps a field name (or `form`) to a key under `opportunityForm.errors`. */
 export interface FormState {
@@ -25,7 +26,8 @@ export interface FormState {
   affectedPeople?: number
 }
 
-const ACTIVE = ['pending', 'approved'] as const
+const ACTIVE: Enums<'application_status'>[] = ['pending', 'approved']
+const choiceInput = z.enum(['move', 'cancel'])
 
 // next-intl's getLocale() is not available inside Server Actions, so the form sends it.
 const localeOf = (form: FormData): Locale => {
@@ -99,18 +101,18 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
       existing.map(({ applications: apps, ...s }) => ({
         ...s,
         applied: apps.length,
-        active: apps.filter((a) => a.status === 'pending' || a.status === 'approved').length,
+        active: apps.filter((a) => ACTIVE.includes(a.status)).length,
         approved: apps.filter((a) => a.status === 'approved').length,
       })),
       next,
     )
-    const choice = form.get('affected')
-    const move = choice === 'move' ? true : choice === 'cancel' ? false : undefined
+    // Anything else counts as not answered.
+    const choice = choiceInput.safeParse(form.get('affected')).data
     const affectedDates = diff.replace
       .filter((r) => r.active > 0)
       .map(({ startsAt, endsAt, to, active }) => ({ startsAt, endsAt, to, people: active }))
     // Asked before writing anything.
-    if (affectedDates.length > 0 && move === undefined) return { ok: false, affectedDates }
+    if (affectedDates.length > 0 && !choice) return { ok: false, affectedDates }
     // RLS limits the update to the caller's organizations; no row back means not theirs.
     const { data, error } = await client
       .from('opportunities')
@@ -129,7 +131,7 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
       p_update: diff.update.map((u) => ({ id: u.id, spots: u.spots, ends_at: u.endsAt })),
       p_remove: diff.remove,
       p_replace: diff.replace.map((r) => ({ id: r.id, to: r.to.startsAt })),
-      ...(move === undefined ? {} : { p_move: move }),
+      ...(choice ? { p_move: choice === 'move' } : {}),
     })
     if (e2) return failed
     if (affectedDates.length > 0) await notifyChanges(id)

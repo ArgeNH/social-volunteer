@@ -47,8 +47,8 @@ export type Database = {
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id: string
-          withdrawn_at: string | null
-          withdrawn_by: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
         }
         Insert: {
           applied_at?: string
@@ -64,8 +64,8 @@ export type Database = {
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
-          withdrawn_at?: string | null
-          withdrawn_by?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Update: {
           applied_at?: string
@@ -81,8 +81,8 @@ export type Database = {
           session_id?: string
           status?: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
-          withdrawn_at?: string | null
-          withdrawn_by?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Relationships: [
           {
@@ -743,7 +743,7 @@ export type Database = {
           previous_starts_at: string
           starts_at: string
           volunteer_name: string
-          withdrawn_by: string
+          cancelled_by: string
         }[]
       }
       claim_decision_recipients: {
@@ -833,7 +833,7 @@ export type Database = {
           org_name: string
           starts_at: string
           status: Database["public"]["Enums"]["application_status"]
-          withdrawn_by: string
+          cancelled_by: string
         }[]
       }
       my_claims: {
