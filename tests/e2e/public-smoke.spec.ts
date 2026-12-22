@@ -180,10 +180,38 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
-  test('on a desktop the filters stay in view, without the button', async ({ page }) => {
+  test('the map loads only once it is opened, and stays loaded', async ({ page }) => {
+    // Without a map key, as in a local stack, a notice takes the map's place.
+    const map = page
+      .getByRole('region', { name: 'Mapa', includeHidden: true })
+      .or(page.getByText('El mapa no está disponible en este momento.'))
+    const paid: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('maps.geo.')) paid.push(r.url())
+    })
+    await page.goto('/es/buscar')
+    await expect(page.getByRole('article').first()).toBeVisible()
+    await page.waitForTimeout(1000)
+    await expect(map).toHaveCount(0)
+    expect(paid).toEqual([])
+
+    await page.getByRole('button', { name: 'Mapa' }).click()
+    await expect(map).toBeVisible()
+    await page.getByRole('button', { name: 'Lista' }).click()
+    await expect(map).toHaveCount(1)
+  })
+
+  test('on a desktop the filters and the map stay in view, without the buttons', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/es/buscar')
     await expect(page.getByLabel('Modalidad')).toBeVisible()
     await expect(page.getByRole('button', { name: /^Filtros/ })).toBeHidden()
+    await expect(
+      page
+        .getByRole('region', { name: 'Mapa' })
+        .or(page.getByText('El mapa no está disponible en este momento.')),
+    ).toBeVisible()
   })
 })
