@@ -189,8 +189,7 @@
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
     "search": "Buscar voluntariados",
-    "loading": "Cargando tus favoritos…",
-    "loadError": "No pudimos cargar tus favoritos."
+    "loading": "Cargando tus favoritos…"
   },
   "privacy": {
     "title": "Aviso de privacidad",
@@ -842,5 +841,16 @@
     "orgRemoved": "Ya quitamos esta organización de Una Mano por otra solicitud.",
     "removalWarning": "Al aprobar, se cierran sus voluntariados y su página deja de ser pública de forma permanente. Nadie queda como administrador.",
     "approveRemoval": "Aprobar y quitar"
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "body": "Puede que el enlace esté incompleto o que la página ya no exista.",
+    "search": "Buscar voluntariados"
+  },
+  "errorPage": {
+    "title": "No pudimos cargar la página",
+    "body": "Algo falló de nuestro lado. Inténtalo de nuevo en unos segundos.",
+    "retry": "Reintentar",
+    "search": "Buscar voluntariados"
   }
 }

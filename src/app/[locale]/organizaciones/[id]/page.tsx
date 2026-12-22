@@ -26,15 +26,16 @@ async function loadOrganization(locale: Locale, id: string) {
   // Prefer userBackend when signed in so org members/admins can preview non-verified orgs;
   // RLS hides non-verified organizations from anonymous callers.
   const client = (await userBackend(locale)) ?? publicBackend(locale)
-  const { data: org } = await client
+  const { data: org, error: orgError } = await client
     .from('organizations')
     .select(
       'id, name, description, city, region, website, socials, status, owner_user_id, is_sample',
     )
     .eq('id', id)
     .maybeSingle()
+  if (orgError) throw new Error(`organization failed: ${orgError.code}`)
   if (!org) return null
-  const { data: opps } = await client
+  const { data: opps, error: oppsError } = await client
     .from('opportunities')
     .select(
       'id, title, cause, city, lat, is_remote, source_url, sessions:opportunity_sessions(starts_at)',
@@ -42,13 +43,14 @@ async function loadOrganization(locale: Locale, id: string) {
     .eq('org_id', org.id)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
+  if (oppsError) throw new Error(`organization opportunities failed: ${oppsError.code}`)
   const { data: reviews, error } = await client.rpc('organization_reviews', { p_org_id: org.id })
   if (error) throw new Error(`organization reviews failed: ${error.code}`)
   const now = Date.now()
   return {
     org,
     reviews,
-    opps: (opps ?? []).map((o) => ({
+    opps: opps.map((o) => ({
       ...o,
       nextMs: o.sessions
         .map((s) => Date.parse(s.starts_at))

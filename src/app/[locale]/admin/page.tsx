@@ -36,11 +36,12 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
   const client = await userBackend(locale)
   const user = client && (await getServerUser())
   if (!client || !user) return redirect({ href: '/ingresar', locale })
-  const { data: profile } = await client
+  const { data: profile, error: profileError } = await client
     .from('profiles')
     .select('is_admin')
     .eq('user_id', user.id)
     .maybeSingle()
+  if (profileError) throw new Error(`admin profile failed: ${profileError.code}`)
   if (!profile?.is_admin) notFound()
   const [orgsResult, reportsResult, callsResult, claimsResult] = await Promise.all([
     client.rpc('pending_organizations'),

@@ -189,8 +189,7 @@
     "error": "Couldn't save. Try again.",
     "empty": "No favorites yet. Save opportunities from the search.",
     "search": "Find opportunities",
-    "loading": "Loading your favorites…",
-    "loadError": "We couldn't load your favorites."
+    "loading": "Loading your favorites…"
   },
   "privacy": {
     "title": "Privacy notice",
@@ -842,5 +841,16 @@
     "orgRemoved": "We already removed this organization from Una Mano after another request.",
     "removalWarning": "Approving closes its opportunities and permanently takes its page offline. Nobody becomes its administrator.",
     "approveRemoval": "Approve and remove"
+  },
+  "notFound": {
+    "title": "We couldn't find this page",
+    "body": "The link may be incomplete, or the page may no longer exist.",
+    "search": "Find volunteering"
+  },
+  "errorPage": {
+    "title": "We couldn't load this page",
+    "body": "Something went wrong on our side. Try again in a few seconds.",
+    "retry": "Try again",
+    "search": "Find volunteering"
   }
 }

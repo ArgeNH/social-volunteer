@@ -75,12 +75,8 @@ export function FavoritesList() {
         <span className="sr-only">{t('loading')}</span>
       </div>
     )
-  if (rows === 'error')
-    return (
-      <p role="alert" className="rounded-2xl border-2 border-danger bg-card p-5 text-danger">
-        {t('loadError')}
-      </p>
-    )
+  // The route's error page takes over; its retry remounts this list and loads it again.
+  if (rows === 'error') throw new Error('favorites failed')
   if (rows.length === 0)
     return (
       <div className="flex flex-col items-start gap-3">

@@ -81,14 +81,18 @@ export async function getImpactSummary(client: BackendClient): Promise<ImpactSum
   }
 }
 
-/** Public ISR loader: falls back to zeroed summary if the backend env is absent (e.g. CI build). */
+/**
+ * Public ISR loader. Only `next build` may fall back to zeros (CI has no backend); at runtime a
+ * failure throws, so ISR keeps the last good page instead of publishing false figures.
+ */
 export async function loadImpactSummary(
   clientOrFactory: BackendClient | (() => BackendClient),
 ): Promise<ImpactSummary> {
   try {
     const client = typeof clientOrFactory === 'function' ? clientOrFactory() : clientOrFactory
     return await getImpactSummary(client)
-  } catch {
+  } catch (error) {
+    if (process.env.NEXT_PHASE !== 'phase-production-build') throw error
     return EMPTY_IMPACT_SUMMARY
   }
 }

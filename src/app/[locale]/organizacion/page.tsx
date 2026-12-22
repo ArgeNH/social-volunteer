@@ -71,11 +71,12 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   const nextSessions = opps
     .map((o) => nextSession(o.sessions))
     .filter((s): s is SessionRow => Boolean(s))
-  const { data: spotsData } =
+  const { data: spotsData, error: spotsError } =
     nextSessions.length > 0
       ? await client.rpc('session_spots', { p_session_ids: nextSessions.map((s) => s.id) })
-      : { data: [] }
-  const approvedBySession = new Map((spotsData ?? []).map((r) => [r.session_id, r.approved]))
+      : { data: [], error: null }
+  if (spotsError) throw new Error(`session spots failed: ${spotsError.code}`)
+  const approvedBySession = new Map(spotsData.map((r) => [r.session_id, r.approved]))
 
   const { data: apps, error: appsError } = org
     ? await client.rpc('org_applications', { p_org_id: org.id })
