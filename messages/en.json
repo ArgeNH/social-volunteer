@@ -361,7 +361,7 @@
       "location": "Location"
     },
     "hints": {
-      "legal_id": "Only you and the team reviewing your organization see it.",
+      "legal_id": "Only you and the Una Mano team see it.",
       "description": "At least 30 characters. Shown on your public profile."
     },
     "reviewsComingSoonTitle": "Volunteer reviews",

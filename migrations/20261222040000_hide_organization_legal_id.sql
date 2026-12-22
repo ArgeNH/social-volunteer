@@ -1,5 +1,5 @@
 -- The NIT is for the organization's administrator and the reviewing team, not for the public API.
--- Column by column, so a new column stays private until someone grants it here.
+-- Column by column, so a new column stays private until a later migration grants it.
 revoke select on public.organizations from anon, authenticated;
 grant select (id, owner_user_id, name, website, socials, description, city, region, country, status,
     rejection_reason, verified_at, is_sample, created_at)
