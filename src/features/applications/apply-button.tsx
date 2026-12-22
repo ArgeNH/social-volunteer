@@ -147,8 +147,10 @@ export function ApplySessions({
   const control = (s: SessionOption, trigger: string) => {
     if (status === 'loading') return null
     if (status === 'signedOut')
-      return s.full ? null : (
-        <SignInLink className="btn btn-sm btn-secondary">{t('login')}</SignInLink>
+      return (
+        <SignInLink className={`btn btn-sm ${s.full ? 'btn-ghost' : 'btn-secondary'}`}>
+          {t(s.full ? 'loginFull' : 'login')}
+        </SignInLink>
       )
     if (!mine) return null
     const app = mine.apps.get(s.id)

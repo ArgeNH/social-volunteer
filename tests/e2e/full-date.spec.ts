@@ -19,14 +19,16 @@ test('a full date takes nobody else, and who had applied keeps their status', as
   baseURL,
 }) => {
   const options = baseURL ? { baseURL } : {}
-  const contexts = await Promise.all([1, 2, 3].map(() => browser.newContext(options)))
+  const contexts = await Promise.all([1, 2, 3, 4].map(() => browser.newContext(options)))
   const data = await createE2EFixture()
   const taken = await createLocalUser('taken', 'Taken E2E')
   const late = await createLocalUser('late', 'Late E2E')
   try {
     fillSession(data.sessionId, taken, data.volunteerUser)
-    const [visitor, waitingPage, latePage] = await Promise.all(contexts.map((c) => c.newPage()))
-    if (!visitor || !waitingPage || !latePage) throw new Error('no pages')
+    const [visitor, waitingPage, latePage, takenPage] = await Promise.all(
+      contexts.map((c) => c.newPage()),
+    )
+    if (!visitor || !waitingPage || !latePage || !takenPage) throw new Error('no pages')
     const path = `/voluntariados/${data.opportunityId}`
 
     await test.step('A visitor sees it is full, in both languages', async () => {
@@ -34,8 +36,8 @@ test('a full date takes nobody else, and who had applied keeps their status', as
       await expect(visitor.getByText('Full', { exact: true })).toBeVisible()
       await visitor.goto(`/es${path}`)
       await expect(visitor.getByText('Completo', { exact: true })).toBeVisible()
-      // The page already knows there is no session once it offers to save by signing in.
-      await expect(visitor.getByRole('link', { name: 'Guardar' })).toBeVisible()
+      // Whoever applied and has no session still gets back to their status.
+      await expect(visitor.getByRole('link', { name: '¿Ya te postulaste? Ingresa' })).toBeVisible()
       await expect(visitor.getByRole('link', { name: 'Ingresa para postularte' })).toHaveCount(0)
     })
 
@@ -53,7 +55,6 @@ test('a full date takes nobody else, and who had applied keeps their status', as
       await signInInBrowser(latePage, late)
       await latePage.goto(`/es${path}`)
       await expect(latePage.getByText('Completo', { exact: true })).toBeVisible()
-      const takenPage = visitor
       await signInInBrowser(takenPage, taken)
       await takenPage.goto(`/es${path}`)
       await takenPage.getByRole('button', { name: 'Cancelar', exact: true }).click()
@@ -75,9 +76,18 @@ test('a home city that is not found is announced and gets the focus', async ({ p
     await signInInBrowser(page, user)
     await page.goto('/es/perfil')
     const city = page.getByLabel('Ciudad base en Colombia')
+    // It asks the real Amazon Location, which can take several seconds.
+    const slow = { timeout: 15_000 }
     await city.fill('Ciudad Inventada')
     await page.getByRole('button', { name: 'Guardar' }).click()
-    await expect(page.getByRole('main').getByRole('alert')).toContainText('esa ciudad')
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('esa ciudad', slow)
+    await expect(city).toBeFocused()
+    // A second failure is a new alert, not the same text left in place.
+    const first = await page.locator('#profile-home-city-error').elementHandle()
+    await city.fill('Otra Ciudad Inventada')
+    await city.press('Enter')
+    await expect.poll(() => first.evaluate((el) => el.isConnected)).toBe(false)
+    await expect(page.getByRole('main').getByRole('alert')).toContainText('esa ciudad', slow)
     await expect(city).toBeFocused()
   } finally {
     deleteLocalUser(user.email)

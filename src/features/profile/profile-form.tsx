@@ -23,7 +23,11 @@ export function ProfileForm({
     async (prev: ProfileFormState, form: FormData) => {
       const next = await action(prev, form)
       // The saved name can differ from the typed one: "bogota" is kept as "Bogotá, D.C.".
-      if (next.saved) setHomeCity(next.profile?.home_city ?? '')
+      // Unless it was edited again while saving.
+      if (next.saved)
+        setHomeCity((now) =>
+          now === form.get('home_city') ? (next.profile?.home_city ?? '') : now,
+        )
       return next
     },
     { ok: false, profile: initialProfile },
@@ -180,7 +184,8 @@ export function ProfileForm({
           {savedCoords && !errors.home_city && (
             <p className="text-sm text-muted">{t('hints.home_citySaved', savedCoords)}</p>
           )}
-          {errors.home_city && (
+          {/* Taken away while saving, so the same error is announced again. */}
+          {errors.home_city && !pending && (
             <p id="profile-home-city-error" role="alert" className="text-sm text-danger">
               {t(`errors.${errors.home_city}`)}
             </p>

@@ -17,7 +17,7 @@
 
 **Por qué "Una Mano":** "echar una mano" y "lend a hand" significan lo mismo en los dos idiomas. El nombre dice qué hace quien llega (ayudar), y el lema dice dónde lo encuentra (cerca, con la palabra "voluntariado" que la gente busca). En inglés el nombre no se traduce; solo el lema.
 
-**Propuesta de valor:** Para quien quiere ayudar y no sabe dónde, Una Mano muestra voluntariados verificados cerca, con fecha, lugar y quién organiza.
+**Propuesta de valor:** Para quien quiere ayudar y no sabe dónde, Una Mano muestra qué hacer cerca, dónde es y quién lo organiza. No todo está verificado ni tiene fecha: eso se dice en cada ficha, nunca en general.
 
 **Qué no somos:** no recaudamos donaciones ni intermediamos dinero.
 
@@ -50,7 +50,7 @@ Viven en [`DESIGN.md`](../DESIGN.md), junto con formas, componentes, movimiento 
 | Trait        | Description                                                                |
 | ------------ | -------------------------------------------------------------------------- |
 | **Cercana**  | Tutea en español; habla como un vecino que invita, no como una institución |
-| **Directa**  | Dice qué hacer, dónde y cuándo                                             |
+| **Directa**  | Dice qué hacer, dónde y, si se sabe, cuándo                                |
 | **Concreta** | Fechas, lugares y organizadores reales; nada de promesas vagas             |
 
 ### Tone by Context
