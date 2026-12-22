@@ -48,6 +48,15 @@ import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
+interface Answer {
+  key: string
+  rows: SearchResult[] | null
+}
+
+// Going back from a result paints the list at once, so the browser can restore the scroll. The
+// page's own data is no use there: it belongs to the first address, before any filter.
+let lastAnswer: Answer | null = null
+
 export interface MapSlotProps {
   results: SearchResult[]
   center: { lat: number; lng: number }
@@ -80,13 +89,6 @@ export function SearchView({
   useEffect(() => {
     latestFilters.current = filters
   }, [filters])
-  const mounted = useRef(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
 
   const [attempt, setAttempt] = useState(0)
   // The answer remembers which search it belongs to; any other search is still loading.
@@ -94,9 +96,10 @@ export function SearchView({
   const initialSearchKey =
     initial && initial.results !== null ? `${initial.query}|${locale}|0` : null
   const hydratedSearchKey = useRef<string | null>(initialSearchKey)
-  const [answer, setAnswer] = useState<{ key: string; rows: SearchResult[] | null } | null>(() =>
-    initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null,
-  )
+  const [answer, setAnswer] = useState<Answer | null>(() => {
+    if (lastAnswer?.key === key) return lastAnswer
+    return initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null
+  })
   const status: Status = answer?.key !== key ? 'loading' : answer.rows === null ? 'error' : 'ready'
   const results = answer?.key === key ? (answer.rows ?? []) : []
   const hydratedPlacesLocale = useRef<string | null>(
@@ -127,8 +130,8 @@ export function SearchView({
 
   const update = useCallback(
     (f: SearchFilters) => {
-      // A location or an AI answer can arrive after leaving: never touch another page's address.
-      if (!mounted.current) return
+      // A location or an AI answer can arrive after leaving: never write over another page's address.
+      if (window.location.pathname !== pathname) return
       const qs = toSearchParams(f).toString()
       startTransition(() => {
         setQuery(qs)
@@ -146,7 +149,9 @@ export function SearchView({
     let live = true
     searchOpportunities(backend(locale), { ...filters, ...searchCenter(filters) }).then(
       (rows) => {
-        if (live) setAnswer({ key, rows })
+        if (!live) return
+        lastAnswer = { key, rows }
+        setAnswer(lastAnswer)
       },
       () => {
         if (live) setAnswer({ key, rows: null })
