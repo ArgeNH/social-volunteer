@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   startTransition,
@@ -70,18 +70,23 @@ export function SearchView({
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const address = params.toString()
-  // Ahead of the address while it loads: the next choice builds on this one, not on the old address.
-  const [query, setQuery] = useOptimistic(address)
+  // useSearchParams follows in a transition, which waits for the AI: show each choice at once.
+  const [query, setQuery] = useOptimistic(params.toString())
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
   // For answers that arrive later, such as the location or the AI: other filters may have changed.
   const latestFilters = useRef(filters)
   useEffect(() => {
     latestFilters.current = filters
   }, [filters])
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const [attempt, setAttempt] = useState(0)
   // The answer remembers which search it belongs to; any other search is still loading.
@@ -122,18 +127,20 @@ export function SearchView({
 
   const update = useCallback(
     (f: SearchFilters) => {
+      // A location or an AI answer can arrive after leaving: never touch another page's address.
+      if (!mounted.current) return
       const qs = toSearchParams(f).toString()
       startTransition(() => {
         setQuery(qs)
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+        // Not router.replace: the results load here, and page requests that overlap can answer
+        // out of order and reload an older address.
+        window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname)
       })
     },
-    [router, pathname, setQuery],
+    [pathname, setQuery],
   )
 
   useEffect(() => {
-    // Results wait for the address, so going back from one returns to this same search.
-    if (query !== address) return
     if (hydratedSearchKey.current === key) return
     hydratedSearchKey.current = null
     let live = true
@@ -148,7 +155,7 @@ export function SearchView({
     return () => {
       live = false
     }
-  }, [filters, locale, key, query, address])
+  }, [filters, locale, key])
 
   useEffect(() => {
     if (hydratedPlacesLocale.current === locale) return
