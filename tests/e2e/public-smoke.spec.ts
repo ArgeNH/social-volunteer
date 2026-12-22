@@ -142,8 +142,9 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await page.goto('/es/buscar')
     await page.getByRole('button', { name: 'Filtros', exact: true }).press('Enter')
     await expect(page.getByLabel('Modalidad')).toBeVisible()
+    const { promise: held, resolve: answer } = Promise.withResolvers<undefined>()
     await page.route(/\/es\/buscar\?/, async (route) => {
-      await new Promise((done) => setTimeout(done, 1500))
+      await held
       await route.continue()
     })
 
@@ -153,10 +154,16 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await page.getByRole('button', { name: 'Educación' }).click()
     await page.getByLabel('Ordenar por').selectOption('date')
 
-    // On screen at once, before the address changes.
-    await expect(page.getByRole('button', { name: 'Filtros: 2 activos' })).toBeVisible({
-      timeout: 1000,
-    })
+    // The controls follow at once. The results wait for the address: one opened before it changed
+    // would come back to a search without the filters.
+    await expect(page.getByRole('button', { name: 'Filtros: 2 activos' })).toBeVisible()
+    await page.waitForTimeout(500)
+    const results = page.locator('#results-heading')
+    await expect(results).toHaveText('Buscando voluntariados…')
+    await expect(page).toHaveURL('/es/buscar')
+
+    answer(undefined)
+    await expect(results).not.toHaveText('Buscando voluntariados…')
     await expect(page).toHaveURL('/es/buscar?cause=education&mode=remote&days=0%2C6&sort=date')
   })
 
