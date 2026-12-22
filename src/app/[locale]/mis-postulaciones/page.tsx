@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { signInHref } from '@/features/auth/next-path'
 import { MyApplications } from '@/features/applications/my-applications'
 import { MyReviews } from '@/features/reviews/my-reviews'
 import { MineTabs } from '@/components/mine-tabs'
@@ -28,7 +29,7 @@ export default async function MyApplicationsPage({
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'applications' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: '/ingresar', locale })
+  if (!client) return redirect({ href: signInHref('/mis-postulaciones'), locale })
   const format = await getFormatter({ locale })
   const { data, error } = await client.rpc('my_applications')
   if (error) throw new Error(`my applications failed: ${error.code}`)

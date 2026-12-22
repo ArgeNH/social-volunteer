@@ -2,3 +2,8 @@
 export function safeNext(value: string | string[] | undefined): string {
   return typeof value === 'string' && /^\/(?![/\\])/.test(value) ? value : ''
 }
+
+/** The sign-in page that comes back to `next`: a path without the locale. */
+export function signInHref(next: string) {
+  return { pathname: '/ingresar', query: { next } }
+}

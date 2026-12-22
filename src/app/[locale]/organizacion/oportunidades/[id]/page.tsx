@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import { signInHref } from '@/features/auth/next-path'
 import { getOpportunity } from '@/features/opportunities/get-opportunity'
 import { PageShell } from '@/components/page-shell'
 import { OpportunityForm } from '@/features/opportunities/opportunity-form'
@@ -28,7 +29,7 @@ export default async function EditOpportunityPage({
   const t = await getTranslations({ locale, namespace: 'opportunityForm' })
   const to = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: '/ingresar', locale })
+  if (!client) return redirect({ href: signInHref(`/organizacion/oportunidades/${id}`), locale })
   const [org, opp] = await Promise.all([getMyOrganization(client), getOpportunity(client, id)])
   // Other organizations' published opportunities are readable too; only our own are editable.
   if (!org || opp?.org_id !== org.id) notFound()

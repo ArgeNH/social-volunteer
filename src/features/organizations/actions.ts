@@ -4,6 +4,7 @@ import { hasLocale } from 'next-intl'
 
 import { organizationSchema } from './schema'
 
+import { notifyAdmins } from '@/features/admin/notify'
 import { redirect } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
@@ -58,13 +59,18 @@ export async function registerOrganization(_prev: FormState, form: FormData): Pr
   const client = await userBackend(locale)
   if (!client) return { ok: false, errors: { form: 'session' } }
   const { website, ...rest } = parsed.data
-  const { error } = await client.from('organizations').insert({ ...rest, website: website ?? null })
+  const { data, error } = await client
+    .from('organizations')
+    .insert({ ...rest, website: website ?? null })
+    .select('id')
+    .single()
   // unique(owner_user_id): this user already registered one.
   if (error)
     return {
       ok: false,
       errors: { form: error.code === 'WRITE_CONFLICT' ? 'duplicate' : 'unknown' },
     }
+  await notifyAdmins('organization', data.id)
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }
@@ -76,9 +82,10 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
   const client = await userBackend(locale)
   if (!client) return { ok: false, errors: { form: 'session' } }
   const d = parsed.data
+  const orgId = str(form, 'org_id')
   // The SQL function checks ownership and the rejected status; the id is not trusted.
   const { error } = await client.rpc('resubmit_organization', {
-    p_org_id: str(form, 'org_id'),
+    p_org_id: orgId,
     p_name: d.name,
     p_legal_id: d.legal_id,
     // shortcut: generated Args type p_website as non-null, so "no website" is stored as ''.
@@ -89,6 +96,7 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
     p_region: d.region,
   })
   if (error) return { ok: false, errors: { form: 'unknown' } }
+  await notifyAdmins('organization', orgId)
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { FavoriteButton } from './favorite-button'
 
 import { Manito } from '@/components/manito'
+import { signInHref } from '@/features/auth/next-path'
 import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
@@ -32,7 +33,7 @@ export function FavoritesList() {
   const [rows, setRows] = useState<Saved[] | 'error' | null>(null)
 
   useEffect(() => {
-    if (status === 'signedOut') router.replace('/ingresar')
+    if (status === 'signedOut') router.replace(signInHref('/favoritos'))
     if (status !== 'signedIn') return
     let active = true
     void backend(locale)

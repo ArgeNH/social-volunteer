@@ -5,6 +5,8 @@ import {
   renderClaimEmail,
   renderDigestEmail,
   renderEmail,
+  renderOrganizationEmail,
+  renderReviewRequestEmail,
 } from './email-templates'
 
 const vars = {
@@ -104,6 +106,28 @@ test('the email about a removal never offers to manage the organization', () => 
   expect(no.subject).toBe("We didn't approve your request to remove Saciar")
   expect(no.text).toContain('after another request')
   expect(no.html + no.text).not.toMatch(/org_removed|email\.|claims\./)
+})
+
+test('the organization email gives the reason only when rejected, escaped', () => {
+  const vars = { orgName: 'Verde <i>', url: 'https://example.org/es/organizacion' }
+  const no = renderOrganizationEmail('rejected', 'es', { ...vars, reason: 'Falta <b>NIT</b>' })
+  expect(no.text).toContain('Motivo: Falta <b>NIT</b>')
+  expect(no.html).not.toMatch(/<i>|<b>/)
+  const yes = renderOrganizationEmail('approved', 'en', { ...vars, reason: null })
+  expect(yes.text).not.toContain('Reason')
+  expect(yes.text).toContain(vars.url)
+  expect(no.text + yes.text + no.subject + yes.subject).not.toMatch(/email\./)
+})
+
+test('every notice to an admin renders in both locales', () => {
+  for (const topic of ['organization', 'manage', 'remove', 'opportunity', 'review'] as const)
+    for (const locale of ['es', 'en'] as const) {
+      const vars = { name: "D'Avila {x}", url: 'https://example.org/admin' }
+      const m = renderReviewRequestEmail(topic, locale, vars)
+      expect(m.subject).toContain(vars.name)
+      expect(m.text).toContain(vars.name)
+      expect(m.subject + m.text + m.html).not.toMatch(/email\./)
+    }
 })
 
 const digestVars = {

@@ -12,6 +12,8 @@
               "minPasswordLength": 10,
               "requireEmailVerification": true
             },
+            // The app asks for the second link itself, so it comes back to /ingresar.
+            "emailVerification": { "sendOnSignIn": false },
             "socialProviders": {
               "google": {
                 "clientId": "613546005143-kqe7qd0de65q06v9nb3bv54p2ohubg5e.apps.googleusercontent.com",
@@ -41,6 +43,8 @@
               "minPasswordLength": 10,
               "requireEmailVerification": true
             },
+            // The app asks for the second link itself, so it comes back to /ingresar.
+            "emailVerification": { "sendOnSignIn": false },
             "socialProviders": {
               "google": {
                 "clientId": "613546005143-kqe7qd0de65q06v9nb3bv54p2ohubg5e.apps.googleusercontent.com",

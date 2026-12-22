@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { PageShell } from '@/components/page-shell'
+import { signInHref } from '@/features/auth/next-path'
 import { NewOpportunity } from '@/features/opportunities/new-opportunity'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
@@ -24,7 +25,7 @@ export default async function NewOpportunityPage({
   const t = await getTranslations({ locale, namespace: 'opportunityForm' })
   const to = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: '/ingresar', locale })
+  if (!client) return redirect({ href: signInHref('/organizacion/oportunidades/nueva'), locale })
   const org = await getMyOrganization(client)
   if (!org) return redirect({ href: '/organizacion', locale })
 

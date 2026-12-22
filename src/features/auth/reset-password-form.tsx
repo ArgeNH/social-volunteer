@@ -7,7 +7,7 @@ import { card, field, text } from './auth-form'
 import { authErrorKey, type AuthErrorKey } from './errors'
 
 import { Link } from '@/i18n/navigation'
-import { backend, requestPasswordReset } from '@/lib/backend/browser'
+import { backend } from '@/lib/backend/browser'
 
 /** Without a token asks for the emailed link; with one, for the new password. */
 export function ResetPasswordForm({ token }: { token: string }) {
@@ -22,7 +22,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
     setError(null)
     const { error: err } = token
       ? await backend(locale).auth.resetPassword({ token, newPassword: text(form.get('password')) })
-      : await requestPasswordReset(text(form.get('email')), locale)
+      : await backend(locale).auth.requestPasswordReset({
+          email: text(form.get('email')),
+          redirectTo: `${window.location.origin}/${locale}/restablecer`,
+        })
     setPending(false)
     // The rate limit may count only addresses with an account: showing it would reveal them.
     if (err && (token || err.status !== 429)) setError(authErrorKey(err))

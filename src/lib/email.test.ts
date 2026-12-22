@@ -26,14 +26,10 @@ function fakeDb() {
         return Promise.resolve({ error: dup ? { code: 'WRITE_CONFLICT' } : null })
       },
       update: (patch: Partial<Row>) => ({
-        eq: () => ({
-          eq: () => ({
-            eq: (_c3: string, cycle: string) => {
-              Object.assign(rows.find((x) => x.cycle === cycle) ?? {}, patch)
-              return Promise.resolve({ error: null })
-            },
-          }),
-        }),
+        match: ({ cycle }: Row) => {
+          Object.assign(rows.find((x) => x.cycle === cycle) ?? {}, patch)
+          return Promise.resolve({ error: null })
+        },
       }),
     }),
   } as unknown as BackendClient

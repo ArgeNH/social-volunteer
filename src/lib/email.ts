@@ -15,6 +15,10 @@ import {
   renderChangeEmail,
   renderClaimEmail,
   renderEmail,
+  renderOrganizationEmail,
+  renderReviewRequestEmail,
+  type OrganizationEmailVars,
+  type ReviewTopic,
 } from '@/lib/email-templates'
 import { parseServerEnv } from '@/lib/env'
 
@@ -50,8 +54,11 @@ interface SendDeps {
 
 /** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
 async function sendLogged(
-  log: { kind: EmailKind | ChangeKind; cycle: string } & (
-    { application_id: string } | { claim_id: string }
+  log: { kind: EmailKind | ChangeKind | 'to_review'; cycle: string } & (
+    | { application_id: string }
+    | { claim_id: string }
+    | { organization_id: string }
+    | { report_target_id: string }
   ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
@@ -72,16 +79,10 @@ async function sendLogged(
     } catch (e) {
       patch = { error: e instanceof Error ? e.message : 'send failed' }
     }
-    const [column, id] =
-      'claim_id' in log
-        ? (['claim_id', log.claim_id] as const)
-        : (['application_id', log.application_id] as const)
     const { error: updateError } = await db
       .from('email_log')
       .update(patch)
-      .eq('kind', log.kind)
-      .eq(column, id)
-      .eq('cycle', log.cycle)
+      .match({ ...log, recipient: to })
     // The email already went out or failed; only its trace is missing.
     if (updateError) console.error('[email] log update failed', updateError.message)
     return 'error' in patch ? 'failed' : 'sent'
@@ -147,6 +148,47 @@ export function sendClaimEmail(
     { kind, claim_id: claimId, cycle },
     to,
     () => renderClaimEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendOrganizationEmail(
+  input: {
+    kind: ClaimDecision
+    organizationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: OrganizationEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, organizationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, organization_id: organizationId, cycle },
+    to,
+    () => renderOrganizationEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+/** Tells an admin that something awaits their decision. */
+export function sendReviewRequestEmail(
+  input: {
+    subject: { organization_id: string } | { claim_id: string } | { report_target_id: string }
+    topic: ReviewTopic
+    cycle: string
+    to: string
+    locale: Locale
+    vars: { name: string; url: string }
+  },
+  deps: SendDeps = {},
+) {
+  const { subject, topic, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind: 'to_review', ...subject, cycle },
+    to,
+    () => renderReviewRequestEmail(topic, locale, vars),
     deps,
   )
 }

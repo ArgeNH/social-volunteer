@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { PageShell } from '@/components/page-shell'
+import { signInHref } from '@/features/auth/next-path'
 import { saveProfile } from '@/features/profile/actions'
 import { ensureProfile } from '@/features/profile/ensure-profile'
 import { ProfileForm } from '@/features/profile/profile-form'
@@ -21,7 +22,7 @@ export async function generateMetadata({
 export default async function ProfilePage({ params }: PageProps<'/[locale]/perfil'>) {
   const locale = resolveLocale((await params).locale)
   const [user, client] = await Promise.all([getServerUser(), userBackend(locale)])
-  if (!user || !client) return redirect({ href: '/ingresar', locale })
+  if (!user || !client) return redirect({ href: signInHref('/perfil'), locale })
 
   const t = await getTranslations({ locale, namespace: 'profile' })
   await ensureProfile(client, user, locale)
