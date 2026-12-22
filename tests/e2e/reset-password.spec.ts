@@ -13,9 +13,10 @@ import {
 const SENT = 'Si hay una cuenta con ese correo'
 
 async function requestLink(page: Page, email: string) {
-  await page.goto('/es/ingresar')
+  await page.goto('/es/perfil')
+  await page.waitForURL(/\/es\/ingresar/)
   await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click()
-  await page.waitForURL('**/es/restablecer')
+  await page.waitForURL(/\/es\/restablecer/)
   await page.getByLabel('Correo').fill(email)
   await page.getByRole('button', { name: 'Enviar enlace' }).click()
   await expect(page.getByRole('main').getByRole('status')).toContainText(SENT)
@@ -58,10 +59,14 @@ test('forgot password → email → new password works, the old one does not', a
 
     await test.step('The link opens the form with the sign-up minimum length', async () => {
       await page.goto(link)
-      await expect(page).toHaveURL(/\/es\/restablecer\?token=/)
+      await expect(page).toHaveURL(/\/es\/restablecer\?.*token=/)
       await expect(page.getByLabel('Contraseña nueva')).toHaveAttribute('minlength', '10')
       await setPassword(page, newPassword)
       await expect(page.getByRole('main').getByRole('status')).toContainText('Tu contraseña cambió')
+      // Still on the way to the private page it all started from.
+      await expect(
+        page.getByRole('main').getByRole('link', { name: 'Ingresar', exact: true }),
+      ).toHaveAttribute('href', '/es/ingresar?next=%2Fperfil')
     })
 
     await test.step('A used link says so and offers another', async () => {

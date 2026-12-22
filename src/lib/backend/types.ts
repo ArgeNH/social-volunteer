@@ -35,6 +35,8 @@ export type Database = {
       applications: {
         Row: {
           applied_at: string
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           decided_at: string | null
           hours: number | null
@@ -47,11 +49,11 @@ export type Database = {
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id: string
-          cancelled_at: string | null
-          cancelled_by: string | null
         }
         Insert: {
           applied_at?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           decided_at?: string | null
           hours?: number | null
@@ -64,11 +66,11 @@ export type Database = {
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
-          cancelled_at?: string | null
-          cancelled_by?: string | null
         }
         Update: {
           applied_at?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           decided_at?: string | null
           hours?: number | null
@@ -81,8 +83,6 @@ export type Database = {
           session_id?: string
           status?: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
-          cancelled_at?: string | null
-          cancelled_by?: string | null
         }
         Relationships: [
           {
@@ -167,7 +167,9 @@ export type Database = {
           error: string | null
           id: number
           kind: string
+          organization_id: string | null
           recipient: string
+          report_target_id: string | null
           sent_at: string | null
         }
         Insert: {
@@ -177,7 +179,9 @@ export type Database = {
           error?: string | null
           id?: never
           kind: string
+          organization_id?: string | null
           recipient: string
+          report_target_id?: string | null
           sent_at?: string | null
         }
         Update: {
@@ -187,7 +191,9 @@ export type Database = {
           error?: string | null
           id?: never
           kind?: string
+          organization_id?: string | null
           recipient?: string
+          report_target_id?: string | null
           sent_at?: string | null
         }
         Relationships: [
@@ -201,8 +207,15 @@ export type Database = {
           {
             foreignKeyName: "email_log_claim_id_fkey"
             columns: ["claim_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "organization_claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_log_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -459,6 +472,7 @@ export type Database = {
           city: string
           country: string
           created_at: string
+          decided_at: string | null
           description: string
           id: string
           is_sample: boolean
@@ -476,6 +490,7 @@ export type Database = {
           city: string
           country?: string
           created_at?: string
+          decided_at?: string | null
           description: string
           id?: string
           is_sample?: boolean
@@ -493,6 +508,7 @@ export type Database = {
           city?: string
           country?: string
           created_at?: string
+          decided_at?: string | null
           description?: string
           id?: string
           is_sample?: boolean
@@ -732,6 +748,7 @@ export type Database = {
         Args: { p_opportunity_id: string }
         Returns: {
           application_id: string
+          cancelled_by: string
           cycle: string
           email: string
           ends_at: string
@@ -743,7 +760,6 @@ export type Database = {
           previous_starts_at: string
           starts_at: string
           volunteer_name: string
-          cancelled_by: string
         }[]
       }
       claim_decision_recipients: {
@@ -824,6 +840,7 @@ export type Database = {
         Args: never
         Returns: {
           applied_at: string
+          cancelled_by: string
           ends_at: string
           hours: number
           id: string
@@ -833,7 +850,6 @@ export type Database = {
           org_name: string
           starts_at: string
           status: Database["public"]["Enums"]["application_status"]
-          cancelled_by: string
         }[]
       }
       my_claims: {
@@ -854,6 +870,7 @@ export type Database = {
           city: string
           country: string
           created_at: string
+          decided_at: string | null
           description: string
           id: string
           is_sample: boolean
@@ -911,6 +928,17 @@ export type Database = {
           volunteer_name: string
         }[]
       }
+      organization_decision_recipient: {
+        Args: { p_org_id: string }
+        Returns: {
+          decided_at: string
+          email: string
+          locale: string
+          org_name: string
+          reason: string
+          status: Database["public"]["Enums"]["org_status"]
+        }[]
+      }
       organization_reviews: {
         Args: { p_org_id: string }
         Returns: {
@@ -927,6 +955,7 @@ export type Database = {
           city: string
           country: string
           created_at: string
+          decided_at: string | null
           description: string
           id: string
           is_sample: boolean
@@ -978,6 +1007,16 @@ export type Database = {
         Returns: undefined
       }
       review_is_public: { Args: { p_id: string }; Returns: boolean }
+      review_request_recipients: {
+        Args: { p_id: string; p_subject: string }
+        Returns: {
+          cycle: string
+          email: string
+          locale: string
+          name: string
+          topic: string
+        }[]
+      }
       save_opportunity_sessions: {
         Args: {
           p_insert: Json

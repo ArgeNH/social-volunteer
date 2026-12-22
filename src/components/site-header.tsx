@@ -22,6 +22,7 @@ export function SiteHeader() {
   const onLanding = isLanding(pathname)
   const forOrgs = pathname === ORG_PATH
   const [hasOrg, setHasOrg] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {
     if (status !== 'signedIn') return
@@ -32,6 +33,14 @@ export function SiteHeader() {
         if (active) setHasOrg(org !== null)
       })
       .catch(() => undefined)
+    // Only shows the link: the page and its functions check it again. RLS returns just this row.
+    void backend(locale)
+      .from('profiles')
+      .select('is_admin')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (active) setIsAdmin(data?.is_admin ?? false)
+      })
     return () => {
       active = false
     }
@@ -61,12 +70,15 @@ export function SiteHeader() {
       {hasOrg
         ? navLink('/organizacion', t('myOrganization'))
         : navLink('/organizacion/registro', t('registerOrganization'))}
+      {isAdmin && navLink('/admin', t('admin'))}
     </>
   )
   const who = user?.name ?? user?.email ?? ''
-  // The landing also holds the audience switch: its user links need more room before going inline.
-  const wide = onLanding ? '2xl:flex' : 'xl:flex'
-  const narrow = onLanding ? '2xl:hidden' : 'xl:hidden'
+  // The landing also holds the audience switch, and an admin has one more link: those need more
+  // room before going inline.
+  const roomy = onLanding || isAdmin
+  const wide = roomy ? '2xl:flex' : 'xl:flex'
+  const narrow = roomy ? '2xl:hidden' : 'xl:hidden'
   const signOutButton = (
     <button type="button" className="btn btn-sm btn-ghost-on-dark" onClick={() => void signOut()}>
       {t('signOut')}

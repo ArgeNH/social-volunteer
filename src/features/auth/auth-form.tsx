@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { authErrorKey, type AuthErrorKey } from './errors'
+import { withNext } from './next-path'
 
 import { ensureProfile } from '@/features/profile/ensure-profile'
 import { Link } from '@/i18n/navigation'
@@ -31,13 +32,15 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
     const password = text(form.get('password'))
     const name = text(form.get('name'))
     const client = backend(locale)
+    // Where the link of a confirmation email comes back to.
+    const callbackURL = `${window.location.origin}/${locale}/ingresar${next ? `?next=${encodeURIComponent(next)}` : ''}`
     const res =
       mode === 'signUp'
         ? await client.auth.signUp.email({
             email,
             password,
             name,
-            callbackURL: `${window.location.origin}/${locale}/ingresar${next ? `?next=${encodeURIComponent(next)}` : ''}`,
+            callbackURL,
           })
         : await client.auth.signIn.email({ email, password })
     const user = res.error ? null : res.data.user
@@ -48,7 +51,13 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
       return
     }
     if (!user) {
-      setError(authErrorKey(res.error ?? {}))
+      let failure = authErrorKey(res.error ?? {})
+      if (failure === 'emailNotVerified') {
+        const { error: resend } = await client.auth.resendVerificationEmail({ email, callbackURL })
+        // 429: too many requests in a minute, and the link already sent still works.
+        if (resend && resend.status !== 429) failure = authErrorKey(resend)
+      }
+      setError(failure)
       setPending(false)
       return
     }
@@ -143,7 +152,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
           {mode === 'signUp' && <span className="font-normal text-muted">{t('passwordHint')}</span>}
         </label>
         {mode === 'signIn' && (
-          <Link href="/restablecer" className="self-start text-sm underline">
+          <Link href={withNext('/restablecer', next)} className="self-start text-sm underline">
             {t('forgot')}
           </Link>
         )}
@@ -175,10 +184,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
         {t(`${mode}.switchPrompt`)}{' '}
         <Link
           className="underline"
-          href={{
-            pathname: mode === 'signIn' ? '/registro' : '/ingresar',
-            ...(next ? { query: { next } } : {}),
-          }}
+          href={withNext(mode === 'signIn' ? '/registro' : '/ingresar', next)}
         >
           {t(`${mode}.switchLink`)}
         </Link>

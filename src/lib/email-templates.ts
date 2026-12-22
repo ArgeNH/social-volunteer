@@ -243,7 +243,7 @@ export function renderChangeEmail(
   return { subject, text: [body, list, hint, `${cta}: ${vars.url}`].join('\n\n'), html }
 }
 
-export type ClaimDecision = 'approved' | 'rejected'
+export type Decision = 'approved' | 'rejected'
 
 export interface ClaimEmailVars {
   claimKind: Enums<'claim_kind'>
@@ -254,7 +254,7 @@ export interface ClaimEmailVars {
 }
 
 export function renderClaimEmail(
-  decision: ClaimDecision,
+  decision: Decision,
   locale: Locale,
   vars: ClaimEmailVars,
 ): { subject: string; text: string; html: string } {
@@ -268,13 +268,77 @@ export function renderClaimEmail(
     tClaims('reason', {
       reason: automatic ? tClaims(automatic) : vars.reason,
     })
-  const paragraphs = [
-    t(`${copy}.${decision}.body`, { org: vars.orgName }),
-    ...(reason ? [reason] : []),
-  ]
-  const cta = t(`${copy}.${decision}.cta`)
-  const badge = BADGE_STYLE[decision]
+  return renderNotice({
+    locale,
+    subject,
+    badge: BADGE_STYLE[decision],
+    badgeLabel: tClaims(`status.${decision}`),
+    paragraphs: [t(`${copy}.${decision}.body`, { org: vars.orgName }), ...(reason ? [reason] : [])],
+    cta: t(`${copy}.${decision}.cta`),
+    url: vars.url,
+  })
+}
 
+export interface OrganizationEmailVars {
+  orgName: string
+  /** Why it was rejected; null when verified. */
+  reason: string | null
+  url: string
+}
+
+/** The decision on a registered organization, for its administrator. */
+export function renderOrganizationEmail(
+  decision: Decision,
+  locale: Locale,
+  vars: OrganizationEmailVars,
+): { subject: string; text: string; html: string } {
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
+  return renderNotice({
+    locale,
+    subject: t(`organization.${decision}.subject`, { org: vars.orgName }),
+    badge: BADGE_STYLE[decision],
+    badgeLabel: t(`organization.${decision}.badge`),
+    paragraphs: [
+      t(`organization.${decision}.body`, { org: vars.orgName }),
+      ...(vars.reason ? [t('organization.reason', { reason: vars.reason })] : []),
+    ],
+    cta: t('organization.cta'),
+    url: vars.url,
+  })
+}
+
+export type ReviewTopic = 'organization' | Enums<'claim_kind'> | Enums<'report_target'>
+
+/** Something awaits an admin's decision. Who reported stays out of it. */
+export function renderReviewRequestEmail(
+  topic: ReviewTopic,
+  locale: Locale,
+  vars: { name: string; url: string },
+): { subject: string; text: string; html: string } {
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
+  return renderNotice({
+    locale,
+    subject: t(`toReview.${topic}.subject`, { name: vars.name }),
+    badge: BADGE_STYLE.received,
+    badgeLabel: t('toReview.badge'),
+    paragraphs: [t(`toReview.${topic}.body`, { name: vars.name })],
+    cta: t('toReview.cta'),
+    url: vars.url,
+  })
+}
+
+/** An email of plain paragraphs and one button. */
+function renderNotice(opts: {
+  locale: Locale
+  subject: string
+  badge: { bg: string; fg: string }
+  badgeLabel: string
+  paragraphs: string[]
+  cta: string
+  url: string
+}): { subject: string; text: string; html: string } {
+  const { locale, subject, badge, badgeLabel, paragraphs, cta, url } = opts
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
   const html = wrapEmailHtml({
     locale,
     subject,
@@ -283,19 +347,18 @@ export function renderClaimEmail(
     dotColor: '#ffd21f',
     badgeBg: badge.bg,
     badgeFg: badge.fg,
-    badgeLabel: tClaims(`status.${decision}`),
+    badgeLabel,
     bodyHtml: paragraphs
       .map(
         (p) =>
           `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#141833;white-space:pre-line;">${escapeHtml(p)}</p>`,
       )
       .join('\n'),
-    ctaUrl: vars.url,
+    ctaUrl: url,
     ctaLabel: cta,
     footerHtml: escapeHtml(t('footer')),
   })
-
-  return { subject, text: [...paragraphs, `${cta}: ${vars.url}`].join('\n\n'), html }
+  return { subject, text: [...paragraphs, `${cta}: ${url}`].join('\n\n'), html }
 }
 
 export interface DigestOpportunityItem {

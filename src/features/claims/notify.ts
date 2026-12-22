@@ -1,15 +1,11 @@
 import 'server-only'
 
 import { asLocale } from '@/features/applications/notify'
-import type { BackendClient } from '@/lib/backend/browser'
-import { type EmailMessage, sendClaimEmail } from '@/lib/email'
+import { type SendDeps, sendClaimEmail } from '@/lib/email'
 import { parseServerEnv } from '@/lib/env'
 
 /** Emails everyone whose claim this decision settled. Never throws: the decision is already saved. */
-export async function notifyClaimDecision(
-  claimId: string,
-  deps: { db?: BackendClient; send?: (msg: EmailMessage) => Promise<void> } = {},
-): Promise<void> {
+export async function notifyClaimDecision(claimId: string, deps: SendDeps = {}): Promise<void> {
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
     const { data, error } = await db.rpc('claim_decision_recipients', { p_claim_id: claimId })

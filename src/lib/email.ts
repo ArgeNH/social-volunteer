@@ -8,13 +8,17 @@ import type { Locale } from '@/i18n/routing'
 import {
   type ChangeEmailVars,
   type ChangeKind,
-  type ClaimDecision,
+  type Decision,
   type ClaimEmailVars,
   type EmailKind,
   type EmailVars,
   renderChangeEmail,
   renderClaimEmail,
   renderEmail,
+  renderOrganizationEmail,
+  renderReviewRequestEmail,
+  type OrganizationEmailVars,
+  type ReviewTopic,
 } from '@/lib/email-templates'
 import { parseServerEnv } from '@/lib/env'
 
@@ -43,15 +47,18 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     .sendMail({ from: env.EMAIL_FROM, ...msg })
 }
 
-interface SendDeps {
+export interface SendDeps {
   db?: BackendClient
   send?: (msg: EmailMessage) => Promise<void>
 }
 
-/** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
+/** Logs first (the unique key makes a repeat a no-op, unless it failed), then sends. Never throws. */
 async function sendLogged(
-  log: { kind: EmailKind | ChangeKind; cycle: string } & (
-    { application_id: string } | { claim_id: string }
+  log: { kind: EmailKind | ChangeKind | 'to_review'; cycle: string } & (
+    | { application_id: string }
+    | { claim_id: string }
+    | { organization_id: string }
+    | { report_target_id: string }
   ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
@@ -62,8 +69,17 @@ async function sendLogged(
     const send = deps.send ?? sendEmail
     const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
     if (insertError) {
-      if (isDuplicateError(insertError)) return 'duplicate'
-      throw new Error(insertError.message)
+      if (!isDuplicateError(insertError)) throw new Error(insertError.message)
+      // A failed one is sent again; clearing its error first keeps two callers from both doing it.
+      const { data: retry, error: retryError } = await db
+        .from('email_log')
+        .update({ error: null })
+        .match({ ...log, recipient: to })
+        .is('sent_at', null)
+        .not('error', 'is', null)
+        .select('id')
+      if (retryError) throw new Error(retryError.message)
+      if (retry.length === 0) return 'duplicate'
     }
     let patch: { sent_at: string } | { error: string }
     try {
@@ -72,16 +88,10 @@ async function sendLogged(
     } catch (e) {
       patch = { error: e instanceof Error ? e.message : 'send failed' }
     }
-    const [column, id] =
-      'claim_id' in log
-        ? (['claim_id', log.claim_id] as const)
-        : (['application_id', log.application_id] as const)
     const { error: updateError } = await db
       .from('email_log')
       .update(patch)
-      .eq('kind', log.kind)
-      .eq(column, id)
-      .eq('cycle', log.cycle)
+      .match({ ...log, recipient: to })
     // The email already went out or failed; only its trace is missing.
     if (updateError) console.error('[email] log update failed', updateError.message)
     return 'error' in patch ? 'failed' : 'sent'
@@ -133,7 +143,7 @@ export function sendChangeEmail(
 
 export function sendClaimEmail(
   input: {
-    kind: ClaimDecision
+    kind: Decision
     claimId: string
     cycle: string
     to: string
@@ -147,6 +157,47 @@ export function sendClaimEmail(
     { kind, claim_id: claimId, cycle },
     to,
     () => renderClaimEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendOrganizationEmail(
+  input: {
+    kind: Decision
+    organizationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: OrganizationEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, organizationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, organization_id: organizationId, cycle },
+    to,
+    () => renderOrganizationEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+/** Tells an admin that something awaits their decision. */
+export function sendReviewRequestEmail(
+  input: {
+    subject: { organization_id: string } | { claim_id: string } | { report_target_id: string }
+    topic: ReviewTopic
+    cycle: string
+    to: string
+    locale: Locale
+    vars: { name: string; url: string }
+  },
+  deps: SendDeps = {},
+) {
+  const { subject, topic, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind: 'to_review', ...subject, cycle },
+    to,
+    () => renderReviewRequestEmail(topic, locale, vars),
     deps,
   )
 }

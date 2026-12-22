@@ -1,13 +1,12 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useState, type SyntheticEvent } from 'react'
 
-import { reportErrorResult } from './errors'
+import { sendReport } from './actions'
 
+import { SignInLink } from '@/features/auth/sign-in-link'
 import { useSession } from '@/features/auth/use-session'
-import { Link } from '@/i18n/navigation'
-import { backend } from '@/lib/backend/browser'
 import type { Enums } from '@/lib/backend/types'
 
 const REASONS = [
@@ -26,7 +25,6 @@ export function ReportButton({
   targetId: string
 }) {
   const t = useTranslations('reports')
-  const locale = useLocale() as 'es' | 'en'
   const { status } = useSession()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<Enums<'report_reason'>>('scam')
@@ -36,11 +34,7 @@ export function ReportButton({
 
   if (status === 'loading') return null
   if (status === 'signedOut') {
-    return (
-      <Link href="/ingresar" className="btn btn-sm btn-ghost">
-        {t('report')}
-      </Link>
-    )
+    return <SignInLink className="btn btn-sm btn-ghost">{t('report')}</SignInLink>
   }
   if (result === 'sent' || result === 'duplicate') {
     return (
@@ -66,17 +60,12 @@ export function ReportButton({
   async function submit(e: SyntheticEvent) {
     e.preventDefault()
     setPending(true)
-    const text = details.trim()
-    const { error } = await backend(locale)
-      .from('reports')
-      .insert({
-        target_type: targetType,
-        target_id: targetId,
-        reason,
-        ...(text ? { details: text } : {}),
-      })
+    // A Server Action rejects without a connection.
+    const sent = await sendReport({ targetType, targetId, reason, details }).catch(
+      () => 'error' as const,
+    )
     setPending(false)
-    setResult(error ? reportErrorResult(error) : 'sent')
+    setResult(sent)
   }
 
   return (

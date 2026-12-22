@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 
 import { listFavoriteIds, setFavorite } from './favorites'
 
+import { SignInLink } from '@/features/auth/sign-in-link'
 import type { SessionState } from '@/features/auth/use-session'
-import { Link } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 
 function HeartIcon({ filled }: { filled: boolean }) {
@@ -67,10 +67,10 @@ export function FavoriteButton({
 
   if (!signedIn) {
     return (
-      <Link href="/ingresar" className="btn btn-sm btn-secondary">
+      <SignInLink className="btn btn-sm btn-secondary">
         <HeartIcon filled={false} />
         <span>{t('save')}</span>
-      </Link>
+      </SignInLink>
     )
   }
 

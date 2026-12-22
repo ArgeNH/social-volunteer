@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { z } from 'zod'
 
 import { PageShell } from '@/components/page-shell'
+import { signInHref } from '@/features/auth/next-path'
 import { ClaimForm } from '@/features/claims/claim-form'
 import { ClaimStatus } from '@/features/claims/claim-status'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
@@ -29,7 +30,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
   const client = await userBackend(locale)
   if (!client)
     return redirect({
-      href: { pathname: '/ingresar', query: { next: `/organizaciones/${id}/administrar` } },
+      href: signInHref(`/organizaciones/${id}/administrar`),
       locale,
     })
   const [{ data: org, error }, mine, { data: claims, error: claimsError }] = await Promise.all([

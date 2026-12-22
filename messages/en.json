@@ -37,7 +37,8 @@
     "organizations": "Organizations",
     "search": "Search",
     "impact": "Impact",
-    "nav": "Main navigation"
+    "nav": "Main navigation",
+    "admin": "Administration"
   },
   "auth": {
     "name": "Name",
@@ -82,7 +83,7 @@
       "invalidCredentials": "Wrong email or password.",
       "passwordTooShort": "The password needs at least 10 characters.",
       "userExists": "An account with that email already exists.",
-      "emailNotVerified": "Confirm your email before signing in. We sent you a new link.",
+      "emailNotVerified": "Confirm your email before signing in: open the link we sent you.",
       "invalidLink": "This link no longer works: it expired, was already used or is incomplete.",
       "network": "No connection. Try again.",
       "unknown": "Something went wrong. Try again."
@@ -691,6 +692,44 @@
       "before": "Before: {date}",
       "now": "Now: {date}",
       "hint": "If you can't make it, cancel your application in \"My applications\" to free the spot."
+    },
+    "organization": {
+      "cta": "Go to my organization",
+      "reason": "Reason: {reason}",
+      "approved": {
+        "badge": "Verified",
+        "subject": "{org} is now verified on Una Mano",
+        "body": "We reviewed {org}'s details and verified it. You can now publish volunteer opportunities."
+      },
+      "rejected": {
+        "badge": "Rejected",
+        "subject": "We couldn't verify {org}",
+        "body": "We reviewed {org}'s details and didn't approve it. You can correct them in your panel and send it for review again."
+      }
+    },
+    "toReview": {
+      "badge": "To review",
+      "cta": "Review in Administration",
+      "organization": {
+        "subject": "Organization to review: {name}",
+        "body": "{name} is waiting for your review before it can publish opportunities."
+      },
+      "manage": {
+        "subject": "Request to manage {name}",
+        "body": "Someone asked to manage {name}."
+      },
+      "remove": {
+        "subject": "Request to remove {name}",
+        "body": "Someone asked for {name} not to appear on Una Mano."
+      },
+      "opportunity": {
+        "subject": "Reported opportunity: {name}",
+        "body": "Someone reported \"{name}\". We won't email you about each new report while this one is unresolved."
+      },
+      "review": {
+        "subject": "Reported review: {name}",
+        "body": "Someone reported a review of {name}. We won't email you about each new report while this one is unresolved."
+      }
     }
   },
   "hours": {

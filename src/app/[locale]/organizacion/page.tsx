@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
+import { signInHref } from '@/features/auth/next-path'
 import { OrgApplications } from '@/features/applications/org-applications'
 import { OrgHours } from '@/features/applications/org-hours'
 import { ReceiveApplications } from '@/features/opportunities/receive-applications'
@@ -51,7 +52,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: '/ingresar', locale })
+  if (!client) return redirect({ href: signInHref('/organizacion'), locale })
   const org = await getMyOrganization(client)
   const to = await getTranslations({ locale, namespace: 'opportunityForm' })
   const tc = await getTranslations({ locale, namespace: 'causes' })

@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { notifyClaimDecision } from './notify'
 import { claimErrorKey, claimSchema } from './schema'
 
+import { notifyAdmins } from '@/features/admin/notify'
 import type { FormState } from '@/features/organizations/actions'
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
@@ -29,7 +30,7 @@ export async function requestClaim(_prev: FormState, form: FormData): Promise<Fo
   )
   if (!client) return { ok: false, errors: { form: 'session' } }
   const d = parsed.data
-  const { error } = await client.rpc('request_organization_claim', {
+  const { data: claimId, error } = await client.rpc('request_organization_claim', {
     p_org_id: orgId.data,
     p_role_title: d.role_title,
     p_kind: d.kind,
@@ -38,6 +39,7 @@ export async function requestClaim(_prev: FormState, form: FormData): Promise<Fo
     p_message: d.message,
   })
   if (error) return { ok: false, errors: { form: claimErrorKey(error) } }
+  await notifyAdmins('claim', claimId)
   // The page shows the pending claim instead of the form.
   revalidatePath('/[locale]/organizaciones/[id]/administrar', 'page')
   return { ok: true }

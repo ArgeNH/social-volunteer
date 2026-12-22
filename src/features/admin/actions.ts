@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
 import { notifyChanges } from '@/features/applications/notify-changes'
+import { notifyOrganizationDecision } from '@/features/organizations/notify'
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
 import type { Enums } from '@/lib/backend/types'
@@ -34,6 +35,7 @@ export async function decideOrganization(
     ...(d.decision === 'rejected' ? { p_reason: d.reason } : {}),
   })
   if (error) return { ok: false }
+  await notifyOrganizationDecision(d.orgId)
   revalidatePath('/[locale]/admin', 'page')
   return { ok: true }
 }

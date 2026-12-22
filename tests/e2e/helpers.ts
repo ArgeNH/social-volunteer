@@ -261,6 +261,20 @@ export async function createClaimFixture() {
   }
 }
 
+/** Who got each email of the app about a subject, from its log: the catcher only holds auth mail. */
+export function loggedEmails(column: 'organization_id' | 'report_target_id', id: string) {
+  return JSON.parse(
+    adminSql(
+      `select kind, recipient from public.email_log
+       where ${column} = '${escapeSql(id)}' and sent_at is not null order by id`,
+    ),
+  ) as { kind: string; recipient: string }[]
+}
+
+export function organizationIdByName(name: string): string {
+  return sqlOne(`select id from public.organizations where name = '${escapeSql(name)}'`)
+}
+
 export function moveSessionToPast(sessionId: string, durationHours: number): void {
   const startHoursAgo = durationHours + 2
   // Disable user triggers inside a single transaction solely to fast-forward

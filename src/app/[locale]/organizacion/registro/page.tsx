@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { PageShell } from '@/components/page-shell'
+import { signInHref } from '@/features/auth/next-path'
 import { registerOrganization } from '@/features/organizations/actions'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrganizationForm } from '@/features/organizations/organization-form'
@@ -24,7 +25,7 @@ export default async function RegisterOrganizationPage({
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: '/ingresar', locale })
+  if (!client) return redirect({ href: signInHref('/organizacion/registro'), locale })
   // One organization per user: the panel is the place to see or fix it.
   if (await getMyOrganization(client)) return redirect({ href: '/organizacion', locale })
   // Same condition as request_organization_claim: only these can be asked for.

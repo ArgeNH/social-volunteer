@@ -37,7 +37,8 @@
     "organizations": "Organizaciones",
     "search": "Buscar",
     "impact": "Impacto",
-    "nav": "Navegación principal"
+    "nav": "Navegación principal",
+    "admin": "Administración"
   },
   "auth": {
     "name": "Nombre",
@@ -82,7 +83,7 @@
       "invalidCredentials": "Correo o contraseña incorrectos.",
       "passwordTooShort": "La contraseña debe tener al menos 10 caracteres.",
       "userExists": "Ya existe una cuenta con ese correo.",
-      "emailNotVerified": "Confirma tu correo antes de ingresar. Te enviamos un enlace nuevo.",
+      "emailNotVerified": "Confirma tu correo antes de ingresar: abre el enlace que te enviamos.",
       "invalidLink": "Este enlace ya no funciona: venció, ya se usó o está incompleto.",
       "network": "No hay conexión. Intenta de nuevo.",
       "unknown": "Algo salió mal. Intenta de nuevo."
@@ -691,6 +692,44 @@
       "before": "Antes: {date}",
       "now": "Ahora: {date}",
       "hint": "Si no puedes ir, cancela tu postulación en «Mis postulaciones» para liberar el cupo."
+    },
+    "organization": {
+      "cta": "Ir a mi organización",
+      "reason": "Motivo: {reason}",
+      "approved": {
+        "badge": "Verificada",
+        "subject": "{org} ya está verificada en Una Mano",
+        "body": "Revisamos los datos de {org} y la verificamos. Ya puedes publicar voluntariados."
+      },
+      "rejected": {
+        "badge": "Rechazada",
+        "subject": "No pudimos verificar {org}",
+        "body": "Revisamos los datos de {org} y no la aprobamos. Puedes corregirlos en tu panel y enviarla de nuevo a revisión."
+      }
+    },
+    "toReview": {
+      "badge": "Por revisar",
+      "cta": "Revisar en Administración",
+      "organization": {
+        "subject": "Organización por revisar: {name}",
+        "body": "{name} espera tu revisión para poder publicar voluntariados."
+      },
+      "manage": {
+        "subject": "Solicitud para administrar {name}",
+        "body": "Una persona pidió administrar {name}."
+      },
+      "remove": {
+        "subject": "Solicitud para quitar {name}",
+        "body": "Una persona pidió que {name} no aparezca en Una Mano."
+      },
+      "opportunity": {
+        "subject": "Voluntariado reportado: {name}",
+        "body": "Alguien reportó «{name}». No te escribiremos por cada reporte nuevo mientras este siga sin resolver."
+      },
+      "review": {
+        "subject": "Reseña reportada: {name}",
+        "body": "Alguien reportó una reseña sobre {name}. No te escribiremos por cada reporte nuevo mientras este siga sin resolver."
+      }
     }
   },
   "hours": {

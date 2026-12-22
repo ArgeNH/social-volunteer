@@ -7,8 +7,9 @@ import { applyToSession, cancelApplication } from './actions'
 import type { ApplyErrorKey, CancelErrorKey } from './errors'
 
 import { Manito } from '@/components/manito'
+import { SignInLink } from '@/features/auth/sign-in-link'
 import { useSession } from '@/features/auth/use-session'
-import { Link, usePathname, useRouter } from '@/i18n/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import type { Tables } from '@/lib/backend/types'
 import { buildGoogleCalendarUrl, downloadIcs, type CalendarEvent } from '@/lib/calendar'
@@ -69,7 +70,6 @@ export function ApplySessions({
   const t = useTranslations('apply')
   const ta = useTranslations('applications')
   const { status, user } = useSession()
-  const pathname = usePathname()
   const router = useRouter()
   const [version, setVersion] = useState(0)
   const mine = useMine(
@@ -143,14 +143,7 @@ export function ApplySessions({
   const control = (s: SessionOption, trigger: string) => {
     if (status === 'loading') return null
     if (status === 'signedOut')
-      return (
-        <Link
-          href={{ pathname: '/ingresar', query: { next: pathname } }}
-          className="btn btn-sm btn-secondary"
-        >
-          {t('login')}
-        </Link>
-      )
+      return <SignInLink className="btn btn-sm btn-secondary">{t('login')}</SignInLink>
     if (!mine) return null
     const app = mine.apps.get(s.id)
     if (app && app.status !== 'cancelled') {

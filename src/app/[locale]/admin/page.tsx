@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
+import { signInHref } from '@/features/auth/next-path'
 import { PublicCallCard, type PublicCallRow } from '@/features/admin/public-call-card'
 import { ReportCard } from '@/features/admin/report-card'
 import { ReviewCard } from '@/features/admin/review-card'
@@ -35,7 +36,13 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
   const t = await getTranslations({ locale, namespace: 'admin' })
   const client = await userBackend(locale)
   const user = client && (await getServerUser())
-  if (!client || !user) return redirect({ href: '/ingresar', locale })
+  if (!client || !user)
+    return redirect({
+      href: signInHref(
+        typeof wanted === 'string' ? `/admin?tab=${encodeURIComponent(wanted)}` : '/admin',
+      ),
+      locale,
+    })
   const { data: profile, error: profileError } = await client
     .from('profiles')
     .select('is_admin')
