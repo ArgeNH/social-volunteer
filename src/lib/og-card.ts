@@ -81,14 +81,14 @@ const DEFAULT_COPY: Record<Locale, Omit<DefaultOgCard, 'brand'>> = {
   es: {
     eyebrow: 'Voluntariado cerca de ti',
     headline: 'Echa una mano cerca de ti.',
-    subtitle: 'Voluntariados verificados con fecha, lugar y quién organiza.',
+    subtitle: 'Qué hacer, dónde y quién lo organiza.',
     badge: 'Gratis · Sin cuenta para buscar',
     alt: `${BRAND} — Voluntariado cerca de ti`,
   },
   en: {
     eyebrow: 'Volunteering near you',
     headline: 'Lend a hand near you.',
-    subtitle: 'Verified volunteering with date, place and who organizes it.',
+    subtitle: 'What to do, where and who organizes it.',
     badge: 'Free · No account needed to search',
     alt: `${BRAND} — Volunteering near you`,
   },

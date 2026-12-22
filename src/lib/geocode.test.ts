@@ -44,14 +44,15 @@ describe('geocodeCity', () => {
     )
     expect(capturedInit?.method).toBe('POST')
     expect(new Headers(capturedInit?.headers).get('referer')).toBe(
-      'https://social-volunteer.argenh.dev',
+      'https://social-volunteer.argenh.dev/',
     )
     const rawBody = typeof capturedInit?.body === 'string' ? capturedInit.body : ''
     expect(JSON.parse(rawBody)).toEqual({
       QueryText: 'Medellin',
-      Filter: { IncludeCountries: ['COL'] },
+      Filter: { IncludeCountries: ['COL'], IncludePlaceTypes: ['Locality'] },
       Language: 'es',
       MaxResults: 1,
+      IntendedUse: 'Storage',
     })
     expect(result).toEqual({
       ok: true,
@@ -65,7 +66,7 @@ describe('geocodeCity', () => {
   test('returns not_found when Amazon Location responds 200 with no results', async () => {
     const fetchImpl: typeof fetch = () => Promise.resolve(jsonResponse({ ResultItems: [] }))
 
-    const result = await geocodeCity('Bogotá', {
+    const result = await geocodeCity('Ciudad Inventada', {
       apiKey: 'v1.public.test-key',
       locale: 'es',
       fetchImpl,

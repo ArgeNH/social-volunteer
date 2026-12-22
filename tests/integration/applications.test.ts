@@ -95,19 +95,57 @@ afterAll(() => {
 })
 
 describe('applying', () => {
-  test('auto approves until the session is full, then leaves pending', async () => {
+  test('auto approves until the session is full, then takes no more', async () => {
     const statuses = []
-    for (const tag of ['v1', 'v2', 'v3']) {
+    for (const tag of ['v1', 'v2']) {
       statuses.push((await applyOk(await volunteer(tag), mainSession)).status)
     }
-    expect(statuses).toEqual(['approved', 'approved', 'pending'])
+    expect(statuses).toEqual(['approved', 'approved'])
+    expect((await apply(await volunteer('v3'), mainSession)).error?.message).toContain('no_spots')
   })
 
   test('concurrent applications never exceed spots', async () => {
     const s = makeSession(1)
     const [a, b] = [await volunteer('ca'), await volunteer('cb')]
-    const rows = await Promise.all([applyOk(a, s), applyOk(b, s)])
-    expect(rows.map((r) => r.status).sort()).toEqual(['approved', 'pending'])
+    const results = await Promise.all([apply(a, s), apply(b, s)])
+    expect(results.flatMap((r) => r.data ?? []).map((r) => r.status)).toEqual(['approved'])
+    expect(results.map((r) => r.error?.message ?? '').join()).toContain('no_spots')
+  })
+
+  test('a date that filled up keeps who had applied and opens again with a spot', async () => {
+    const s = makeSession(1, { auto: false })
+    const [first, waiting, late] = [
+      await volunteer('fill1'),
+      await volunteer('fill2'),
+      await volunteer('fill3'),
+    ]
+    const winner = await applyOk(first, s)
+    const pending = await applyOk(waiting, s)
+    await owner.client.rpc('decide_application', {
+      p_id: winner.application_id,
+      p_decision: 'approved',
+    })
+    expect((await apply(late, s)).error?.message).toContain('no_spots')
+
+    // Who was waiting still sees it, is told so, and can leave; coming back is a new application.
+    const { data: mine } = await waiting.client.rpc('my_applications')
+    expect(mine?.map((r) => r.status)).toEqual(['pending'])
+    expect((await apply(waiting, s)).error?.message).toContain('already_applied')
+    const leave = await waiting.client.rpc('cancel_application', { p_id: pending.application_id })
+    expect(leave.error).toBeNull()
+    expect((await apply(waiting, s)).error?.message).toContain('no_spots')
+
+    await first.client.rpc('cancel_application', { p_id: winner.application_id })
+    expect((await applyOk(late, s)).status).toBe('pending')
+  })
+
+  test('adding spots opens a full date again', async () => {
+    const s = makeSession(1)
+    await applyOk(await volunteer('more1'), s)
+    const second = await volunteer('more2')
+    expect((await apply(second, s)).error?.message).toContain('no_spots')
+    await owner.client.from('opportunity_sessions').update({ spots_total: 2 }).eq('id', s)
+    expect((await applyOk(second, s)).status).toBe('approved')
   })
 
   test('requires adult confirmation', async () => {
@@ -171,7 +209,7 @@ describe('applying', () => {
     const other = await volunteer('waiting')
     const first = await applyOk(v, s)
     expect(first.status).toBe('approved')
-    expect((await applyOk(other, s)).status).toBe('pending')
+    expect((await apply(other, s)).error?.message).toContain('no_spots')
     const before = await v.client
       .from('applications')
       .select('applied_at')
@@ -296,10 +334,13 @@ describe('organization side', () => {
   })
 
   test('cannot approve without spots', async () => {
-    const s = makeSession(1)
-    await applyOk(await volunteer('full1'), s)
+    const s = makeSession(1, { auto: false })
+    const taken = await applyOk(await volunteer('full1'), s)
     const waiting = await applyOk(await volunteer('full2'), s)
-    expect(waiting.status).toBe('pending')
+    await owner.client.rpc('decide_application', {
+      p_id: taken.application_id,
+      p_decision: 'approved',
+    })
     const { error } = await owner.client.rpc('decide_application', {
       p_id: waiting.application_id,
       p_decision: 'approved',
@@ -329,6 +370,9 @@ describe('organization side', () => {
   })
 
   test('session_spots counts approved only, for anon', async () => {
+    const waiting = await volunteer('uncounted')
+    adminSql(`insert into public.applications (session_id, volunteer_id, status)
+      values ('${mainSession}', '${waiting.id}', 'pending')`)
     const { data, error } = await anon().rpc('session_spots', { p_session_ids: [mainSession] })
     expect(error).toBeNull()
     expect(data).toEqual([{ session_id: mainSession, approved: 2 }])

@@ -199,6 +199,7 @@ export default async function OpportunityPage({
                     id: s.id,
                     when: range(s),
                     spots: t('spots', { n: s.spots_left }),
+                    full: s.spots_left === 0,
                     startsAt: s.starts_at,
                     endsAt: s.ends_at,
                   }))}

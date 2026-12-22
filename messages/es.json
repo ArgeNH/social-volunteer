@@ -4,8 +4,8 @@
     "description": "Una Mano: voluntariado cerca de ti"
   },
   "home": {
-    "lead": "Encuentra voluntariados cerca de ti: qué hacer, dónde, cuándo y quién lo organiza.",
-    "sampleNotice": "Casi todos los datos son de ejemplo (marcados \"Ejemplo\"). Los marcados \"Convocatoria pública\" son reales y enlazan a su fuente.",
+    "lead": "Encuentra voluntariados cerca de ti: qué hacer, dónde y quién lo organiza. Filtra por causa, distancia o fecha.",
+    "sampleNotice": "Los voluntariados marcados \"Ejemplo\" no son reales: muestran cómo funciona Una Mano. Los marcados \"Convocatoria pública\" son reales y enlazan a su fuente.",
     "tagline": "Voluntariado cerca de ti"
   },
   "localeSwitcher": {
@@ -158,7 +158,7 @@
     "when": "Cuándo",
     "noSessions": "No hay fechas próximas.",
     "duration": "{hours, plural, one {# hora} other {# horas}} por jornada",
-    "spots": "{n, plural, one {# cupo} other {# cupos}}",
+    "spots": "{n, plural, =0 {Completo} one {# cupo} other {# cupos}}",
     "requirements": "Requisitos",
     "minAge": "Edad mínima: {age} años",
     "minAgeUnknown": "La fuente no informa la edad mínima.",
@@ -252,7 +252,7 @@
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
-    "metaDescription": "Busca voluntariados por distancia, causa y fecha, con la organización que los publica. Gratis y sin cuenta para buscar.",
+    "metaDescription": "Busca voluntariados por distancia, causa y fecha, y mira quién los organiza. Gratis y sin cuenta para buscar.",
     "primary": "Buscar voluntariados",
     "mapAlt": "Mapa del centro de Bogotá",
     "closeTitle": "Tu próxima mañana de sábado puede servirle a alguien.",
@@ -264,13 +264,13 @@
     "heroLine1Org": "Pide una",
     "heroHand": "mano",
     "heroLine2": "cerca de ti.",
-    "heroLeadVol": "Voluntariados verificados en tu barrio, con fecha, lugar y quién organiza. Para buscar no necesitas cuenta.",
+    "heroLeadVol": "Encuentra qué hacer cerca, dónde es y quién lo organiza. Para buscar no necesitas cuenta.",
     "heroLeadOrg": "Publica tus voluntariados con fechas y cupos, y recibe postulaciones de gente que vive cerca.",
     "heroCauseLabel": "Qué quieres hacer",
     "heroSearch": "Buscar",
     "registerOrg": "Registrar organización",
     "stickersLabel": "Voluntariados cerca",
-    "editorialTitle": "Voluntariados verificados, con fecha, lugar y quién organiza.",
+    "editorialTitle": "Siempre ves quién organiza y si la organización está verificada.",
     "step1Title": "Busca por cercanía",
     "step1Body": "De 1 a 100 km, por causa y por fecha. Sin cuenta.",
     "step2Title": "Postúlate a una fecha",

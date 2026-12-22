@@ -1,6 +1,6 @@
 # Una Mano
 
-**Voluntariado cerca de ti.** Plataforma cívica bilingüe (ES/EN) que conecta voluntarios con organizaciones verificadas mediante **Voluntariados** (_Opportunities_) con **Fecha** (_Session_), ubicación real en mapa y trazabilidad de **Horas confirmadas** (_Confirmed Hours_). Empieza en Bogotá y está abierta a toda Colombia y el mundo.
+**Voluntariado cerca de ti.** Plataforma cívica bilingüe (ES/EN) que conecta voluntarios con organizaciones verificadas y convocatorias públicas mediante **Voluntariados** (_Opportunities_) con **Fecha** (_Session_), ubicación real en mapa y trazabilidad de **Horas confirmadas** (_Confirmed Hours_). Empieza en Bogotá y está abierta a toda Colombia y el mundo.
 
 Proyecto construido para el hackathon **AWS Amplify Your Ideas** (`#social-good`) con **AWS Amplify Gen 3** y el **AWS Agent Toolkit**.
 

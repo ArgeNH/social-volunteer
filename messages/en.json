@@ -4,8 +4,8 @@
     "description": "Una Mano: volunteering near you"
   },
   "home": {
-    "lead": "Find volunteering near you: what to do, where, when and who runs it.",
-    "sampleNotice": "Most data is sample data (marked \"Sample\"). Items marked \"Public call\" are real and link to their source.",
+    "lead": "Find volunteering near you: what to do, where and who organizes it. Filter by cause, distance or date.",
+    "sampleNotice": "Opportunities marked \"Sample\" are not real: they show how Una Mano works. Those marked \"Public call\" are real and link to their source.",
     "tagline": "Volunteering near you"
   },
   "localeSwitcher": {
@@ -158,7 +158,7 @@
     "when": "When",
     "noSessions": "No upcoming dates.",
     "duration": "{hours, plural, one {# hour} other {# hours}} per session",
-    "spots": "{n, plural, one {# spot} other {# spots}}",
+    "spots": "{n, plural, =0 {Full} one {# spot} other {# spots}}",
     "requirements": "Requirements",
     "minAge": "Minimum age: {age}",
     "minAgeUnknown": "The source doesn't state a minimum age.",
@@ -252,7 +252,7 @@
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
-    "metaDescription": "Find volunteering by distance, cause and date, with the organization that posts it. Free, no account needed to search.",
+    "metaDescription": "Find volunteering by distance, cause and date, and see who organizes it. Free, no account needed to search.",
     "primary": "Find volunteering",
     "mapAlt": "Map of central Bogotá",
     "closeTitle": "Your next Saturday morning could help someone.",
@@ -264,13 +264,13 @@
     "heroLine1Org": "Ask for a",
     "heroHand": "hand",
     "heroLine2": "near you.",
-    "heroLeadVol": "Verified volunteering in your neighborhood, with the date, the place and who organizes it. No account needed to search.",
+    "heroLeadVol": "Find what to do nearby, where it is and who organizes it. No account needed to search.",
     "heroLeadOrg": "Post your volunteering with dates and spots, and get applications from people who live nearby.",
     "heroCauseLabel": "What you want to do",
     "heroSearch": "Search",
     "registerOrg": "Register organization",
     "stickersLabel": "Volunteering nearby",
-    "editorialTitle": "Verified volunteering, with the date, the place and who organizes it.",
+    "editorialTitle": "You always see who organizes it and whether the organization is verified.",
     "step1Title": "Search by distance",
     "step1Body": "From 1 to 100 km, by cause and by date. No account.",
     "step2Title": "Apply for a date",
