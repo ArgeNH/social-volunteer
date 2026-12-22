@@ -532,6 +532,19 @@
       "failed": "We couldn't read the call. Try again or fill in the form by hand.",
       "done": "Done. Review the form, especially the fields marked \"review\", and set the map point.",
       "review": "review"
+    },
+    "closing": {
+      "warning": "{n, plural, one {# person} other {# people}} applied to dates that are still ahead. If you continue, we will cancel their applications and email them.",
+      "confirm": "Yes, close and notify",
+      "cancel": "Don't close"
+    },
+    "change": {
+      "title": "People have applied to dates you are about to change",
+      "row": "{from} → {to}",
+      "people": "{n, plural, one {# person} other {# people}}",
+      "hint": "Choose what to do with them. Either way we will email them. If you move them and there are not enough spots, we add more.",
+      "move": "Move them to the new date",
+      "cancel": "Cancel their applications"
     }
   },
   "apply": {
@@ -560,6 +573,10 @@
       "unknown": "We couldn't send your application. Please try again.",
       "cancel": "We couldn't cancel your application. Please try again.",
       "session_started": "You can't cancel an application after the date has started."
+    },
+    "cancelledBy": {
+      "organization": "Canceled by the organization",
+      "moderation": "Canceled: no longer available"
     }
   },
   "applications": {
@@ -611,7 +628,9 @@
       "received": "New application",
       "approved": "Spot confirmed",
       "rejected": "Update",
-      "reminder": "Reminder · 24h"
+      "reminder": "Reminder · 24h",
+      "cancelled": "Cancellation",
+      "moved": "Date change"
     },
     "cta": {
       "received": "Review in my panel",
@@ -659,6 +678,19 @@
         "body": "We reviewed your request not to have {org} listed on Una Mano and didn't approve it.",
         "cta": "See my request"
       }
+    },
+    "cancelled": {
+      "subject": "Canceled: {title}",
+      "body": "Hi {name}, {org} canceled {count, plural, one {this date} other {these dates}} of \"{title}\":",
+      "moderation": "Hi {name}, \"{title}\" by {org} is no longer available on Una Mano. {count, plural, one {This date was} other {These dates were}} canceled:",
+      "hint": "Your application was canceled and you don't need to do anything. There are more opportunities on Una Mano."
+    },
+    "moved": {
+      "subject": "New date for {title}",
+      "body": "Hi {name}, {org} changed {count, plural, one {this date} other {these dates}} of \"{title}\" and moved your application to the new one:",
+      "before": "Before: {date}",
+      "now": "Now: {date}",
+      "hint": "If you can't make it, cancel your application in \"My applications\" to free the spot."
     }
   },
   "hours": {

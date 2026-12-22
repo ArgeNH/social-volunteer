@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest'
 
-import { renderClaimEmail, renderDigestEmail, renderEmail } from './email-templates'
+import {
+  renderChangeEmail,
+  renderClaimEmail,
+  renderDigestEmail,
+  renderEmail,
+} from './email-templates'
 
 const vars = {
   opportunityTitle: 'Siembra <b>de árboles</b>',
@@ -32,6 +37,32 @@ test('every kind renders in both locales', () => {
       expect(m.subject).not.toMatch(/email\./)
       expect(m.text).not.toMatch(/email\./)
     }
+})
+
+test('the change email lists every date with its hours and escapes the texts', () => {
+  const change = {
+    volunteerName: 'Ana <i>',
+    opportunityTitle: 'Siembra',
+    orgName: 'Fundación Verde',
+    byModeration: false,
+    dates: [
+      {
+        startsAt: '2026-12-27T15:00:00Z',
+        endsAt: '2026-12-27T18:00:00Z',
+        previousStartsAt: '2026-12-26T15:00:00Z',
+        previousEndsAt: '2026-12-26T17:00:00Z',
+      },
+    ],
+    url: 'https://example.org/es/mis-postulaciones',
+  }
+  const moved = renderChangeEmail('moved', 'es', change)
+  expect(moved.text).toMatch(/Antes: 26 de diciembre.+12:00\n {2}Ahora: 27 de diciembre.+13:00/)
+  expect(moved.html).toContain('Ana &#60;i&#62;')
+  const cancelled = renderChangeEmail('cancelled', 'en', change)
+  expect(cancelled.text).toContain('Fundación Verde canceled this date of "Siembra"')
+  const hidden = renderChangeEmail('cancelled', 'es', { ...change, byModeration: true })
+  expect(hidden.text).not.toContain('Fundación Verde canceló')
+  expect([moved, cancelled, hidden].map((m) => m.subject + m.text).join()).not.toMatch(/email\./)
 })
 
 test('the claim email states the decision and escapes the reason', () => {

@@ -28,6 +28,7 @@ export async function runReminders(deps: {
         opportunityTitle: r.opportunity_title,
         orgName: r.org_name,
         startsAt: r.starts_at,
+        volunteerName: r.volunteer_name,
         url: `${origin}/${locale}/voluntariados/${r.opportunity_id}`,
       },
     })

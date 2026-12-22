@@ -6,19 +6,28 @@ import { z } from 'zod'
 
 import { importOpportunity, type ImportResult } from './import-opportunity'
 import { parseOpportunity } from './schema'
-import { buildSessions, diffSessions, recurrenceText } from './sessions'
+import { buildSessions, diffSessions, recurrenceText, type SessionInput } from './sessions'
 
+import { notifyChanges } from '@/features/applications/notify-changes'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { redirect } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { adminBackend } from '@/lib/backend/admin'
 import { userBackend } from '@/lib/backend/server'
+import type { Enums } from '@/lib/backend/types'
 
 /** `errors` maps a field name (or `form`) to a key under `opportunityForm.errors`. */
 export interface FormState {
   ok: boolean
   errors?: Record<string, string>
+  /** Not saved yet: people are waiting for these dates, and the organization has to decide. */
+  affectedDates?: { startsAt: string; endsAt: string; to: SessionInput; people: number }[]
+  /** Not closed yet: how many people have an application to a date still ahead. */
+  affectedPeople?: number
 }
+
+const ACTIVE: Enums<'application_status'>[] = ['pending', 'approved']
+const choiceInput = z.enum(['move', 'cancel'])
 
 // next-intl's getLocale() is not available inside Server Actions, so the form sends it.
 const localeOf = (form: FormData): Locale => {
@@ -81,6 +90,29 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
       return failed
     }
   } else {
+    // Past sessions are never touched. Members can read their sessions' applications (RLS).
+    const { data: existing, error: e1 } = await client
+      .from('opportunity_sessions')
+      .select('id, starts_at, ends_at, applications(status)')
+      .eq('opportunity_id', id)
+      .gt('starts_at', now.toISOString())
+    if (e1) return failed
+    const diff = diffSessions(
+      existing.map(({ applications: apps, ...s }) => ({
+        ...s,
+        applied: apps.length,
+        active: apps.filter((a) => ACTIVE.includes(a.status)).length,
+        approved: apps.filter((a) => a.status === 'approved').length,
+      })),
+      next,
+    )
+    // Anything else counts as not answered.
+    const choice = choiceInput.safeParse(form.get('affected')).data
+    const affectedDates = diff.replace
+      .filter((r) => r.active > 0)
+      .map(({ startsAt, endsAt, to, active }) => ({ startsAt, endsAt, to, people: active }))
+    // Asked before writing anything.
+    if (affectedDates.length > 0 && !choice) return { ok: false, affectedDates }
     // RLS limits the update to the caller's organizations; no row back means not theirs.
     const { data, error } = await client
       .from('opportunities')
@@ -89,65 +121,55 @@ export async function saveOpportunity(_prev: FormState, form: FormData): Promise
       .eq('org_id', org.id)
       .select('id')
     if (error || data.length === 0) return failed
-    // Past sessions are never touched. Members can read their sessions' applications (RLS).
-    const { data: existing, error: e1 } = await client
-      .from('opportunity_sessions')
-      .select('id, starts_at, applications(status)')
-      .eq('opportunity_id', id)
-      .gt('starts_at', now.toISOString())
-    if (e1) return failed
-    const diff = diffSessions(
-      existing.map((s) => ({
-        id: s.id,
-        starts_at: s.starts_at,
-        applied: s.applications.length,
-        approved: s.applications.filter((a) => a.status === 'approved').length,
+    const { error: e2 } = await client.rpc('save_opportunity_sessions', {
+      p_opportunity_id: id,
+      p_insert: diff.insert.map((s) => ({
+        starts_at: s.startsAt,
+        ends_at: s.endsAt,
+        spots: s.spots,
       })),
-      next,
-    )
-    // shortcut: these writes are not one transaction; a failure midway leaves a partial set
-    // that the next save repairs. Move into a SQL function if that is ever not enough.
-    // Insert and update first, delete last: a failure never leaves fewer sessions than before.
-    if (diff.insert.length > 0) {
-      const { error: e } = await client.from('opportunity_sessions').insert(
-        diff.insert.map((s) => ({
-          opportunity_id: id,
-          starts_at: s.startsAt,
-          ends_at: s.endsAt,
-          spots_total: s.spots,
-        })),
-      )
-      if (e) return failed
-    }
-    for (const u of diff.update) {
-      const { error: e } = await client
-        .from('opportunity_sessions')
-        .update({ spots_total: u.spots, ...(u.endsAt ? { ends_at: u.endsAt } : {}) })
-        .eq('id', u.id)
-      if (e) return failed
-    }
-    if (diff.remove.length > 0) {
-      const { error: e } = await client.from('opportunity_sessions').delete().in('id', diff.remove)
-      if (e) return failed
-    }
+      p_update: diff.update.map((u) => ({ id: u.id, spots: u.spots, ends_at: u.endsAt })),
+      p_remove: diff.remove,
+      p_replace: diff.replace.map((r) => ({ id: r.id, to: r.to.startsAt })),
+      ...(choice ? { p_move: choice === 'move' } : {}),
+    })
+    if (e2) return failed
+    if (affectedDates.length > 0) await notifyChanges(id)
   }
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }
 
-const statusInput = z.object({ id: z.uuid(), status: z.enum(['draft', 'published', 'closed']) })
+const statusInput = z.object({
+  id: z.uuid(),
+  status: z.enum(['draft', 'published', 'closed']),
+  confirmed: z.boolean(),
+})
 
 export async function setOpportunityStatus(
   id: string,
   status: 'draft' | 'published' | 'closed',
+  confirmed = false,
 ): Promise<FormState> {
-  const parsed = statusInput.safeParse({ id, status })
+  const parsed = statusInput.safeParse({ id, status, confirmed })
   if (!parsed.success) return { ok: false, errors: { form: 'unknown' } }
   // The locale only picks the language of auth messages.
   const client = await userBackend(routing.defaultLocale)
   if (!client) return { ok: false, errors: { form: 'session' } }
   const org = await getMyOrganization(client)
   if (!org) return { ok: false, errors: { form: 'noOrg' } }
+  if (parsed.data.status !== 'published' && !parsed.data.confirmed) {
+    const { data: apps, error } = await client
+      .from('applications')
+      .select('volunteer_id, session:opportunity_sessions!inner(opportunity_id)')
+      .eq('session.opportunity_id', parsed.data.id)
+      .gt('session.starts_at', new Date().toISOString())
+      .in('status', ACTIVE)
+    if (error) return { ok: false, errors: { form: 'unknown' } }
+    // Someone can have applied to several dates.
+    const affectedPeople = new Set(apps.map((a) => a.volunteer_id)).size
+    if (affectedPeople > 0) return { ok: false, affectedPeople }
+  }
   // RLS rejects publishing for an unverified organization; the org status only picks the message.
   const { data, error } = await client
     .from('opportunities')
@@ -158,6 +180,8 @@ export async function setOpportunityStatus(
     const notVerified = parsed.data.status === 'published' && org.status !== 'verified'
     return { ok: false, errors: { form: notVerified ? 'notVerified' : 'unknown' } }
   }
+  // The database cancelled their applications along with the change.
+  if (parsed.data.status !== 'published') await notifyChanges(parsed.data.id)
   revalidatePath('/[locale]/organizacion', 'page')
   return { ok: true }
 }

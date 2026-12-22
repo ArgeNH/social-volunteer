@@ -41,9 +41,14 @@ export type Database = {
           hours_confirmed_at: string | null
           id: string
           message: string | null
+          moved_at: string | null
+          previous_ends_at: string | null
+          previous_starts_at: string | null
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id: string
+          cancelled_at: string | null
+          cancelled_by: string | null
         }
         Insert: {
           applied_at?: string
@@ -53,9 +58,14 @@ export type Database = {
           hours_confirmed_at?: string | null
           id?: string
           message?: string | null
+          moved_at?: string | null
+          previous_ends_at?: string | null
+          previous_starts_at?: string | null
           session_id: string
           status: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Update: {
           applied_at?: string
@@ -65,9 +75,14 @@ export type Database = {
           hours_confirmed_at?: string | null
           id?: string
           message?: string | null
+          moved_at?: string | null
+          previous_ends_at?: string | null
+          previous_starts_at?: string | null
           session_id?: string
           status?: Database["public"]["Enums"]["application_status"]
           volunteer_id?: string
+          cancelled_at?: string | null
+          cancelled_by?: string | null
         }
         Relationships: [
           {
@@ -324,6 +339,7 @@ export type Database = {
       }
       opportunity_sessions: {
         Row: {
+          cancelled_at: string | null
           ends_at: string
           id: string
           opportunity_id: string
@@ -332,6 +348,7 @@ export type Database = {
           starts_at: string
         }
         Insert: {
+          cancelled_at?: string | null
           ends_at: string
           id?: string
           opportunity_id: string
@@ -340,6 +357,7 @@ export type Database = {
           starts_at: string
         }
         Update: {
+          cancelled_at?: string | null
           ends_at?: string
           id?: string
           opportunity_id?: string
@@ -710,6 +728,24 @@ export type Database = {
         }[]
       }
       cancel_application: { Args: { p_id: string }; Returns: undefined }
+      change_notices: {
+        Args: { p_opportunity_id: string }
+        Returns: {
+          application_id: string
+          cycle: string
+          email: string
+          ends_at: string
+          kind: string
+          locale: string
+          opportunity_title: string
+          org_name: string
+          previous_ends_at: string
+          previous_starts_at: string
+          starts_at: string
+          volunteer_name: string
+          cancelled_by: string
+        }[]
+      }
       claim_decision_recipients: {
         Args: { p_claim_id: string }
         Returns: {
@@ -779,6 +815,7 @@ export type Database = {
           opportunity_title: string
           org_name: string
           starts_at: string
+          volunteer_name: string
         }[]
       }
       impact_summary: { Args: never; Returns: Json }
@@ -790,11 +827,13 @@ export type Database = {
           ends_at: string
           hours: number
           id: string
+          is_public: boolean
           opportunity_id: string
           opportunity_title: string
           org_name: string
           starts_at: string
           status: Database["public"]["Enums"]["application_status"]
+          cancelled_by: string
         }[]
       }
       my_claims: {
@@ -910,6 +949,10 @@ export type Database = {
       }
       receive_applications_here: { Args: { p_id: string }; Returns: string[] }
       recently_reviewed: { Args: { p_reviewed_on: string }; Returns: boolean }
+      replace_session: {
+        Args: { p_id: string; p_move?: boolean; p_to: string }
+        Returns: undefined
+      }
       request_organization_claim: {
         Args: {
           p_email: string
@@ -935,6 +978,17 @@ export type Database = {
         Returns: undefined
       }
       review_is_public: { Args: { p_id: string }; Returns: boolean }
+      save_opportunity_sessions: {
+        Args: {
+          p_insert: Json
+          p_move?: boolean
+          p_opportunity_id: string
+          p_remove: string[]
+          p_replace: Json
+          p_update: Json
+        }
+        Returns: undefined
+      }
       save_review: {
         Args: { p_comment: string; p_org_id: string; p_rating: number }
         Returns: undefined

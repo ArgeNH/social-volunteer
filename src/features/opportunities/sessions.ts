@@ -29,11 +29,12 @@ export function buildSessions(schedule: Schedule, now: Date): SessionInput[] {
     return Date.parse(s.startsAt) > now.getTime() ? [s] : []
   }
   const out: SessionInput[] = []
-  for (let i = 1; i <= HORIZON_DAYS; i++) {
+  // From today: editing on the day of a date must not look like that date was removed.
+  for (let i = 0; i <= HORIZON_DAYS; i++) {
     const date = ymd(now.getTime() + i * DAY)
     if (schedule.weekdays.includes(new Date(`${date}T00:00:00Z`).getUTCDay())) out.push(make(date))
   }
-  return out
+  return out.filter((s) => Date.parse(s.startsAt) > now.getTime())
 }
 
 export function recurrenceText(schedule: Schedule, locale: Locale): string {
@@ -53,24 +54,37 @@ export function recurrenceText(schedule: Schedule, locale: Locale): string {
 
 /**
  * How to move a future session set to `next` without touching past sessions (the caller passes
- * only future ones). Sessions are matched by start instant. A session with any application
- * (`applied`) keeps its dates and is never removed, and its spots never drop below `approved`:
- * volunteers signed up for it, and the database rejects those changes anyway.
+ * only future ones). Sessions are matched by start instant. One with any application (`applied`)
+ * cannot be edited or deleted: when its time changes or it is no longer in `next`, it goes in
+ * `replace` with the closest new date and how many people (`active`) are waiting for it. Spots
+ * never drop below `approved`: the database rejects that anyway.
  */
 export function diffSessions(
-  existing: { id: string; starts_at: string; applied: number; approved: number }[],
+  existing: {
+    id: string
+    starts_at: string
+    ends_at: string
+    applied: number
+    active: number
+    approved: number
+  }[],
   next: SessionInput[],
 ): {
   update: { id: string; spots: number; endsAt?: string }[]
   insert: SessionInput[]
   remove: string[]
+  replace: { id: string; startsAt: string; endsAt: string; active: number; to: SessionInput }[]
 } {
   // Timestamps come back as "+00:00" and buildSessions writes "Z": compare instants.
-  const byStart = new Map(existing.map((e) => [Date.parse(e.starts_at), e]))
+  const left = new Set(existing)
   const update: { id: string; spots: number; endsAt?: string }[] = []
   const insert: SessionInput[] = []
   for (const s of next) {
-    const e = byStart.get(Date.parse(s.startsAt))
+    const e = [...left].find(
+      (x) =>
+        Date.parse(x.starts_at) === Date.parse(s.startsAt) &&
+        (x.applied === 0 || Date.parse(x.ends_at) === Date.parse(s.endsAt)),
+    )
     if (e === undefined) insert.push(s)
     else {
       update.push(
@@ -78,11 +92,26 @@ export function diffSessions(
           ? { id: e.id, spots: Math.max(s.spots, e.approved) }
           : { id: e.id, spots: s.spots, endsAt: s.endsAt },
       )
-      byStart.delete(Date.parse(s.startsAt))
+      left.delete(e)
     }
   }
-  const remove = [...byStart.values()].filter((e) => e.applied === 0).map((e) => e.id)
-  return { update, insert, remove }
+  const rest = [...left]
+  const distance = (e: { starts_at: string }, s: SessionInput) =>
+    Math.abs(Date.parse(s.startsAt) - Date.parse(e.starts_at))
+  return {
+    update,
+    insert,
+    remove: rest.filter((e) => e.applied === 0).map((e) => e.id),
+    replace: rest
+      .filter((e) => e.applied > 0)
+      .map((e) => ({
+        id: e.id,
+        startsAt: e.starts_at,
+        endsAt: e.ends_at,
+        active: e.active,
+        to: next.reduce((a, b) => (distance(e, b) < distance(e, a) ? b : a)),
+      })),
+  }
 }
 
 /** The schedule behind a set of future sessions, to prefill the edit form; null without sessions. */

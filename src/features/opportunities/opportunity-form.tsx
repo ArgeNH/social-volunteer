@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useLocale, useTranslations } from 'next-intl'
+import { useFormatter, useLocale, useTranslations } from 'next-intl'
 import { startTransition, useActionState, useState, type ReactNode } from 'react'
 
 import { saveOpportunity } from './actions'
@@ -180,6 +180,16 @@ export function OpportunityForm({
   const locale = useLocale()
   const [state, formAction, pending] = useActionState(saveOpportunity, { ok: false })
   const errors = state.errors ?? {}
+  // The question about the affected dates is only valid for the values it was asked about.
+  const [edited, setEdited] = useState<typeof state | null>(null)
+  const affected = edited === state ? undefined : state.affectedDates
+  const format = useFormatter()
+  const range = (s: { startsAt: string; endsAt: string }) =>
+    format.dateTimeRange(new Date(s.startsAt), new Date(s.endsAt), {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'America/Bogota',
+    })
   const o = opportunity
   // The spots of a transcribed date are a guess: the organization has to write its own.
   const spots =
@@ -258,6 +268,7 @@ export function OpportunityForm({
       <form
         className="sticker flex min-w-0 flex-[1_1_560px] flex-col gap-5 px-6 pt-6 pb-7 md:px-7"
         onChange={(e) => {
+          setEdited(state)
           const el = e.target as unknown as HTMLInputElement
           if (el.name === 'title') setPreview((p) => ({ ...p, title: el.value }))
           if (el.name === 'cause')
@@ -268,7 +279,9 @@ export function OpportunityForm({
         onSubmit={(e) => {
           // Submitting through a transition keeps the typed values when the server answers with errors.
           e.preventDefault()
-          const data = new FormData(e.currentTarget)
+          // The submitter tells which answer about the affected dates was clicked.
+          const { submitter } = e.nativeEvent
+          const data = new FormData(e.currentTarget, submitter)
           startTransition(() => {
             formAction(data)
           })
@@ -566,6 +579,35 @@ export function OpportunityForm({
         <button type="submit" disabled={pending} className="btn btn-primary self-start">
           {pending ? t('saving') : t('save')}
         </button>
+        {/* After «Guardar», so Enter never answers this question. */}
+        {affected && (
+          <div role="alert" className="flex flex-col items-start gap-3 rounded-xl bg-soft p-5">
+            <p className="font-semibold">{t('change.title')}</p>
+            <ul className="list-disc pl-5 text-sm">
+              {affected.map((d) => (
+                <li key={d.startsAt}>
+                  {t('change.row', { from: range(d), to: range(d.to) })} ·{' '}
+                  <strong>{t('change.people', { n: d.people })}</strong>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">{t('change.hint')}</p>
+            <div className="flex flex-wrap gap-2">
+              {(['move', 'cancel'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="submit"
+                  name="affected"
+                  value={v}
+                  disabled={pending}
+                  className="btn btn-sm btn-secondary"
+                >
+                  {t(`change.${v}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </form>
 
       {/* Upgraded live ResultCard preview */}

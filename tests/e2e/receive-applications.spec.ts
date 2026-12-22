@@ -66,6 +66,8 @@ test('claim → approve → add a Fecha → receive applications here → apply'
       await card.getByRole('link', { name: 'Completar los datos' }).click()
       const spots = repPage.getByLabel('Cupos por fecha')
       await expect(spots).toHaveValue('')
+      // The map loads on its own; without it the form has no coordinates to send.
+      await expect(repPage.getByLabel('Latitud')).toBeVisible()
       const date = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10)
       await repPage.getByLabel('Fecha', { exact: true }).fill(date)
       await repPage.getByLabel('Hora de inicio').fill('08:00')
