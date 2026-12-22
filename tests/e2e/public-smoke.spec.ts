@@ -136,6 +136,30 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     })
   }
 
+  test('filters chosen in a row are all kept, even while the page is slow to answer', async ({
+    page,
+  }) => {
+    await page.goto('/es/buscar')
+    await page.getByRole('button', { name: 'Filtros', exact: true }).press('Enter')
+    await expect(page.getByLabel('Modalidad')).toBeVisible()
+    await page.route(/\/es\/buscar\?/, async (route) => {
+      await new Promise((done) => setTimeout(done, 1500))
+      await route.continue()
+    })
+
+    await page.getByLabel('Modalidad').selectOption('remote')
+    await page.getByRole('button', { name: 'sábado' }).click()
+    await page.getByRole('button', { name: 'domingo' }).click()
+    await page.getByRole('button', { name: 'Educación' }).click()
+    await page.getByLabel('Ordenar por').selectOption('date')
+
+    // On screen at once, before the address changes.
+    await expect(page.getByRole('button', { name: 'Filtros: 2 activos' })).toBeVisible({
+      timeout: 1000,
+    })
+    await expect(page).toHaveURL('/es/buscar?cause=education&mode=remote&days=0%2C6&sort=date')
+  })
+
   test('on a desktop the filters stay in view, without the button', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/es/buscar')

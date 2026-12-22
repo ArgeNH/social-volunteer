@@ -3,9 +3,11 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
+  startTransition,
   useCallback,
   useEffect,
   useMemo,
+  useOptimistic,
   useRef,
   useState,
   useTransition,
@@ -71,8 +73,14 @@ export function SearchView({
   const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const query = params.toString()
+  // Ahead of the address while it loads: the next choice builds on this one, not on the old address.
+  const [query, setQuery] = useOptimistic(params.toString())
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
+  // For answers that arrive later, such as the location or the AI: other filters may have changed.
+  const latestFilters = useRef(filters)
+  useEffect(() => {
+    latestFilters.current = filters
+  }, [filters])
 
   const [attempt, setAttempt] = useState(0)
   // The answer remembers which search it belongs to; any other search is still loading.
@@ -114,9 +122,12 @@ export function SearchView({
   const update = useCallback(
     (f: SearchFilters) => {
       const qs = toSearchParams(f).toString()
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      startTransition(() => {
+        setQuery(qs)
+        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      })
     },
-    [router, pathname],
+    [router, pathname, setQuery],
   )
 
   useEffect(() => {
@@ -155,7 +166,7 @@ export function SearchView({
         setGeo('idle')
         const round = (n: number) => Math.round(n * 10_000) / 10_000
         update(
-          patchFilters(filters, {
+          patchFilters(latestFilters.current, {
             lat: round(coords.latitude),
             lng: round(coords.longitude),
             country: undefined,
@@ -239,10 +250,10 @@ export function SearchView({
                 } else if (r.kind === 'simple') {
                   setSimpleSearch(true)
                   const said: Interpretation = { mode: 'any', q }
-                  update(applySentence(filters, sentence.current, said))
+                  update(applySentence(latestFilters.current, sentence.current, said))
                   sentence.current = said
                 } else {
-                  const asked = applySentence(filters, sentence.current, r.filters)
+                  const asked = applySentence(latestFilters.current, sentence.current, r.filters)
                   sentence.current = r.filters
                   const wide = await widenSentence(asked, r, async (f) => {
                     const rows = await searchOpportunities(backend(locale), {
