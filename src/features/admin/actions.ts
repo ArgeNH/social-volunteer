@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
+import { notifyChanges } from '@/features/applications/notify-changes'
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
 import type { Enums } from '@/lib/backend/types'
@@ -82,6 +83,9 @@ export async function resolveReports(
   if (error) return { ok: false }
   revalidatePath('/[locale]/admin', 'page')
   // Hiding removes the opportunity from every public page.
-  if (parsed.data.action === 'hide') revalidatePath('/', 'layout')
+  if (parsed.data.action === 'hide') {
+    revalidatePath('/', 'layout')
+    if (parsed.data.targetType === 'opportunity') await notifyChanges(parsed.data.targetId)
+  }
   return { ok: true }
 }

@@ -168,6 +168,81 @@ export function renderEmail(
   }
 }
 
+export type ChangeKind = 'cancelled' | 'moved'
+
+export interface ChangeEmailVars {
+  volunteerName: string
+  opportunityTitle: string
+  orgName: string
+  /** Hidden by moderation: the organization did not cancel it. */
+  byModeration: boolean
+  /** The person's dates; the previous ones only when they were moved. */
+  dates: {
+    startsAt: string
+    endsAt: string
+    previousStartsAt: string
+    previousEndsAt: string
+  }[]
+  url: string
+}
+
+/** The organization (or moderation) cancelled someone's dates, or moved them to others. */
+export function renderChangeEmail(
+  kind: ChangeKind,
+  locale: Locale,
+  vars: ChangeEmailVars,
+): { subject: string; text: string; html: string } {
+  const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
+  const format = new Intl.DateTimeFormat(locale, {
+    timeZone: 'America/Bogota',
+    dateStyle: 'long',
+    timeStyle: 'short',
+  })
+  // With the end time: it can be the only thing that changed.
+  const range = (from: string, to: string) => format.formatRange(new Date(from), new Date(to))
+  const subject = t(`${kind}.subject`, { title: vars.opportunityTitle })
+  const body = t(vars.byModeration ? 'cancelled.moderation' : `${kind}.body`, {
+    name: vars.volunteerName,
+    org: vars.orgName,
+    title: vars.opportunityTitle,
+    count: vars.dates.length,
+  })
+  const dates = vars.dates.map((d) =>
+    kind === 'moved'
+      ? [
+          t('moved.before', { date: range(d.previousStartsAt, d.previousEndsAt) }),
+          t('moved.now', { date: range(d.startsAt, d.endsAt) }),
+        ]
+      : [range(d.startsAt, d.endsAt)],
+  )
+  const hint = t(`${kind}.hint`)
+  const badge = BADGE_STYLE[kind === 'moved' ? 'reminder' : 'rejected']
+  const cta = t('cta.approved')
+  const paragraph = (p: string) =>
+    `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#141833;">${escapeHtml(p)}</p>`
+
+  const html = wrapEmailHtml({
+    locale,
+    subject,
+    headerBg: '#1e2a78',
+    headerFg: '#ffffff',
+    dotColor: '#ffd21f',
+    badgeBg: badge.bg,
+    badgeFg: badge.fg,
+    badgeLabel: t(`badge.${kind}`),
+    bodyHtml: `${paragraph(body)}
+                <ul style="margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.6;color:#141833;">
+                  ${dates.map((d) => `<li>${d.map(escapeHtml).join('<br />')}</li>`).join('\n')}
+                </ul>
+                ${paragraph(hint)}`,
+    ctaUrl: vars.url,
+    ctaLabel: cta,
+    footerHtml: escapeHtml(t('footer')),
+  })
+  const list = dates.map((d) => `- ${d.join('\n  ')}`).join('\n')
+  return { subject, text: [body, list, hint, `${cta}: ${vars.url}`].join('\n\n'), html }
+}
+
 export type ClaimDecision = 'approved' | 'rejected'
 
 export interface ClaimEmailVars {

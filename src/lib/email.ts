@@ -6,10 +6,13 @@ import type { BackendClient } from '@/lib/backend/browser'
 import { isDuplicateError } from '@/lib/backend/errors'
 import type { Locale } from '@/i18n/routing'
 import {
+  type ChangeEmailVars,
+  type ChangeKind,
   type ClaimDecision,
   type ClaimEmailVars,
   type EmailKind,
   type EmailVars,
+  renderChangeEmail,
   renderClaimEmail,
   renderEmail,
 } from '@/lib/email-templates'
@@ -47,7 +50,9 @@ interface SendDeps {
 
 /** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
 async function sendLogged(
-  log: { kind: EmailKind; cycle: string } & ({ application_id: string } | { claim_id: string }),
+  log: { kind: EmailKind | ChangeKind; cycle: string } & (
+    { application_id: string } | { claim_id: string }
+  ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
   deps: SendDeps,
@@ -102,6 +107,26 @@ export function sendApplicationEmail(
     { kind, application_id: applicationId, cycle },
     to,
     () => renderEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendChangeEmail(
+  input: {
+    kind: ChangeKind
+    applicationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: ChangeEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, applicationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, application_id: applicationId, cycle },
+    to,
+    () => renderChangeEmail(kind, locale, vars),
     deps,
   )
 }

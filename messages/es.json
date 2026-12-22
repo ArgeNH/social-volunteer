@@ -532,6 +532,19 @@
       "failed": "No pudimos leer la convocatoria. Inténtalo de nuevo o llena el formulario a mano.",
       "done": "Listo. Revisa el formulario, sobre todo los campos marcados «revisar», y pon el punto en el mapa.",
       "review": "revisar"
+    },
+    "closing": {
+      "warning": "{n, plural, one {# persona se postuló} other {# personas se postularon}} a fechas que aún no pasan. Si continúas, cancelaremos sus postulaciones y les avisaremos por correo.",
+      "confirm": "Sí, cerrar y avisar",
+      "cancel": "No cerrar"
+    },
+    "change": {
+      "title": "Hay personas postuladas a fechas que vas a cambiar",
+      "row": "{from} → {to}",
+      "people": "{n, plural, one {# persona} other {# personas}}",
+      "hint": "Elige qué hacer con ellas. En los dos casos les avisaremos por correo. Si las pasas y faltan cupos, los ampliamos.",
+      "move": "Pasarlas a la fecha nueva",
+      "cancel": "Cancelar sus postulaciones"
     }
   },
   "apply": {
@@ -560,6 +573,10 @@
       "unknown": "No pudimos enviar tu postulación. Inténtalo de nuevo.",
       "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo.",
       "session_started": "No puedes cancelar una postulación cuando la fecha ya empezó."
+    },
+    "withdrawn": {
+      "organization": "Cancelada por la organización",
+      "moderation": "Cancelada: ya no está disponible"
     }
   },
   "applications": {
@@ -611,7 +628,9 @@
       "received": "Nueva postulación",
       "approved": "Cupo confirmado",
       "rejected": "Actualización",
-      "reminder": "Recordatorio · 24 h"
+      "reminder": "Recordatorio · 24 h",
+      "cancelled": "Cancelación",
+      "moved": "Cambio de fecha"
     },
     "cta": {
       "received": "Revisar en mi panel",
@@ -659,6 +678,19 @@
         "body": "Revisamos tu solicitud de que {org} no aparezca en Una Mano y no la aprobamos.",
         "cta": "Ver mi solicitud"
       }
+    },
+    "cancelled": {
+      "subject": "Se canceló: {title}",
+      "body": "Hola {name}, {org} canceló {count, plural, one {esta fecha} other {estas fechas}} de «{title}»:",
+      "moderation": "Hola {name}, «{title}» de {org} ya no está disponible en Una Mano. Se {count, plural, one {canceló esta fecha} other {cancelaron estas fechas}}:",
+      "hint": "Tu postulación quedó cancelada y no tienes que hacer nada. Hay más voluntariados en Una Mano."
+    },
+    "moved": {
+      "subject": "Cambió la fecha de {title}",
+      "body": "Hola {name}, {org} cambió {count, plural, one {esta fecha} other {estas fechas}} de «{title}» y pasó tu postulación a la nueva:",
+      "before": "Antes: {date}",
+      "now": "Ahora: {date}",
+      "hint": "Si no puedes ir, cancela tu postulación en «Mis postulaciones» para liberar el cupo."
     }
   },
   "hours": {

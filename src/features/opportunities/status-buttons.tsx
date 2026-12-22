@@ -16,10 +16,12 @@ export function StatusButtons({
   const t = useTranslations('opportunityForm')
   const to = useTranslations('organization')
   const [error, setError] = useState<string | null>(null)
+  const [affected, setAffected] = useState(0)
   const [pending, startTransition] = useTransition()
-  const set = (next: 'published' | 'closed') => {
+  const set = (next: 'published' | 'closed', confirmed = false) => {
     startTransition(async () => {
-      const r = await setOpportunityStatus(id, next)
+      const r = await setOpportunityStatus(id, next, confirmed)
+      setAffected(r.affectedPeople ?? 0)
       setError(r.errors?.form ?? null)
     })
   }
@@ -47,7 +49,7 @@ export function StatusButtons({
             {t('publish')}
           </button>
         )}
-        {status !== 'closed' && (
+        {status !== 'closed' && affected === 0 && (
           <button
             type="button"
             disabled={pending}
@@ -60,6 +62,33 @@ export function StatusButtons({
           </button>
         )}
       </div>
+      {affected > 0 && (
+        <div className="flex max-w-sm flex-col items-start gap-2 rounded-xl bg-soft px-4 py-3 text-sm">
+          <p role="alert">{t('closing.warning', { n: affected })}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                set('closed', true)
+              }}
+              className="btn btn-sm btn-secondary"
+            >
+              {t('closing.confirm')}
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setAffected(0)
+              }}
+              className="btn btn-sm btn-ghost"
+            >
+              {t('closing.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-sm text-danger">
           {t(`errors.${error}`)}

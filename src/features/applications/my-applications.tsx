@@ -24,6 +24,10 @@ export interface MyApplication {
   opportunity: string
   org: string
   hours: number | null
+  /** Who cancelled it, when it was not the volunteer. */
+  withdrawnBy: 'organization' | 'moderation' | null
+  /** Whether its page can still be opened. */
+  isPublic: boolean
 }
 
 type Tab = 'upcoming' | 'pending' | 'history'
@@ -150,17 +154,26 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
                       <span
                         className={`rounded-full px-3 py-0.5 text-[13px] font-semibold ${pill(r.status)}`}
                       >
-                        {t(`status.${r.status}`)}
+                        {r.withdrawnBy ? t(`withdrawn.${r.withdrawnBy}`) : t(`status.${r.status}`)}
                       </span>
                       <span className="text-sm font-semibold text-muted">{r.when}</span>
                     </div>
-                    <Link
-                      href={`/voluntariados/${r.opportunityId}`}
-                      className="text-lg font-bold underline-offset-2 hover:underline"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
-                      {r.opportunity}
-                    </Link>
+                    {r.isPublic ? (
+                      <Link
+                        href={`/voluntariados/${r.opportunityId}`}
+                        className="text-lg font-bold underline-offset-2 hover:underline"
+                        style={{ fontFamily: 'var(--font-display)' }}
+                      >
+                        {r.opportunity}
+                      </Link>
+                    ) : (
+                      <p
+                        className="text-lg font-bold"
+                        style={{ fontFamily: 'var(--font-display)' }}
+                      >
+                        {r.opportunity}
+                      </p>
+                    )}
                     <p className="text-sm text-muted">{r.org}</p>
                     {r.status === 'approved' && r.isPast && (
                       <p className="mt-1 text-sm font-semibold">

@@ -53,6 +53,11 @@ export default async function MyApplicationsPage({
             opportunity: a.opportunity_title,
             org: a.org_name,
             hours: a.hours,
+            withdrawnBy:
+              a.withdrawn_by === 'organization' || a.withdrawn_by === 'moderation'
+                ? a.withdrawn_by
+                : null,
+            isPublic: a.is_public,
           }))}
         />
         <MyReviews
