@@ -207,23 +207,23 @@
       "certificates": "<b>Certificates:</b> your name, the opportunity, the organization, the dates, the total hours and a code to verify it.",
       "reviews": "<b>Reviews and reports:</b> the rating and comment of each review, and the reason and details of each report you send.",
       "organizations": "<b>Organizations:</b> if you register one, the details you enter about it, including its tax ID (NIT). If you ask to manage an organization or not to have it listed, also your role, the work email and the message you send and, only to manage it, its NIT.",
-      "search": "<b>Searches:</b> we use the sentence you type and, if you allow it, your location to show you results nearby. We don't save them in your account, but they stay in the page address: if you share that link, you share them too. To limit use of the AI search we store a code calculated from your IP address, not the address itself.",
-      "technical": "<b>Emails and cookies:</b> a record of the notices we send you and the cookies needed to remember your account and language. We don't use advertising or tracking cookies."
+      "search": "<b>Searches:</b> we use the sentence you type and, if you allow it, your location to show you results nearby. We don't save them in your account, but your location, the filters and sometimes the sentence stay in the page address: if you share that link, you share them too. To limit use of the AI search we store a code calculated from your IP address, not the address itself.",
+      "technical": "<b>Sign-ins, emails and cookies:</b> each time you sign in, your IP address and browser, to protect your account; a record of the notices we send you, and the cookies needed to remember your account and language. We don't use advertising or tracking cookies."
     },
     "purposeTitle": "What we use it for",
     "purpose": "We use your data to:",
     "purposeItems": {
       "account": "create and keep your account;",
-      "applications": "manage your applications, email you about each decision and remind you 24 hours before your date;",
+      "applications": "manage your applications, email you about each decision and remind you within the 24 hours before your date;",
       "hours": "record your confirmed hours and issue the certificates you ask for;",
       "digest": "send you the weekly digest based on your city and causes, only if you turn it on; you can stop it from any of those emails or in your profile;",
       "moderation": "review organizations, requests and reports, and prevent abuse."
     },
     "sharingTitle": "Who we share it with, and when",
-    "sharing": "We don't sell your data or share it for commercial purposes. Other people see it only in these cases:",
+    "sharing": "We don't sell your data or share it for commercial purposes. This is what other people see in each case:",
     "sharingItems": {
-      "apply": "<b>When you apply on Una Mano:</b> the organization sees your display name, your message and the date you chose. It doesn't see your email yet.",
-      "approved": "<b>When it approves your application:</b> it also sees your email, and once the date has passed it confirms your hours. If you cancel later, we stop showing it your email, but it keeps the application in its history.",
+      "apply": "<b>When you apply on Una Mano:</b> the organization sees your display name, your message and the date you chose. It doesn't see your email yet, unless that opportunity approves applications automatically: then it sees it right away.",
+      "approved": "<b>When it approves your application:</b> it also sees your email, and once the activity ends it confirms your hours. If you cancel later, we stop showing it your email, but it keeps the application in its history.",
       "never": "<b>What the organization never sees:</b> your home city, your causes, your favorites or your applications to other organizations.",
       "external": "<b>On a public call:</b> you sign up on the organization's own site, under its own privacy notice. We don't send it your data.",
       "reviews": "<b>When you publish a review:</b> anyone can see the rating, the comment, your first name and your last-name initial.",
@@ -233,9 +233,9 @@
       "impact": "<b>On the Impact Dashboard:</b> there are only totals, no names."
     },
     "providersTitle": "Providers we use",
-    "providers": "Amazon Web Services (AWS) hosts the app, sends the emails, shows the maps and locates your home city. When you view a map, your browser requests it directly from AWS. Amazon Bedrock's AI processes the sentence you search for and the text an organization pastes to import an opportunity, so don't enter sensitive data there. Google is involved only if you sign in with your Google account.",
+    "providers": "Amazon Web Services (AWS) hosts the app, sends the emails, shows the maps and locates your home city. When you view a map, your browser requests it directly from AWS. Amazon Bedrock's AI processes the sentence you search for and the text an organization pastes to import an opportunity, so don't enter sensitive data there. Google is involved only if you sign in with your Google account or add a date to Google Calendar.",
     "rightsTitle": "Your rights",
-    "rights": "You can access, update and correct your data, ask us to delete it, and withdraw this authorization at any time, unless the law requires us to keep it. Deleting your account also deletes your applications, hours, reviews and certificates, and their codes stop working.",
+    "rights": "You can access, update and correct your data, ask us to delete it, and withdraw this authorization at any time, unless the law requires us to keep it. Deleting an account that doesn't manage organizations also deletes its applications, hours, reviews and certificates, and their codes stop working.",
     "channelTitle": "How to exercise them",
     "channel": "Write to <mail>{email}</mail> from your account's email. We answer inquiries within 10 business days and complaints within 15 business days.",
     "ageTitle": "Minimum age",
@@ -361,7 +361,7 @@
       "location": "Location"
     },
     "hints": {
-      "legal_id": "Only visible to the verification team.",
+      "legal_id": "It becomes part of your organization's public data once we approve it.",
       "description": "At least 30 characters. Shown on your public profile."
     },
     "reviewsComingSoonTitle": "Volunteer reviews",

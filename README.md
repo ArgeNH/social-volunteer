@@ -68,7 +68,7 @@ flowchart LR
 
 ### Costo medido: del 10 al 21 de diciembre de 2026
 
-**$0.33 USD en 12 días**, sumando `preview`, `production` y el desarrollo. Fuente: AWS Cost Explorer, consultado el 21 de diciembre; AWS puede ajustar las cifras hasta cerrar el mes. Incluye el tráfico de desarrollo y pruebas.
+**$0.33 USD en 12 días**, sumando `preview`, `production` y el desarrollo local. Fuente: AWS Cost Explorer, consultado el 21 de diciembre; AWS puede ajustar las cifras hasta cerrar el mes.
 
 | Servicio                                           | Uso medido                                                        | Costo medido (USD) |
 | -------------------------------------------------- | ----------------------------------------------------------------- | ------------------ |

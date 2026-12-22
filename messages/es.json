@@ -207,24 +207,24 @@
       "certificates": "<b>Certificados:</b> tu nombre, el voluntariado, la organización, las fechas, el total de horas y un código para verificarlo.",
       "reviews": "<b>Reseñas y reportes:</b> la calificación y el comentario de cada reseña, y el motivo y los detalles de cada reporte que envíes.",
       "organizations": "<b>Organizaciones:</b> si registras una, los datos que escribas de ella, incluido el NIT. Si pides administrar una organización o que no aparezca, también tu cargo, el correo institucional y el mensaje que envíes y, solo para administrarla, el NIT.",
-      "search": "<b>Búsquedas:</b> usamos la frase que escribes y, si nos das permiso, tu ubicación para mostrarte resultados cerca. No las guardamos en tu cuenta, pero quedan en la dirección de la página: si compartes ese enlace, las compartes también. Para limitar el uso de la búsqueda con IA guardamos un código calculado a partir de tu dirección IP, no la dirección.",
-      "technical": "<b>Correos y cookies:</b> un registro de los avisos que te enviamos y las cookies necesarias para recordar tu cuenta y tu idioma. No usamos cookies de publicidad ni de análisis."
+      "search": "<b>Búsquedas:</b> usamos la frase que escribes y, si nos das permiso, tu ubicación para mostrarte resultados cerca. No las guardamos en tu cuenta, pero tu ubicación, los filtros y a veces la frase quedan en la dirección de la página: si compartes ese enlace, los compartes también. Para limitar el uso de la búsqueda con IA guardamos un código calculado a partir de tu dirección IP, no la dirección.",
+      "technical": "<b>Ingresos, correos y cookies:</b> cada vez que ingresas, tu dirección IP y tu navegador, para proteger tu cuenta; un registro de los avisos que te enviamos, y las cookies necesarias para recordar tu cuenta y tu idioma. No usamos cookies de publicidad ni de seguimiento."
     },
     "purposeTitle": "Para qué los usamos",
     "purpose": "Usamos tus datos para:",
     "purposeItems": {
       "account": "crear y mantener tu cuenta;",
-      "applications": "gestionar tus postulaciones, avisarte por correo de cada decisión y recordarte tu fecha 24 horas antes;",
+      "applications": "gestionar tus postulaciones, avisarte por correo de cada decisión y recordarte tu fecha dentro de las 24 horas previas;",
       "hours": "registrar tus horas confirmadas y emitir los certificados que pidas;",
       "digest": "enviarte el Resumen semanal según tu ciudad y tus causas, solo si lo activas; puedes dejarlo desde cada correo o en tu perfil;",
       "moderation": "revisar organizaciones, solicitudes y reportes, y evitar abusos."
     },
     "sharingTitle": "Con quién los compartimos y cuándo",
-    "sharing": "No vendemos tus datos ni los cedemos con fines comerciales. Solo los ven otras personas en estos casos:",
+    "sharing": "No vendemos tus datos ni los cedemos con fines comerciales. Esto es lo que ven otras personas en cada caso:",
     "sharingItems": {
-      "apply": "<b>Al postularte en Una Mano:</b> la organización ve tu nombre visible, tu mensaje y la fecha elegida. Todavía no ve tu correo.",
+      "apply": "<b>Al postularte en Una Mano:</b> la organización ve tu nombre visible, tu mensaje y la fecha elegida. Todavía no ve tu correo, salvo que ese voluntariado apruebe las postulaciones automáticamente: entonces lo ve de inmediato.",
       "approved": "<b>Cuando aprueba tu postulación:</b> también ve tu correo, y al terminar la jornada confirma tus horas. Si después cancelas, dejamos de mostrarle el correo, pero conserva la postulación en su historial.",
-      "never": "<b>Lo que no ve la organización:</b> tu ciudad base, tus causas, tus favoritos ni tus postulaciones a otras organizaciones.",
+      "never": "<b>Lo que nunca ve la organización:</b> tu ciudad base, tus causas, tus favoritos ni tus postulaciones a otras organizaciones.",
       "external": "<b>En una convocatoria pública:</b> te inscribes en el sitio de la organización, con su propio aviso de privacidad. No le enviamos tus datos.",
       "reviews": "<b>Al publicar una reseña:</b> cualquiera ve la calificación, el comentario, tu primer nombre y la inicial de tu apellido.",
       "certificates": "<b>Al pedir un certificado:</b> quien tenga el código ve tu nombre completo, el voluntariado, la organización, las fechas y las horas.",
@@ -233,9 +233,9 @@
       "impact": "<b>En el Tablero de impacto:</b> solo hay totales, sin nombres."
     },
     "providersTitle": "Proveedores que usamos",
-    "providers": "Amazon Web Services (AWS) aloja la aplicación, envía los correos, muestra los mapas y ubica tu ciudad base. Al ver un mapa, tu navegador lo pide directamente a AWS. La IA de Amazon Bedrock procesa la frase que buscas y el texto que una organización pega para importar un voluntariado, así que no escribas ahí datos sensibles. Google interviene solo si entras con tu cuenta de Google.",
+    "providers": "Amazon Web Services (AWS) aloja la aplicación, envía los correos, muestra los mapas y ubica tu ciudad base. Al ver un mapa, tu navegador lo pide directamente a AWS. La IA de Amazon Bedrock procesa la frase que buscas y el texto que una organización pega para importar un voluntariado, así que no escribas ahí datos sensibles. Google interviene solo si entras con tu cuenta de Google o si agregas una fecha a Google Calendar.",
     "rightsTitle": "Tus derechos",
-    "rights": "Puedes conocer, actualizar y rectificar tus datos, pedir que los suprimamos y revocar esta autorización en cualquier momento, salvo que la ley obligue a conservarlos. Al suprimir tu cuenta se borran también tus postulaciones, horas, reseñas y certificados, y sus códigos dejan de funcionar.",
+    "rights": "Puedes conocer, actualizar y rectificar tus datos, pedir que los suprimamos y revocar esta autorización en cualquier momento, salvo que la ley obligue a conservarlos. Al suprimir una cuenta que no administra organizaciones se borran también sus postulaciones, horas, reseñas y certificados, y sus códigos dejan de funcionar.",
     "channelTitle": "Cómo ejercerlos",
     "channel": "Escribe a <mail>{email}</mail> desde el correo de tu cuenta. Respondemos las consultas en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles.",
     "ageTitle": "Edad mínima",
@@ -361,7 +361,7 @@
       "location": "Ubicación"
     },
     "hints": {
-      "legal_id": "Solo visible para el equipo verificador.",
+      "legal_id": "Será parte de los datos públicos de tu organización cuando la aprobemos.",
       "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
     },
     "reviewsComingSoonTitle": "Reseñas de voluntarios",
