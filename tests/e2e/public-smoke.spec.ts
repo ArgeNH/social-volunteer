@@ -93,6 +93,7 @@ const FOLDED_FILTERS = [
     name: 'Filtros',
     active: 'Filtros: 2 activos',
     mode: 'Modalidad',
+    day: 'sábado',
     clear: 'Limpiar filtros',
   },
   {
@@ -100,6 +101,7 @@ const FOLDED_FILTERS = [
     name: 'Filters',
     active: 'Filters: 2 active',
     mode: 'Format',
+    day: 'Saturday',
     clear: 'Clear filters',
   },
 ] as const
@@ -107,7 +109,7 @@ const FOLDED_FILTERS = [
 test.describe('Search filters on a phone (ES & EN)', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  for (const { lang, name, active, mode, clear } of FOLDED_FILTERS) {
+  for (const { lang, name, active, mode, day, clear } of FOLDED_FILTERS) {
     test(`/${lang}/buscar shows a result first and folds the filters`, async ({ page }) => {
       await page.goto(`/${lang}/buscar`)
       const toggle = page.getByRole('button', { name, exact: true })
@@ -119,7 +121,7 @@ test.describe('Search filters on a phone (ES & EN)', () => {
       await toggle.press('Enter')
       await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       await page.getByLabel(mode).selectOption('remote')
-      await page.getByRole('button', { name: lang === 'es' ? 'sábado' : 'Saturday' }).click()
+      await page.getByRole('button', { name: day }).click()
       const counted = page.getByRole('button', { name: active, exact: true })
       await counted.press('Enter')
       await expect(counted).toHaveAttribute('aria-expanded', 'false')

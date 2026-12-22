@@ -124,5 +124,7 @@ test('countPanelFilters: one per field changed in the panel, none for what shows
   expect(count('radius=25')).toBe(1)
   expect(count('country=CO&region=Antioquia&city=Medellín')).toBe(1)
   expect(count('days=0,6')).toBe(1)
-  expect(count('radius=5&city=Cali&mode=onsite&from=2026-12-20&to=2026-12-31&days=6')).toBe(6)
+  // A place is searched whole, so the radius does nothing there.
+  expect(count('radius=25&city=Cali')).toBe(1)
+  expect(count('radius=5&city=Cali&mode=onsite&from=2026-12-20&to=2026-12-31&days=6')).toBe(5)
 })

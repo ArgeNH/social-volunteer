@@ -118,7 +118,7 @@ export function toSearchParams(f: SearchFilters): URLSearchParams {
 /** How many fields of the filter panel are set: what a folded panel would hide. */
 export function countPanelFilters(f: SearchFilters): number {
   return [
-    f.radiusKm !== DEFAULT_RADIUS_KM,
+    searchCenter(f) && f.radiusKm !== DEFAULT_RADIUS_KM, // a place is searched whole
     f.city ?? f.region ?? f.country,
     f.mode !== 'any',
     f.from,
