@@ -86,3 +86,56 @@ test.describe('Missing pages (ES & EN)', () => {
     })
   }
 })
+
+const FOLDED_FILTERS = [
+  {
+    lang: 'es',
+    name: 'Filtros',
+    active: 'Filtros: 2 activos',
+    mode: 'Modalidad',
+    clear: 'Limpiar filtros',
+  },
+  {
+    lang: 'en',
+    name: 'Filters',
+    active: 'Filters: 2 active',
+    mode: 'Format',
+    clear: 'Clear filters',
+  },
+] as const
+
+test.describe('Search filters on a phone (ES & EN)', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  for (const { lang, name, active, mode, clear } of FOLDED_FILTERS) {
+    test(`/${lang}/buscar shows a result first and folds the filters`, async ({ page }) => {
+      await page.goto(`/${lang}/buscar`)
+      const toggle = page.getByRole('button', { name, exact: true })
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByLabel(mode)).toBeHidden()
+      await expect(page.getByRole('main').getByRole('article').first()).toBeInViewport()
+
+      // Filters chosen by hand survive folding, and the button says how many there are.
+      await toggle.press('Enter')
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+      await page.getByLabel(mode).selectOption('remote')
+      await page.getByRole('button', { name: lang === 'es' ? 'sábado' : 'Saturday' }).click()
+      const counted = page.getByRole('button', { name: active, exact: true })
+      await counted.press('Enter')
+      await expect(counted).toHaveAttribute('aria-expanded', 'false')
+      await expect(page.getByLabel(mode)).toBeHidden()
+      await counted.press('Enter')
+      await expect(page.getByLabel(mode)).toHaveValue('remote')
+
+      await page.getByRole('button', { name: clear }).click()
+      await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+    })
+  }
+
+  test('on a desktop the filters stay in view, without the button', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/es/buscar')
+    await expect(page.getByLabel('Modalidad')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Filtros/ })).toBeHidden()
+  })
+})

@@ -14,6 +14,7 @@ export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: Re
             <div className="h-11 w-36 motion-safe:animate-pulse rounded-full bg-white/20" />
             <div className="h-5 w-24 motion-safe:animate-pulse rounded bg-white/15" />
           </div>
+          <div className="h-[104px] motion-safe:animate-pulse rounded-xl bg-card/90 md:h-12" />
           <div className="flex gap-2 overflow-hidden pb-1">
             {[0, 1, 2, 3, 4].map((i) => (
               <div
@@ -22,7 +23,8 @@ export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: Re
               />
             ))}
           </div>
-          <div className="h-16 motion-safe:animate-pulse rounded-[28px] bg-card/90" />
+          {/* The folded filters' button on phones; from sm up, the filter panel at each width. */}
+          <div className="h-11 w-28 motion-safe:animate-pulse rounded-full bg-white/20 sm:h-[264px] sm:w-auto sm:rounded-[28px] sm:bg-card/90 md:h-[216px] lg:h-[146px]" />
         </div>
       }
     >

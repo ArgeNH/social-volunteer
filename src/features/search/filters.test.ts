@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  countPanelFilters,
   DEFAULT_CENTER,
   DEFAULT_RADIUS_KM,
   searchCenter,
@@ -113,4 +114,15 @@ test('searchCenter: default centre only when neither a centre nor a place is cho
   })
   // A chosen place searches the whole place, not 10 km around Bogotá.
   expect(searchCenter(parseSearchParams(new URLSearchParams('city=Medellín')))).toBeUndefined()
+})
+
+test('countPanelFilters: one per field changed in the panel, none for what shows outside it', () => {
+  const count = (q: string) => countPanelFilters(parseSearchParams(new URLSearchParams(q)))
+  expect(count('')).toBe(0)
+  // Cause, keywords and order have their own controls; "near me" only moves the centre.
+  expect(count('cause=health&q=leer&sort=date&lat=4.65&lng=-74.06')).toBe(0)
+  expect(count('radius=25')).toBe(1)
+  expect(count('country=CO&region=Antioquia&city=Medellín')).toBe(1)
+  expect(count('days=0,6')).toBe(1)
+  expect(count('radius=5&city=Cali&mode=onsite&from=2026-12-20&to=2026-12-31&days=6')).toBe(6)
 })

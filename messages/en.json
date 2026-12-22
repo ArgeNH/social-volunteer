@@ -96,6 +96,7 @@
     "locating": "Finding your location…",
     "geoDenied": "We couldn't use your location. Showing results near central Bogotá.",
     "filters": "Filters",
+    "filtersToggle": "{count, plural, =0 {Filters} other {Filters: # active}}",
     "radius": "Radius",
     "radiusValue": "{km} km",
     "cause": "Cause",

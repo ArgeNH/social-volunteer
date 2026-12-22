@@ -14,7 +14,9 @@ import {
 
 import { interpretSearchAction } from './actions'
 import {
+  countPanelFilters,
   DEFAULT_CENTER,
+  DEFAULT_RADIUS_KM,
   QUERY_MAX_LENGTH,
   parseSearchParams,
   patchFilters,
@@ -90,6 +92,7 @@ export function SearchView({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
   const [queryTooLong, setQueryTooLong] = useState(false)
   const [simpleSearch, setSimpleSearch] = useState(false)
@@ -208,7 +211,7 @@ export function SearchView({
                 setQueryTooLong(false)
                 setSimpleSearch(false)
                 sentence.current = null
-                update({ radiusKm: filters.radiusKm, mode: 'any' })
+                update({ radiusKm: DEFAULT_RADIUS_KM, mode: 'any' })
               }}
             >
               {t('clear')}
@@ -357,7 +360,34 @@ export function SearchView({
               </button>
             ))}
           </div>
-          <div className="rounded-[28px] bg-card p-2 text-foreground">
+          {/* Phones only: folded, so the first result shows without scrolling. */}
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={() => {
+              setFiltersOpen((open) => !open)
+            }}
+            className="btn btn-ghost-on-dark self-start sm:hidden"
+          >
+            {t('filtersToggle', { count: countPanelFilters(filters) })}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={`size-4 ${filtersOpen ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div
+            id="search-filters"
+            className={`${filtersOpen ? '' : 'hidden'} rounded-[28px] bg-card p-2 text-foreground sm:block`}
+          >
             <FiltersForm filters={filters} places={places} onChange={update} />
           </div>
         </div>
