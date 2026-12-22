@@ -96,6 +96,7 @@
     "locating": "Buscando tu ubicación…",
     "geoDenied": "No pudimos usar tu ubicación. Mostramos resultados cerca del centro de Bogotá.",
     "filters": "Filtros",
+    "filtersToggle": "{count, plural, =0 {Filtros} one {Filtros: # activo} other {Filtros: # activos}}",
     "radius": "Radio",
     "radiusValue": "{km} km",
     "cause": "Causa",

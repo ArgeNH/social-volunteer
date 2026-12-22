@@ -99,7 +99,7 @@ No se usan sombras difusas ni gradientes.
 - **Encabezado de búsqueda** (`search-view.tsx`):
   - Pregunta de entrada como `h1` ("¿Qué quieres hacer este fin de semana?").
   - Pestañas por causa: píldoras en una fila con scroll horizontal; reemplazan el select de causa.
-  - Filtros existentes (radio, lugar, modalidad, fechas) y el conteo "N voluntariados".
+  - Filtros existentes (radio, lugar, modalidad, fechas) y el conteo "N voluntariados". En teléfono empiezan plegados tras un botón que dice cuántos hay activos; si cambia su alto, se ajusta también `search-skeleton.tsx`.
   - Pendiente: búsqueda por texto, "Todo el país" como radio, paginación "1–20 de N" y "Guardar búsqueda".
 - **Inputs** (pendiente; hoy tienen borde de 1 px y radio de 4 px): 48 px de alto, texto de 16 px, borde 2 px `ink`, radio 12 px. El error va debajo del campo en `danger`, con `aria-describedby`.
 - **Foco:** anillo `outline-2 outline-link` con separación de 2 px en todo elemento interactivo; reemplazó al `outline-flag`. Dentro de una banda `bg-indigo` el anillo pasa a `sun` (el azul de enlace da 1.7:1 sobre índigo).

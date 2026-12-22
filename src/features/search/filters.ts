@@ -115,6 +115,18 @@ export function toSearchParams(f: SearchFilters): URLSearchParams {
   return p
 }
 
+/** How many fields of the filter panel are set: what a folded panel would hide. */
+export function countPanelFilters(f: SearchFilters): number {
+  return [
+    searchCenter(f) && f.radiusKm !== DEFAULT_RADIUS_KM, // a place is searched whole
+    f.city ?? f.region ?? f.country,
+    f.mode !== 'any',
+    f.from,
+    f.to,
+    f.weekdays?.length,
+  ].filter(Boolean).length
+}
+
 /** Where the search is centred: the chosen point, nothing when a place is chosen, else central Bogotá. */
 export function searchCenter(f: SearchFilters): { lat: number; lng: number } | undefined {
   if (f.lat !== undefined && f.lng !== undefined) return { lat: f.lat, lng: f.lng }
