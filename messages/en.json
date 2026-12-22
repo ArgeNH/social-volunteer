@@ -229,7 +229,7 @@
       "reviews": "<b>When you publish a review:</b> anyone can see the rating, the comment, your first name and your last-name initial.",
       "certificates": "<b>When you request a certificate:</b> anyone with the code can see your full name, the opportunity, the organization, the dates and the hours.",
       "reports": "<b>When you send a report or a request about an organization:</b> only the Una Mano team reviews it. We don't say who sent a report.",
-      "organization": "<b>When you manage an organization:</b> its details are public once we approve it, including its NIT, and so is the contact you add to each opportunity.",
+      "organization": "<b>When you manage an organization:</b> its details are public once we approve it, and so is the contact you add to each opportunity. Its NIT is not: only you and the Una Mano team see it.",
       "impact": "<b>On the Impact Dashboard:</b> there are only totals, no names."
     },
     "providersTitle": "Providers we use",
@@ -361,7 +361,7 @@
       "location": "Location"
     },
     "hints": {
-      "legal_id": "It becomes part of your organization's public data once we approve it.",
+      "legal_id": "Only you and the Una Mano team see it.",
       "description": "At least 30 characters. Shown on your public profile."
     },
     "reviewsComingSoonTitle": "Volunteer reviews",

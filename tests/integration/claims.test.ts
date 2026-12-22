@@ -123,6 +123,7 @@ test('one pending claim per person and organization, seen only by them and the a
   expect(data?.find((c) => c.id === id)).toMatchObject({
     org_name: 'Org reclamable',
     role_title: 'Coordinación',
+    legal_id: '900.123.456-7',
     account_email: ana.email,
   })
 })

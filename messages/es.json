@@ -229,7 +229,7 @@
       "reviews": "<b>Al publicar una reseña:</b> cualquiera ve la calificación, el comentario, tu primer nombre y la inicial de tu apellido.",
       "certificates": "<b>Al pedir un certificado:</b> quien tenga el código ve tu nombre completo, el voluntariado, la organización, las fechas y las horas.",
       "reports": "<b>Al enviar un reporte o una solicitud sobre una organización:</b> los revisa solo el equipo de Una Mano. No decimos quién envió un reporte.",
-      "organization": "<b>Al administrar una organización:</b> sus datos son públicos cuando la aprobamos, incluido el NIT, y también el contacto que pongas en cada voluntariado.",
+      "organization": "<b>Al administrar una organización:</b> sus datos son públicos cuando la aprobamos, y también el contacto que pongas en cada voluntariado. El NIT no: solo lo ven tú y el equipo de Una Mano.",
       "impact": "<b>En el Tablero de impacto:</b> solo hay totales, sin nombres."
     },
     "providersTitle": "Proveedores que usamos",
@@ -361,7 +361,7 @@
       "location": "Ubicación"
     },
     "hints": {
-      "legal_id": "Será parte de los datos públicos de tu organización cuando la aprobemos.",
+      "legal_id": "Solo lo ven tú y el equipo de Una Mano.",
       "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
     },
     "reviewsComingSoonTitle": "Reseñas de voluntarios",
