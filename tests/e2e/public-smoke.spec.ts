@@ -136,6 +136,37 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     })
   }
 
+  test('filters chosen in a row are all kept, even while the page is slow to answer', async ({
+    page,
+  }) => {
+    await page.goto('/es/buscar')
+    await page.getByRole('button', { name: 'Filtros', exact: true }).press('Enter')
+    await expect(page.getByLabel('Modalidad')).toBeVisible()
+    const { promise: held, resolve: answer } = Promise.withResolvers<undefined>()
+    await page.route(/\/es\/buscar\?/, async (route) => {
+      await held
+      await route.continue()
+    })
+
+    await page.getByLabel('Modalidad').selectOption('remote')
+    await page.getByRole('button', { name: 'sábado' }).click()
+    await page.getByRole('button', { name: 'domingo' }).click()
+    await page.getByRole('button', { name: 'Educación' }).click()
+    await page.getByLabel('Ordenar por').selectOption('date')
+
+    // The controls follow at once. The results wait for the address: one opened before it changed
+    // would come back to a search without the filters.
+    await expect(page.getByRole('button', { name: 'Filtros: 2 activos' })).toBeVisible()
+    await page.waitForTimeout(500)
+    const results = page.locator('#results-heading')
+    await expect(results).toHaveText('Buscando voluntariados…')
+    await expect(page).toHaveURL('/es/buscar')
+
+    answer(undefined)
+    await expect(results).not.toHaveText('Buscando voluntariados…')
+    await expect(page).toHaveURL('/es/buscar?cause=education&mode=remote&days=0%2C6&sort=date')
+  })
+
   test('on a desktop the filters stay in view, without the button', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/es/buscar')
