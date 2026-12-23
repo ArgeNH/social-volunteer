@@ -239,3 +239,21 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(mapOrNotice(page)).toBeVisible()
   })
 })
+
+test.describe('Manito in 3D', () => {
+  test('replaces the flat drawing on the home without covering the search', async ({ page }) => {
+    await page.goto('/es')
+    const hero = page.locator('main section').first()
+    await expect(hero.locator('canvas')).toBeAttached({ timeout: 20_000 })
+    await expect(hero.locator('.manito')).toBeHidden()
+    await hero.getByRole('button', { name: 'Buscar' }).click()
+    await expect(page).toHaveURL(/\/es\/buscar/)
+  })
+
+  test('stays flat with reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/es', { waitUntil: 'networkidle' })
+    await expect(page.locator('.manito').first()).toBeVisible()
+    await expect(page.locator('main canvas')).toHaveCount(0)
+  })
+})
