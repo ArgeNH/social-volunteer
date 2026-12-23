@@ -167,7 +167,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     >
       <div className="flex flex-col gap-5">
         {org.status === 'pending' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-sun/30 px-5 py-3.5 text-sm font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-sun bg-card px-5 py-3.5 text-sm font-medium">
             <p>{t('pendingBanner')}</p>
             <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">
               {t('status.pending')}
