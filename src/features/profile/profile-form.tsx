@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { startTransition, useActionState, useState } from 'react'
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 
 import type { ProfileFormState } from './actions'
 import type { ProfilePreferences } from './schema'
@@ -18,16 +18,29 @@ export function ProfileForm({
   const t = useTranslations('profile')
   const tc = useTranslations('causes')
   const uiLocale = useLocale()
-  const [state, formAction, pending] = useActionState(action, {
-    ok: false,
-    profile: initialProfile,
-  })
+  const [homeCity, setHomeCity] = useState(initialProfile.home_city ?? '')
+  const [state, formAction, pending] = useActionState(
+    async (prev: ProfileFormState, form: FormData) => {
+      const next = await action(prev, form)
+      // The saved name can differ from the typed one: "bogota" is kept as "Bogotá, D.C.".
+      // Unless it was edited again while saving.
+      if (next.saved)
+        setHomeCity((now) =>
+          now === form.get('home_city') ? (next.profile?.home_city ?? '') : now,
+        )
+      return next
+    },
+    { ok: false, profile: initialProfile },
+  )
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [state])
   const errors = state.errors ?? {}
   const activeProfile = state.profile ?? initialProfile
 
   const [displayName, setDisplayName] = useState(initialProfile.display_name ?? '')
   const [preferredLocale, setPreferredLocale] = useState<'es' | 'en'>(initialProfile.locale)
-  const [homeCity, setHomeCity] = useState(initialProfile.home_city ?? '')
   const [cityCleared, setCityCleared] = useState(false)
   const [favoriteCauses, setFavoriteCauses] = useState<Cause[]>(initialProfile.favorite_causes)
   const [digestOptIn, setDigestOptIn] = useState(initialProfile.digest_opt_in)
@@ -58,6 +71,7 @@ export function ProfileForm({
 
   return (
     <form
+      ref={formRef}
       className="flex flex-col gap-5"
       onSubmit={(e) => {
         e.preventDefault()
@@ -170,8 +184,9 @@ export function ProfileForm({
           {savedCoords && !errors.home_city && (
             <p className="text-sm text-muted">{t('hints.home_citySaved', savedCoords)}</p>
           )}
-          {errors.home_city && (
-            <p id="profile-home-city-error" className="text-sm text-danger">
+          {/* Taken away while saving, so the same error is announced again. */}
+          {errors.home_city && !pending && (
+            <p id="profile-home-city-error" role="alert" className="text-sm text-danger">
               {t(`errors.${errors.home_city}`)}
             </p>
           )}

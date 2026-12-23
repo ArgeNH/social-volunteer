@@ -19,6 +19,7 @@ export interface GeocodeOptions {
   apiKey: string
   locale: Locale
   region?: string
+  /** The app's origin; the key only accepts it with the final slash a browser sends. */
   referer?: string
   fetchImpl?: typeof fetch
 }
@@ -103,7 +104,7 @@ export async function geocodeCity(query: string, opts: GeocodeOptions): Promise<
   const fetchImpl = opts.fetchImpl ?? fetch
   const url = `https://places.geo.${region}.amazonaws.com/v2/geocode?key=${encodeURIComponent(key)}`
   const headers: Record<string, string> = { 'content-type': 'application/json' }
-  if (opts.referer) headers.referer = opts.referer
+  if (opts.referer) headers.referer = new URL(opts.referer).href
 
   try {
     const res = await fetchImpl(url, {
@@ -111,9 +112,12 @@ export async function geocodeCity(query: string, opts: GeocodeOptions): Promise<
       headers,
       body: JSON.stringify({
         QueryText: trimmed,
-        Filter: { IncludeCountries: ['COL'] },
+        // Only municipalities: an invented name otherwise matches a neighborhood of another city.
+        Filter: { IncludeCountries: ['COL'], IncludePlaceTypes: ['Locality'] },
         Language: opts.locale,
         MaxResults: 1,
+        // The profile keeps the coordinates.
+        IntendedUse: 'Storage',
       }),
     })
     if (!res.ok) {

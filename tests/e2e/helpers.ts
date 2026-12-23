@@ -275,6 +275,16 @@ export function organizationIdByName(name: string): string {
   return sqlOne(`select id from public.organizations where name = '${escapeSql(name)}'`)
 }
 
+/** Leaves the date with one spot, taken by `approved`, and `waiting` still pending. */
+export function fillSession(sessionId: string, approved: E2EUser, waiting: E2EUser): void {
+  adminSql(
+    `update public.opportunity_sessions set spots_total = 1 where id = '${escapeSql(sessionId)}';
+     insert into public.applications (session_id, volunteer_id, status) values
+       ('${escapeSql(sessionId)}', '${escapeSql(approved.id)}', 'approved'),
+       ('${escapeSql(sessionId)}', '${escapeSql(waiting.id)}', 'pending')`,
+  )
+}
+
 export function moveSessionToPast(sessionId: string, durationHours: number): void {
   const startHoursAgo = durationHours + 2
   // Disable user triggers inside a single transaction solely to fast-forward

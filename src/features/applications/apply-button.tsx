@@ -20,6 +20,8 @@ export interface SessionOption {
   id: string
   when: string
   spots: string | null
+  /** No spots left: only who already applied keeps their controls. */
+  full: boolean
   startsAt: string
   endsAt: string
 }
@@ -113,6 +115,8 @@ export function ApplySessions({
       )
       if (!r.ok) {
         setError(r.error)
+        // It filled up while the dialog was open.
+        if (r.error === 'no_spots') refresh()
         return
       }
       el.reset()
@@ -143,7 +147,11 @@ export function ApplySessions({
   const control = (s: SessionOption, trigger: string) => {
     if (status === 'loading') return null
     if (status === 'signedOut')
-      return <SignInLink className="btn btn-sm btn-secondary">{t('login')}</SignInLink>
+      return (
+        <SignInLink className={`btn btn-sm ${s.full ? 'btn-ghost' : 'btn-secondary'}`}>
+          {t(s.full ? 'loginFull' : 'login')}
+        </SignInLink>
+      )
     if (!mine) return null
     const app = mine.apps.get(s.id)
     if (app && app.status !== 'cancelled') {
@@ -195,6 +203,7 @@ export function ApplySessions({
         </div>
       )
     }
+    if (s.full) return null
     return (
       <button
         type="button"
@@ -219,7 +228,9 @@ export function ApplySessions({
           >
             <div id={`when-${s.id}`} className="min-w-0">
               <p className="font-semibold">{s.when}</p>
-              {s.spots && <p className="text-sm text-muted">{s.spots}</p>}
+              {s.spots && (
+                <p className={`text-sm ${s.full ? 'font-semibold' : 'text-muted'}`}>{s.spots}</p>
+              )}
             </div>
             {control(s, `when-${s.id}`)}
           </li>

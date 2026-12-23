@@ -143,7 +143,9 @@ describe('closing an opportunity', () => {
     const waiting = await volunteer('closewait')
     const full = makeSession(opp, inDays(7), 1)
     await apply(v, full)
-    await apply(waiting, full)
+    // It was already waiting when the date filled up.
+    adminSql(`insert into public.applications (session_id, volunteer_id, status)
+      values ('${full}', '${waiting.id}', 'pending')`)
     const past = makeSession(opp, inDays(-3))
     adminSql(
       `insert into public.applications (session_id, volunteer_id, status, hours, hours_confirmed_at)
