@@ -139,6 +139,7 @@ Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con 
   - Responde al puntero: mira hacia el cursor, se gira al arrastrarla y salta al tocarla.
   - Primero se ve la plana. La 3D la reemplaza con la página ya cargada, y solo se dibuja mientras está a la vista.
   - Sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga, se queda la plana.
+- **En el ícono de la app** (pestaña, iPhone, Android): la mano abierta con sonrisa sobre índigo, con trazo más grueso (5) y sin mejillas, brillos en los dedos ni costuras, para que se lea en pequeño.
 - **Accesibilidad:** Manito es decorativa (`aria-hidden="true"`), también en 3D. El mensaje va en HTML al lado.
 - **Pendiente:** versión final de ilustrador; el boceto del tablero es la referencia de proporciones.
 

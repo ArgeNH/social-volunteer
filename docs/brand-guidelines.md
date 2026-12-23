@@ -1,6 +1,6 @@
 # Brand Guidelines v1.0
 
-> Last updated: 2026-12-10 (rediseño: color y tipografía pasan a DESIGN.md)
+> Last updated: 2026-12-22 (ícono con Manito y archivos de logo)
 > Status: Active
 
 ## Quick Reference
@@ -34,11 +34,26 @@ Viven en [`DESIGN.md`](../DESIGN.md), junto con formas, componentes, movimiento 
 ### Variants
 
 - Wordmark: "Una Mano" en Outfit 700, seguido de un punto en sol sobre índigo, o en índigo sobre fondo claro: **Una Mano.**
-- Mascota: Manito (ver `DESIGN.md`). El favicon con Manito queda para una decisión aparte.
+- Mascota: Manito (ver `DESIGN.md`).
+- Ícono: la mano abierta de Manito sobre un cuadro índigo, simplificada (ver `DESIGN.md` › Mascota). En `favicon.ico`, el de 16 px es un dibujo aparte, ajustado a la cuadrícula de píxeles, y el de 32 px va sin boca.
+
+### Archivos
+
+| Archivo                                                                                         | Uso                                                                                                |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `docs/brand/wordmark-sobre-indigo.svg`, `wordmark-sobre-oscuro.svg`, `wordmark-sobre-claro.svg` | Wordmark en curvas, no necesita la fuente. El de índigo trae su fondo; los otros son transparentes |
+| `docs/brand/manito-saluda.svg`, `manito-senala.svg`, `manito-celebra.svg`                       | Poses de Manito, exportadas de `manito.tsx`. Solo sobre fondo claro                                |
+| `docs/brand/icono.svg`                                                                          | Ícono vectorial, para perfiles y piezas grandes                                                    |
+| `src/app/favicon.ico`                                                                           | Pestaña del navegador (16, 32 y 48 px)                                                             |
+| `src/app/apple-icon.png`                                                                        | Inicio de iPhone y iPad (180 px, sin esquinas: iOS las redondea)                                   |
+| `public/icons/`                                                                                 | Íconos de Android, enlazados desde `src/app/manifest.ts`                                           |
+
+Los íconos y las poses se regeneran con `npx tsx scripts/brand-icons.tsx` cuando cambie `manito.tsx`. Los wordmarks son archivos fijos.
 
 ### Don'ts
 
 - No escribir "UnaMano" junto, ni "una mano" en minúsculas, como marca.
+- No poner el wordmark con punto sol sobre fondo claro (1.4:1), ni girarlo, estirarlo o darle sombra difusa.
 - No traducir el nombre ("Lend a Hand" es solo una explicación, no la marca).
 
 ---
