@@ -52,7 +52,7 @@ export const POSES: Record<
 }
 
 // Builds SVG attribute strings from numbers (tagged, so numbers need no String()).
-const n = (parts: TemplateStringsArray, ...values: number[]) =>
+export const n = (parts: TemplateStringsArray, ...values: number[]) =>
   String.raw({ raw: parts }, ...values)
 
 function Finger({
