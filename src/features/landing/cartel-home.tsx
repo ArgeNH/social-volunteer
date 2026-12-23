@@ -4,7 +4,7 @@ import type { Audience } from './audience'
 import { getLandingData, mapPins, stickerCards } from './landing-data'
 import { MapExplorer } from './map-explorer'
 
-import { Manito } from '@/components/manito'
+import { Manito3d } from '@/components/manito-3d'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
@@ -48,19 +48,25 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
     <>
       <main id="top" className="landing">
         <section
-          className={`bg-indigo pt-[calc(var(--nav)+88px)] text-white xl:pt-[calc(var(--nav)+72px)] ${cards.length ? 'pb-[200px]' : 'pb-16'}`}
+          className={`overflow-x-clip bg-indigo pt-[calc(var(--nav)+88px)] text-white xl:pt-[calc(var(--nav)+72px)] ${cards.length ? 'pb-[200px]' : 'pb-16'}`}
           data-enter
         >
           <div className="wrap flex flex-col gap-9">
-            <h1
-              style={{ ...display, fontSize: 'clamp(56px, 10vw, 128px)', lineHeight: 0.95 }}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 font-extrabold tracking-[-0.03em] md:gap-x-7"
-            >
-              <span>{t(org ? 'heroLine1Org' : 'heroLine1Vol')}</span>
-              <span className="sr-only">{t('heroHand')}</span>
-              <Manito pose="saluda" className="-my-3 w-20 md:-mt-5 md:w-[170px]" />
-              <span className="basis-full">{t('heroLine2')}</span>
-            </h1>
+            {/* Manito comes second for the reading order and sits above the title on phones. */}
+            <div className="flex flex-col-reverse items-center gap-x-6 md:flex-row md:justify-between">
+              <h1
+                style={{ ...display, lineHeight: 0.98 }}
+                className="self-start text-[clamp(38px,12.2vw,72px)] font-extrabold tracking-[-0.03em] md:self-center md:text-[clamp(60px,8.1vw,104px)]"
+              >
+                {t(org ? 'heroLine1Org' : 'heroLine1Vol')} {t('heroHand')}
+                <br />
+                {t('heroLine2')}
+              </h1>
+              <Manito3d
+                pose="saluda"
+                className="-mt-8 mb-4 w-[230px] flex-none md:-my-10 md:w-[clamp(200px,26.5vw,340px)]"
+              />
+            </div>
             <div className="flex flex-wrap items-end justify-between gap-8">
               <p className="min-w-0 max-w-[30em] flex-[1_1_420px] text-lg leading-[1.5] text-white/85 md:text-[21px]">
                 {t(org ? 'heroLeadOrg' : 'heroLeadVol')}
@@ -201,14 +207,14 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
                   ? { id: call.id, title: call.title, org_name: call.org_name, cause: call.cause }
                   : null
               }
-              mascot={<Manito pose="senala" />}
+              mascot={<Manito3d pose="senala" />}
             />
           </div>
         </section>
 
         <section className="wrap pb-24">
           <div className="flex flex-col items-start gap-8 rounded-[36px] border-2 border-ink bg-sun p-8 text-ink shadow-[8px_8px_0_#141833] md:flex-row md:flex-wrap md:items-center md:px-12 md:py-10">
-            <Manito pose="celebra" className="w-32 flex-none md:w-[170px]" />
+            <Manito3d pose="celebra" className="w-32 flex-none md:w-[170px]" />
             <div className="flex min-w-0 flex-col gap-2.5 md:flex-[1_1_380px]">
               <h2
                 style={display}

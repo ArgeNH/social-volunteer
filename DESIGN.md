@@ -112,14 +112,15 @@ No se usan sombras difusas ni gradientes.
 | Hover de botón y tarjeta | 150–200 ms               | `ease`                     |
 | Entrada del hero         | 600 ms, escalonada 80 ms | `cubic-bezier(.2,.7,.2,1)` |
 | Gestos de Manito         | 1.2–1.6 s                | ver Mascota                |
+| Giro de Manito 3D        | 0.6 s, dentro del salto  | `smoothstep`               |
 
-Todo se apaga con `prefers-reduced-motion: reduce`, dejando el estado final. Solo se animan `transform` y `opacity`.
+Todo se apaga con `prefers-reduced-motion: reduce`, dejando el estado final. En CSS solo se animan `transform` y `opacity`; Manito 3D se dibuja en un canvas, solo mientras está a la vista.
 
 ## Mascota: Manito
 
-Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con reflejo, mejillas en coral al 50 %, boca según pose) y una pulsera en `link`. Es SVG en línea; se colorea con variables CSS.
+Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con reflejo, mejillas en coral al 50 %, boca según pose) y una pulsera en `link`. Es SVG en línea, y en algunos lugares 3D (ver abajo); las dos se colorean con variables CSS.
 
-| Pose      | Boca    | Gesto (una vez al aparecer)  | Pantallas                                     |
+| Pose      | Boca    | Gesto (al aparecer)          | Pantallas                                     |
 | --------- | ------- | ---------------------------- | --------------------------------------------- |
 | `saluda`  | Sonrisa | Saludo, 1.6 s                | Bienvenida, registro, búsqueda sin resultados |
 | `senala`  | Pícara  | Toque hacia la acción, 1.4 s | Junto a "Buscar cerca", completar perfil      |
@@ -130,9 +131,15 @@ Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con 
 - **Dónde nunca:**
   - Sobre formularios, sobre el mapa o junto a errores de datos, salvo en la home.
   - Más de una vez por pantalla, salvo en la home.
-- **En la home** aparece tres veces: en el hero (`saluda`, en lugar de la palabra "mano", que queda para lectores de pantalla), en la esquina del panel del mapa sin tapar pines (`senala`) y en la banda de organizaciones (`celebra`).
+- **En la home** aparece tres veces: en el hero (`saluda`, grande: 340 px a la derecha del título, o 230 px encima en teléfono; acompaña la palabra "mano", ya no la reemplaza), en la esquina del panel del mapa sin tapar pines (`senala`) y en la banda de organizaciones (`celebra`).
   - Como ícono de botón.
-- **Accesibilidad:** el SVG es decorativo (`aria-hidden="true"`). El mensaje va en HTML al lado.
+- **En 3D** (`manito-3d.tsx`, con three.js): en los tres lugares de la home y al enviar una postulación (170 px, 120 px en teléfono). En el resto del sitio sigue plana.
+  - Usa las medidas de `POSES` (`manito.tsx`) y los mismos tokens de color. El sombreado va en tres tonos planos, sin gradientes.
+  - La plana hace su gesto una vez; la 3D, cada vez que entra en pantalla. Al celebrar da una vuelta completa.
+  - Responde al puntero: mira hacia el cursor, se gira al arrastrarla y salta al tocarla.
+  - Primero se ve la plana. La 3D la reemplaza con la página ya cargada, y solo se dibuja mientras está a la vista.
+  - Sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga, se queda la plana.
+- **Accesibilidad:** Manito es decorativa (`aria-hidden="true"`), también en 3D. El mensaje va en HTML al lado.
 - **Pendiente:** versión final de ilustrador; el boceto del tablero es la referencia de proporciones.
 
 ## Wordmark

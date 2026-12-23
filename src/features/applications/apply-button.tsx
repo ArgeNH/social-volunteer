@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition, type SubmitEvent } f
 import { applyToSession, cancelApplication } from './actions'
 import type { ApplyErrorKey, CancelErrorKey } from './errors'
 
-import { Manito } from '@/components/manito'
+import { Manito3d, preloadManito3d } from '@/components/manito-3d'
 import { SignInLink } from '@/features/auth/sign-in-link'
 import { useSession } from '@/features/auth/use-session'
 import { useRouter } from '@/i18n/navigation'
@@ -98,6 +98,7 @@ export function ApplySessions({
     setError(null)
     setSent(false)
     dialogRef.current?.showModal()
+    preloadManito3d()
   }
 
   // onSubmit, not action: a form action resets the fields, and a failed try must keep the message.
@@ -241,7 +242,7 @@ export function ApplySessions({
           role="status"
           className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-soft px-4 py-3"
         >
-          <Manito pose="celebra" className="w-24 flex-none" />
+          <Manito3d pose="celebra" eager className="w-[120px] flex-none md:w-[170px]" />
           <p className="font-semibold">{t('sent')}</p>
         </div>
       )}
