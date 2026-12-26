@@ -18,6 +18,9 @@ export async function unsubscribeFromDigest(
     .from('profiles')
     .update({ digest_opt_in: false })
     .eq('user_id', userId)
-  if (error) return { ok: false, reason: 'error' }
+  if (error) {
+    console.error('[digest] unsubscribe failed', error.message)
+    return { ok: false, reason: 'error' }
+  }
   return { ok: true }
 }

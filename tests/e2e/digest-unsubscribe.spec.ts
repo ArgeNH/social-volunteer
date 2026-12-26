@@ -44,6 +44,8 @@ test('opening the unsubscribe link asks first; only the button turns the digest 
       await button.focus()
       await page.keyboard.press('Enter')
       await expect(status).toContainText('ya no recibirás el resumen semanal')
+      // The button is gone: the keyboard continues from the answer.
+      await expect(status.getByRole('heading')).toBeFocused()
       expect(isSubscribedToDigest(user)).toBe(false)
     })
 
