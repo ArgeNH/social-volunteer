@@ -61,9 +61,7 @@ export function FavoriteButton({
   const [on, setOn] = useState(initial)
   const [failed, setFailed] = useState(false)
 
-  const buttonClass = on
-    ? 'btn btn-sm border-foreground bg-danger text-white hover:brightness-95 dark:text-ink'
-    : 'btn btn-sm btn-secondary'
+  const buttonClass = on ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-secondary'
 
   if (!signedIn) {
     return (

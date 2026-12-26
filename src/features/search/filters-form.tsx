@@ -11,6 +11,8 @@ const MODES: SearchMode[] = ['any', 'onsite', 'remote']
 
 const placeKey = (p: { country?: string | null; region?: string | null; city?: string | null }) =>
   [p.country ?? '', p.region ?? '', p.city ?? ''].join('|')
+// The home's lists cover the whole country.
+const COUNTRY = placeKey({ country: 'CO' })
 
 export function FiltersForm({
   filters,
@@ -27,15 +29,14 @@ export function FiltersForm({
     new Intl.DateTimeFormat(locale, { weekday, timeZone: 'UTC' }).format(
       new Date(Date.UTC(2024, 0, 7 + d)), // 2024-01-07 is a Sunday
     )
-  // Borderless inside the white pill (DESIGN.md › Buscar): the pill is the field's frame.
-  const field =
-    'w-full min-w-0 rounded-lg bg-transparent py-1 text-base font-medium focus-visible:outline-2 focus-visible:outline-link'
+  // Borderless: the card around them is the frame.
+  const field = 'w-full min-w-0 rounded-lg bg-transparent py-1 text-base font-medium'
   const label =
     'flex min-w-0 flex-col gap-0.5 rounded-2xl px-3.5 py-2 text-[13px] font-semibold text-muted'
   const radii = RADII.includes(filters.radiusKm as (typeof RADII)[number])
     ? RADII
     : [...RADII, filters.radiusKm].sort((a, b) => a - b)
-  const currentPlace = filters.city ? placeKey(filters) : ''
+  const currentPlace = filters.city || filters.country ? placeKey(filters) : ''
   return (
     <fieldset className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-5">
       <legend className="sr-only">{t('filters')}</legend>
@@ -61,7 +62,10 @@ export function FiltersForm({
           className={field}
           value={currentPlace}
           onChange={(e) => {
-            const p = places.find((x) => placeKey(x) === e.target.value)
+            const p =
+              e.target.value === COUNTRY
+                ? { country: 'CO', region: null, city: null }
+                : places.find((x) => placeKey(x) === e.target.value)
             onChange(
               patchFilters(filters, {
                 // A place replaces the point: search the whole place, not a radius around it.
@@ -75,6 +79,7 @@ export function FiltersForm({
           }}
         >
           <option value="">{t('anyPlace')}</option>
+          <option value={COUNTRY}>{t('wholeCountry')}</option>
           {places.map((p) => (
             <option key={placeKey(p)} value={placeKey(p)}>
               {p.city} ({p.total})
@@ -143,7 +148,7 @@ export function FiltersForm({
                 const next = on ? rest : [...rest, d].sort()
                 onChange(patchFilters(filters, { weekdays: next.length > 0 ? next : undefined }))
               }}
-              className="h-10 rounded-full border-2 border-foreground/20 px-3 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-indigo aria-pressed:text-white"
+              className="h-10 rounded-xl border-2 border-foreground/20 px-3 text-sm font-semibold aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
             >
               {dayName(d, 'short')}
             </button>

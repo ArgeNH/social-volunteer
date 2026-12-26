@@ -1,155 +1,175 @@
 # DESIGN.md — Una Mano
 
-> Sistema visual de Una Mano: paleta Noche andina, tipografía Outfit + Work Sans y la mascota Manito.
-> Fuente de verdad para color, tipo, formas, movimiento y mascota. El nombre, el lema y la voz siguen en [`docs/brand-guidelines.md`](docs/brand-guidelines.md).
-> Tablero de referencia (benchmark, paletas descartadas, Manito animada): https://claude.ai/artifact/63DVSqS7m9TJTCEsg9DSNg
-> Decidido: 2026-12-10.
+> Sistema visual de Una Mano: rosa y ciruela, tipografía Gabarito + Atkinson Hyperlegible, las manos de las causas y la mascota Manito.
+> Fuente de verdad para color, tipo, formas, movimiento, manos y mascota. El nombre, el lema y la voz siguen en [`docs/brand-guidelines.md`](docs/brand-guidelines.md).
+> Tablero de referencia (página "Portada"): https://claude.ai/artifact/7eJx3dZTSb12Z1WBJnbofx
+> Decidido: 2026-12-25. Reemplaza la paleta Noche andina.
 
 ## Idea
 
-Fresco, cercano y nocturno: un índigo profundo como cielo de los Andes y un amarillo sol encendido encima. Las piezas se sienten como stickers: borde de tinta, esquinas redondas y una sombra plana desplazada. Manito, una mano amarilla, pone la calidez.
+Manos levantadas sobre un rosa encendido. Cada causa es una mano que sostiene algo suyo; elegir una es ofrecer la propia. Todo es plano, grande y directo: letras gruesas, bloques de color y tarjetas con una esquina recta.
 
 ## Color
 
-Los tokens viven en `src/app/globals.css` (`@theme inline`). En componentes se usan siempre los tokens, nunca el hex.
+Los tokens viven en `src/app/globals.css`. En componentes se usan siempre los tokens, nunca el hex.
 
-| Token    | Claro     | Oscuro    | Uso                                                       |
-| -------- | --------- | --------- | --------------------------------------------------------- |
-| `indigo` | `#1e2a78` | `#1e2a78` | Color dominante: bandas, botón primario, encabezado hero  |
-| `sun`    | `#ffd21f` | `#ffd21f` | Acento: Manito, punto del wordmark sobre índigo, resaltes |
-| `link`   | `#3346c9` | `#9aa8ff` | Enlaces y anillo de foco                                  |
-| `danger` | `#d52b1e` | `#ff8a80` | Errores, insignia "Convocatoria pública"                  |
-| `ink`    | `#141833` | `#eef0fa` | Texto (`foreground`)                                      |
-| `paper`  | `#f7f7fb` | `#0e1230` | Fondo (`background`)                                      |
-| `card`   | `#ffffff` | `#171c45` | Superficie de tarjetas y paneles                          |
-| `muted`  | `#4b5079` | `#a9aecb` | Texto secundario (en lugar de `opacity-80`)               |
-| `soft`   | `#e9ebf7` | `#1a2050` | Fondo de etiquetas, estados vacíos, chips                 |
+**Fijos**, iguales en claro y oscuro:
 
-Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) no cambian.
+| Token    | Valor     | Uso                                                          |
+| -------- | --------- | ------------------------------------------------------------ |
+| `pink`   | `#ffb7d5` | Color dominante: encabezado, franja del título, pie, correos |
+| `rose`   | `#ff93bf` | Piso de las manos                                            |
+| `plum`   | `#2a0a22` | Texto sobre los colores claros; fondo de la lista de la home |
+| `sky`    | `#7cc4f5` | Lo que es para organizaciones                                |
+| `yellow` | `#ffc21a` | "Ejemplo", pendientes, pasos y recordatorios                 |
+| `violet` | `#5b2bb5` | Bloques destacados, barras y casillas                        |
+| `green`  | `#1d6b35` | Bloques destacados y lo aprobado                             |
+
+**Del tema**, cambian con el modo:
+
+| Token        | Claro     | Oscuro    | Uso                                       |
+| ------------ | --------- | --------- | ----------------------------------------- |
+| `background` | `#ffffff` | `#1c0716` | Página, campos y tarjetas dentro de otras |
+| `foreground` | `#2a0a22` | `#fff3f8` | Texto                                     |
+| `card`       | `#ffeef5` | `#2a0a22` | Tarjeta principal (`.panel`)              |
+| `soft`       | `#ffd6e7` | `#4a1f40` | Etiquetas, avisos, franja de las tarjetas |
+| `muted`      | `#6b4a62` | `#d3b3c7` | Texto secundario                          |
+| `link`       | `#3346c9` | `#9aa8ff` | Enlaces en el texto; pulsera de Manito    |
+| `danger`     | `#c4231a` | `#ff8a80` | Errores, rechazos y quitar                |
+
+`.bg-pink` y `.bg-sky` fijan los tokens del modo claro, y `.bg-plum` los del oscuro, para todo lo que llevan dentro. Así un `btn-primary` o un campo se leen bien sobre cualquiera de ellos sin variantes. Por eso en modo oscuro la franja y el pie siguen rosa y solo cambia el resto.
+
+Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) quedan para los pines del mapa y las barras de impacto.
 
 ### Pares permitidos (contraste WCAG medido)
 
-| Texto sobre fondo                         | Ratio  | Nivel |
-| ----------------------------------------- | ------ | ----- |
-| `ink` / `paper`                           | 16.3:1 | AAA   |
-| blanco / `indigo`                         | 12.7:1 | AAA   |
-| `sun` / `indigo`                          | 8.7:1  | AAA   |
-| `ink` / `sun`                             | 12.0:1 | AAA   |
-| `link` / `paper`                          | 6.9:1  | AA    |
-| `danger` / `paper`                        | 4.7:1  | AA    |
-| blanco / `danger`                         | 5.0:1  | AA    |
-| `muted` / `paper`                         | 7.2:1  | AAA   |
-| Oscuro: `ink` / `paper`                   | 16.1:1 | AAA   |
-| Oscuro: `link` / `paper`                  | 8.2:1  | AAA   |
-| Oscuro: `danger` / `paper`                | 8.0:1  | AAA   |
-| Oscuro: `ink` fijo / `danger` (insignias) | 7.6:1  | AAA   |
+| Texto sobre fondo             | Ratio  | Nivel |
+| ----------------------------- | ------ | ----- |
+| `plum` / blanco               | 18.0:1 | AAA   |
+| `plum` / `card`               | 16.1:1 | AAA   |
+| `plum` / `pink`               | 11.1:1 | AAA   |
+| `plum` / `yellow`             | 11.1:1 | AAA   |
+| `plum` / `sky`                | 9.5:1  | AAA   |
+| `plum` / `rose`               | 8.7:1  | AAA   |
+| blanco / `violet`             | 8.5:1  | AAA   |
+| blanco / `green`              | 6.5:1  | AA    |
+| `muted` / `card`              | 6.8:1  | AA    |
+| `muted` / `soft`              | 5.8:1  | AA    |
+| `link` / `card`               | 6.6:1  | AA    |
+| `danger` / `card`             | 5.2:1  | AA    |
+| Oscuro: `foreground` / `card` | 16.7:1 | AAA   |
+| Oscuro: `muted` / `soft`      | 7.1:1  | AAA   |
+| Oscuro: `link` / `card`       | 8.1:1  | AAA   |
+| Oscuro: `danger` / `card`     | 7.9:1  | AAA   |
 
-**Nunca:** `sun` como texto o ícono sobre `paper` (1.4:1). El amarillo es siempre fondo con `ink` encima, o color sobre `indigo`.
+**Nunca:** `danger` como texto sobre `pink` (3.6:1): los errores van sobre blanco o dentro de una tarjeta.
 
 ## Tipografía
 
-| Rol         | Fuente    | Peso | Tamaño / interlínea     | Tracking |
-| ----------- | --------- | ---- | ----------------------- | -------- |
-| Título hero | Outfit    | 700  | 48 (clamp 32–48) / 1.05 | -0.02em  |
-| Sección     | Outfit    | 700  | 32 / 1.1                | -0.02em  |
-| Tarjeta     | Outfit    | 700  | 22 / 1.15               | -0.01em  |
-| Texto       | Work Sans | 400  | 16 / 1.6                | 0        |
-| Etiqueta    | Work Sans | 600  | 14 / 1.4                | 0        |
-| Botón       | Work Sans | 600  | 16                      | 0        |
+| Rol         | Fuente                | Peso    | Tamaño / interlínea | Tracking |
+| ----------- | --------------------- | ------- | ------------------- | -------- |
+| Título home | Gabarito              | 900     | clamp 54–124 / 0.92 | -0.03em  |
+| Página      | Gabarito              | 900     | clamp 40–72 / 0.95  | -0.03em  |
+| Sección     | Gabarito              | 800–900 | clamp 36–70 / 0.98  | -0.025em |
+| Tarjeta     | Gabarito              | 700–800 | 20–28 / 1.05–1.25   | -0.02em  |
+| Texto       | Atkinson Hyperlegible | 400     | 16–20 / 1.5         | 0        |
+| Etiqueta    | Atkinson Hyperlegible | 700     | 14                  | 0        |
 
-- Cargar con `next/font/google` en `src/app/[locale]/layout.tsx`: `Outfit` como `--font-display` y `Work_Sans` como `--font-body`, ambas variables (sin `weight`: un archivo cubre todos los pesos, y el código ya usa 500, 600 y 700). Los nombres de las variables no cambian.
-- Outfit solo en títulos y en el wordmark; nunca en párrafos.
-- Excepción: `src/app/global-error.tsx` usa `system-ui`, porque sustituye al layout que carga las fuentes.
-- Etiquetas en minúscula normal (sentence case), sin mayúsculas espaciadas.
-- Texto mínimo de 14 px; 13 px solo en notas al pie.
+- Se cargan en `src/app/[locale]/layout.tsx` con `next/font/google`. Atkinson solo tiene 400 y 700: `font-semibold` se ve como 700.
+- Gabarito solo en títulos, etiquetas de las manos y el nombre; nunca en párrafos.
+- `src/app/global-error.tsx` usa `system-ui`, porque sustituye al layout que carga las fuentes. Los correos usan la fuente del sistema.
+- Las imágenes para compartir leen las fuentes de `assets/`.
+- Etiquetas en minúscula normal (sentence case). Texto mínimo de 14 px; 13 px en notas y etiquetas pequeñas.
 
 ## Formas
 
-| Token          | Valor                              | Uso                                                                                                                  |
-| -------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Radio pequeño  | 12 px                              | Inputs, selects                                                                                                      |
-| Radio medio    | 16 px                              | Paneles, tarjetas pequeñas                                                                                           |
-| Radio grande   | 20–22 px                           | Tarjetas de resultado, stickers                                                                                      |
-| Píldora        | 9999 px                            | Botones, etiquetas, pestañas                                                                                         |
-| Borde          | 2 px `ink`                         | Tarjetas destacadas, inputs, botones                                                                                 |
-| Borde suave    | 1 px `ink` al 13 %                 | Tarjetas de lista, divisores                                                                                         |
-| Sombra sticker | `5px 5px 0 ink` (3 px en teléfono) | La pieza principal de la pantalla; en la home, las tarjetas de la fila (6 px), y la banda y el panel del mapa (8 px) |
+| Pieza          | Valor                                         | Uso                                  |
+| -------------- | --------------------------------------------- | ------------------------------------ |
+| Hoja (`leaf`)  | 26 px y la esquina inferior izquierda de 6 px | Tarjetas, bloques de color y el mapa |
+| Tarjeta dentro | 16 px, fondo `background`                     | Secciones dentro de una `.panel`     |
+| Botón          | 14 px (11 px el pequeño)                      | `.btn`                               |
+| Campo          | 12 px, borde 2 px `foreground`                | `.field-input`                       |
+| Etiqueta       | 8 px                                          | Causa, lugar, "Convocatoria pública" |
 
-No se usan sombras difusas ni gradientes.
+Las tarjetas no llevan borde ni sombra; solo lo lleva el aviso de causa vacía de la home. Una lista de voluntariados dentro de una `.panel` conserva la forma de hoja. No se usan gradientes.
+
+## Las manos
+
+Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` y `OBJECTS`):
+
+| Causa     | Objeto    | Causa                | Objeto      |
+| --------- | --------- | -------------------- | ----------- |
+| Ambiente  | Planta    | Hambre y pobreza     | Zanahoria   |
+| Animales  | Guacamaya | Igualdad e inclusión | Signo igual |
+| Educación | Lápiz     | Niñez y mayores      | Molinete    |
+| Salud     | Botiquín  | Emergencias          | Linterna    |
+
+- **Plana** (`cause-hand.tsx`): el brazo entero asoma por el borde inferior de las tarjetas de resultado, sale de detrás del contenido en la ficha (desde 1024 px) y va en las imágenes para compartir. Con `icon` se recorta al puño y va junto al nombre de la causa en filtros y etiquetas.
+- **En 3D** (`hands-scene.ts`): solo en la home, las ocho en un canvas detrás de sus botones. La elegida sube con un resorte y da una vuelta. Primero se ven las planas; se quedan sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga.
+- En teléfono son un carrusel: la del centro es la causa elegida. Las flechas hacen lo mismo que deslizar.
+- Son decorativas (`aria-hidden`): el nombre de la causa va siempre en HTML.
 
 ## Componentes
 
-- **Botón primario** (`btn btn-primary`): píldora, alto 44 px, fondo `indigo`, texto blanco, borde 2 px `ink`. Al pasar el mouse sube 1 px; al presionar baja con `scale(.98)`.
-- **Botón sol** (`btn-sun`): píldora con fondo `sun`, texto y borde `ink`. Es la acción principal sobre superficies índigo: el CTA de la navbar de la home, los buscadores del hero y del mapa, el CTA del pie, "Cerca de mí", "+ Nueva oportunidad", "Ver la convocatoria oficial" y el envío de ingresar o crear cuenta. Fuera del índigo, o de una tarjeta sobre la página índigo de ingresar, no se usa.
-- **Botón secundario:** píldora, fondo `card`, borde 2 px `ink`, texto `ink`.
-- **Tarjeta de resultado** (`result-card.tsx`), en este orden:
-  1. Franja superior con la causa (tinte de `CAUSE_COLORS`) y la distancia.
-  2. Insignias "Ejemplo" o "Convocatoria pública", si aplican.
-  3. Título Outfit 22.
-  4. Organización y próxima fecha en `muted`.
-  5. Botón "Guardar" (favorito) en píldora.
-  6. La tarjeta seleccionada en el mapa recibe borde `foreground` y la sombra sticker.
-  - Pendiente, necesita datos que hoy no existen: una línea de "para quién" y etiquetas de condiciones ("Apto para familias", "Incluye refrigerio").
-- **Etiquetas:** píldora con fondo `soft`, texto 13–14 px en 600. "Ejemplo" usa fondo `sun` con texto `ink`; "Convocatoria pública" usa fondo `danger` con texto blanco en claro y `text-ink` en oscuro (blanco sobre el rojo claro da 2.3:1).
-- **Navbar de la home** (`site-header.tsx`): sobre el hero, en `bg-indigo`, sin borde y no fija. En el centro va el selector Voluntarios / Organizaciones: dos enlaces a `/` y `/para-organizaciones`, con `aria-current` en el activo (píldora blanca, texto `ink`). El CTA sol cambia con el modo: "Buscar voluntariados" o "Registrar organización". En teléfono el selector va en una segunda fila, nunca oculto.
-- **Navbar interior** (`site-header.tsx`, fuera de la home): `bg-indigo`, logo con punto sol, enlaces Buscar / Favoritos / Mis postulaciones / Mi organización (el activo con `aria-current` y subrayado), idioma, iniciales en un círculo sol con borde `ink` y el nombre, y "Salir". En teléfono los enlaces de usuario van en el menú `<details>`.
-- **Pie interior** (`site-footer.tsx`): `bg-indigo`, "Una Mano." en Outfit 800 de 28 px con punto sol, y los enlaces Buscar voluntariados, Aviso de privacidad y Créditos.
-- **`PageShell`** (`page-shell.tsx`): toda página interior abre con una banda `bg-indigo` (enlace de vuelta, una línea sobre el título, `h1` Outfit 800 de `clamp(40px, 6vw, 72px)`, o de hasta 104 px con `big`, acciones a la derecha). El contenido se monta 72 px sobre el borde de la banda. Todo lo que queda sobre la banda va en blanco o dentro de una tarjeta.
-- **`.sticker`** (`globals.css`): tarjeta con fondo `card`, borde 2 px `foreground`, radio 24 y sombra `6px 6px 0 foreground` (3 px en teléfono). Es la tarjeta principal de cada página interior.
-- **Encabezado de búsqueda** (`search-view.tsx`):
-  - Pregunta de entrada como `h1` ("¿Qué quieres hacer este fin de semana?").
-  - Pestañas por causa: píldoras en una fila con scroll horizontal; reemplazan el select de causa.
-  - Filtros existentes (radio, lugar, modalidad, fechas) y el conteo "N voluntariados". En teléfono empiezan plegados tras un botón que dice cuántos hay activos; si cambia su alto, se ajusta también `search-skeleton.tsx`.
-  - Pendiente: búsqueda por texto, "Todo el país" como radio, paginación "1–20 de N" y "Guardar búsqueda".
-- **Inputs** (pendiente; hoy tienen borde de 1 px y radio de 4 px): 48 px de alto, texto de 16 px, borde 2 px `ink`, radio 12 px. El error va debajo del campo en `danger`, con `aria-describedby`.
-- **Foco:** anillo `outline-2 outline-link` con separación de 2 px en todo elemento interactivo; reemplazó al `outline-flag`. Dentro de una banda `bg-indigo` el anillo pasa a `sun` (el azul de enlace da 1.7:1 sobre índigo).
-- **Íconos:** SVG de línea con trazo 2–2.2 y extremos redondeados. Nunca emoji.
+- **Botón primario** (`btn btn-primary`): `plum` con texto blanco; en oscuro, `pink` con texto `plum`. Alto 44 px; 52–54 px en la home. Uno por pantalla o tarjeta.
+- **Botón secundario** (`btn-secondary`): borde 2 px `foreground`, sin fondo. **Discreto** (`btn-ghost`): sin borde. **Peligro** (`btn-danger`).
+- **Encabezado** (`site-header.tsx`): rosa, o celeste en `/para-organizaciones`. La página actual va subrayada. Cuando no cabe, todo pasa a un panel `plum` tras el botón "Menú". El idioma es un botón con el otro idioma.
+- **Home** (`cartel-home.tsx`, `hand-picker.tsx`): título, manos, lista de la causa sobre `plum`, tres pasos y banda celeste. Abre en la causa con más voluntariados reales de todo el país; muestra hasta 6 y nunca ejemplos. Una causa vacía ofrece el resumen semanal o ver ejemplos en Buscar. Si la carga falla, lo dice: no es lo mismo que estar vacía.
+- **`PageShell`**: toda página interior abre con una franja rosa y el título; el contenido se monta 72 px sobre su borde.
+- **`.panel`**: la tarjeta principal de cada página interior. Sus secciones van sobre `background`.
+- **Tarjeta de resultado** (`result-card.tsx`): franja `soft` con la causa y la distancia, etiquetas, título, organización y fecha, "Guardar" y la mano a la derecha. La seleccionada en el mapa lleva borde `foreground`.
+- **Etiquetas:** "Ejemplo" en `yellow`; lo aprobado o verificado en `green`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en blanco sobre la franja.
+- **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`.
+- **Pie** (`site-footer.tsx`): el mismo en todas las páginas, rosa, con "Una Mano" gigante.
+- **Foco:** anillo de 3 px, `plum` sobre claro y `sky` sobre oscuro.
+- **Íconos:** SVG de línea con trazo 2–3 y extremos redondeados. Nunca emoji.
 
 ## Movimiento
 
-| Qué                      | Duración                 | Curva                      |
-| ------------------------ | ------------------------ | -------------------------- |
-| Hover de botón y tarjeta | 150–200 ms               | `ease`                     |
-| Entrada del hero         | 600 ms, escalonada 80 ms | `cubic-bezier(.2,.7,.2,1)` |
-| Gestos de Manito         | 1.2–1.6 s                | ver Mascota                |
-| Giro de Manito 3D        | 0.6 s, dentro del salto  | `smoothstep`               |
+| Qué                      | Duración                | Curva                          |
+| ------------------------ | ----------------------- | ------------------------------ |
+| Hover de botón y tarjeta | 150–200 ms              | `ease`                         |
+| Mano plana al elegirla   | 450 ms                  | `cubic-bezier(.2,.9,.25,1.15)` |
+| Mano 3D al elegirla      | ~0.6 s                  | resorte                        |
+| Gestos de Manito         | 1.2–1.6 s               | ver Mascota                    |
+| Giro de Manito 3D        | 0.6 s, dentro del salto | `smoothstep`                   |
 
-Todo se apaga con `prefers-reduced-motion: reduce`, dejando el estado final. En CSS solo se animan `transform` y `opacity`; Manito 3D se dibuja en un canvas, solo mientras está a la vista.
+Todo se apaga con `prefers-reduced-motion: reduce`, dejando el estado final. En CSS solo se animan `transform` y `opacity`; lo que va en 3D se dibuja solo mientras está a la vista.
 
 ## Mascota: Manito
 
-Una mano amarilla (`sun`) con trazo `ink` de 3.5 px, cara en la palma (ojos con reflejo, mejillas en coral al 50 %, boca según pose) y una pulsera en `link`. Es SVG en línea, y en algunos lugares 3D (ver abajo); las dos se colorean con variables CSS.
+Una mano amarilla (`#ffd21f`) con trazo `plum` de 3.5 px, cara en la palma (ojos con reflejo, mejillas en coral al 50 %, boca según pose) y una pulsera en `link`. Es SVG en línea, y en algunos lugares 3D (ver abajo); las dos se colorean con variables CSS.
 
-| Pose      | Boca    | Gesto (al aparecer)          | Pantallas                                     |
-| --------- | ------- | ---------------------------- | --------------------------------------------- |
-| `saluda`  | Sonrisa | Saludo, 1.6 s                | Bienvenida, registro, búsqueda sin resultados |
-| `senala`  | Pícara  | Toque hacia la acción, 1.4 s | Junto a "Buscar cerca", completar perfil      |
-| `celebra` | Abierta | Salto con estrellas, 1.2 s   | Postulación enviada, organización aprobada    |
+| Pose      | Boca    | Gesto (al aparecer)          | Pantallas                                          |
+| --------- | ------- | ---------------------------- | -------------------------------------------------- |
+| `saluda`  | Sonrisa | Saludo, 1.6 s                | Bienvenida, registro, búsqueda sin resultados, 404 |
+| `senala`  | Pícara  | Toque hacia la acción, 1.4 s | Mis postulaciones vacías                           |
+| `celebra` | Abierta | Salto con estrellas, 1.2 s   | Postulación enviada, banda de organizaciones       |
 
 - **Siempre:** respira (escala 1.5 %, 3.2 s) y parpadea (4.6 s).
 - **Dónde aparece:** estados vacíos (búsqueda, favoritos, mis postulaciones), confirmaciones, la página 404 y la bienvenida.
 - **Dónde nunca:**
-  - Sobre formularios, sobre el mapa o junto a errores de datos, salvo en la home.
-  - Más de una vez por pantalla, salvo en la home.
-- **En la home** aparece tres veces: en el hero (`saluda`, grande: 340 px a la derecha del título, o 230 px encima en teléfono; acompaña la palabra "mano", ya no la reemplaza), en la esquina del panel del mapa sin tapar pines (`senala`) y en la banda de organizaciones (`celebra`).
-  - Como ícono de botón.
-- **En 3D** (`manito-3d.tsx`, con three.js): en los tres lugares de la home y al enviar una postulación (170 px, 120 px en teléfono). En el resto del sitio sigue plana.
+  - Sobre formularios, sobre el mapa o junto a errores de datos.
+  - Más de una vez por pantalla, ni como ícono de botón.
+- **En la home** aparece una vez, en la banda de organizaciones (`celebra`); en `/para-organizaciones`, junto al título (`saluda`). Las manos de las causas son otra cosa: eligen, Manito saluda y celebra.
+- **En 3D** (`manito-3d.tsx`, con three.js): en esos dos lugares y al enviar una postulación (170 px, 120 px en teléfono). En el resto del sitio sigue plana.
   - Usa las medidas de `POSES` (`manito.tsx`) y los mismos tokens de color. El sombreado va en tres tonos planos, sin gradientes.
   - La plana hace su gesto una vez; la 3D, cada vez que entra en pantalla. Al celebrar da una vuelta completa.
   - Responde al puntero: mira hacia el cursor, se gira al arrastrarla y salta al tocarla.
   - Primero se ve la plana. La 3D la reemplaza con la página ya cargada, y solo se dibuja mientras está a la vista.
   - Sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga, se queda la plana.
-- **En el ícono de la app** (pestaña, iPhone, Android): la mano abierta con sonrisa sobre índigo, con trazo más grueso (5) y sin mejillas, brillos en los dedos ni costuras, para que se lea en pequeño.
+- **En el ícono de la app** (pestaña, iPhone, Android): la mano abierta con sonrisa sobre rosa, con trazo más grueso (5) y sin mejillas, brillos en los dedos ni costuras, para que se lea en pequeño.
 - **Accesibilidad:** Manito es decorativa (`aria-hidden="true"`), también en 3D. El mensaje va en HTML al lado.
 - **Pendiente:** versión final de ilustrador; el boceto del tablero es la referencia de proporciones.
 
-## Wordmark
+## Nombre
 
-"Una Mano." en Outfit 700. El punto va en `sun` sobre `indigo` o en modo oscuro, y en `indigo` sobre `paper`. Reemplaza el punto rojo bandera.
+"Una Mano" en Gabarito 900, sin punto. `plum` sobre rosa, celeste o blanco; claro sobre ciruela.
 
 ## Qué evitar
 
-- Gradientes morados, sombras difusas y bordes de colores por tarjeta.
-- Amarillo como texto sobre claro.
-- Mayúsculas espaciadas en etiquetas (el `uppercase tracking-wide` actual de las tarjetas se va).
-- Más de un color de acento por pantalla, aparte de las causas.
+- Sombras, gradientes y bordes en las tarjetas.
+- Errores en rojo sobre rosa.
+- Morado, verde o amarillo de fondo en formularios y paneles.
+- Más 3D que las manos de la home y Manito.
+- Mayúsculas espaciadas en etiquetas.

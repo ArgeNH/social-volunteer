@@ -29,7 +29,7 @@ export function ReviewCard({ org }: { org: Org }) {
   }
 
   return (
-    <li className="sticker flex flex-col gap-4 p-6">
+    <li className="panel flex flex-col gap-4 p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl font-bold">{org.name}</h2>

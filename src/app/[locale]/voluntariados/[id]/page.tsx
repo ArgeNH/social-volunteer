@@ -11,12 +11,12 @@ import { OpportunityFavorite } from '@/features/favorites/opportunity-favorite'
 import { ShareButton } from '@/features/opportunities/share-button'
 import { ReportButton } from '@/features/reports/report-button'
 import { JsonLd } from '@/components/json-ld'
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { BRAND } from '@/lib/brand'
-import { CAUSE_COLORS } from '@/lib/causes'
 import { isAllDay, todayInBogota } from '@/lib/dates'
 import { publicEnv } from '@/lib/env'
 import { buildBreadcrumbJsonLd, buildEventJsonLd } from '@/lib/json-ld'
@@ -96,40 +96,41 @@ export default async function OpportunityPage({
     opportunity: { ...opp, sessions: opp.allSessions },
   })
 
-  const card = 'flex flex-col gap-2 rounded-3xl border-2 border-foreground bg-card p-6'
+  const card = 'flex flex-col gap-2 leaf bg-card p-6'
   return (
     <>
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={eventJsonLd} />
       <PageShell
         back={{ href: '/buscar', label: t('back') }}
-        title={opp.title}
+        title={<span className="block lg:pr-40">{opp.title}</span>}
+        actions={
+          <span className="absolute right-0 -bottom-10 hidden h-[230px] w-[130px] overflow-hidden lg:block">
+            <CauseHand cause={opp.cause} className="w-full" />
+          </span>
+        }
         eyebrow={
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-            <span className="inline-flex items-center gap-2 rounded-full border-2 border-white/20 bg-white/10 px-3 py-1">
-              <span
-                aria-hidden
-                className="size-2.5 rounded-full shadow-[0_0_0_2px_#ffffff]"
-                style={{ background: CAUSE_COLORS[opp.cause] }}
-              />
+            <span className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1">
+              <CauseHand cause={opp.cause} icon className="h-7 flex-none" />
               {tc(opp.cause)}
             </span>
             {opp.is_sample && (
-              <span className="rounded-full bg-sun px-3 py-1 text-ink">{ts('sample')}</span>
+              <span className="rounded-lg bg-yellow px-3 py-1 text-plum">{ts('sample')}</span>
             )}
             {opp.source_url && (
-              <span className="rounded-full bg-danger px-3 py-1 text-white dark:text-ink">
+              <span className="rounded-lg bg-foreground px-3 py-1 text-background">
                 {ts('publicCall')}
               </span>
             )}
           </p>
         }
         band={
-          <p className="flex flex-wrap items-center gap-2 text-lg text-white/85">
+          <p className="flex flex-wrap items-center gap-2 text-lg">
             {opp.organization.status === 'verified' ? (
               <Link
                 href={`/organizaciones/${opp.org_id}`}
-                className="font-semibold text-white underline decoration-sun decoration-2 underline-offset-4 hover:text-sun"
+                className="font-bold underline decoration-2 underline-offset-4"
               >
                 {opp.organization.name}
               </Link>
@@ -137,7 +138,7 @@ export default async function OpportunityPage({
               <span>{opp.organization.name}</span>
             )}
             {badge === 'verified' && (
-              <span className="font-semibold text-sun">
+              <span className="font-bold">
                 <span aria-hidden="true">✓</span> {t('verified')}
               </span>
             )}
@@ -145,7 +146,7 @@ export default async function OpportunityPage({
             {rating !== null && (
               <Link
                 href={`/organizaciones/${opp.org_id}`}
-                className="font-semibold text-white underline-offset-4 hover:underline"
+                className="font-bold underline-offset-4 hover:underline"
               >
                 <span aria-hidden>★</span>{' '}
                 {tr('summary', {
@@ -159,11 +160,9 @@ export default async function OpportunityPage({
       >
         <div className="flex flex-wrap items-start gap-6">
           <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-6">
-            <p className="sticker p-6 leading-[1.7] whitespace-pre-line md:p-7">
-              {opp.description}
-            </p>
+            <p className="panel p-6 leading-[1.7] whitespace-pre-line md:p-7">{opp.description}</p>
 
-            <section className="sticker flex flex-col gap-3 p-6 md:p-7">
+            <section className="panel flex flex-col gap-3 p-6 md:p-7">
               <h2 className="text-[28px] font-extrabold">{t('when')}</h2>
               {opp.recurrence_text && <p>{opp.recurrence_text}</p>}
               {/* For real calls the source's own wording (recurrence text) carries hours and spots. */}
@@ -234,10 +233,7 @@ export default async function OpportunityPage({
                   <h2 className="text-[22px] font-bold">{t('includes')}</h2>
                   <p className="flex flex-wrap gap-2">
                     {included.map((k) => (
-                      <span
-                        key={k}
-                        className="rounded-full bg-soft px-3 py-1 text-sm font-semibold"
-                      >
+                      <span key={k} className="rounded-lg bg-soft px-3 py-1 text-sm font-semibold">
                         {t(`include.${k}`)}
                       </span>
                     ))}
@@ -256,7 +252,7 @@ export default async function OpportunityPage({
             {reviews.length > 0 && <ReviewList locale={locale} reviews={reviews} />}
           </div>
 
-          <aside className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden rounded-3xl border-2 border-foreground bg-card">
+          <aside className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden leaf bg-card">
             {staticMap && (
               <div className="relative border-b-2 border-foreground">
                 {/* eslint-disable-next-line @next/next/no-img-element -- external static map; next/image would proxy the key */}
@@ -303,7 +299,7 @@ export default async function OpportunityPage({
                 </p>
               )}
               {opp.source_url && unchangedSince && (
-                <p className="rounded-xl border-l-4 border-sun bg-soft px-3 py-2 text-sm">
+                <p className="rounded-xl bg-soft px-3 py-2 text-sm">
                   {t('oldSource', { year: unchangedSince })}
                 </p>
               )}

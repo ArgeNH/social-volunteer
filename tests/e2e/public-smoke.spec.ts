@@ -108,6 +108,10 @@ const FOLDED_FILTERS = [
   },
 ] as const
 
+/** The header offers to sign in, folded in the menu on a phone, once JavaScript has read the session. */
+const sessionKnown = (page: Page) =>
+  page.getByRole('link', { name: 'Ingresar', includeHidden: true }).first()
+
 /** The map, shown or not. Without a map key, as in a local stack, a notice takes its place. */
 const mapOrNotice = (page: Page) =>
   page
@@ -186,6 +190,15 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
+  test('choosing the same page in the menu closes it', async ({ page }) => {
+    await page.goto('/es/buscar?mode=remote')
+    await expect(sessionKnown(page)).toBeAttached()
+    await page.getByText('Menú', { exact: true }).click()
+    const link = page.getByRole('banner').getByRole('link', { name: 'Buscar', exact: true })
+    await link.click()
+    await expect(link).toBeHidden()
+  })
+
   test('the map loads only once it is opened, and only once', async ({ page }) => {
     const map = mapOrNotice(page)
     const paid: string[] = []
@@ -194,7 +207,7 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     })
     await page.goto('/es/buscar')
     // This link needs JavaScript: from here on a hidden map would load.
-    await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible()
+    await expect(sessionKnown(page)).toBeAttached()
     await page.waitForTimeout(1000)
     await expect(map).toHaveCount(0)
     expect(paid).toEqual([])
@@ -223,7 +236,7 @@ test.describe('Search filters on a phone (ES & EN)', () => {
       history.replaceState(null, '', '/es/buscar?mode=remote&days=6')
     })
     await page.goto('/es/buscar?days=6&mode=remote')
-    await expect(page.getByRole('link', { name: 'Ingresar' })).toBeVisible()
+    await expect(sessionKnown(page)).toBeAttached()
     await page.waitForTimeout(1000)
     expect(errors).toEqual([])
     expect(searches).toBe(0)
@@ -240,20 +253,47 @@ test.describe('Search filters on a phone (ES & EN)', () => {
   })
 })
 
-test.describe('Manito in 3D', () => {
-  test('replaces the flat drawing on the home without covering the search', async ({ page }) => {
+test.describe('The hands of the home', () => {
+  const list = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 }).first()
+
+  test('are drawn in 3D over the flat ones, and choose the cause of the list', async ({ page }) => {
     await page.goto('/es')
-    const hero = page.locator('main section').first()
-    await expect(hero.locator('canvas')).toBeAttached({ timeout: 20_000 })
-    await expect(hero.locator('.manito')).toBeHidden()
-    await hero.getByRole('button', { name: 'Buscar' }).click()
-    await expect(page).toHaveURL(/\/es\/buscar/)
+    const arms = page.getByRole('group', { name: 'Causas' })
+    await expect(page.locator('main canvas').first()).toBeAttached({ timeout: 20_000 })
+    await expect(arms.locator('svg').first()).toBeHidden()
+    await expect(arms.locator('[aria-pressed=true]')).toHaveCount(1)
+    await arms.getByRole('button', { name: 'Animales' }).click()
+    await expect(arms.locator('[aria-pressed=true]')).toHaveText('Animales')
+    await expect(list(page)).toContainText('Animales')
   })
 
-  test('stays flat with reduced motion', async ({ page }) => {
+  test('on a phone, the arrows bring the next cause to the middle', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/es')
+    const pressed = page.getByRole('group', { name: 'Causas' }).locator('[aria-pressed=true]')
+    const before = await pressed.innerText()
+    await page.getByRole('button', { name: 'Causa siguiente' }).click()
+    await expect(pressed).not.toHaveText(before)
+    await expect(list(page)).toContainText(await pressed.innerText())
+    await expect(pressed).toBeInViewport({ ratio: 0.9 })
+  })
+
+  test('on a phone, two quick taps on an arrow move two causes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/es')
+    const arms = page.getByRole('group', { name: 'Causas' })
+    const labels = await arms.getByRole('button').allInnerTexts()
+    const from = labels.indexOf(await arms.locator('[aria-pressed=true]').innerText())
+    await page.getByRole('button', { name: 'Causa siguiente' }).dblclick()
+    await expect(arms.locator('[aria-pressed=true]')).toHaveText(
+      labels[(from + 2) % labels.length] ?? '',
+    )
+  })
+
+  test('stay flat with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/es', { waitUntil: 'networkidle' })
-    await expect(page.locator('.manito').first()).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Causas' }).locator('svg').first()).toBeVisible()
     await expect(page.locator('main canvas')).toHaveCount(0)
   })
 })

@@ -9,7 +9,6 @@
     "tagline": "Volunteering near you"
   },
   "localeSwitcher": {
-    "label": "Language",
     "es": "Español",
     "en": "English"
   },
@@ -32,13 +31,13 @@
     "myApplications": "My applications",
     "profile": "My profile",
     "menu": "Menu",
-    "audience": "I am",
     "volunteers": "Volunteers",
     "organizations": "Organizations",
     "search": "Search",
     "impact": "Impact",
     "nav": "Main navigation",
-    "admin": "Administration"
+    "admin": "Administration",
+    "closeMenu": "Close"
   },
   "auth": {
     "name": "Name",
@@ -146,7 +145,8 @@
     "viewMap": "Map",
     "mapUnavailable": "The map isn't available right now. The list still works.",
     "question": "What do you want to do this weekend?",
-    "title": "Find volunteering"
+    "title": "Find volunteering",
+    "wholeCountry": "Whole country"
   },
   "opportunity": {
     "back": "Back to search",
@@ -248,29 +248,19 @@
   "footer": {
     "privacy": "Privacy notice",
     "impact": "Impact dashboard",
-    "nav": "Footer links"
+    "nav": "Footer links",
+    "favorites": "Favorites"
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
     "metaDescription": "Find volunteering by distance, cause and date, and see who organizes it. Free, no account needed to search.",
     "primary": "Find volunteering",
-    "mapAlt": "Map of central Bogotá",
-    "closeTitle": "Your next Saturday morning could help someone.",
-    "how3Favorites": "Favorites",
     "credits": "Credits",
     "creditsTitle": "Photograph credits",
     "creditsChanged": "Cropped and resized for this page.",
-    "heroLine1Vol": "Lend a",
-    "heroLine1Org": "Ask for a",
-    "heroHand": "hand",
-    "heroLine2": "near you.",
-    "heroLeadVol": "Find what to do nearby, where it is and who organizes it. No account needed to search.",
+    "heroLeadVol": "Pick a cause and see who needs hands. No account needed to search.",
     "heroLeadOrg": "Post your volunteering with dates and spots, and get applications from people who live nearby.",
-    "heroCauseLabel": "What you want to do",
-    "heroSearch": "Search",
     "registerOrg": "Register organization",
-    "stickersLabel": "Volunteering nearby",
-    "editorialTitle": "Every opportunity shows who organizes it and whether the organization is verified.",
     "step1Title": "Search by distance",
     "step1Body": "From 1 to 100 km, by cause and by date. No account.",
     "step2Title": "Apply",
@@ -281,18 +271,25 @@
     "orgBandBody": "Register your organization, post your volunteering and get applications with spots and reminders.",
     "orgMetaTitle": "Una Mano for organizations: post volunteering near your community",
     "orgMetaDescription": "Register your organization, post volunteering with dates and spots, and get applications from people who live nearby.",
-    "mapTitle": "Explore on the map",
-    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organizes it.",
-    "mapWhat": "What",
-    "mapWhere": "Where",
-    "mapWhen": "When",
-    "mapRadius": "Within {km} km",
-    "whenAny": "Any date",
-    "whenWeekend": "This weekend",
-    "whenWeek": "Next 7 days",
-    "whenMonth": "This month",
-    "mapCauses": "Causes",
-    "mapSearch": "Search"
+    "heroTitleVol": "Lend a hand near you",
+    "heroTitleOrg": "Ask for a hand near you",
+    "causes": "Causes",
+    "previousCause": "Previous cause",
+    "nextCause": "Next cause",
+    "causeCount": "{cause}: {count, plural, =0 {nothing yet} one {# opportunity} other {# opportunities}}",
+    "seeAll": "See all in Search",
+    "causeEmpty": "There are no real opportunities for this cause yet. Turn on the weekly digest and we will email you on Thursdays if one comes up.",
+    "loadFailed": "We could not load the opportunities. Try looking for them in the full list.",
+    "turnOnDigest": "Turn on the weekly digest",
+    "seeSamples": "See samples in Search",
+    "stepsTitle": "Pick, apply and go help.",
+    "orgStepsTitle": "Register, post and welcome your volunteers.",
+    "orgStep1Title": "Register your organization",
+    "orgStep1Body": "We review it before you can post, and email you the result.",
+    "orgStep2Title": "Post with dates and spots",
+    "orgStep2Body": "People find it by distance, cause and date.",
+    "orgStep3Title": "Approve who is coming",
+    "orgStep3Body": "They get a reminder one day before."
   },
   "organization": {
     "panelTitle": "My organization",

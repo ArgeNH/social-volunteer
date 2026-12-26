@@ -3,7 +3,7 @@
 export type ManitoPose = 'saluda' | 'senala' | 'celebra'
 
 export const SUN = '#ffd21f'
-export const INK = '#141833'
+export const INK = '#2a0a22'
 const outline = { stroke: INK, strokeWidth: 3.5 }
 
 // Finger lengths and angles, thumb [length, angle], whole-hand tilt and mouth per pose.

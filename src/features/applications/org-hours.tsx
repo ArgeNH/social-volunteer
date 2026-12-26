@@ -35,10 +35,7 @@ export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {rows.map((r) => (
-        <li
-          key={r.id}
-          className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-4"
-        >
+        <li key={r.id} className="flex flex-col gap-3 rounded-2xl bg-background p-4">
           <form
             className="flex flex-wrap items-end justify-between gap-4"
             onSubmit={(e) => {
@@ -50,7 +47,7 @@ export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <span className="font-bold">{r.name}</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${r.hours === null ? 'bg-sun text-ink' : 'bg-indigo text-white'}`}
+                  className={`rounded-lg px-2.5 py-0.5 text-[13px] font-semibold ${r.hours === null ? 'bg-yellow text-plum' : 'bg-violet text-white'}`}
                 >
                   {r.hours === null
                     ? t('toConfirm')

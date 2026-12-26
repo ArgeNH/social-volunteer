@@ -76,7 +76,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   if (rows.length === 0)
     return (
-      <section className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
+      <section className="panel flex flex-col items-start gap-3 p-6 md:p-8">
         <Manito pose="senala" className="w-40" />
         <p>{ta('mineEmpty')}</p>
         <Link href="/buscar" className="btn btn-primary">
@@ -90,9 +90,9 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   const pill = (status: MyApplication['status']) =>
     status === 'approved'
-      ? 'bg-[#1b7f3b] text-white'
+      ? 'bg-green text-white'
       : status === 'pending'
-        ? 'bg-sun text-ink'
+        ? 'bg-yellow text-plum'
         : 'bg-soft text-foreground'
 
   const tabs: { id: Tab; label: string; count: number }[] = [
@@ -103,10 +103,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* One row, over the band's lower edge. */}
       <div
         role="tablist"
         aria-label={ta('mineTitle')}
-        className="flex flex-wrap items-center gap-2"
+        className="-m-1 flex items-center gap-2 overflow-x-auto bg-pink p-1 text-plum [scrollbar-width:none]"
       >
         {tabs.map((item) => {
           const active = tab === item.id
@@ -119,11 +120,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
               onClick={() => {
                 setTab(item.id)
               }}
-              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn btn-sm flex-none ${active ? 'btn-primary' : 'btn-secondary'}`}
             >
               <span>{item.label}</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
               >
                 {item.count}
               </span>
@@ -133,7 +134,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="sticker p-6 text-muted">{ta('none')}</p>
+        <p className="panel p-6 text-muted">{ta('none')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {visible.map((r) => {
@@ -144,15 +145,12 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
             }
             const actions = applicationRowActions(r)
             return (
-              <li
-                key={r.id}
-                className="flex flex-col gap-3 rounded-[20px] border-2 border-foreground bg-card px-5 py-4 shadow-[4px_4px_0_var(--foreground)]"
-              >
+              <li key={r.id} className="flex flex-col gap-3 leaf bg-card px-5 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_280px]">
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       <span
-                        className={`rounded-full px-3 py-0.5 text-[13px] font-semibold ${pill(r.status)}`}
+                        className={`rounded-lg px-3 py-0.5 text-[13px] font-semibold ${pill(r.status)}`}
                       >
                         {r.cancelledBy
                           ? t(`cancelledBy.${r.cancelledBy}`)

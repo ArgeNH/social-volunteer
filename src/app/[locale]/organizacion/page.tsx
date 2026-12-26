@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
 import { signInHref } from '@/features/auth/next-path'
@@ -18,7 +19,6 @@ import { orgStatusPillClass } from '@/features/organizations/status-pill'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
-import { CAUSE_COLORS } from '@/lib/causes'
 import { buildPrivateMetadata } from '@/lib/seo'
 
 interface SessionRow {
@@ -84,7 +84,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     : { data: [], error: null }
   if (appsError) throw new Error(`organization applications failed: ${appsError.code}`)
 
-  const pill = orgStatusPillClass(org?.status, 'indigo')
+  const pill = orgStatusPillClass(org?.status, 'band')
   const cardPill = orgStatusPillClass(org?.status, 'card')
 
   if (!org) {
@@ -96,7 +96,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     const tClaims = await getTranslations({ locale, namespace: 'claims' })
     return (
       <PageShell narrow title={t('panelTitle')}>
-        <section className="sticker flex flex-col items-start gap-4 p-6 md:p-8">
+        <section className="panel flex flex-col items-start gap-4 p-6 md:p-8">
           <Manito pose="saluda" className="w-36" />
           <p className="text-lg">{t('none')}</p>
           <Link href="/organizacion/registro" className="btn btn-primary">
@@ -108,7 +108,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
             <h2 className="text-2xl font-bold">{tClaims('mine')}</h2>
             <ul className="flex flex-col gap-4">
               {claims.map((c) => (
-                <li key={c.id} className="sticker flex flex-col gap-2 p-6">
+                <li key={c.id} className="panel flex flex-col gap-2 p-6">
                   <h3 className="text-xl font-bold">
                     <Link
                       href={`/organizaciones/${c.organization_id}/administrar`}
@@ -139,27 +139,27 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
 
   const statusPill = (status: 'draft' | 'published' | 'closed') =>
     status === 'published'
-      ? 'bg-[#1b7f3b] text-white'
+      ? 'bg-green text-white'
       : status === 'draft'
-        ? 'bg-sun text-ink'
+        ? 'bg-yellow text-plum'
         : 'bg-soft text-foreground'
 
   return (
     <PageShell
       title={org.name}
       eyebrow={
-        <p className={`self-start rounded-full px-3 py-1 text-sm font-semibold ${pill}`}>
+        <p className={`self-start rounded-lg px-3 py-1 text-sm font-semibold ${pill}`}>
           {t(`status.${org.status}`)} — {t(`statusHelp.${org.status}`)}
         </p>
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {org.status === 'verified' && (
-            <Link href={`/organizaciones/${org.id}`} className="btn btn-sm btn-ghost-on-dark">
+            <Link href={`/organizaciones/${org.id}`} className="btn btn-sm btn-secondary">
               {t('publicProfile')} ↗
             </Link>
           )}
-          <Link href="/organizacion/oportunidades/nueva" className="btn btn-sun">
+          <Link href="/organizacion/oportunidades/nueva" className="btn btn-primary">
             + {to('newTitle')}
           </Link>
         </div>
@@ -167,15 +167,15 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     >
       <div className="flex flex-col gap-5">
         {org.status === 'pending' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-sun bg-card px-5 py-3.5 text-sm font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft px-5 py-3.5 text-sm font-medium">
             <p>{t('pendingBanner')}</p>
-            <span className="rounded-full bg-sun px-3 py-1 text-xs font-bold text-ink">
+            <span className="rounded-lg bg-yellow px-3 py-1 text-[13px] font-bold text-plum">
               {t('status.pending')}
             </span>
           </div>
         )}
         {org.status === 'rejected' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-danger bg-card px-5 py-3.5 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-3.5 text-sm">
             <p>
               <strong className="text-danger">{t('status.rejected')}:</strong>{' '}
               {org.rejection_reason ?? t('statusHelp.rejected')}
@@ -247,28 +247,21 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                       ? Math.min(100, Math.round((used / next.spots_total) * 100))
                       : 0
                   return (
-                    <li
-                      key={o.id}
-                      className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-5"
-                    >
+                    <li key={o.id} className="flex flex-col gap-3 rounded-2xl bg-background p-5">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0 flex-[1_1_280px]">
                           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold">
-                              <span
-                                aria-hidden
-                                className="size-2 rounded-full"
-                                style={{ background: CAUSE_COLORS[o.cause] }}
-                              />
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-soft px-2.5 py-0.5 text-[13px] font-semibold">
+                              <CauseHand cause={o.cause} icon className="h-7 flex-none" />
                               {tc(o.cause)}
                             </span>
                             <span
-                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusPill(o.status)}`}
+                              className={`rounded-lg px-2.5 py-0.5 text-[13px] font-semibold ${statusPill(o.status)}`}
                             >
                               {to(`status.${o.status}`)}
                             </span>
                             {o.hidden_at && (
-                              <span className="rounded-full bg-danger px-2.5 py-0.5 text-xs font-semibold text-white dark:text-ink">
+                              <span className="rounded-lg bg-foreground px-2.5 py-0.5 text-[13px] font-semibold text-background">
                                 {to('hiddenByModeration')}
                               </span>
                             )}
@@ -292,13 +285,13 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                           </p>
                           {next && (
                             <div className="mt-3 max-w-xs">
-                              <div className="mb-1 flex justify-between text-xs font-semibold">
+                              <div className="mb-1 flex justify-between text-[13px] font-semibold">
                                 <span>{t('spotsOccupied', { used, total: next.spots_total })}</span>
                                 <span>{pct}%</span>
                               </div>
                               <div className="h-2 overflow-hidden rounded-full border border-foreground/15 bg-soft">
                                 <div
-                                  className="h-full rounded-full bg-indigo"
+                                  className="h-full rounded-full bg-violet"
                                   style={{ width: `${String(pct)}%` }}
                                 />
                               </div>
@@ -322,7 +315,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-2xl font-extrabold">{org.name}</h2>
-                    <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${cardPill}`}>
+                    <span className={`rounded-lg px-3 py-0.5 text-[13px] font-bold ${cardPill}`}>
                       {t(`status.${org.status}`)}
                     </span>
                   </div>

@@ -35,8 +35,7 @@ describe('buildDefaultOgCard', () => {
     const esCard = buildDefaultOgCard('es')
     expect(esCard).toEqual({
       brand: 'Una Mano',
-      eyebrow: 'Voluntariado cerca de ti',
-      headline: 'Echa una mano cerca de ti.',
+      headline: 'Echa una mano cerca de ti',
       subtitle: 'Qué hacer, dónde y quién lo organiza.',
       badge: 'Gratis · Sin cuenta para buscar',
       alt: 'Una Mano — Voluntariado cerca de ti',
@@ -48,8 +47,7 @@ describe('buildDefaultOgCard', () => {
   test('returns localized English brand copy for en', () => {
     expect(buildDefaultOgCard('en')).toEqual({
       brand: 'Una Mano',
-      eyebrow: 'Volunteering near you',
-      headline: 'Lend a hand near you.',
+      headline: 'Lend a hand near you',
       subtitle: 'What to do, where and who organizes it.',
       badge: 'Free · No account needed to search',
       alt: 'Una Mano — Volunteering near you',
@@ -68,7 +66,7 @@ describe('buildOpportunityOgCard', () => {
     expect(card.organization).toBe('Fundación Cerros Vivos')
     expect(card.orgBadge).toBe('Verificada')
     expect(card.causeLabel).toBe('Ambiente')
-    expect(card.causeColor).toBe('#1b7f3b')
+    expect(card.cause).toBe('environment')
     expect(card.tag).toBeNull()
     expect(card.modalityLabel).toBe('Presencial')
     expect(card.location).toBe('Parque Nacional, Bogotá')

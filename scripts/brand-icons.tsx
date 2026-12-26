@@ -7,8 +7,10 @@ import sharp from 'sharp' // installed by next, not listed in package.json
 import { INK, Manito, n, POSES, SUN } from '../src/components/manito'
 import { OG_PALETTE } from '../src/lib/og-card'
 
-const { indigo: INDIGO, danger: DANGER } = OG_PALETTE
-const LINK = '#3346c9' // --link, light theme
+const { pink: PINK } = OG_PALETTE
+// --link and --danger, light theme
+const LINK = '#3346c9'
+const DANGER = '#c4231a'
 
 mkdirSync('docs/brand', { recursive: true })
 mkdirSync('public/icons', { recursive: true })
@@ -74,7 +76,7 @@ function icon(o: { scale: number; top: number; radius: number; stroke: number; s
         <rect width={512} height={512} rx={o.radius} />
       </clipPath>
       <g clipPath="url(#t)">
-        <rect width={512} height={512} fill={INDIGO} />
+        <rect width={512} height={512} fill={PINK} />
         <g
           transform={n`translate(${256 - 130 * o.scale} ${o.top - 46 * o.scale}) scale(${o.scale})`}
         >
@@ -88,7 +90,7 @@ function icon(o: { scale: number; top: number; radius: number; stroke: number; s
 // 16 px: drawn on the pixel grid, because the hand above blurs at that size.
 const tiny = renderToStaticMarkup(
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width={16} height={16}>
-    <rect width={16} height={16} rx={3} fill={INDIGO} />
+    <rect width={16} height={16} rx={3} fill={PINK} />
     <g fill={SUN}>
       <rect x={4} y={3} width={2} height={8} rx={1} />
       <rect x={7} y={2} width={2} height={8} rx={1} />

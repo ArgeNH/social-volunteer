@@ -25,7 +25,7 @@ export function ReportCard({ group }: { group: Group }) {
   }
 
   return (
-    <li className="sticker flex flex-col gap-3 p-6">
+    <li className="panel flex flex-col gap-3 p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="text-2xl font-bold">
           {group.target_type === 'opportunity' ? (
@@ -38,7 +38,7 @@ export function ReportCard({ group }: { group: Group }) {
             </Link>
           )}
         </h2>
-        <span className="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white dark:text-ink">
+        <span className="rounded-lg bg-danger px-3 py-1 text-sm font-bold text-background">
           {t('reports.count', { n: group.count })}
         </span>
       </div>
@@ -51,7 +51,7 @@ export function ReportCard({ group }: { group: Group }) {
       )}
       <p className="flex flex-wrap gap-2">
         {group.reasons.map((r) => (
-          <span key={r} className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
+          <span key={r} className="rounded-lg bg-soft px-3 py-1 text-sm font-semibold">
             {tr(`reasons.${r}`)}
           </span>
         ))}

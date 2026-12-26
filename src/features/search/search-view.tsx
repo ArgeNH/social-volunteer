@@ -17,7 +17,6 @@ import {
 import { interpretSearchAction } from './actions'
 import {
   countPanelFilters,
-  DEFAULT_CENTER,
   DEFAULT_RADIUS_KM,
   QUERY_MAX_LENGTH,
   parseSearchParams,
@@ -40,11 +39,12 @@ import {
 import { applySentence, widenSentence, type Removed } from './sentence-search'
 
 import { Manito } from '@/components/manito'
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
-import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
+import { CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
@@ -59,7 +59,8 @@ let lastAnswer: Answer | null = null
 
 export interface MapSlotProps {
   results: SearchResult[]
-  center: { lat: number; lng: number }
+  /** Nothing when a place is searched whole: the map shows every result instead of a radius. */
+  center: { lat: number; lng: number } | undefined
   radiusKm: number
   selectedId: string | null
   onSelect: (id: string) => void
@@ -126,10 +127,7 @@ export function SearchView({
   // Render the toggles once their state is known, so they never flip after showing.
   const favoritesReady = session === 'signedOut' || favoriteIds !== null
 
-  const center = {
-    lat: filters.lat ?? DEFAULT_CENTER.lat,
-    lng: filters.lng ?? DEFAULT_CENTER.lng,
-  }
+  const center = searchCenter(filters)
 
   const update = useCallback(
     (f: SearchFilters) => {
@@ -222,19 +220,19 @@ export function SearchView({
       title={title}
       band={
         <div className="flex flex-col gap-4">
-          <p className="max-w-prose text-sm text-white/85">{notice}</p>
+          <p className="max-w-prose text-sm">{notice}</p>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={nearMe}
               disabled={geo === 'locating'}
-              className="btn btn-sun"
+              className="btn btn-secondary"
             >
               {geo === 'locating' ? t('locating') : t('nearMe')}
             </button>
             <button
               type="button"
-              className="btn btn-sm btn-ghost-on-dark"
+              className="btn btn-sm btn-secondary"
               onClick={() => {
                 setQueryDraft('')
                 setQueryTooLong(false)
@@ -313,7 +311,7 @@ export function SearchView({
               aria-invalid={queryTooLong}
               aria-describedby={queryTooLong ? 'search-keyword-error' : undefined}
               placeholder={t('queryPlaceholder')}
-              className="field-input min-w-60 flex-[2_1_280px] border-ink"
+              className="field-input min-w-60 flex-[2_1_280px]"
             />
             <label className="sr-only" htmlFor="search-sort">
               {t('sort')}
@@ -329,45 +327,36 @@ export function SearchView({
                   }),
                 )
               }}
-              className="field-input min-w-44 flex-[0.7_1_180px] border-ink"
+              className="field-input min-w-44 flex-[0.7_1_180px]"
             >
               <option value="distance">{t('sortDistance')}</option>
               <option value="date">{t('sortDate')}</option>
             </select>
-            <button type="submit" className="btn btn-sun h-12" disabled={interpreting}>
+            <button type="submit" className="btn btn-primary h-12" disabled={interpreting}>
               {interpreting ? t('searchButtonPending') : t('searchButton')}
             </button>
             {queryTooLong && (
               <p
                 id="search-keyword-error"
                 role="alert"
-                className="w-full rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-background px-3 py-2 text-sm"
               >
                 {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
               </p>
             )}
             {simpleSearch && (
-              <p
-                role="status"
-                className="w-full rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
-              >
+              <p role="status" className="w-full rounded-xl bg-background px-3 py-2 text-sm">
                 {t('simpleSearch')}
               </p>
             )}
           </form>
           {widened?.query === query && widened.removed.length > 0 && (
-            <p
-              role="status"
-              className="rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
-            >
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
               {t(`widened.${widened.removed.length > 1 ? 'both' : (widened.removed[0] ?? 'both')}`)}
             </p>
           )}
           {geo === 'denied' && (
-            <p
-              role="status"
-              className="rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
-            >
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
               {t('geoDenied')}
             </p>
           )}
@@ -384,15 +373,9 @@ export function SearchView({
                 onClick={() => {
                   update(patchFilters(filters, { cause: c }))
                 }}
-                className="inline-flex h-10 flex-none items-center gap-2 rounded-full border-2 border-white/20 bg-white/10 px-3.5 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-background px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
               >
-                {c && (
-                  <span
-                    aria-hidden
-                    className="size-2.5 rounded-full shadow-[0_0_0_2px_#ffffff]"
-                    style={{ background: CAUSE_COLORS[c] }}
-                  />
-                )}
+                {c && <CauseHand cause={c} icon className="h-7 flex-none" />}
                 {c ? tc(c) : t('anyCause')}
               </button>
             ))}
@@ -405,7 +388,7 @@ export function SearchView({
             onClick={() => {
               setFiltersOpen((open) => !open)
             }}
-            className="btn btn-ghost-on-dark self-start sm:hidden"
+            className="btn btn-secondary self-start sm:hidden"
           >
             {t('filtersToggle', { count: countPanelFilters(filters) })}
             <svg
@@ -423,7 +406,7 @@ export function SearchView({
           </button>
           <div
             id="search-filters"
-            className={`${filtersOpen ? '' : 'hidden'} rounded-[28px] bg-card p-2 text-foreground sm:block`}
+            className={`${filtersOpen ? '' : 'hidden'} leaf bg-background p-2 sm:block`}
           >
             <FiltersForm filters={filters} places={places} onChange={update} />
           </div>
@@ -432,17 +415,13 @@ export function SearchView({
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className="flex flex-col gap-4" aria-labelledby="results-heading">
-          {/* One row over the band's lower edge, white on indigo: it fits the 72px overlap on phones too. */}
-          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-            <h2 id="results-heading" className="font-semibold text-white" aria-live="polite">
+          {/* One row over the band's lower edge, plum on pink: it fits the 72px overlap on phones too. */}
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 bg-pink text-plum">
+            <h2 id="results-heading" className="font-bold" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
             </h2>
             {map !== undefined && (
-              <div
-                role="group"
-                aria-label={t('views')}
-                className="flex gap-2 rounded-full bg-indigo text-white lg:hidden"
-              >
+              <div role="group" aria-label={t('views')} className="flex gap-2 lg:hidden">
                 {(['list', 'map'] as const).map((v) => (
                   <button
                     key={v}
@@ -451,7 +430,7 @@ export function SearchView({
                     onClick={() => {
                       setView(v)
                     }}
-                    className="h-10 rounded-full border-2 border-white/30 bg-indigo px-4 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                    className="h-10 rounded-xl bg-background px-4 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
                   >
                     {v === 'list' ? t('viewList') : t('viewMap')}
                   </button>
@@ -464,12 +443,12 @@ export function SearchView({
             {status === 'loading' && (
               <ul className="flex flex-col gap-3" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
+                  <li key={i} className="h-32 animate-pulse leaf bg-current/10" />
                 ))}
               </ul>
             )}
             {status === 'error' && (
-              <div role="alert" className="sticker flex flex-col items-start gap-3 p-6">
+              <div role="alert" className="panel flex flex-col items-start gap-3 p-6">
                 <p>{t('error')}</p>
                 <button
                   type="button"
@@ -483,10 +462,10 @@ export function SearchView({
               </div>
             )}
             {status === 'ready' && results.length === 0 && (
-              <div className="sticker flex flex-col items-start gap-3 p-6">
+              <div className="panel flex flex-col items-start gap-3 p-6">
                 <Manito pose="saluda" className="w-40" />
                 <p>{t('empty')}</p>
-                {filters.radiusKm < 25 && (
+                {center && filters.radiusKm < 25 && (
                   <button
                     type="button"
                     className="btn btn-sm btn-primary"
@@ -527,7 +506,7 @@ export function SearchView({
         </section>
         {map !== undefined && (
           <div
-            className={`${view === 'map' ? '' : 'hidden'} overflow-hidden rounded-[28px] border-2 border-ink shadow-[8px_8px_0_#ffd21f] lg:sticky lg:top-4 lg:block`}
+            className={`${view === 'map' ? '' : 'hidden'} overflow-hidden leaf lg:sticky lg:top-4 lg:block`}
           >
             {map}
           </div>

@@ -37,7 +37,7 @@ export default async function VerifyCertificatePage({
   if (!cert)
     return (
       <main className="mx-auto w-full max-w-[816px] flex-1 px-6 py-16">
-        <section className="sticker flex flex-col gap-3 p-6 md:p-8">
+        <section className="panel flex flex-col gap-3 p-6 md:p-8">
           <h1 style={display} className="text-3xl font-extrabold">
             {t('missingTitle')}
           </h1>
@@ -51,7 +51,7 @@ export default async function VerifyCertificatePage({
 
   return (
     <main className="mx-auto flex w-full max-w-[816px] flex-1 flex-col gap-6 px-6 py-12 print:max-w-none print:p-0">
-      <article className="sticker flex flex-col gap-5 p-5 text-center sm:p-8 md:p-12 print:border-0 print:shadow-none">
+      <article className="panel flex flex-col gap-5 p-5 text-center sm:p-8 md:p-12 print:border-0 print:shadow-none">
         <h1
           style={display}
           className="text-3xl font-extrabold tracking-[-0.02em] break-words sm:text-4xl"

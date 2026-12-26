@@ -158,14 +158,14 @@ export function ApplySessions({
     if (app && app.status !== 'cancelled') {
       const pillClass =
         app.status === 'approved'
-          ? 'bg-[#1b7f3b] text-white'
+          ? 'bg-green text-white'
           : app.status === 'pending'
-            ? 'bg-sun text-ink'
+            ? 'bg-yellow text-plum'
             : 'bg-soft text-foreground'
       const calEvent = calendarEventFor(s)
       return (
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${pillClass}`}>
+          <span className={`rounded-lg px-3 py-1 text-[13px] font-semibold ${pillClass}`}>
             {t(`status.${app.status}`)}
           </span>
           {app.status === 'approved' && (
@@ -225,7 +225,7 @@ export function ApplySessions({
         {sessions.map((s) => (
           <li
             key={s.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-foreground/15 bg-background/60 px-4 py-3"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-background px-4 py-3"
           >
             <div id={`when-${s.id}`} className="min-w-0">
               <p className="font-semibold">{s.when}</p>
@@ -260,7 +260,7 @@ export function ApplySessions({
           setError(null)
           triggerRef.current?.focus()
         }}
-        className="sticker m-auto w-[calc(100%-32px)] max-w-lg p-6 text-foreground backdrop:bg-ink/60 backdrop:backdrop-blur-[2px]"
+        className="panel m-auto w-[calc(100%-32px)] max-w-lg p-6 text-foreground backdrop:bg-plum/60 backdrop:backdrop-blur-[2px]"
       >
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -298,7 +298,7 @@ export function ApplySessions({
           </label>
           {mine && !mine.adult && (
             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-              <input type="checkbox" name="adult" required className="mt-1 size-4 accent-indigo" />
+              <input type="checkbox" name="adult" required className="mt-1 size-4 accent-violet" />
               <span>{t('adult')}</span>
             </label>
           )}

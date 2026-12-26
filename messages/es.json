@@ -9,7 +9,6 @@
     "tagline": "Voluntariado cerca de ti"
   },
   "localeSwitcher": {
-    "label": "Idioma",
     "es": "Español",
     "en": "English"
   },
@@ -32,13 +31,13 @@
     "myApplications": "Mis postulaciones",
     "profile": "Mi perfil",
     "menu": "Menú",
-    "audience": "Soy",
     "volunteers": "Voluntarios",
     "organizations": "Organizaciones",
     "search": "Buscar",
     "impact": "Impacto",
     "nav": "Navegación principal",
-    "admin": "Administración"
+    "admin": "Administración",
+    "closeMenu": "Cerrar"
   },
   "auth": {
     "name": "Nombre",
@@ -146,7 +145,8 @@
     "viewMap": "Mapa",
     "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona.",
     "question": "¿Qué quieres hacer este fin de semana?",
-    "title": "Buscar voluntariados"
+    "title": "Buscar voluntariados",
+    "wholeCountry": "Todo el país"
   },
   "opportunity": {
     "back": "Volver a la búsqueda",
@@ -248,29 +248,19 @@
   "footer": {
     "privacy": "Aviso de privacidad",
     "impact": "Tablero de impacto",
-    "nav": "Enlaces del pie"
+    "nav": "Enlaces del pie",
+    "favorites": "Favoritos"
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
     "metaDescription": "Busca voluntariados por distancia, causa y fecha, y mira quién los organiza. Gratis y sin cuenta para buscar.",
     "primary": "Buscar voluntariados",
-    "mapAlt": "Mapa del centro de Bogotá",
-    "closeTitle": "Tu próxima mañana de sábado puede servirle a alguien.",
-    "how3Favorites": "Favoritos",
     "credits": "Créditos",
     "creditsTitle": "Créditos de las fotografías",
     "creditsChanged": "Recortada y redimensionada para esta página.",
-    "heroLine1Vol": "Echa una",
-    "heroLine1Org": "Pide una",
-    "heroHand": "mano",
-    "heroLine2": "cerca de ti.",
-    "heroLeadVol": "Encuentra qué hacer cerca, dónde es y quién lo organiza. Para buscar no necesitas cuenta.",
+    "heroLeadVol": "Elige una causa y mira quién necesita manos. Para buscar no necesitas cuenta.",
     "heroLeadOrg": "Publica tus voluntariados con fechas y cupos, y recibe postulaciones de gente que vive cerca.",
-    "heroCauseLabel": "Qué quieres hacer",
-    "heroSearch": "Buscar",
     "registerOrg": "Registrar organización",
-    "stickersLabel": "Voluntariados cerca",
-    "editorialTitle": "En cada ficha ves quién organiza y si la organización está verificada.",
     "step1Title": "Busca por cercanía",
     "step1Body": "De 1 a 100 km, por causa y por fecha. Sin cuenta.",
     "step2Title": "Postúlate",
@@ -281,18 +271,25 @@
     "orgBandBody": "Registra tu organización, publica tus voluntariados y recibe postulaciones con cupos y recordatorios.",
     "orgMetaTitle": "Una Mano para organizaciones: publica voluntariados cerca de tu comunidad",
     "orgMetaDescription": "Registra tu organización, publica voluntariados con fechas y cupos, y recibe postulaciones de gente que vive cerca.",
-    "mapTitle": "Explora en el mapa",
-    "mapLead": "Elige una causa, una distancia desde el centro de Bogotá y una fecha. El mapa muestra qué hay cerca y quién lo organiza.",
-    "mapWhat": "Qué",
-    "mapWhere": "Dónde",
-    "mapWhen": "Cuándo",
-    "mapRadius": "A {km} km",
-    "whenAny": "Cualquier fecha",
-    "whenWeekend": "Este fin de semana",
-    "whenWeek": "Próximos 7 días",
-    "whenMonth": "Este mes",
-    "mapCauses": "Causas",
-    "mapSearch": "Buscar"
+    "heroTitleVol": "Echa una mano cerca de ti",
+    "heroTitleOrg": "Pide una mano cerca de ti",
+    "causes": "Causas",
+    "previousCause": "Causa anterior",
+    "nextCause": "Causa siguiente",
+    "causeCount": "{cause}: {count, plural, =0 {nada por ahora} one {# voluntariado} other {# voluntariados}}",
+    "seeAll": "Ver todos en Buscar",
+    "causeEmpty": "Todavía no hay voluntariados reales de esta causa. Activa el resumen semanal y te escribimos los jueves si aparece alguno.",
+    "loadFailed": "No pudimos cargar los voluntariados. Intenta buscarlos en la lista completa.",
+    "turnOnDigest": "Activar resumen semanal",
+    "seeSamples": "Ver ejemplos en Buscar",
+    "stepsTitle": "Elige, postúlate y ve a ayudar.",
+    "orgStepsTitle": "Registra, publica y recibe a quienes van.",
+    "orgStep1Title": "Registra tu organización",
+    "orgStep1Body": "La revisamos antes de que puedas publicar y te avisamos por correo.",
+    "orgStep2Title": "Publica con fechas y cupos",
+    "orgStep2Body": "La gente la encuentra por cercanía, causa y fecha.",
+    "orgStep3Title": "Aprueba a quienes van",
+    "orgStep3Body": "Reciben un recordatorio un día antes."
   },
   "organization": {
     "panelTitle": "Mi organización",

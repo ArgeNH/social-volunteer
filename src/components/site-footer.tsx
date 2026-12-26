@@ -1,42 +1,33 @@
-'use client'
-
 import { useTranslations } from 'next-intl'
 
-import { isLanding } from '@/features/landing/audience'
-import { Link, usePathname } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
 import { BRAND } from '@/lib/brand'
 
-/** The footer of every page but the landing, whose closing section carries these links. */
 export function SiteFooter() {
   const t = useTranslations('footer')
   const tl = useTranslations('landing')
-  if (isLanding(usePathname())) return null
   return (
-    <footer className="bg-indigo text-white print:hidden">
-      <div className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-8 text-[15px]">
-        <span
-          style={{ fontFamily: 'var(--font-display)' }}
-          className="text-[28px] font-extrabold tracking-[-0.03em]"
+    <footer className="overflow-hidden bg-pink pt-[60px] pb-[34px] text-plum print:hidden">
+      <div className="wrap">
+        <p
+          aria-hidden
+          className="mb-5 font-display text-[clamp(70px,19.6vw,252px)] leading-[0.86] font-black tracking-[-0.05em] whitespace-nowrap"
         >
           {BRAND}
-          <span className="text-sun">.</span>
-        </span>
-        <span className="flex-1" />
-        <Link href="/buscar" className="underline-offset-4 hover:underline">
-          {tl('primary')}
-        </Link>
-        <Link href="/impacto" className="underline-offset-4 hover:underline">
-          {t('impact')}
-        </Link>
-        <Link href="/privacidad" className="underline-offset-4 hover:underline">
-          {t('privacy')}
-        </Link>
-        <Link href="/creditos" className="underline-offset-4 hover:underline">
-          {tl('credits')}
-        </Link>
-        <span className="opacity-80">
-          {BRAND} · {new Date().getFullYear()}
-        </span>
+        </p>
+        <nav
+          aria-label={t('nav')}
+          className="flex flex-wrap gap-x-6 text-[15px] [&>*]:inline-flex [&>*]:min-h-11 [&>*]:items-center [&>a]:underline [&>a]:underline-offset-4"
+        >
+          <Link href="/buscar">{tl('primary')}</Link>
+          <Link href="/impacto">{t('impact')}</Link>
+          <Link href="/favoritos">{t('favorites')}</Link>
+          <Link href="/privacidad">{t('privacy')}</Link>
+          <Link href="/creditos">{tl('credits')}</Link>
+          <span>
+            {BRAND} · {new Date().getFullYear()}
+          </span>
+        </nav>
       </div>
     </footer>
   )

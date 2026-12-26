@@ -11,7 +11,6 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'claims',
   'errorPage',
   'favorites',
-  'footer',
   'header',
   'hours',
   'landing',

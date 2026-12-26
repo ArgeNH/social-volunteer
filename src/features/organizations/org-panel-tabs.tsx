@@ -40,7 +40,7 @@ export function OrgPanelTabs({
   ]
 
   return (
-    <div className="sticker flex flex-col gap-6 p-6 md:p-7">
+    <div className="panel flex flex-col gap-6 p-6 md:p-7">
       <div
         role="tablist"
         aria-label={t('panelTitle')}
@@ -62,8 +62,8 @@ export function OrgPanelTabs({
               <span>{item.label}</span>
               {item.count !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                    active || item.highlight ? 'bg-sun text-ink' : 'bg-soft text-foreground'
+                  className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${
+                    active || item.highlight ? 'bg-yellow text-plum' : 'bg-soft text-foreground'
                   }`}
                 >
                   {item.count}

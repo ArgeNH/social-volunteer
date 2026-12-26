@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { Manito } from '@/components/manito'
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { loadImpactSummary } from '@/features/impact/get-impact-summary'
 import { Link } from '@/i18n/navigation'
@@ -47,7 +48,7 @@ function BreakdownCard({
   )
 
   return (
-    <section className="sticker flex flex-col gap-5 p-6 md:p-8">
+    <section className="panel flex flex-col gap-5 p-6 md:p-8">
       <h2 style={display} className="text-[24px] font-bold tracking-[-0.02em] text-foreground">
         {title}
       </h2>
@@ -70,7 +71,7 @@ function BreakdownCard({
                   className="h-2.5 w-full overflow-hidden rounded-full bg-soft"
                 >
                   <div
-                    className={`h-full rounded-full ${row.barColor ? '' : 'bg-indigo'}`}
+                    className={`h-full rounded-full ${row.barColor ? '' : 'bg-violet'}`}
                     style={{
                       width: barWidth(weight, max),
                       ...(row.barColor ? { backgroundColor: row.barColor } : {}),
@@ -152,11 +153,7 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
       barColor: color,
       label: (
         <>
-          <span
-            aria-hidden="true"
-            className="size-3 shrink-0 rounded-full"
-            style={{ backgroundColor: color }}
-          />
+          <CauseHand cause={row.cause} icon className="h-7 flex-none" />
           {tc(row.cause)}
         </>
       ),
@@ -168,7 +165,7 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
     publishedOpportunities: row.publishedOpportunities,
     confirmedHours: row.confirmedHours,
     label: row.isRemote ? (
-      <span className="rounded-full bg-soft px-2.5 py-0.5 text-[14px] font-semibold text-foreground">
+      <span className="rounded-lg bg-soft px-2.5 py-0.5 text-[14px] font-semibold text-foreground">
         {t('remote')}
       </span>
     ) : (
@@ -179,9 +176,9 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
   return (
     <PageShell
       title={t('title')}
-      eyebrow={<p className="max-w-[46ch] text-[16px] text-white/85">{t('lead')}</p>}
+      eyebrow={<p className="max-w-[46ch] text-[16px]">{t('lead')}</p>}
       actions={
-        <Link href="/buscar" className="btn btn-sun">
+        <Link href="/buscar" className="btn btn-primary">
           {t('cta')}
         </Link>
       }
@@ -192,7 +189,7 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {metrics.map((metric) => (
-            <div key={metric.key} className="sticker flex flex-col justify-between gap-3 p-6">
+            <div key={metric.key} className="panel flex flex-col justify-between gap-3 p-6">
               <p
                 style={display}
                 className="text-[40px] leading-none font-extrabold tracking-[-0.03em] text-foreground tabular-nums"
@@ -208,7 +205,7 @@ export default async function ImpactPage({ params }: PageProps<'/[locale]/impact
         </section>
 
         {showZeroState && (
-          <section className="flex flex-col items-start gap-4 rounded-2xl border-2 border-foreground bg-soft px-6 py-5 sm:flex-row sm:items-center">
+          <section className="flex flex-col items-start gap-4 leaf bg-soft px-6 py-5 sm:flex-row sm:items-center">
             <Manito pose="saluda" className="size-16 shrink-0" />
             <div className="flex flex-col gap-1">
               <h2

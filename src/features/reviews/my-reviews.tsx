@@ -22,14 +22,11 @@ export function MyReviews({ options }: { options: ReviewOption[] }) {
   if (options.length === 0) return null
 
   return (
-    <section className="sticker flex flex-col gap-4 p-6 md:p-7">
+    <section className="panel flex flex-col gap-4 p-6 md:p-7">
       <h2 className="text-2xl font-extrabold">{t('mineTitle')}</h2>
       <ul className="flex flex-col gap-3">
         {options.map((o) => (
-          <li
-            key={o.orgId}
-            className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-4"
-          >
+          <li key={o.orgId} className="flex flex-col gap-3 rounded-2xl bg-background p-4">
             <form
               className="flex flex-col gap-3"
               onSubmit={(e) => {

@@ -50,7 +50,7 @@ export default async function DigestUnsubscribePage({
 
   return (
     <PageShell title={t('title')} narrow>
-      <div className="sticker flex flex-col items-start gap-5 bg-card p-6 sm:p-8">
+      <div className="panel flex flex-col items-start gap-5 bg-card p-6 sm:p-8">
         {result.ok && <Manito pose="saluda" className="w-[88px]" />}
         <h2
           style={{ fontFamily: 'var(--font-display)' }}

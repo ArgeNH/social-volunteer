@@ -144,7 +144,8 @@ export function toRpcArgs(f: SearchFilters): SearchArgs {
     args.p_lng = f.lng
   }
   if (f.cause) args.p_cause = f.cause
-  if (f.country) args.p_country = f.country
+  // The country alone means everything: only Colombia is listed, and remote rows name no country.
+  if (f.country && (f.region ?? f.city)) args.p_country = f.country
   if (f.region) args.p_region = f.region
   if (f.city) args.p_city = f.city
   if (f.q) args.p_q = f.q

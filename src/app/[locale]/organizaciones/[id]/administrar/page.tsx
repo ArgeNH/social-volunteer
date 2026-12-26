@@ -58,7 +58,7 @@ export default async function ClaimOrganizationPage({ params }: Props) {
         back={{ href: '/organizacion', label: t(mine ? 'goToPanel' : 'mine') }}
         title={last.org_name}
       >
-        <div className="sticker px-6 pt-6 pb-7 md:px-7">
+        <div className="panel px-6 pt-6 pb-7 md:px-7">
           <ClaimStatus claim={last} />
         </div>
       </PageShell>
@@ -75,9 +75,9 @@ export default async function ClaimOrganizationPage({ params }: Props) {
       narrow
       back={{ href: `/organizaciones/${org.id}`, label: org.name }}
       title={t('title')}
-      band={<p className="max-w-prose text-lg text-white/85">{t('intro', { org: org.name })}</p>}
+      band={<p className="max-w-prose text-lg">{t('intro', { org: org.name })}</p>}
     >
-      <div className="sticker flex flex-col gap-6 px-6 pt-6 pb-7 md:px-7">
+      <div className="panel flex flex-col gap-6 px-6 pt-6 pb-7 md:px-7">
         {mine?.id === org.id ? (
           <>
             <p>{t('yours')}</p>
