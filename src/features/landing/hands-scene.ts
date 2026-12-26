@@ -457,7 +457,7 @@ const nails = () =>
 const REST = [108, 98, 114, 102, 108, 96, 106, 112]
 const RAISED = 158
 /** The canvas starts this far above the arms, so a raised object is not cut. */
-export const HEADROOM = 60
+const HEADROOM = 60
 
 export interface Hands {
   choose: (index: number) => void

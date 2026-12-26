@@ -36,7 +36,7 @@ async function Steps({ locale, org }: { locale: Locale; org: boolean }) {
   )
 }
 
-/** The home (DESIGN.md › Portada): volunteers pick a cause by its hand; organizations sign up. */
+/** The home (DESIGN.md › Componentes): volunteers pick a cause by its hand; organizations sign up. */
 export async function CartelHome({ locale, audience }: { locale: Locale; audience: Audience }) {
   const t = await getTranslations({ locale, namespace: 'landing' })
   const org = audience === 'org'

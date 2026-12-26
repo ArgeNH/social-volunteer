@@ -17,7 +17,6 @@ import {
 import { interpretSearchAction } from './actions'
 import {
   countPanelFilters,
-  DEFAULT_CENTER,
   DEFAULT_RADIUS_KM,
   QUERY_MAX_LENGTH,
   parseSearchParams,
@@ -60,7 +59,8 @@ let lastAnswer: Answer | null = null
 
 export interface MapSlotProps {
   results: SearchResult[]
-  center: { lat: number; lng: number }
+  /** Nothing when a place is searched whole: the map shows every result instead of a radius. */
+  center: { lat: number; lng: number } | undefined
   radiusKm: number
   selectedId: string | null
   onSelect: (id: string) => void
@@ -127,10 +127,7 @@ export function SearchView({
   // Render the toggles once their state is known, so they never flip after showing.
   const favoritesReady = session === 'signedOut' || favoriteIds !== null
 
-  const center = {
-    lat: filters.lat ?? DEFAULT_CENTER.lat,
-    lng: filters.lng ?? DEFAULT_CENTER.lng,
-  }
+  const center = searchCenter(filters)
 
   const update = useCallback(
     (f: SearchFilters) => {
@@ -229,7 +226,7 @@ export function SearchView({
               type="button"
               onClick={nearMe}
               disabled={geo === 'locating'}
-              className="btn btn-primary"
+              className="btn btn-secondary"
             >
               {geo === 'locating' ? t('locating') : t('nearMe')}
             </button>
@@ -342,24 +339,24 @@ export function SearchView({
               <p
                 id="search-keyword-error"
                 role="alert"
-                className="w-full rounded-xl bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-background px-3 py-2 text-sm"
               >
                 {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
               </p>
             )}
             {simpleSearch && (
-              <p role="status" className="w-full rounded-xl bg-white px-3 py-2 text-sm">
+              <p role="status" className="w-full rounded-xl bg-background px-3 py-2 text-sm">
                 {t('simpleSearch')}
               </p>
             )}
           </form>
           {widened?.query === query && widened.removed.length > 0 && (
-            <p role="status" className="rounded-xl bg-white px-3 py-2 text-sm">
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
               {t(`widened.${widened.removed.length > 1 ? 'both' : (widened.removed[0] ?? 'both')}`)}
             </p>
           )}
           {geo === 'denied' && (
-            <p role="status" className="rounded-xl bg-white px-3 py-2 text-sm">
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
               {t('geoDenied')}
             </p>
           )}
@@ -376,7 +373,7 @@ export function SearchView({
                 onClick={() => {
                   update(patchFilters(filters, { cause: c }))
                 }}
-                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-white px-3.5 text-sm font-semibold aria-pressed:bg-plum aria-pressed:text-white"
+                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-background px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {c && <CauseHand cause={c} icon className="h-7 flex-none" />}
                 {c ? tc(c) : t('anyCause')}
@@ -409,7 +406,7 @@ export function SearchView({
           </button>
           <div
             id="search-filters"
-            className={`${filtersOpen ? '' : 'hidden'} leaf bg-white p-2 sm:block`}
+            className={`${filtersOpen ? '' : 'hidden'} leaf bg-background p-2 sm:block`}
           >
             <FiltersForm filters={filters} places={places} onChange={update} />
           </div>
@@ -419,12 +416,12 @@ export function SearchView({
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className="flex flex-col gap-4" aria-labelledby="results-heading">
           {/* One row over the band's lower edge, plum on pink: it fits the 72px overlap on phones too. */}
-          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-            <h2 id="results-heading" className="font-bold text-plum" aria-live="polite">
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 bg-pink text-plum">
+            <h2 id="results-heading" className="font-bold" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
             </h2>
             {map !== undefined && (
-              <div role="group" aria-label={t('views')} className="flex gap-2 text-plum lg:hidden">
+              <div role="group" aria-label={t('views')} className="flex gap-2 lg:hidden">
                 {(['list', 'map'] as const).map((v) => (
                   <button
                     key={v}
@@ -433,7 +430,7 @@ export function SearchView({
                     onClick={() => {
                       setView(v)
                     }}
-                    className="h-10 rounded-xl bg-white px-4 text-sm font-semibold aria-pressed:bg-plum aria-pressed:text-white"
+                    className="h-10 rounded-xl bg-background px-4 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
                   >
                     {v === 'list' ? t('viewList') : t('viewMap')}
                   </button>
@@ -468,7 +465,7 @@ export function SearchView({
               <div className="panel flex flex-col items-start gap-3 p-6">
                 <Manito pose="saluda" className="w-40" />
                 <p>{t('empty')}</p>
-                {filters.radiusKm < 25 && (
+                {center && filters.radiusKm < 25 && (
                   <button
                     type="button"
                     className="btn btn-sm btn-primary"

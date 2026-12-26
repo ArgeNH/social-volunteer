@@ -85,7 +85,7 @@ export function ClaimForm({
             {errors[name] ? (
               error(name)
             ) : (
-              <p id={`claim-${name}-hint`} className="text-xs text-muted">
+              <p id={`claim-${name}-hint`} className="text-[13px] text-muted">
                 {t(`hints.${name}`)}
               </p>
             )}

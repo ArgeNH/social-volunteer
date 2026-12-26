@@ -29,7 +29,7 @@ export function FiltersForm({
     new Intl.DateTimeFormat(locale, { weekday, timeZone: 'UTC' }).format(
       new Date(Date.UTC(2024, 0, 7 + d)), // 2024-01-07 is a Sunday
     )
-  // Borderless inside the white pill (DESIGN.md › Buscar): the pill is the field's frame.
+  // Borderless: the card around them is the frame.
   const field = 'w-full min-w-0 rounded-lg bg-transparent py-1 text-base font-medium'
   const label =
     'flex min-w-0 flex-col gap-0.5 rounded-2xl px-3.5 py-2 text-[13px] font-semibold text-muted'

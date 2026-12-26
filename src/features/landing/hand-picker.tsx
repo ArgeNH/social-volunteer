@@ -87,7 +87,8 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
   const strip = useRef<HTMLDivElement>(null)
   const hands = useRef<Hands | null>(null)
   const chosen = useRef(CAUSES.indexOf(initial))
-  const at = CAUSES.indexOf(cause)
+  // Where the arrows are heading: a second tap counts from there, not from the arm going by.
+  const heading = useRef(CAUSES.indexOf(initial))
   const found = data?.[cause]
 
   /** Lifts the arm at once; the list below follows. */
@@ -104,6 +105,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
     const el = strip.current
     const next = CAUSES[index]
     if (!el || !next) return
+    heading.current = index
     if (isCarousel(el)) {
       // Arriving there chooses it.
       el.scrollTo({
@@ -132,6 +134,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
       lift(nearest)
       clearTimeout(settled)
       settled = setTimeout(() => {
+        heading.current = nearest
         const next = CAUSES[nearest]
         if (next) setCause(next)
       }, 120)
@@ -243,7 +246,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                 className={arrow}
                 aria-label={t('previousCause')}
                 onClick={() => {
-                  pick((at + CAUSES.length - 1) % CAUSES.length)
+                  pick((heading.current + CAUSES.length - 1) % CAUSES.length)
                 }}
               >
                 <Arrow d="M15 5l-7 7 7 7" />
@@ -253,7 +256,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                 className={arrow}
                 aria-label={t('nextCause')}
                 onClick={() => {
-                  pick((at + 1) % CAUSES.length)
+                  pick((heading.current + 1) % CAUSES.length)
                 }}
               >
                 <Arrow d="M9 5l7 7-7 7" />

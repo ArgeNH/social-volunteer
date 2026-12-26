@@ -78,6 +78,8 @@ export function SiteHeader() {
       href={href}
       aria-current={isActive(pathname, href) ? 'page' : undefined}
       className={className}
+      // A link to the same page, such as a search without its filters, keeps the header as it is.
+      onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}
     >
       {label}
     </Link>
@@ -88,11 +90,11 @@ export function SiteHeader() {
     'flex min-h-14 items-center border-b border-white/25 font-display text-2xl font-bold decoration-3 underline-offset-[7px] aria-[current=page]:underline'
   const who = user?.name ?? user?.email ?? ''
   // Signed in there are more links, and more still for an admin: those need more room to go inline.
-  const [wide, narrow] = !signedIn
-    ? ['lg:flex', 'lg:hidden']
+  const [wide, narrow, brand] = !signedIn
+    ? ['lg:flex', 'lg:hidden', 'lg:mr-0']
     : isAdmin
-      ? ['2xl:flex', '2xl:hidden']
-      : ['xl:flex', 'xl:hidden']
+      ? ['2xl:flex', '2xl:hidden', '2xl:mr-0']
+      : ['xl:flex', 'xl:hidden', 'xl:mr-0']
   const action = forOrgs
     ? (['/organizacion/registro', t('registerOrganization')] as const)
     : (['/buscar', tl('primary')] as const)
@@ -102,7 +104,7 @@ export function SiteHeader() {
       <div className="wrap flex min-h-(--nav) items-center gap-x-6 py-2.5 font-bold">
         <Link
           href="/"
-          className="mr-auto inline-flex min-h-11 items-center font-display text-[27px] font-black whitespace-nowrap lg:mr-0"
+          className={`mr-auto inline-flex min-h-11 items-center font-display text-[27px] font-black whitespace-nowrap ${brand}`}
         >
           {BRAND}
         </Link>

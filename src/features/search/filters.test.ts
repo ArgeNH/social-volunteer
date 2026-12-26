@@ -128,3 +128,10 @@ test('countPanelFilters: one per field changed in the panel, none for what shows
   expect(count('radius=25&city=Cali')).toBe(1)
   expect(count('radius=5&city=Cali&mode=onsite&from=2026-12-20&to=2026-12-31&days=6')).toBe(5)
 })
+
+test('the whole country is every row: a country alone sends no place and has no centre', () => {
+  const f = parseSearchParams(new URLSearchParams('country=CO'))
+  expect(toRpcArgs({ ...f, ...searchCenter(f) })).toEqual({ p_radius_km: 10, p_mode: 'any' })
+  const city = parseSearchParams(new URLSearchParams('country=CO&region=Antioquia&city=Medellín'))
+  expect(toRpcArgs(city)).toMatchObject({ p_country: 'CO', p_city: 'Medellín' })
+})

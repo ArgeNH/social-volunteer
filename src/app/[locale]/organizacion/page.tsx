@@ -167,15 +167,15 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
     >
       <div className="flex flex-col gap-5">
         {org.status === 'pending' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-yellow bg-card px-5 py-3.5 text-sm font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft px-5 py-3.5 text-sm font-medium">
             <p>{t('pendingBanner')}</p>
-            <span className="rounded-lg bg-yellow px-3 py-1 text-xs font-bold text-plum">
+            <span className="rounded-lg bg-yellow px-3 py-1 text-[13px] font-bold text-plum">
               {t('status.pending')}
             </span>
           </div>
         )}
         {org.status === 'rejected' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-danger bg-card px-5 py-3.5 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-card px-5 py-3.5 text-sm">
             <p>
               <strong className="text-danger">{t('status.rejected')}:</strong>{' '}
               {org.rejection_reason ?? t('statusHelp.rejected')}
@@ -251,17 +251,17 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0 flex-[1_1_280px]">
                           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-soft px-2.5 py-0.5 text-xs font-semibold">
+                            <span className="inline-flex items-center gap-1.5 rounded-lg bg-soft px-2.5 py-0.5 text-[13px] font-semibold">
                               <CauseHand cause={o.cause} icon className="h-7 flex-none" />
                               {tc(o.cause)}
                             </span>
                             <span
-                              className={`rounded-lg px-2.5 py-0.5 text-xs font-semibold ${statusPill(o.status)}`}
+                              className={`rounded-lg px-2.5 py-0.5 text-[13px] font-semibold ${statusPill(o.status)}`}
                             >
                               {to(`status.${o.status}`)}
                             </span>
                             {o.hidden_at && (
-                              <span className="rounded-lg bg-foreground px-2.5 py-0.5 text-xs font-semibold text-background">
+                              <span className="rounded-lg bg-foreground px-2.5 py-0.5 text-[13px] font-semibold text-background">
                                 {to('hiddenByModeration')}
                               </span>
                             )}
@@ -285,7 +285,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                           </p>
                           {next && (
                             <div className="mt-3 max-w-xs">
-                              <div className="mb-1 flex justify-between text-xs font-semibold">
+                              <div className="mb-1 flex justify-between text-[13px] font-semibold">
                                 <span>{t('spotsOccupied', { used, total: next.spots_total })}</span>
                                 <span>{pct}%</span>
                               </div>
@@ -315,7 +315,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-2xl font-extrabold">{org.name}</h2>
-                    <span className={`rounded-lg px-3 py-0.5 text-xs font-bold ${cardPill}`}>
+                    <span className={`rounded-lg px-3 py-0.5 text-[13px] font-bold ${cardPill}`}>
                       {t(`status.${org.status}`)}
                     </span>
                   </div>

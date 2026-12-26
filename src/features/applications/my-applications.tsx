@@ -103,10 +103,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* One row, over the band's lower edge. */}
       <div
         role="tablist"
         aria-label={ta('mineTitle')}
-        className="flex flex-wrap items-center gap-2"
+        className="-m-1 flex items-center gap-2 overflow-x-auto bg-pink p-1 text-plum [scrollbar-width:none]"
       >
         {tabs.map((item) => {
           const active = tab === item.id
@@ -119,11 +120,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
               onClick={() => {
                 setTab(item.id)
               }}
-              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn btn-sm flex-none ${active ? 'btn-primary' : 'btn-secondary'}`}
             >
               <span>{item.label}</span>
               <span
-                className={`rounded-lg px-2 py-0.5 text-xs font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
               >
                 {item.count}
               </span>

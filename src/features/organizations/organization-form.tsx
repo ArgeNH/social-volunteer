@@ -66,7 +66,7 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
     <div className="mb-4 flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-yellow text-sm font-extrabold text-plum"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground text-sm font-extrabold text-background"
         style={{ fontFamily: 'var(--font-display)' }}
       >
         {num}
@@ -139,7 +139,7 @@ export function OrganizationForm({
               : {})}
           />
         )}
-        {f.hintKey && !error && <p className="text-xs text-muted">{t(`hints.${f.hintKey}`)}</p>}
+        {f.hintKey && !error && <p className="text-[13px] text-muted">{t(`hints.${f.hintKey}`)}</p>}
         {error && (
           <p id={`org-${f.name}-error`} className="text-sm text-danger">
             {t(`errors.${f.name}`)}

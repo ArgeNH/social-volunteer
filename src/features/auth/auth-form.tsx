@@ -15,7 +15,7 @@ export const text = (v: FormDataEntryValue | null): string => (typeof v === 'str
 export const field =
   'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base'
 export const card =
-  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 leaf bg-white p-6 md:p-8'
+  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 leaf bg-background p-6 md:p-8'
 
 export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?: string }) {
   const t = useTranslations('auth')
@@ -113,7 +113,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
         </svg>
         <span>{t('google')}</span>
       </button>
-      <p className="-mt-2 text-xs text-muted">
+      <p className="-mt-2 text-[13px] text-muted">
         {t.rich('googleConsent', {
           link: (chunks) => (
             <Link href="/privacidad" target="_blank" className="underline">

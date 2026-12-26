@@ -190,6 +190,15 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
+  test('choosing the same page in the menu closes it', async ({ page }) => {
+    await page.goto('/es/buscar?mode=remote')
+    await expect(sessionKnown(page)).toBeAttached()
+    await page.getByText('Menú', { exact: true }).click()
+    const link = page.getByRole('banner').getByRole('link', { name: 'Buscar', exact: true })
+    await link.click()
+    await expect(link).toBeHidden()
+  })
+
   test('the map loads only once it is opened, and only once', async ({ page }) => {
     const map = mapOrNotice(page)
     const paid: string[] = []
@@ -267,6 +276,18 @@ test.describe('The hands of the home', () => {
     await expect(pressed).not.toHaveText(before)
     await expect(list(page)).toContainText(await pressed.innerText())
     await expect(pressed).toBeInViewport({ ratio: 0.9 })
+  })
+
+  test('on a phone, two quick taps on an arrow move two causes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/es')
+    const arms = page.getByRole('group', { name: 'Causas' })
+    const labels = await arms.getByRole('button').allInnerTexts()
+    const from = labels.indexOf(await arms.locator('[aria-pressed=true]').innerText())
+    await page.getByRole('button', { name: 'Causa siguiente' }).dblclick()
+    await expect(arms.locator('[aria-pressed=true]')).toHaveText(
+      labels[(from + 2) % labels.length] ?? '',
+    )
   })
 
   test('stay flat with reduced motion', async ({ page }) => {

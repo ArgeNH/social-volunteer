@@ -14,6 +14,9 @@ export const HANDS: Record<Cause, { skin: string; shade: string; sleeve: string 
   emergencies: { skin: '#efb688', shade: '#d29263', sleeve: '#2a0a22' },
 }
 
+// Dark parts, lighter than plum so they still show on a dark card.
+const DARK = '#7a5570'
+
 /** What each hand holds: a plant, a macaw, a pencil, a first aid kit, a carrot, an equals sign, a pinwheel, a torch. */
 const OBJECTS: Record<Cause, ReactNode> = {
   environment: (
@@ -46,7 +49,7 @@ const OBJECTS: Record<Cause, ReactNode> = {
   ),
   health: (
     <>
-      <path d="M46 84q0 40 29 40t29-40" fill="none" stroke="#2a0a22" strokeWidth="11" />
+      <path d="M46 84q0 40 29 40t29-40" fill="none" stroke={DARK} strokeWidth="11" />
       <rect x="20" y="12" width="110" height="76" rx="14" fill="#e0245e" />
       <path d="M67 28h16v14h14v16H83v14H67V58H53V42h14z" fill="#fff" />
     </>
@@ -73,7 +76,7 @@ const OBJECTS: Record<Cause, ReactNode> = {
   ),
   children_elderly: (
     <>
-      <path d="M75 60v90" stroke="#2a0a22" strokeWidth="7" />
+      <path d="M75 60v90" stroke={DARK} strokeWidth="7" />
       <path d="M75 60L30 15h45zM75 60l45-45v45zM75 60l45 45H75zM75 60L30 105V60z" fill="#1673c9" />
       <path d="M75 60V15l45 0zM75 60H30V15z" fill="#7cc4f5" />
       <circle cx="75" cy="60" r="8" fill="#ffc21a" />
@@ -81,7 +84,7 @@ const OBJECTS: Record<Cause, ReactNode> = {
   ),
   emergencies: (
     <>
-      <path d="M60 150V62h30v88z" fill="#2a0a22" />
+      <path d="M60 150V62h30v88z" fill={DARK} />
       <path d="M44 28h62l-14 36H58z" fill="#d52b1e" />
       <path d="M44 28L22 0h106l-22 28z" fill="#fff3a8" />
     </>

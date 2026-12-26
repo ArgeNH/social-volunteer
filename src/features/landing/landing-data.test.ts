@@ -28,9 +28,8 @@ test('groups real rows by cause, in order, without samples and at most 6 each', 
   expect(d?.health.total).toBe(8)
   expect(d?.health.rows.map((r) => r.id)).toEqual(['h0', 'h1', 'h2', 'h3', 'h4', 'h5'])
   expect(d?.education).toEqual({ total: 0, rows: [] })
-  // The whole country: a place and no centre, like the search the home links to.
-  expect(seen).toEqual([expect.objectContaining({ p_country: 'CO' })])
-  expect(seen[0]).not.toHaveProperty('p_lat')
+  // The whole country, remote rows included: no place and no centre.
+  expect(seen).toEqual([{ p_radius_km: 10, p_mode: 'any' }])
   expect(causeSearchHref('health')).toBe('/buscar?cause=health&country=CO')
 })
 

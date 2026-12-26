@@ -79,24 +79,29 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
   )
 
   return (
-    <PageShell narrow title={t('title')}>
-      <nav aria-label={t('title')} className="mb-6 flex flex-wrap gap-2">
-        {tabs.map(([key, href, label, n]) => (
-          <Link
-            key={key}
-            href={href}
-            aria-current={key === tab ? 'page' : undefined}
-            className={`btn btn-sm ${key === tab ? 'btn-primary' : 'btn-secondary'}`}
-          >
-            <span>{label}</span>
-            <span
-              className={`rounded-lg px-2 py-0.5 text-xs font-bold ${n > 0 ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+    <PageShell
+      narrow
+      title={t('title')}
+      band={
+        <nav aria-label={t('title')} className="flex flex-wrap gap-2">
+          {tabs.map(([key, href, label, n]) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={key === tab ? 'page' : undefined}
+              className={`btn btn-sm ${key === tab ? 'btn-primary' : 'btn-secondary'}`}
             >
-              {n}
-            </span>
-          </Link>
-        ))}
-      </nav>
+              <span>{label}</span>
+              <span
+                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${n > 0 ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+              >
+                {n}
+              </span>
+            </Link>
+          ))}
+        </nav>
+      }
+    >
       {tab === 'claims' ? (
         claims.length === 0 ? (
           empty(t('claimsEmpty'))

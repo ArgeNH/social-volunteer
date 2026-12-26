@@ -80,7 +80,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
               >
                 <span>{f.label}</span>
                 <span
-                  className={`rounded-lg px-2 py-0.5 text-xs font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+                  className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
                 >
                   {f.count}
                 </span>
@@ -88,7 +88,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
             )
           })}
         </div>
-        <p className="text-xs text-muted">{t('emailPrivacyHint')}</p>
+        <p className="text-[13px] text-muted">{t('emailPrivacyHint')}</p>
       </div>
 
       {visible.length === 0 ? (
@@ -102,7 +102,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="font-bold">{r.name}</span>
                     <span
-                      className={`rounded-lg px-2.5 py-0.5 text-xs font-semibold ${badge(r.status)}`}
+                      className={`rounded-lg px-2.5 py-0.5 text-[13px] font-semibold ${badge(r.status)}`}
                     >
                       {ta(`status.${r.status}`)}
                     </span>

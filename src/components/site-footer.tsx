@@ -21,7 +21,7 @@ export function SiteFooter() {
         >
           <Link href="/buscar">{tl('primary')}</Link>
           <Link href="/impacto">{t('impact')}</Link>
-          <Link href="/favoritos">{tl('how3Favorites')}</Link>
+          <Link href="/favoritos">{t('favorites')}</Link>
           <Link href="/privacidad">{t('privacy')}</Link>
           <Link href="/creditos">{tl('credits')}</Link>
           <span>

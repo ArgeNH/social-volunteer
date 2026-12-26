@@ -49,7 +49,7 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
     <div className="mb-4 flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full bg-yellow text-sm font-extrabold text-plum"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-foreground text-sm font-extrabold text-background"
         style={{ fontFamily: 'var(--font-display)' }}
       >
         {num}
@@ -100,7 +100,7 @@ function ChipField({
           {values.map((v) => (
             <span
               key={v}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-foreground bg-soft px-3 py-1 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-foreground bg-soft px-3 py-1 text-[13px] font-semibold"
             >
               <span>{v}</span>
               <button
@@ -141,7 +141,7 @@ function ChipField({
         }}
       />
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-muted">{suggestionsLabel}</span>
+        <span className="text-[13px] text-muted">{suggestionsLabel}</span>
         {suggestions
           .filter((s) => !values.some((v) => v.toLowerCase() === s.toLowerCase()))
           .map((s) => (
@@ -151,7 +151,7 @@ function ChipField({
               onClick={() => {
                 add(s)
               }}
-              className="rounded-lg border border-dashed border-muted px-2.5 py-0.5 text-xs font-semibold text-muted hover:border-solid hover:border-foreground hover:text-foreground"
+              className="rounded-lg border border-dashed border-muted px-2.5 py-0.5 text-[13px] font-semibold text-muted hover:border-solid hover:border-foreground hover:text-foreground"
             >
               + {s}
             </button>
@@ -199,7 +199,7 @@ export function OpportunityForm({
   const review = new Set(imported?.review)
   const reviewTag = (name: string) =>
     review.has(name) && (
-      <span className="ml-2 rounded-lg bg-yellow px-2 py-0.5 text-xs font-semibold text-plum">
+      <span className="ml-2 rounded-lg bg-yellow px-2 py-0.5 text-[13px] font-semibold text-plum">
         {t('import.review')}
       </span>
     )
@@ -616,7 +616,7 @@ export function OpportunityForm({
         aria-label={t('preview')}
         className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 lg:sticky lg:top-6"
       >
-        <span className="self-start rounded-lg bg-violet px-3 py-1 text-sm font-semibold text-white">
+        <span className="self-start rounded-lg bg-soft px-3 py-1 text-sm font-semibold">
           {t('previewLabel')}
         </span>
         <div className="overflow-hidden leaf bg-card">
@@ -629,7 +629,7 @@ export function OpportunityForm({
           </div>
           <div className="flex flex-col gap-2.5 p-[18px]">
             {preview.spots && Number(preview.spots) > 0 && (
-              <span className="self-start rounded-lg bg-soft px-2.5 py-0.5 text-xs font-semibold">
+              <span className="self-start rounded-lg bg-soft px-2.5 py-0.5 text-[13px] font-semibold">
                 {to('spots', { n: Number(preview.spots) })}
               </span>
             )}

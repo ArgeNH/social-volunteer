@@ -248,13 +248,13 @@
   "footer": {
     "privacy": "Aviso de privacidad",
     "impact": "Tablero de impacto",
-    "nav": "Enlaces del pie"
+    "nav": "Enlaces del pie",
+    "favorites": "Favoritos"
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
     "metaDescription": "Busca voluntariados por distancia, causa y fecha, y mira quién los organiza. Gratis y sin cuenta para buscar.",
     "primary": "Buscar voluntariados",
-    "how3Favorites": "Favoritos",
     "credits": "Créditos",
     "creditsTitle": "Créditos de las fotografías",
     "creditsChanged": "Recortada y redimensionada para esta página.",

@@ -15,7 +15,7 @@ test('keeps pending organizations readable on the pink band', () => {
 
 test('returns DESIGN.md tokens for verified and rejected statuses on both surfaces', () => {
   for (const surface of ['band', 'card'] as const) {
-    expect(orgStatusPillClass('verified', surface)).toBe('bg-yellow text-plum')
+    expect(orgStatusPillClass('verified', surface)).toBe('bg-green text-white')
     expect(orgStatusPillClass('rejected', surface)).toBe('bg-danger text-background')
   }
 })

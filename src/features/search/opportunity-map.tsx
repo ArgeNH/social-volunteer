@@ -3,10 +3,17 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import type { Feature, Polygon } from 'geojson'
-import { Map as MlMap, NavigationControl, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import {
+  LngLatBounds,
+  Map as MlMap,
+  NavigationControl,
+  setWorkerUrl,
+  type GeoJSONSource,
+} from 'maplibre-gl'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
+import { DEFAULT_CENTER } from './filters'
 import { MapUnavailable } from './map-unavailable'
 import type { MapSlotProps } from './search-view'
 
@@ -23,6 +30,10 @@ export function mapStyle(key: string): string {
 
 // Bundled, maplibre derives the worker URL from the page; point it at the emitted worker file.
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
+
+const NO_CIRCLE = { type: 'FeatureCollection' as const, features: [] }
+/** West, south, east and north of Colombia. */
+const COUNTRY: [number, number, number, number] = [-79.1, -4.3, -66.8, 12.6]
 
 /** A closed ring approximating a circle of `km` around the centre (64 points). */
 function circle(center: { lat: number; lng: number }, km: number): Feature<Polygon> {
@@ -70,7 +81,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
     const m = new MlMap({
       container: el.current,
       style: mapStyle(key),
-      center: [center.lng, center.lat],
+      center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat],
       zoom: 11,
       attributionControl: { compact: true },
     })
@@ -81,7 +92,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
       console.warn('map error', e.error.message)
     })
     m.on('load', () => {
-      m.addSource('radius', { type: 'geojson', data: circle(center, radiusKm) })
+      m.addSource('radius', { type: 'geojson', data: NO_CIRCLE })
       m.addLayer({
         id: 'radius',
         type: 'line',
@@ -119,7 +130,6 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
       setReady(false)
     }
     // The map is created once per key; centre, radius and pins are updated below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
   useEffect(() => {
@@ -131,6 +141,15 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
   useEffect(() => {
     const m = map.current
     if (!ready || !m) return
+    if (!center) {
+      void m.getSource<GeoJSONSource>('radius')?.setData(NO_CIRCLE)
+      const bounds = new LngLatBounds()
+      for (const f of points(results, null).features)
+        bounds.extend(f.geometry.coordinates as [number, number])
+      // One pin, or several together, must not zoom into a single street.
+      m.fitBounds(bounds.isEmpty() ? COUNTRY : bounds, { padding: 48, maxZoom: 12, duration: 0 })
+      return
+    }
     void m.getSource<GeoJSONSource>('radius')?.setData(circle(center, radiusKm))
     const dLat = radiusKm / 111.32
     const dLng = radiusKm / (111.32 * Math.cos((center.lat * Math.PI) / 180))
@@ -141,7 +160,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
       ],
       { padding: 24, duration: 0 },
     )
-  }, [ready, center.lat, center.lng, radiusKm]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, center?.lat, center?.lng, radiusKm, center ? null : results]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const m = map.current

@@ -45,7 +45,7 @@ export function ResultCard({
           <CauseHand cause={result.cause} className="w-full" />
         </span>
         {(result.is_sample || result.source_url) && (
-          <p className="flex flex-wrap gap-2 text-xs font-semibold">
+          <p className="flex flex-wrap gap-2 text-[13px] font-semibold">
             {result.is_sample && (
               <span className="rounded-lg bg-yellow px-2 py-0.5 text-plum">{t('sample')}</span>
             )}

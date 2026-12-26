@@ -66,14 +66,14 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) quedan para los pi
 
 ## Tipografía
 
-| Rol         | Fuente                | Peso | Tamaño / interlínea | Tracking |
-| ----------- | --------------------- | ---- | ------------------- | -------- |
-| Título home | Gabarito              | 900  | clamp 54–124 / 0.92 | -0.03em  |
-| Página      | Gabarito              | 900  | clamp 40–72 / 0.95  | -0.03em  |
-| Sección     | Gabarito              | 900  | clamp 36–70 / 0.98  | -0.025em |
-| Tarjeta     | Gabarito              | 700  | 20–28 / 1.05–1.25   | -0.02em  |
-| Texto       | Atkinson Hyperlegible | 400  | 16–20 / 1.5         | 0        |
-| Etiqueta    | Atkinson Hyperlegible | 700  | 14                  | 0        |
+| Rol         | Fuente                | Peso    | Tamaño / interlínea | Tracking |
+| ----------- | --------------------- | ------- | ------------------- | -------- |
+| Título home | Gabarito              | 900     | clamp 54–124 / 0.92 | -0.03em  |
+| Página      | Gabarito              | 900     | clamp 40–72 / 0.95  | -0.03em  |
+| Sección     | Gabarito              | 800–900 | clamp 36–70 / 0.98  | -0.025em |
+| Tarjeta     | Gabarito              | 700–800 | 20–28 / 1.05–1.25   | -0.02em  |
+| Texto       | Atkinson Hyperlegible | 400     | 16–20 / 1.5         | 0        |
+| Etiqueta    | Atkinson Hyperlegible | 700     | 14                  | 0        |
 
 - Se cargan en `src/app/[locale]/layout.tsx` con `next/font/google`. Atkinson solo tiene 400 y 700: `font-semibold` se ve como 700.
 - Gabarito solo en títulos, etiquetas de las manos y el nombre; nunca en párrafos.
@@ -91,7 +91,7 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) quedan para los pi
 | Campo          | 12 px, borde 2 px `foreground`                | `.field-input`                       |
 | Etiqueta       | 8 px                                          | Causa, lugar, "Convocatoria pública" |
 
-Las tarjetas no llevan borde ni sombra. No se usan gradientes.
+Las tarjetas no llevan borde ni sombra; solo lo lleva el aviso de causa vacía de la home. Una lista de voluntariados dentro de una `.panel` conserva la forma de hoja. No se usan gradientes.
 
 ## Las manos
 
@@ -111,14 +111,14 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 
 ## Componentes
 
-- **Botón primario** (`btn btn-primary`): `plum` con texto blanco; en oscuro, `pink` con texto `plum`. Alto 44 px. Uno por pantalla o tarjeta.
+- **Botón primario** (`btn btn-primary`): `plum` con texto blanco; en oscuro, `pink` con texto `plum`. Alto 44 px; 52–54 px en la home. Uno por pantalla o tarjeta.
 - **Botón secundario** (`btn-secondary`): borde 2 px `foreground`, sin fondo. **Discreto** (`btn-ghost`): sin borde. **Peligro** (`btn-danger`).
 - **Encabezado** (`site-header.tsx`): rosa, o celeste en `/para-organizaciones`. La página actual va subrayada. Cuando no cabe, todo pasa a un panel `plum` tras el botón "Menú". El idioma es un botón con el otro idioma.
 - **Home** (`cartel-home.tsx`, `hand-picker.tsx`): título, manos, lista de la causa sobre `plum`, tres pasos y banda celeste. Abre en la causa con más voluntariados reales de todo el país; muestra hasta 6 y nunca ejemplos. Una causa vacía ofrece el resumen semanal o ver ejemplos en Buscar. Si la carga falla, lo dice: no es lo mismo que estar vacía.
 - **`PageShell`**: toda página interior abre con una franja rosa y el título; el contenido se monta 72 px sobre su borde.
 - **`.panel`**: la tarjeta principal de cada página interior. Sus secciones van sobre `background`.
 - **Tarjeta de resultado** (`result-card.tsx`): franja `soft` con la causa y la distancia, etiquetas, título, organización y fecha, "Guardar" y la mano a la derecha. La seleccionada en el mapa lleva borde `foreground`.
-- **Etiquetas:** "Ejemplo" en `yellow`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en blanco sobre la franja.
+- **Etiquetas:** "Ejemplo" en `yellow`; lo aprobado o verificado en `green`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en blanco sobre la franja.
 - **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`.
 - **Pie** (`site-footer.tsx`): el mismo en todas las páginas, rosa, con "Una Mano" gigante.
 - **Foco:** anillo de 3 px, `plum` sobre claro y `sky` sobre oscuro.

@@ -47,7 +47,7 @@ export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
               <div className="mb-1 flex flex-wrap items-center gap-2">
                 <span className="font-bold">{r.name}</span>
                 <span
-                  className={`rounded-lg px-2.5 py-0.5 text-xs font-semibold ${r.hours === null ? 'bg-yellow text-plum' : 'bg-violet text-white'}`}
+                  className={`rounded-lg px-2.5 py-0.5 text-[13px] font-semibold ${r.hours === null ? 'bg-yellow text-plum' : 'bg-violet text-white'}`}
                 >
                   {r.hours === null
                     ? t('toConfirm')
