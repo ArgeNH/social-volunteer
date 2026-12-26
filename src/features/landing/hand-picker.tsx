@@ -16,12 +16,20 @@ import equalityInclusion from './stills/equality_inclusion.webp'
 import health from './stills/health.webp'
 import hungerPoverty from './stills/hunger_poverty.webp'
 
+import { InlineScript } from '@/components/inline-script'
 import { pageIdle } from '@/components/page-idle'
 import { resultLocationLabel } from '@/features/search/result-location'
 import type { SearchResult } from '@/features/search/search-opportunities'
 import { Link } from '@/i18n/navigation'
 import { CAUSES, type Cause } from '@/lib/causes'
 import { startsAtMidnight } from '@/lib/dates'
+
+/**
+ * Runs before the first paint: without it the carousel would show the first cause until hydration.
+ * Same sums as `isCarousel` and `centreOf`.
+ */
+const centreScript = (index: number) =>
+  `{const s=document.currentScript.previousElementSibling,a=s.children[${String(index)}];if(s.scrollWidth>s.clientWidth+4){s.scrollLeft=a.offsetLeft+a.offsetWidth/2-s.clientWidth/2;s.dataset.centred=''}}`
 
 /** The 3D's first frame, drawn by scripts/hand-stills.ts. */
 const STILLS = {
@@ -159,7 +167,13 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
     }
     const resized = new ResizeObserver(() => {
       if (el.clientWidth === width) return
+      // Already centred by the script: if it moved since then, it was a swipe.
+      const placed = width === 0 && el.dataset.centred !== undefined
       width = el.clientWidth
+      if (placed) {
+        onScroll()
+        return
+      }
       clearTimeout(settled)
       if (isCarousel(el)) el.scrollTo({ left: centreOf(el, chosen.current), behavior: 'instant' })
     })
@@ -213,7 +227,13 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
       <div className="relative -mt-[54px]">
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[78px] bg-rose" />
         <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
-        <div ref={strip} role="group" aria-label={t('causes')} className="arms">
+        <div
+          ref={strip}
+          role="group"
+          aria-label={t('causes')}
+          className="arms"
+          suppressHydrationWarning // data-centred
+        >
           {CAUSES.map((c, i) => {
             const on = c === cause
             return (
@@ -248,6 +268,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
             )
           })}
         </div>
+        <InlineScript html={centreScript(CAUSES.indexOf(initial))} />
       </div>
 
       <section className="bg-plum pt-12 pb-[52px] text-white md:pt-16 md:pb-20">
