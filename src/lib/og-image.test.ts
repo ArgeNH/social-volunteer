@@ -42,16 +42,16 @@ async function readValidPng(response: Response): Promise<Uint8Array> {
 
 describe('OG image rendering', () => {
   test('renders valid localized default PNG images for es and en within size limits', async () => {
-    const esBytes = await readValidPng(renderDefaultOgImage('es'))
-    const enBytes = await readValidPng(renderDefaultOgImage('en'))
+    const esBytes = await readValidPng(await renderDefaultOgImage('es'))
+    const enBytes = await readValidPng(await renderDefaultOgImage('en'))
 
     expect(Buffer.compare(esBytes, enBytes)).not.toBe(0)
   })
 
   test('renders a valid Opportunity PNG image and falls back gracefully when missing', async () => {
-    const oppBytes = await readValidPng(renderOpportunityOgImage('es', SAMPLE_OPP))
-    const fallbackBytes = await readValidPng(renderOpportunityOgImage('es', null))
-    const defaultBytes = await readValidPng(renderDefaultOgImage('es'))
+    const oppBytes = await readValidPng(await renderOpportunityOgImage('es', SAMPLE_OPP))
+    const fallbackBytes = await readValidPng(await renderOpportunityOgImage('es', null))
+    const defaultBytes = await readValidPng(await renderDefaultOgImage('es'))
 
     expect(Buffer.compare(oppBytes, defaultBytes)).not.toBe(0)
     expect(Buffer.compare(fallbackBytes, defaultBytes)).toBe(0)

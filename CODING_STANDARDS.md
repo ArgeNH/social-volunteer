@@ -9,10 +9,10 @@ Judgement-call rules for `/code-review`. Mechanical checks (lint, formatting, ty
 
 ## Visual system ([`DESIGN.md`](./DESIGN.md))
 
-- **One primary action per screen or card:** use `.btn-primary` (or `.btn-sun` on `bg-indigo`) for the single dominant action; pair secondary actions with `.btn-secondary` or `.btn-ghost`, and compact card/table actions with `.btn-sm`.
-- **Contrast pairs:** keep `sun` (`#ffd21f`) as a background with `ink` text or as text/icon on `indigo` — never as text on `paper` or `card`.
+- **One primary action per screen or card:** use `.btn-primary` for the single dominant action; pair secondary actions with `.btn-secondary` or `.btn-ghost`, and compact card/table actions with `.btn-sm`.
+- **Contrast pairs:** keep `danger` text on white or inside a card — never on `pink`. `bg-pink`, `bg-sky` and `bg-plum` set the theme tokens for what they hold, so use tokens inside them, not fixed colors.
 - **Sentence case:** write headings, pills, and labels in normal sentence case.
-- **Manito discipline:** use Manito for empty states, confirmations, 404, and welcome screens; keep it off forms, maps, and inline data errors, and at most once per interior screen.
+- **Manito discipline:** use Manito for empty states, confirmations, 404, and welcome screens; keep it off forms, maps, and inline data errors, and at most once per screen. A cause is shown by its hand (`CauseHand`), not by Manito.
 - **Icons:** use clean inline SVGs with `aria-hidden="true"` (and accessible text or `aria-label` on the button/link), never Unicode symbols (`♡`, `♥`) or emoji as UI controls.
 
 ## Security & privacy

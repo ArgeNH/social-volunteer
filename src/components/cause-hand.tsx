@@ -103,11 +103,14 @@ const FINGERS = [
 export function CauseHand({
   cause,
   icon = false,
+  width,
   className,
 }: {
   cause: Cause
   /** Cropped to the fist and its object, to read at the size of a label. */
   icon?: boolean
+  /** Only for images, which have no classes. */
+  width?: number
   className?: string
 }) {
   const { skin, shade, sleeve } = HANDS[cause]
@@ -115,7 +118,12 @@ export function CauseHand({
   const side = CAUSES.indexOf(cause) % 2 ? { transform: 'matrix(-1 0 0 1 150 0)' } : {}
   const finger = { height: 21, rx: 10.5, fill: skin, stroke: shade, strokeWidth: 2.5 }
   return (
-    <svg viewBox={icon ? '0 -6 150 196' : '0 -4 150 384'} aria-hidden="true" className={className}>
+    <svg
+      viewBox={icon ? '0 -6 150 196' : '0 -4 150 384'}
+      aria-hidden="true"
+      className={className}
+      {...(width && { width, height: width * 2.56 })}
+    >
       <g {...side}>
         <rect x="52" y="160" width="48" height="230" fill={skin} />
         <path d="M52 184q24 12 48 0v14q-24 10-48 0z" fill={shade} />

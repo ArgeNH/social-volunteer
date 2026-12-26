@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n/routing'
 import { BRAND } from '@/lib/brand'
-import { CAUSE_COLORS, type Cause } from '@/lib/causes'
+import type { Cause } from '@/lib/causes'
 import { isAllDay } from '@/lib/dates'
 import { orgBadge, type OrgBadgeInput } from '@/lib/org-badge'
 import { isSeveralCities, isUndated } from '@/lib/public-call'
@@ -12,14 +12,11 @@ export const OG_IMAGE_SIZE = {
 } as const
 
 export const OG_PALETTE = {
-  indigo: '#1e2a78',
-  sun: '#ffd21f',
-  ink: '#141833',
-  card: '#ffffff',
-  paper: '#f7f7fb',
-  muted: '#4b5079',
-  soft: '#e9ebf7',
-  danger: '#d52b1e',
+  pink: '#ffb7d5',
+  rose: '#ff93bf',
+  plum: '#2a0a22',
+  yellow: '#ffc21a',
+  white: '#ffffff',
 } as const
 
 const TIME_ZONE = 'America/Bogota'
@@ -30,7 +27,6 @@ const INTL_LOCALE: Record<Locale, string> = {
 
 export interface DefaultOgCard {
   brand: string
-  eyebrow: string
   headline: string
   subtitle: string
   badge: string
@@ -67,7 +63,7 @@ export interface OpportunityOgCard {
   organization: string
   orgBadge: string | null
   causeLabel: string
-  causeColor: string
+  cause: Cause
   tag: OpportunityOgTag | null
   scheduleLabel: string
   schedule: string
@@ -79,15 +75,13 @@ export interface OpportunityOgCard {
 
 const DEFAULT_COPY: Record<Locale, Omit<DefaultOgCard, 'brand'>> = {
   es: {
-    eyebrow: 'Voluntariado cerca de ti',
-    headline: 'Echa una mano cerca de ti.',
+    headline: 'Echa una mano cerca de ti',
     subtitle: 'Qué hacer, dónde y quién lo organiza.',
     badge: 'Gratis · Sin cuenta para buscar',
     alt: `${BRAND} — Voluntariado cerca de ti`,
   },
   en: {
-    eyebrow: 'Volunteering near you',
-    headline: 'Lend a hand near you.',
+    headline: 'Lend a hand near you',
     subtitle: 'What to do, where and who organizes it.',
     badge: 'Free · No account needed to search',
     alt: `${BRAND} — Volunteering near you`,
@@ -231,7 +225,7 @@ export function buildOpportunityOgCard(
     organization,
     orgBadge: badge && copy[badge],
     causeLabel: CAUSE_LABELS[resolved][opp.cause],
-    causeColor: CAUSE_COLORS[opp.cause],
+    cause: opp.cause,
     tag,
     scheduleLabel: copy.scheduleLabel,
     schedule: resolveSchedule(resolved, opp, now),
