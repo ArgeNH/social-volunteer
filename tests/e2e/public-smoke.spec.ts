@@ -256,11 +256,11 @@ test.describe('Search filters on a phone (ES & EN)', () => {
 test.describe('The hands of the home', () => {
   const list = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 }).first()
 
-  test('are drawn in 3D over the flat ones, and choose the cause of the list', async ({ page }) => {
+  test('are drawn in 3D over their stills, and choose the cause of the list', async ({ page }) => {
     await page.goto('/es')
     const arms = page.getByRole('group', { name: 'Causas' })
     await expect(page.locator('main canvas').first()).toBeAttached({ timeout: 20_000 })
-    await expect(arms.locator('svg').first()).toBeHidden()
+    await expect(arms.locator('.arm-still').first()).toBeHidden()
     await expect(arms.locator('[aria-pressed=true]')).toHaveCount(1)
     await arms.getByRole('button', { name: 'Animales' }).click()
     await expect(arms.locator('[aria-pressed=true]')).toHaveText('Animales')
@@ -290,10 +290,58 @@ test.describe('The hands of the home', () => {
     )
   })
 
-  test('stay flat with reduced motion', async ({ page }) => {
+  test('stay as stills with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/es', { waitUntil: 'networkidle' })
-    await expect(page.getByRole('group', { name: 'Causas' }).locator('svg').first()).toBeVisible()
+    const stills = page.getByRole('group', { name: 'Causas' }).locator('.arm-still')
+    await expect(stills.first()).toBeVisible()
     await expect(page.locator('main canvas')).toHaveCount(0)
+  })
+
+  test('on a phone, open centred on the chosen cause before hydration', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.route(/\.js(\?|$)/, (route) => route.abort()) // only the page's inline scripts run
+    await page.goto('/es')
+    const chosen = page.getByRole('group', { name: 'Causas' }).locator('[aria-pressed=true]')
+    await expect(chosen).toBeInViewport()
+    const box = await chosen.boundingBox()
+    expect((box?.x ?? 0) + (box?.width ?? 0) / 2).toBeCloseTo(195, 0)
+  })
+
+  test('on a phone, a swipe or a turn before hydration is respected', async ({ page }) => {
+    let hydrate: () => void = () => undefined
+    const hold = async () => {
+      const held = new Promise<void>((done) => (hydrate = done))
+      await page.unrouteAll()
+      await page.route(/\.js(\?|$)/, async (route) => {
+        await held
+        await route.continue()
+      })
+    }
+    const arms = page.getByRole('group', { name: 'Causas' })
+    const pressed = arms.locator('[aria-pressed=true]')
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await hold()
+    await page.goto('/es', { waitUntil: 'commit' })
+    const initial = await pressed.innerText()
+    const other = initial === 'Emergencias' ? 'Ambiente' : 'Emergencias'
+    await arms.getByRole('button', { name: other }).evaluate((arm) => {
+      arm.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' })
+    })
+    hydrate()
+    await expect(pressed).toHaveText(other)
+    await expect(list(page)).toContainText(other)
+
+    // Wide enough for the row, then turned upright.
+    await page.setViewportSize({ width: 844, height: 390 })
+    await hold()
+    await page.goto('/es', { waitUntil: 'commit' })
+    await expect(pressed).toHaveText(initial)
+    await page.setViewportSize({ width: 390, height: 844 })
+    hydrate()
+    await expect(page.locator('main canvas').first()).toBeAttached({ timeout: 20_000 })
+    await expect(pressed).toHaveText(initial)
+    await expect(pressed).toBeInViewport({ ratio: 0.9 })
   })
 })
