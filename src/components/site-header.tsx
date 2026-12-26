@@ -53,145 +53,119 @@ export function SiteHeader() {
     window.location.assign(`/${locale}`)
   }
 
-  const navLink = (href: string, label: string) => (
+  const signedIn = status === 'signedIn'
+  const pages = onLanding
+    ? ([
+        ['/', t('volunteers')],
+        [ORG_PATH, t('organizations')],
+      ] as const)
+    : ([
+        ['/buscar', t('search')],
+        ['/impacto', t('impact')],
+      ] as const)
+  const mine = [
+    ['/favoritos', t('favorites')],
+    ['/mis-postulaciones', t('myApplications')],
+    hasOrg
+      ? ['/organizacion', t('myOrganization')]
+      : ['/organizacion/registro', t('registerOrganization')],
+    ...(isAdmin ? [['/admin', t('admin')]] : []),
+  ] as [href: string, label: string][]
+  const links = [...pages, ...(signedIn ? mine : [])]
+  const link = ([href, label]: readonly [string, string], className: string) => (
     <Link
       key={href}
       href={href}
       aria-current={isActive(pathname, href) ? 'page' : undefined}
-      className="whitespace-nowrap decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+      className={className}
     >
       {label}
     </Link>
   )
-  const userLinks = (
-    <>
-      {navLink('/favoritos', t('favorites'))}
-      {navLink('/mis-postulaciones', t('myApplications'))}
-      {hasOrg
-        ? navLink('/organizacion', t('myOrganization'))
-        : navLink('/organizacion/registro', t('registerOrganization'))}
-      {isAdmin && navLink('/admin', t('admin'))}
-    </>
-  )
+  const inline =
+    'inline-flex min-h-11 items-center whitespace-nowrap decoration-3 underline-offset-[7px] hover:underline aria-[current=page]:underline'
+  const row =
+    'flex min-h-14 items-center border-b border-white/25 font-display text-2xl font-bold decoration-3 underline-offset-[7px] aria-[current=page]:underline'
   const who = user?.name ?? user?.email ?? ''
-  // The landing also holds the audience switch, and an admin has one more link: those need more
-  // room before going inline.
-  const roomy = onLanding || isAdmin
-  const wide = roomy ? '2xl:flex' : 'xl:flex'
-  const narrow = roomy ? '2xl:hidden' : 'xl:hidden'
-  const signOutButton = (
-    <button type="button" className="btn btn-sm btn-ghost-on-dark" onClick={() => void signOut()}>
-      {t('signOut')}
-    </button>
-  )
-  const mobileSignOutButton = (
-    <button type="button" className="btn btn-sm btn-secondary" onClick={() => void signOut()}>
-      {t('signOut')}
-    </button>
-  )
+  // Signed in there are more links, and more still for an admin: those need more room to go inline.
+  const [wide, narrow] = !signedIn
+    ? ['lg:flex', 'lg:hidden']
+    : isAdmin
+      ? ['2xl:flex', '2xl:hidden']
+      : ['xl:flex', 'xl:hidden']
+  const action = forOrgs
+    ? (['/organizacion/registro', t('registerOrganization')] as const)
+    : (['/buscar', tl('primary')] as const)
 
   return (
-    <header
-      className={`nav bg-indigo text-white print:hidden ${onLanding ? 'absolute inset-x-0 top-0 z-10' : ''}`}
-    >
-      <div
-        className={`wrap flex flex-wrap items-center justify-between gap-x-2 gap-y-2 sm:gap-4 ${onLanding ? 'min-h-(--nav) py-3 xl:h-(--nav) xl:flex-nowrap xl:py-0' : 'min-h-(--nav) py-2.5 sm:h-(--nav) sm:flex-nowrap sm:py-0'}`}
-      >
+    <header className={`relative z-20 text-plum print:hidden ${forOrgs ? 'bg-sky' : 'bg-pink'}`}>
+      <div className="wrap flex min-h-(--nav) items-center gap-x-6 py-2.5 font-bold">
         <Link
           href="/"
-          className="whitespace-nowrap text-xl font-bold"
-          style={{ fontFamily: 'var(--font-display)' }}
+          className="mr-auto inline-flex min-h-11 items-center font-display text-[27px] font-black whitespace-nowrap lg:mr-0"
         >
           {BRAND}
-          <span className="text-sun">.</span>
         </Link>
-        {onLanding && (
-          // Below xl the switch takes its own row: inline, the header would scroll sideways.
-          <nav
-            aria-label={t('audience')}
-            className="order-last flex w-full rounded-full border border-white/20 bg-white/10 p-1 xl:order-none xl:w-auto"
-          >
-            {(
-              [
-                ['/', 'volunteers', !forOrgs],
-                [ORG_PATH, 'organizations', forOrgs],
-              ] as const
-            ).map(([href, label, active]) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex h-10 flex-1 items-center justify-center rounded-full px-[18px] text-[15px] font-semibold whitespace-nowrap ${active ? 'bg-white text-ink' : ''}`}
-              >
-                {t(label)}
-              </Link>
-            ))}
-          </nav>
-        )}
-        {!onLanding && (
-          // On <sm interior pages, Buscar and Impacto take a compact second row so signed-out and signed-in mobile visitors both see them without horizontal overflow.
-          <div className="order-last flex w-full items-center gap-5 border-t border-white/15 pt-2 text-[14px] font-medium sm:order-none sm:ml-auto sm:w-auto sm:border-t-0 sm:pt-0 sm:text-[15px]">
-            {navLink('/buscar', t('search'))}
-            {navLink('/impacto', t('impact'))}
-          </div>
-        )}
-        <nav
-          aria-label={t('nav')}
-          className="flex items-center gap-2 text-[15px] font-medium sm:gap-5"
-        >
-          {status === 'signedIn' && (
-            <div className={`hidden items-center gap-5 ${wide}`}>{userLinks}</div>
-          )}
-          <span aria-hidden className="hidden h-7 w-px bg-white/35 sm:block" />
-          <LocaleSwitcher />
-          {status === 'loading' && <span className="inline-block h-8 w-24" aria-hidden />}
-          {status === 'signedOut' && (
-            <Link className="btn btn-sm btn-ghost-on-dark" href="/ingresar">
-              {t('signIn')}
-            </Link>
-          )}
-          {status === 'signedIn' && (
+        <nav aria-label={t('nav')} className={`mr-auto hidden gap-x-[22px] ${wide}`}>
+          {links.map((l) => link(l, inline))}
+        </nav>
+        <LocaleSwitcher />
+        {status === 'loading' && <span className="hidden h-8 w-20 lg:block" aria-hidden />}
+        <div className={`hidden items-center gap-x-6 ${wide}`}>
+          {status === 'signedOut' && link(['/ingresar', t('signIn')], inline)}
+          {signedIn && (
             <>
-              {/* Below xl: a menu keeps the fixed-height header from wrapping or scrolling sideways; keyed by route so it closes after a pick. The panel is light, so its ring goes back to link blue. */}
-              <details key={pathname} className={`relative ${narrow}`}>
-                <summary className="btn btn-sm btn-ghost-on-dark list-none">{t('menu')}</summary>
-                <div className="sticker absolute top-full right-0 z-20 mt-2 flex w-max flex-col items-start gap-3 p-4 text-foreground [&_:focus-visible]:outline-link">
-                  {navLink('/perfil', t('profile'))}
-                  {userLinks}
-                  {mobileSignOutButton}
-                </div>
-              </details>
-              <div className={`hidden items-center gap-4 ${wide}`}>
-                <Link
-                  href="/perfil"
-                  aria-current={isActive(pathname, '/perfil') ? 'page' : undefined}
-                  title={t('profile')}
-                  className="inline-flex items-center gap-2 font-semibold decoration-2 underline-offset-[6px] hover:underline aria-[current=page]:underline"
+              <Link
+                href="/perfil"
+                aria-current={isActive(pathname, '/perfil') ? 'page' : undefined}
+                title={t('profile')}
+                className={`${inline} gap-2`}
+              >
+                <span
+                  aria-hidden
+                  className="grid size-8 place-items-center rounded-full bg-plum text-[13px] text-white"
                 >
-                  <span
-                    aria-hidden
-                    className="grid size-8 place-items-center rounded-full border-2 border-ink bg-sun text-[13px] font-bold text-ink"
-                  >
-                    {initials(who)}
-                  </span>
-                  {/* From lg up the name truncates instead of pushing the page wide. */}
-                  <span className="max-w-40 truncate">{who || t('profile')}</span>
-                  <span className="sr-only"> — {t('profile')}</span>
-                </Link>
-                {signOutButton}
-              </div>
+                  {initials(who)}
+                </span>
+                {/* A long name truncates instead of pushing the page wide. */}
+                <span className="max-w-32 truncate">{who || t('profile')}</span>
+                <span className="sr-only"> — {t('profile')}</span>
+              </Link>
+              <button type="button" className={inline} onClick={() => void signOut()}>
+                {t('signOut')}
+              </button>
             </>
           )}
-          {/* Signed in, the user links take this room; the hero carries the same action. */}
-          {onLanding && status !== 'signedIn' && (
-            <Link
-              href={forOrgs ? '/organizacion/registro' : '/buscar'}
-              className="btn btn-sun hidden md:inline-flex"
-            >
-              {forOrgs ? t('registerOrganization') : tl('primary')}
-            </Link>
-          )}
-        </nav>
+          {onLanding && !signedIn && link(action, 'btn btn-plum')}
+        </div>
+        {/* Keyed by route so it closes after a pick. */}
+        <details key={pathname} className={`group ${narrow}`}>
+          <summary className="btn btn-plum list-none px-4 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">{t('menu')}</span>
+            <span className="hidden group-open:inline">{t('closeMenu')}</span>
+          </summary>
+          <nav
+            aria-label={t('nav')}
+            className="absolute inset-x-3 top-full rounded-[26px_6px_26px_26px] bg-plum px-6 pt-2.5 pb-6 text-white"
+          >
+            {links.map((l) => link(l, row))}
+            {signedIn && link(['/perfil', t('profile')], row)}
+            {signedIn ? (
+              <button
+                type="button"
+                className="btn btn-pink mt-5 h-[54px] w-full text-lg"
+                onClick={() => void signOut()}
+              >
+                {t('signOut')}
+              </button>
+            ) : (
+              <>
+                {status === 'signedOut' && link(['/ingresar', t('signIn')], row)}
+                {link(action, 'btn btn-pink mt-5 h-[54px] w-full text-lg')}
+              </>
+            )}
+          </nav>
+        </details>
       </div>
     </header>
   )

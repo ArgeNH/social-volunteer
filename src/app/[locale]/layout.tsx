@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Outfit, Work_Sans } from 'next/font/google'
+import { Atkinson_Hyperlegible, Gabarito } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
@@ -12,13 +12,14 @@ import { buildRootMetadata, resolveLocale } from '@/lib/seo'
 
 import '../globals.css'
 
-const display = Outfit({
+const display = Gabarito({
   variable: '--font-display',
   subsets: ['latin'],
 })
 
-const body = Work_Sans({
+const body = Atkinson_Hyperlegible({
   variable: '--font-body',
+  weight: ['400', '700'],
   subsets: ['latin'],
 })
 

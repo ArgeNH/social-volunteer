@@ -1,102 +1,43 @@
-import { DEFAULT_CENTER, parseSearchParams } from '@/features/search/filters'
+import { parseSearchParams } from '@/features/search/filters'
 import { searchOpportunities, type SearchResult } from '@/features/search/search-opportunities'
 import type { BackendClient } from '@/lib/backend/browser'
-import type { Cause } from '@/lib/causes'
+import { CAUSES, type Cause } from '@/lib/causes'
 
-export interface LandingData {
-  /** The nearest results to central Bogotá. */
-  preview: SearchResult[]
-  /** Every onsite result near central Bogotá, for the map's pins. */
-  pins: SearchResult[]
-  /** The first public calls, as many as the sticker row leads with. */
-  publicCalls: SearchResult[]
-}
+/** The whole country, the home's search and the one its "see all" links open. */
+const COUNTRY_QUERY = 'country=CO'
+export const causeSearchHref = (cause: Cause) => `/buscar?cause=${cause}&${COUNTRY_QUERY}`
 
-const EMPTY: LandingData = { preview: [], pins: [], publicCalls: [] }
+const ROWS_SHOWN = 6
 
-const CALLS_SHOWN = 3
+export type CauseRows = Record<Cause, { total: number; rows: SearchResult[] }>
 
-/** Real rows for the landing page; a backend failure gives empty lists, never an error page. */
+/**
+ * Real opportunities of the whole country by cause, dated ones first; samples are left out. Null
+ * when they could not be loaded, which is not the same as a cause with none.
+ */
 export async function getLandingData(
   clientOrFactory: BackendClient | (() => BackendClient),
-): Promise<LandingData> {
+): Promise<CauseRows | null> {
   try {
     const client = typeof clientOrFactory === 'function' ? clientOrFactory() : clientOrFactory
-    const [near, wide] = await Promise.all([
-      searchOpportunities(
-        client,
-        parseSearchParams(
-          new URLSearchParams({
-            mode: 'onsite',
-            lat: String(DEFAULT_CENTER.lat),
-            lng: String(DEFAULT_CENTER.lng),
-          }),
-        ),
-      ),
-      searchOpportunities(client, parseSearchParams(new URLSearchParams('radius=100'))),
-    ])
-    return {
-      preview: near.slice(0, 4),
-      pins: near,
-      publicCalls: wide.filter((r) => r.source_url).slice(0, CALLS_SHOWN),
-    }
+    // shortcut: one search returns at most 100 rows, real ones first; search per cause past that.
+    const found = await searchOpportunities(
+      client,
+      parseSearchParams(new URLSearchParams(COUNTRY_QUERY)),
+    )
+    const real = found.filter((r) => !r.is_sample)
+    return Object.fromEntries(
+      CAUSES.map((cause) => {
+        const rows = real.filter((r) => r.cause === cause)
+        return [cause, { total: rows.length, rows: rows.slice(0, ROWS_SHOWN) }]
+      }),
+    ) as CauseRows
   } catch {
-    return EMPTY
+    return null
   }
 }
 
-const TILE = 512 // 512px Web Mercator tiles, as the earlier static map used.
-
-function world(p: { lat: number; lng: number }, zoom: number) {
-  const scale = TILE * 2 ** zoom
-  const sin = Math.sin((p.lat * Math.PI) / 180)
-  return {
-    x: ((p.lng + 180) / 360) * scale,
-    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale,
-  }
-}
-
-/** Pixel position of `point` on a static map of `size` centred on `center` at `zoom`. */
-export function projectPin(
-  center: { lat: number; lng: number },
-  zoom: number,
-  size: { width: number; height: number },
-  point: { lat: number; lng: number },
-): { x: number; y: number } {
-  const c = world(center, zoom)
-  const p = world(point, zoom)
-  return { x: size.width / 2 + (p.x - c.x), y: size.height / 2 + (p.y - c.y) }
-}
-
-const CARDS_SHOWN = 6
-
-/** The sticker row: public calls first, then the nearest rows, each once. */
-export function stickerCards(d: Pick<LandingData, 'publicCalls' | 'preview'>): SearchResult[] {
-  const seen = new Set<string>()
-  return [...d.publicCalls, ...d.preview]
-    .filter((r) => !seen.has(r.id) && seen.add(r.id))
-    .slice(0, CARDS_SHOWN)
-}
-
-// The map panel's own size: the drawing keeps this ratio so projected pins keep their relative places.
-export const MAP = { width: 880, height: 540 }
-export const MAP_ZOOM = 12
-
-export interface MapPin {
-  id: string
-  cause: Cause
-  /** Percent of the image width. */
-  x: number
-  /** Percent of the image height. */
-  y: number
-}
-
-/** Real, placed rows as pins on the home map; samples stay off it so the map shows only real things. */
-export function mapPins(rows: SearchResult[]): MapPin[] {
-  return rows.flatMap((r) => {
-    if (r.is_sample || r.lat === null || r.lng === null) return []
-    const p = projectPin(DEFAULT_CENTER, MAP_ZOOM, MAP, { lat: r.lat, lng: r.lng })
-    if (p.x <= 8 || p.x >= MAP.width - 8 || p.y <= 8 || p.y >= MAP.height - 8) return []
-    return [{ id: r.id, cause: r.cause, x: (p.x / MAP.width) * 100, y: (p.y / MAP.height) * 100 }]
-  })
+/** The cause the home opens with: the one with the most real opportunities. */
+export function busiestCause(data: CauseRows | null): Cause {
+  return CAUSES.reduce((best, c) => ((data?.[c].total ?? 0) > (data?.[best].total ?? 0) ? c : best))
 }
