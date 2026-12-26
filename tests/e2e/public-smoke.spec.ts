@@ -310,20 +310,22 @@ test.describe('The hands of the home', () => {
 
   test('on a phone, a swipe or a turn before hydration is respected', async ({ page }) => {
     let hydrate: () => void = () => undefined
-    const hold = async () => {
+    const openHeld = async () => {
       const held = new Promise<void>((done) => (hydrate = done))
       await page.unrouteAll()
       await page.route(/\.js(\?|$)/, async (route) => {
         await held
         await route.continue()
       })
+      await page.goto('/es', { waitUntil: 'commit' })
+      // It comes after the script that centres the hands, which waits for the styles.
+      await expect(list(page)).toBeVisible()
     }
     const arms = page.getByRole('group', { name: 'Causas' })
     const pressed = arms.locator('[aria-pressed=true]')
 
     await page.setViewportSize({ width: 390, height: 844 })
-    await hold()
-    await page.goto('/es', { waitUntil: 'commit' })
+    await openHeld()
     const initial = await pressed.innerText()
     const other = initial === 'Emergencias' ? 'Ambiente' : 'Emergencias'
     await arms.getByRole('button', { name: other }).evaluate((arm) => {
@@ -335,8 +337,7 @@ test.describe('The hands of the home', () => {
 
     // Wide enough for the row, then turned upright.
     await page.setViewportSize({ width: 844, height: 390 })
-    await hold()
-    await page.goto('/es', { waitUntil: 'commit' })
+    await openHeld()
     await expect(pressed).toHaveText(initial)
     await page.setViewportSize({ width: 390, height: 844 })
     hydrate()
