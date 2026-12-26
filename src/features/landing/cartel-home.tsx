@@ -62,7 +62,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
         </section>
       ) : (
         <div className="bg-pink text-plum">
-          <div className="wrap pt-[22px] text-center md:pt-[30px]">
+          <div className="wrap relative z-1 pt-[22px] text-center md:pt-[30px]">
             <h1 className={h1}>{t('heroTitleVol')}</h1>
             <p className="mx-auto mt-[22px] max-w-[44ch] text-xl text-balance">
               {t('heroLeadVol')}

@@ -33,6 +33,8 @@ import {
   type MeshStandardMaterialParameters,
 } from 'three'
 
+import { RAISED, REST, STILL } from './hand-frame'
+
 import { HANDS } from '@/components/cause-hand'
 import { CAUSES, type Cause } from '@/lib/causes'
 
@@ -256,7 +258,7 @@ const OBJECTS: Record<Cause, (g: Group) => Move[]> = {
     put(wheel, new SphereGeometry(8, 24, 18), mat('#ffc21a'), 0, 0, 5)
     return [
       (t, raised) => {
-        wheel.rotation.z = -t * 0.9 - raised * 7
+        wheel.rotation.z = -t * 0.9 - raised * Math.PI * 2 // whole turns: raised, it looks like its still
       },
     ]
   },
@@ -276,9 +278,13 @@ const OBJECTS: Record<Cause, (g: Group) => Move[]> = {
     })
     const beam = put(g, new CylinderGeometry(54, 29, 66, 40, 1, true), glow, 0, 128)
     beam.castShadow = beam.receiveShadow = false
+    let lit = 0 // starts dim, like its still
+    let before = Infinity
     return [
       (t, raised) => {
-        glow.opacity = 0.28 + 0.3 * raised + Math.sin(t * 3) * 0.05
+        lit += (raised - lit) * (1 - Math.exp(-Math.max(0, t - before) * 5))
+        before = t
+        glow.opacity = 0.28 + 0.3 * lit + Math.sin(t * 3) * 0.05
       },
     ]
   },
@@ -453,10 +459,7 @@ const nails = () =>
       .setPosition(tip.addScaledVector(out, size * 0.84).addScaledVector(along, size * 0.18))
   })
 
-/** How high each arm rests while its cause is not chosen, and how high the chosen one goes. */
-const REST = [108, 98, 114, 102, 108, 96, 106, 112]
-const RAISED = 158
-/** The canvas starts this far above the arms, so a raised object is not cut. */
+/** The canvas starts this far above the arms, so a raised object is not cut (also in `.arms`). */
 const HEADROOM = 60
 
 export interface Hands {
@@ -464,25 +467,14 @@ export interface Hands {
   unmount: () => void
 }
 
-/**
- * The eight arms of the home in one canvas, each drawn over the box of its button (`cells`, in
- * `CAUSES` order). `host` is the layer the canvas fills, and `skinGeometry` comes from `handGeometry`.
- */
-export function mountHands(
-  host: HTMLElement,
-  cells: HTMLElement[],
-  chosen: number,
-  skinGeometry: BufferGeometry,
-  { onReady, onLost }: { onReady: () => void; onLost: () => void },
-): Hands {
+/** The renderer, the lights and the eight arms. scripts/hand-stills.ts draws the stills with them. */
+export function buildHands(skinGeometry: BufferGeometry) {
   const canvas = document.createElement('canvas')
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.autoClear = false
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
-  canvas.style.cssText = 'display:block;width:100%;height:100%'
-  host.append(canvas)
 
   const scene = new Scene()
   const camera = new PerspectiveCamera(20, 1, 50, 4000)
@@ -518,13 +510,12 @@ export function mountHands(
     put(arm, new CylinderGeometry(33, 37, 260, 44, 1), cloth, 0, -240, -24)
     put(arm, new TorusGeometry(29, 8.5, 18, 48), cloth, 0, -108, -24).rotation.x = Math.PI / 2
     const moves = OBJECTS[cause](group(turn))
-    const raised = i === chosen ? 1 : 0
     return {
       root,
       turn,
       moves,
-      raised,
-      goal: raised,
+      raised: 0,
+      goal: 0,
       speed: 0,
       hover: 0,
       spin: 0,
@@ -534,6 +525,53 @@ export function mountHands(
       rest: REST[i] ?? 100,
     }
   })
+  return { canvas, renderer, scene, camera, arms }
+}
+type Arm = ReturnType<typeof buildHands>['arms'][number]
+
+/** Puts the camera where `height` units fit from the floor up. */
+export function aimCamera(camera: PerspectiveCamera, height: number) {
+  camera.position.set(0, height / 2, height / 2 / Math.tan((10 * Math.PI) / 180))
+}
+
+/** Swings an arm and moves its object, `clock` seconds after the start. */
+export function poseArm(a: Arm, clock: number) {
+  const t = clock + a.phase
+  a.turn.rotation.set(
+    0.08 + a.pitch,
+    a.yaw + a.spin + Math.sin(t * 0.8) * 0.14,
+    Math.sin(t * 1.15) * 0.035 + Math.sin(clock * 11) * 0.06 * a.hover,
+  )
+  for (const move of a.moves) move(t, a.raised)
+}
+
+/** How raised the still of a cell is right now: it may be on its way when the 3D arrives. */
+function stillRaised(cell: HTMLElement | undefined, rest: number) {
+  const still = cell?.querySelector('img')
+  if (!still?.offsetWidth) return undefined
+  const sunk = new DOMMatrix(getComputedStyle(still).transform).m42
+  const height = -STILL.bottom - (sunk * STILL.width) / still.offsetWidth
+  return (height - rest) / (RAISED - rest)
+}
+
+/**
+ * The eight arms of the home in one canvas, each drawn over the box of its button (`cells`, in
+ * `CAUSES` order). `host` is the layer the canvas fills, and `skinGeometry` comes from `handGeometry`.
+ */
+export function mountHands(
+  host: HTMLElement,
+  cells: HTMLElement[],
+  chosen: number,
+  skinGeometry: BufferGeometry,
+  { onReady, onLost }: { onReady: () => void; onLost: () => void },
+): Hands {
+  const { canvas, renderer, scene, camera, arms } = buildHands(skinGeometry)
+  arms.forEach((a, i) => {
+    a.goal = i === chosen ? 1 : 0
+    a.raised = stillRaised(cells[i], a.rest) ?? a.goal
+  })
+  canvas.style.cssText = 'display:block;width:100%;height:100%'
+  host.append(canvas)
 
   const mouse = { x: 0, y: 0, inside: false }
   let request = 0
@@ -564,7 +602,7 @@ export function mountHands(
       renderer.setViewport(x - side, bottom, W, H)
       renderer.setScissor(Math.max(0, x - side), bottom, W, H)
       camera.aspect = W / H
-      camera.position.set(0, (H * units) / 2, (H * units) / 2 / Math.tan((10 * Math.PI) / 180))
+      aimCamera(camera, H * units)
       camera.updateProjectionMatrix()
       for (const other of arms) other.root.visible = other === a
       a.root.position.y = a.rest + (RAISED - a.rest) * a.raised + a.hover * 12
@@ -602,13 +640,7 @@ export function mountHands(
       const yaw = look * MathUtils.clamp(dx / (base.width * 0.45), -1, 1) * 0.6 - aside * 0.9
       a.yaw += (yaw - a.yaw) * ease
       a.pitch += (look * MathUtils.clamp(dy / 500, -1, 1) * 0.16 - a.pitch) * ease
-      const t = clock + a.phase
-      a.turn.rotation.set(
-        0.08 + a.pitch,
-        a.yaw + a.spin + Math.sin(t * 0.8) * 0.14,
-        Math.sin(t * 1.15) * 0.035 + Math.sin(clock * 11) * 0.06 * a.hover,
-      )
-      for (const move of a.moves) move(t, a.raised)
+      poseArm(a, clock)
     })
     draw()
   }

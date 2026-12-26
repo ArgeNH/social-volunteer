@@ -105,7 +105,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 | Salud     | Botiquín  | Emergencias          | Linterna    |
 
 - **Plana** (`cause-hand.tsx`): el brazo entero asoma por el borde inferior de las tarjetas de resultado, sale de detrás del contenido en la ficha (desde 1024 px) y va en las imágenes para compartir. Con `icon` se recorta al puño y va junto al nombre de la causa en filtros y etiquetas.
-- **En 3D** (`hands-scene.ts`): solo en la home, las ocho en un canvas detrás de sus botones. La elegida sube con un resorte y da una vuelta. Primero se ven las planas; se quedan sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga.
+- **En 3D** (`hands-scene.ts`): solo en la home, las ocho en un canvas detrás de sus botones. La elegida sube con un resorte y da una vuelta. Mientras carga se ve una imagen fija de cada una, con la pose y el lugar de su primer cuadro (`stills/`); se quedan sin WebGL, con `prefers-reduced-motion: reduce` o si falla la descarga. Si cambia la escena, se rehacen con `npx tsx scripts/hand-stills.ts`.
 - En teléfono son un carrusel: la del centro es la causa elegida. Las flechas hacen lo mismo que deslizar.
 - Son decorativas (`aria-hidden`): el nombre de la causa va siempre en HTML.
 
@@ -129,7 +129,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 | Qué                      | Duración                | Curva                          |
 | ------------------------ | ----------------------- | ------------------------------ |
 | Hover de botón y tarjeta | 150–200 ms              | `ease`                         |
-| Mano plana al elegirla   | 450 ms                  | `cubic-bezier(.2,.9,.25,1.15)` |
+| Mano fija al elegirla    | 450 ms                  | `cubic-bezier(.2,.9,.25,1.15)` |
 | Mano 3D al elegirla      | ~0.6 s                  | resorte                        |
 | Gestos de Manito         | 1.2–1.6 s               | ver Mascota                    |
 | Giro de Manito 3D        | 0.6 s, dentro del salto | `smoothstep`                   |
