@@ -75,11 +75,11 @@ export async function runDigest(deps: {
     }
 
     const locale = asLocale(sub.locale)
-    const token = createUnsubscribeToken(sub.user_id, deps.jobSecret)
+    const token = encodeURIComponent(createUnsubscribeToken(sub.user_id, deps.jobSecret))
     const rendered = renderDigestEmail(locale, {
       volunteerName: sub.display_name,
       exploreUrl: `${origin}/${locale}/buscar`,
-      unsubscribeUrl: `${origin}/${locale}/baja-resumen?token=${encodeURIComponent(token)}`,
+      unsubscribeUrl: `${origin}/${locale}/baja-resumen?token=${token}`,
       items: items.map((opp) => ({
         title: opp.title,
         orgName: opp.org_name,
@@ -94,7 +94,14 @@ export async function runDigest(deps: {
     })
 
     try {
-      await deps.send({ to: sub.email, ...rendered })
+      await deps.send({
+        to: sub.email,
+        ...rendered,
+        headers: {
+          'List-Unsubscribe': `<${origin}/api/digest/unsubscribe?token=${token}&locale=${locale}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        },
+      })
       sent++
     } catch {
       await deps.db.from('digest_log').delete().eq('user_id', sub.user_id).eq('week_key', weekKey)

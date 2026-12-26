@@ -9,6 +9,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   'causes',
   'certificate',
   'claims',
+  'digestUnsubscribe',
   'errorPage',
   'favorites',
   'header',

@@ -861,6 +861,10 @@
   },
   "digestUnsubscribe": {
     "title": "Resumen semanal",
+    "askHeading": "¿Quieres dejar de recibir el resumen semanal?",
+    "askBody": "Seguirás recibiendo los correos sobre tus postulaciones. Puedes volver a activarlo desde tu perfil.",
+    "confirm": "Dejar de recibirlo",
+    "submitting": "Guardando…",
     "confirmedHeading": "Listo, ya no recibirás el resumen semanal",
     "confirmedBody": "Desactivamos el resumen semanal en tu cuenta. Si más adelante quieres volver a recibirlo, puedes activarlo desde tu perfil.",
     "invalidHeading": "Este enlace no es válido",
