@@ -861,6 +861,9 @@
   },
   "digestUnsubscribe": {
     "title": "Weekly digest",
+    "askHeading": "Do you want to stop receiving the weekly digest?",
+    "askBody": "You will still get emails about your applications. You can turn it back on from your profile.",
+    "confirm": "Stop receiving it",
     "confirmedHeading": "You are unsubscribed from the weekly digest",
     "confirmedBody": "We turned off the weekly digest on your account. You can turn it back on anytime from your profile.",
     "invalidHeading": "This link is not valid",

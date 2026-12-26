@@ -341,3 +341,19 @@ export async function signInInBrowser(
     page.getByRole('button', { name: 'Ingresar' }).click(),
   ])
 }
+
+export function subscribeToDigest(user: E2EUser): void {
+  adminSql(
+    `insert into public.profiles (user_id, display_name, digest_opt_in)
+     values ('${escapeSql(user.id)}', '${escapeSql(user.name)}', true)
+     on conflict (user_id) do update set digest_opt_in = true`,
+  )
+}
+
+export function isSubscribedToDigest(user: E2EUser): boolean {
+  return (
+    sqlOne(
+      `select digest_opt_in::text from public.profiles where user_id = '${escapeSql(user.id)}'`,
+    ) === 'true'
+  )
+}

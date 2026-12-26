@@ -1,11 +1,9 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
-import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
-import { unsubscribeFromDigest } from '@/features/digest/unsubscribe'
-import { Link } from '@/i18n/navigation'
-import { adminBackend } from '@/lib/backend/admin'
+import { UnsubscribeForm } from '@/features/digest/unsubscribe-form'
+import { verifyUnsubscribeToken } from '@/features/digest/unsubscribe-token'
 import { buildPrivateMetadata, resolveLocale } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -30,44 +28,13 @@ export default async function DigestUnsubscribePage({
   const { locale } = await params
   const t = await getTranslations({ locale: resolveLocale(locale), namespace: 'digestUnsubscribe' })
   const sp = await searchParams
-  const rawToken = Array.isArray(sp.token) ? sp.token[0] : sp.token
-
-  const result = await unsubscribeFromDigest(rawToken, {
-    db: adminBackend(),
-    secret: process.env.JOB_SECRET ?? '',
-  })
-
-  const heading = result.ok
-    ? t('confirmedHeading')
-    : result.reason === 'error'
-      ? t('errorHeading')
-      : t('invalidHeading')
-  const body = result.ok
-    ? t('confirmedBody')
-    : result.reason === 'error'
-      ? t('errorBody')
-      : t('invalidBody')
+  const token = (Array.isArray(sp.token) ? sp.token[0] : sp.token) ?? ''
+  // Only checked here: mail filters open links, so opening this page must not change anything.
+  const valid = verifyUnsubscribeToken(token, process.env.JOB_SECRET ?? '') !== null
 
   return (
     <PageShell title={t('title')} narrow>
-      <div className="panel flex flex-col items-start gap-5 bg-card p-6 sm:p-8">
-        {result.ok && <Manito pose="saluda" className="w-[88px]" />}
-        <h2
-          style={{ fontFamily: 'var(--font-display)' }}
-          className="text-2xl font-extrabold text-foreground sm:text-3xl"
-        >
-          {heading}
-        </h2>
-        <p className="text-base leading-relaxed text-muted">{body}</p>
-        <div className="flex flex-wrap gap-3 pt-1">
-          <Link href="/buscar" className="btn btn-primary">
-            {t('explore')}
-          </Link>
-          <Link href="/perfil" className="btn btn-secondary">
-            {t('goToProfile')}
-          </Link>
-        </div>
-      </div>
+      <UnsubscribeForm token={valid ? token : null} />
     </PageShell>
   )
 }

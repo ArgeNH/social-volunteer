@@ -6,6 +6,7 @@ import { createUnsubscribeToken, verifyUnsubscribeToken } from './unsubscribe-to
 
 import { POST } from '@/app/api/jobs/digest/route'
 import type { BackendClient } from '@/lib/backend/browser'
+import type { EmailMessage } from '@/lib/email'
 
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/backend/admin', () => ({ adminBackend: vi.fn() }))
@@ -158,8 +159,8 @@ describe('runDigest', () => {
         ],
       },
     })
-    const sentMessages: { to: string; subject: string; text: string; html: string }[] = []
-    const send = vi.fn((msg: { to: string; subject: string; text: string; html: string }) => {
+    const sentMessages: EmailMessage[] = []
+    const send = vi.fn((msg: EmailMessage) => {
       sentMessages.push(msg)
       return Promise.resolve()
     })
@@ -187,6 +188,10 @@ describe('runDigest', () => {
     expect(match).not.toBeNull()
     const token = decodeURIComponent(match?.[1] ?? '')
     expect(verifyUnsubscribeToken(token, SECRET)).toBe('u-full')
+    expect(msg.headers).toEqual({
+      'List-Unsubscribe': `<https://una-mano.example/api/digest/unsubscribe?token=${token}&locale=en>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    })
   })
 
   test('skips without sending when digest_log reports a duplicate (concurrent run)', async () => {
