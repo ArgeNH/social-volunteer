@@ -13,10 +13,9 @@ import { backend } from '@/lib/backend/browser'
 export const text = (v: FormDataEntryValue | null): string => (typeof v === 'string' ? v : '')
 
 export const field =
-  'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base focus-visible:outline-2 focus-visible:outline-link'
-// Sits on the indigo page: its own blue focus ring, since sun on white is invisible.
+  'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base'
 export const card =
-  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 rounded-[28px] border-2 border-ink bg-card p-6 text-foreground shadow-[8px_8px_0_#ffd21f] md:p-8 [&_:focus-visible]:outline-link'
+  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 leaf bg-white p-6 md:p-8'
 
 export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?: string }) {
   const t = useTranslations('auth')
@@ -92,7 +91,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
       <button
         type="button"
         onClick={() => void onGoogle()}
-        className="btn w-full border-2 border-ink bg-white text-[#1f1f1f] hover:bg-[#f3f4f8]"
+        className="btn w-full border-2 border-plum bg-white text-[#1f1f1f] hover:bg-[#f3f4f8]"
       >
         <svg className="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -158,7 +157,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
         )}
         {mode === 'signUp' && (
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-indigo" />
+            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-violet" />
             <span>
               {t.rich('privacyConsent', {
                 link: (chunks) => (
@@ -176,7 +175,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
             {t(`errors.${error}`)}
           </p>
         )}
-        <button type="submit" disabled={pending} className="btn btn-sun disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn btn-primary disabled:opacity-60">
           {pending ? t('submitting') : t(`${mode}.submit`)}
         </button>
       </form>

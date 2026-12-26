@@ -29,14 +29,14 @@ export function PublicCallCard({ call }: { call: PublicCallRow }) {
   }
 
   return (
-    <li className="sticker flex flex-col gap-3 p-6">
+    <li className="panel flex flex-col gap-3 p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-[1_1_280px]">
           <h2 className="text-2xl font-bold">{call.title}</h2>
           <p className="text-muted">{call.org_name}</p>
         </div>
         {!call.visible && (
-          <span className="rounded-full bg-danger px-3 py-1 text-sm font-bold text-white dark:text-ink">
+          <span className="rounded-lg bg-foreground px-3 py-1 text-sm font-bold text-background">
             {t('calls.hidden')}
           </span>
         )}

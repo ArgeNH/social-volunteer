@@ -72,7 +72,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
     ['calls', '/admin?tab=convocatorias', t('tabs.calls'), calls.filter((c) => !c.visible).length],
   ] as const
   const empty = (text: string) => (
-    <div className="sticker flex flex-col items-start gap-3 p-6 md:p-8">
+    <div className="panel flex flex-col items-start gap-3 p-6 md:p-8">
       <Manito pose="saluda" className="w-36" />
       <p className="text-muted">{text}</p>
     </div>
@@ -90,7 +90,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
           >
             <span>{label}</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs font-bold ${n > 0 ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+              className={`rounded-lg px-2 py-0.5 text-xs font-bold ${n > 0 ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
             >
               {n}
             </span>
@@ -112,7 +112,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
           empty(t('calls.empty'))
         ) : (
           <>
-            <p className="sticker mb-6 p-5">{t('calls.intro')}</p>
+            <p className="panel mb-6 p-5">{t('calls.intro')}</p>
             <ul className="flex flex-col gap-6">
               {calls.map((c) => (
                 <PublicCallCard key={c.id} call={c} />

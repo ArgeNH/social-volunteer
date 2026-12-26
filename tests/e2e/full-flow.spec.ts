@@ -139,7 +139,7 @@ test.describe('Full volunteering E2E flow', () => {
 
         const metricsSection = anonPage.locator('section[aria-label="Tablero de impacto"]')
         const metricCard = (heading: string) =>
-          metricsSection.locator('div.sticker', {
+          metricsSection.locator('div.panel', {
             has: anonPage.getByRole('heading', { name: heading, exact: true }),
           })
 

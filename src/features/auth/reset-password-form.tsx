@@ -65,18 +65,22 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
             </p>
           )}
           {error === 'invalidLink' ? (
-            <Link href={withNext('/restablecer', next)} className="btn btn-sun">
+            <Link href={withNext('/restablecer', next)} className="btn btn-primary">
               {t('reset.another')}
             </Link>
           ) : (
-            <button type="submit" disabled={pending} className="btn btn-sun disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={pending}
+              className="btn btn-primary disabled:opacity-60"
+            >
               {pending ? t('submitting') : t(token ? 'reset.newSubmit' : 'reset.submit')}
             </button>
           )}
         </form>
       )}
       {done && token ? (
-        <Link href={signInHref(next)} className="btn btn-sun">
+        <Link href={signInHref(next)} className="btn btn-primary">
           {t('reset.signIn')}
         </Link>
       ) : (

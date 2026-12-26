@@ -37,8 +37,8 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/perfi
   }
 
   return (
-    <PageShell narrow title={t('title')} eyebrow={<p className="text-white/85">{t('lead')}</p>}>
-      <div className="sticker p-6 md:p-8">
+    <PageShell narrow title={t('title')} eyebrow={<p className="">{t('lead')}</p>}>
+      <div className="panel p-6 md:p-8">
         <ProfileForm action={saveProfile} initialProfile={profile} />
       </div>
     </PageShell>

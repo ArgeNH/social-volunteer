@@ -56,9 +56,9 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
 
   const badge = (status: OrgApplication['status']) =>
     status === 'approved'
-      ? 'bg-[#1b7f3b] text-white'
+      ? 'bg-green text-white'
       : status === 'pending'
-        ? 'bg-sun text-ink'
+        ? 'bg-yellow text-plum'
         : 'bg-soft text-foreground'
 
   return (
@@ -80,7 +80,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
               >
                 <span>{f.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+                  className={`rounded-lg px-2 py-0.5 text-xs font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
                 >
                   {f.count}
                 </span>
@@ -92,22 +92,17 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-2xl border border-foreground/15 bg-background/60 p-5 text-muted">
-          {t('none')}
-        </p>
+        <p className="rounded-2xl bg-background p-5 text-muted">{t('none')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {visible.map((r) => (
-            <li
-              key={r.id}
-              className="flex flex-col gap-3 rounded-2xl border border-foreground/15 bg-background/60 p-4"
-            >
+            <li key={r.id} className="flex flex-col gap-3 rounded-2xl bg-background p-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div id={`app-${r.id}`} className="min-w-0 flex-[1_1_280px]">
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="font-bold">{r.name}</span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge(r.status)}`}
+                      className={`rounded-lg px-2.5 py-0.5 text-xs font-semibold ${badge(r.status)}`}
                     >
                       {ta(`status.${r.status}`)}
                     </span>

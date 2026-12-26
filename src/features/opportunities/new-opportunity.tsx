@@ -22,7 +22,7 @@ export function NewOpportunity({ canImport }: { canImport: boolean }) {
   return (
     <div className="flex flex-col gap-6">
       {canImport && (
-        <details className="sticker px-6 py-5 md:px-7">
+        <details className="panel px-6 py-5 md:px-7">
           <summary className="btn btn-secondary cursor-pointer self-start">{t('open')}</summary>
           <form
             className="mt-4 flex flex-col gap-3"

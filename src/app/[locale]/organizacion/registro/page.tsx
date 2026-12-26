@@ -45,9 +45,9 @@ export default async function RegisterOrganizationPage({
       narrow
       back={{ href: '/organizacion', label: t('panelTitle') }}
       title={t('registerTitle')}
-      band={<p className="max-w-prose text-lg text-white/85">{t('registerIntro')}</p>}
+      band={<p className="max-w-prose text-lg">{t('registerIntro')}</p>}
     >
-      <div className="sticker px-6 pt-6 pb-7 md:px-7">
+      <div className="panel px-6 pt-6 pb-7 md:px-7">
         <OrganizationForm action={registerOrganization} listed={listed ?? []} />
       </div>
     </PageShell>

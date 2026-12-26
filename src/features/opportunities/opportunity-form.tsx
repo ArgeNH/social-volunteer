@@ -10,7 +10,8 @@ import type { ImportedOpportunity } from './import'
 import { INCLUDES } from './schema'
 import type { Schedule } from './sessions'
 
-import { CAUSE_COLORS, CAUSES, isCause, type Cause } from '@/lib/causes'
+import { CauseHand } from '@/components/cause-hand'
+import { CAUSES, isCause, type Cause } from '@/lib/causes'
 
 function LocationPickerPlaceholder() {
   return (
@@ -48,7 +49,7 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
     <div className="mb-4 flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun text-sm font-extrabold text-ink"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-yellow text-sm font-extrabold text-plum"
         style={{ fontFamily: 'var(--font-display)' }}
       >
         {num}
@@ -99,7 +100,7 @@ function ChipField({
           {values.map((v) => (
             <span
               key={v}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-soft px-3 py-1 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-foreground bg-soft px-3 py-1 text-xs font-semibold"
             >
               <span>{v}</span>
               <button
@@ -150,7 +151,7 @@ function ChipField({
               onClick={() => {
                 add(s)
               }}
-              className="rounded-full border border-dashed border-muted px-2.5 py-0.5 text-xs font-semibold text-muted hover:border-solid hover:border-foreground hover:text-foreground"
+              className="rounded-lg border border-dashed border-muted px-2.5 py-0.5 text-xs font-semibold text-muted hover:border-solid hover:border-foreground hover:text-foreground"
             >
               + {s}
             </button>
@@ -198,7 +199,7 @@ export function OpportunityForm({
   const review = new Set(imported?.review)
   const reviewTag = (name: string) =>
     review.has(name) && (
-      <span className="ml-2 rounded-full bg-sun px-2 py-0.5 text-xs font-semibold text-ink">
+      <span className="ml-2 rounded-lg bg-yellow px-2 py-0.5 text-xs font-semibold text-plum">
         {t('import.review')}
       </span>
     )
@@ -257,7 +258,7 @@ export function OpportunityForm({
         name={name}
         value={value}
         defaultChecked={checked}
-        className="size-4 accent-indigo"
+        className="size-4 accent-violet"
       />
       {label}
     </label>
@@ -266,7 +267,7 @@ export function OpportunityForm({
   return (
     <div className="flex flex-wrap items-start gap-8">
       <form
-        className="sticker flex min-w-0 flex-[1_1_560px] flex-col gap-5 px-6 pt-6 pb-7 md:px-7"
+        className="panel flex min-w-0 flex-[1_1_560px] flex-col gap-5 px-6 pt-6 pb-7 md:px-7"
         onChange={(e) => {
           setEdited(state)
           const el = e.target as unknown as HTMLInputElement
@@ -291,7 +292,7 @@ export function OpportunityForm({
         {o && <input type="hidden" name="id" value={o.id} />}
 
         {/* Step 1: Basics */}
-        <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <section className="rounded-2xl bg-background p-5">
           <StepHeader num={1} title={t('steps.basics')} hint={t('steps.basicsHint')} />
           <div className="flex flex-col gap-4">
             {row(
@@ -339,7 +340,7 @@ export function OpportunityForm({
         </section>
 
         {/* Step 2: Schedule & spots */}
-        <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <section className="rounded-2xl bg-background p-5">
           <StepHeader num={2} title={t('steps.schedule')} hint={t('steps.scheduleHint')} />
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-4">
@@ -356,7 +357,7 @@ export function OpportunityForm({
                     onChange={() => {
                       setType(v)
                     }}
-                    className="size-4 accent-indigo"
+                    className="size-4 accent-violet"
                   />
                   {t(`scheduleType.${v}`)}
                 </label>
@@ -446,7 +447,7 @@ export function OpportunityForm({
 
         {/* Step 3: Location */}
         <fieldset
-          className="rounded-2xl border border-foreground/15 bg-background/60 p-5"
+          className="rounded-2xl bg-background p-5"
           aria-describedby={errors.lat ? 'opp-lat-error' : undefined}
         >
           <StepHeader num={3} title={t('steps.location')} />
@@ -459,7 +460,7 @@ export function OpportunityForm({
                 onChange={(e) => {
                   setRemote(e.target.checked)
                 }}
-                className="size-4 accent-indigo"
+                className="size-4 accent-violet"
               />
               {t('fields.is_remote')}
             </label>
@@ -506,7 +507,7 @@ export function OpportunityForm({
         </fieldset>
 
         {/* Step 4: Requirements & includes */}
-        <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+        <section className="rounded-2xl bg-background p-5">
           <StepHeader num={4} title={t('steps.requirements')} />
           <div className="flex flex-col gap-4">
             {row(
@@ -615,33 +616,20 @@ export function OpportunityForm({
         aria-label={t('preview')}
         className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 lg:sticky lg:top-6"
       >
-        <span className="self-start rounded-full bg-indigo px-3 py-1 text-sm font-semibold text-white">
+        <span className="self-start rounded-lg bg-violet px-3 py-1 text-sm font-semibold text-white">
           {t('previewLabel')}
         </span>
-        <div className="overflow-hidden rounded-[22px] border-2 border-foreground bg-card shadow-[5px_5px_0_var(--foreground)]">
-          <div
-            className="flex items-center justify-between gap-2 border-b border-foreground/15 px-[18px] py-2.5 text-[13px] font-semibold"
-            style={{
-              background: preview.cause
-                ? `color-mix(in srgb, ${CAUSE_COLORS[preview.cause]} 18%, var(--card))`
-                : 'var(--soft)',
-            }}
-          >
+        <div className="overflow-hidden leaf bg-card">
+          <div className="flex items-center justify-between gap-2 border-b border-foreground/15 bg-soft px-[18px] py-2.5 text-[13px] font-semibold">
             <span className="inline-flex items-center gap-2">
-              {preview.cause && (
-                <span
-                  aria-hidden
-                  className="size-2.5 rounded-full"
-                  style={{ background: CAUSE_COLORS[preview.cause] }}
-                />
-              )}
+              {preview.cause && <CauseHand cause={preview.cause} icon className="h-7 flex-none" />}
               {preview.cause ? tc(preview.cause) : t('choose')}
             </span>
             <span className="text-muted">{remote ? ts('remote') : preview.city || 'Bogotá'}</span>
           </div>
           <div className="flex flex-col gap-2.5 p-[18px]">
             {preview.spots && Number(preview.spots) > 0 && (
-              <span className="self-start rounded-full bg-soft px-2.5 py-0.5 text-xs font-semibold">
+              <span className="self-start rounded-lg bg-soft px-2.5 py-0.5 text-xs font-semibold">
                 {to('spots', { n: Number(preview.spots) })}
               </span>
             )}

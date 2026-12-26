@@ -267,7 +267,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                   <Card key={row.id} row={row} />
                 ))}
               </ul>
-              <Link href={causeSearchHref(cause)} className="btn btn-pink mt-7 h-[52px]">
+              <Link href={causeSearchHref(cause)} className="btn btn-primary mt-7 h-[52px]">
                 {t('seeAll')}
               </Link>
             </>
@@ -278,7 +278,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
               </p>
               <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 {found && (
-                  <Link href="/perfil" className="btn btn-pink h-[52px]">
+                  <Link href="/perfil" className="btn btn-primary h-[52px]">
                     {t('turnOnDigest')}
                   </Link>
                 )}
@@ -287,7 +287,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                   className={
                     found
                       ? 'inline-flex min-h-11 items-center font-bold underline underline-offset-[5px]'
-                      : 'btn btn-pink h-[52px]'
+                      : 'btn btn-primary h-[52px]'
                   }
                 >
                   {t(found ? 'seeSamples' : 'primary')}

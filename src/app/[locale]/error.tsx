@@ -9,7 +9,7 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
   const t = useTranslations('errorPage')
   return (
     <PageShell narrow title={t('title')}>
-      <div role="alert" className="sticker flex flex-col items-start gap-4 p-6 md:p-8">
+      <div role="alert" className="panel flex flex-col items-start gap-4 p-6 md:p-8">
         <p className="text-lg">{t('body')}</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className="btn btn-primary" onClick={retry}>

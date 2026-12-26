@@ -82,7 +82,7 @@ export function ReportButton({
               onChange={() => {
                 setReason(r)
               }}
-              className="size-4 accent-indigo"
+              className="size-4 accent-violet"
             />
             {t(`reasons.${r}`)}
           </label>

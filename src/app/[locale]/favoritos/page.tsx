@@ -19,7 +19,7 @@ export default function FavoritesPage() {
   const t = useTranslations('favorites')
   return (
     <PageShell narrow title={t('title')} actions={<MineTabs current="favorites" />}>
-      <div className="sticker p-6 md:p-8">
+      <div className="panel p-6 md:p-8">
         <FavoritesList />
       </div>
     </PageShell>

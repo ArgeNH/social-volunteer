@@ -6,7 +6,8 @@ import { startTransition, useActionState, useEffect, useRef, useState } from 're
 import type { ProfileFormState } from './actions'
 import type { ProfilePreferences } from './schema'
 
-import { CAUSES, CAUSE_COLORS, type Cause } from '@/lib/causes'
+import { CauseHand } from '@/components/cause-hand'
+import { CAUSES, type Cause } from '@/lib/causes'
 
 export function ProfileForm({
   action,
@@ -84,7 +85,7 @@ export function ProfileForm({
     >
       <input type="hidden" name="ui_locale" value={uiLocale} />
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <h2 className="mb-4 text-xl font-bold">{t('sections.account')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
@@ -147,7 +148,7 @@ export function ProfileForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <h2 className="mb-1 text-xl font-bold">{t('sections.location')}</h2>
         <p className="mb-4 text-sm text-muted">{t('hints.home_city')}</p>
         <div className="flex flex-col gap-2">
@@ -193,18 +194,21 @@ export function ProfileForm({
         </div>
       </section>
 
-      <fieldset className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
-        <legend className="px-1 text-xl font-bold" style={{ fontFamily: 'var(--font-display)' }}>
+      <fieldset className="rounded-2xl bg-background p-5">
+        <legend
+          className="float-left w-full text-xl font-bold"
+          style={{ fontFamily: 'var(--font-display)' }}
+        >
           {t('sections.causes')}
         </legend>
-        <p className="mb-4 text-sm text-muted">{t('hints.causes')}</p>
+        <p className="clear-both mb-4 text-sm text-muted">{t('hints.causes')}</p>
         <div className="flex flex-wrap gap-2.5">
           {CAUSES.map((cause) => {
             const checked = favoriteCauses.includes(cause)
             return (
               <label
                 key={cause}
-                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border-2 px-4 py-1.5 text-sm font-semibold transition-colors ${
                   checked
                     ? 'border-foreground bg-soft text-foreground'
                     : 'border-foreground/20 bg-card text-foreground hover:border-foreground/60'
@@ -218,13 +222,9 @@ export function ProfileForm({
                   onChange={() => {
                     toggleCause(cause)
                   }}
-                  className="size-4 accent-indigo"
+                  className="size-4 accent-violet"
                 />
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: CAUSE_COLORS[cause] }}
-                />
+                <CauseHand cause={cause} icon className="h-7 flex-none" />
                 <span>{tc(cause)}</span>
               </label>
             )
@@ -235,7 +235,7 @@ export function ProfileForm({
         )}
       </fieldset>
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <h2 className="mb-3 text-xl font-bold">{t('sections.digest')}</h2>
         <div className="flex items-start gap-3">
           <input
@@ -247,7 +247,7 @@ export function ProfileForm({
               setDigestOptIn(e.target.checked)
             }}
             aria-describedby="profile-digest-hint"
-            className="mt-1 size-5 shrink-0 accent-indigo"
+            className="mt-1 size-5 shrink-0 accent-violet"
           />
           <div className="flex flex-col gap-1">
             <label

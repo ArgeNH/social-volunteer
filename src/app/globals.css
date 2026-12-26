@@ -1,14 +1,52 @@
 @import 'tailwindcss';
 
-/* Values and allowed pairs live in DESIGN.md. */
-:root {
+/* Values and allowed pairs live in DESIGN.md. The brand's fixed backgrounds set the tokens too, so
+   what stands on them reads the same in light and dark. */
+:root,
+.bg-pink,
+.bg-sky {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #2a0a22;
-  --card: #ffffff;
+  --card: #ffeef5;
   --muted: #6b4a62;
-  --soft: #ffe6f1;
+  --soft: #ffd6e7;
   --link: #3346c9;
-  --danger: #d52b1e;
+  --danger: #c4231a;
+  --focus: #2a0a22;
+  --primary: #2a0a22;
+  --primary-hover: #4a1f40;
+  --on-primary: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #1c0716;
+    --foreground: #fff3f8;
+    --card: #2a0a22;
+    --muted: #d3b3c7;
+    --soft: #4a1f40;
+    --link: #9aa8ff;
+    --danger: #ff8a80;
+    --focus: #7cc4f5;
+    --primary: #ffb7d5;
+    --primary-hover: #ffcbe1;
+    --on-primary: #2a0a22;
+  }
+}
+.bg-plum {
+  color-scheme: dark;
+  --background: #1c0716;
+  --foreground: #fff3f8;
+  --card: #2a0a22;
+  --muted: #d3b3c7;
+  --soft: #4a1f40;
+  --link: #9aa8ff;
+  --danger: #ff8a80;
+  --focus: #7cc4f5;
+  --primary: #ffb7d5;
+  --primary-hover: #ffcbe1;
+  --on-primary: #2a0a22;
 }
 
 @theme inline {
@@ -20,9 +58,6 @@
   --color-yellow: #ffc21a;
   --color-violet: #5b2bb5;
   --color-green: #1d6b35;
-  --color-indigo: #1e2a78;
-  --color-sun: #ffd21f;
-  --color-ink: #141833;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -34,18 +69,6 @@
   --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1c0716;
-    --foreground: #fff3f8;
-    --card: #2a0a22;
-    --muted: #d3b3c7;
-    --soft: #4a1f40;
-    --link: #9aa8ff;
-    --danger: #ff8a80;
-  }
-}
-
 @layer base {
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
@@ -54,7 +77,7 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--link);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
 }
@@ -77,9 +100,15 @@ body {
   }
 }
 
+/* Rounded with one sharp corner: cards. */
+@utility leaf {
+  border-radius: var(--leaf);
+}
+
 @layer components {
   /* Layout primitives: one wrap, the gutter and the header's height. */
   :root {
+    --leaf: 26px 26px 26px 6px;
     --gut: 24px;
     --nav: 64px;
   }
@@ -100,18 +129,11 @@ body {
     margin-inline: auto;
   }
 
-  /* A sticker card (DESIGN.md › Formas): ink border and a flat offset shadow. */
-  .sticker {
+  /* The main card of a page (DESIGN.md › Formas): flat, with one sharp corner. */
+  .panel {
+    border-radius: var(--leaf);
     background: var(--card);
     color: var(--foreground);
-    border: 2px solid var(--foreground);
-    border-radius: 24px;
-    box-shadow: 3px 3px 0 var(--foreground);
-  }
-  @media (min-width: 768px) {
-    .sticker {
-      box-shadow: 6px 6px 0 var(--foreground);
-    }
   }
 
   /* Motion: the hero enters once; linked cards lift; buttons step and press. */
@@ -275,11 +297,6 @@ body {
     }
   }
 
-  /* A leaf: the card of the redesign, with one sharp corner (DESIGN.md › Formas). */
-  .leaf {
-    border-radius: 26px 26px 26px 6px;
-  }
-
   /* The home's arms (DESIGN.md › Manos): a row, and on phones a carousel that shows the chosen
      one in the middle and half of each neighbour. */
   .arms {
@@ -327,16 +344,7 @@ body {
     }
   }
 
-  /* Focus: plum on the light brand colours (the blue is 3:1 there), sky on plum. */
-  .bg-pink :focus-visible,
-  .bg-sky :focus-visible {
-    outline: 3px solid #2a0a22;
-  }
-  .bg-plum :focus-visible {
-    outline: 3px solid #7cc4f5;
-  }
-
-  /* Buttons: pill with an ink edge (DESIGN.md › Componentes). One primary per screen. */
+  /* Buttons (DESIGN.md › Componentes). One primary per screen. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -344,11 +352,10 @@ body {
     gap: 8px;
     height: 44px;
     padding-inline: 24px;
-    border-radius: 9999px;
-    border: 2px solid var(--foreground);
-    font-weight: 600;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    font-weight: 700;
     white-space: nowrap;
-    cursor: pointer;
   }
   .btn:disabled {
     cursor: not-allowed;
@@ -357,75 +364,31 @@ body {
   .btn-sm {
     height: 36px;
     padding-inline: 15px;
+    border-radius: 11px;
     font-size: 14px;
     gap: 6px;
   }
   .btn-primary {
-    background: #1e2a78;
-    color: #ffffff;
+    background: var(--primary);
+    color: var(--on-primary);
   }
   .btn-primary:hover:not(:disabled) {
-    background: #323f8f;
-  }
-  /* The link-blue focus ring vanishes on indigo (1.7:1): use sun there (8.7:1). */
-  .bg-indigo :focus-visible {
-    outline: 3px solid #ffd21f;
-    outline-offset: 2px;
-  }
-  .btn-sun {
-    background: #ffd21f;
-    color: #141833;
-    border-color: #141833;
-  }
-  .btn-sun:hover:not(:disabled) {
-    background: #ffdc4d;
-  }
-  .btn-plum,
-  .btn-pink {
-    border-color: transparent;
-    border-radius: 14px;
-    font-weight: 700;
-    background: #2a0a22;
-    color: #ffffff;
-  }
-  .btn-pink {
-    background: #ffb7d5;
-    color: #2a0a22;
-  }
-  .btn-plum:hover {
-    background: #4a1f40;
-  }
-  .btn-pink:hover {
-    background: #ffcbe1;
+    background: var(--primary-hover);
   }
   .btn-secondary {
-    background: var(--card);
+    border-color: var(--foreground);
     color: var(--foreground);
-  }
-  .btn-secondary:hover:not(:disabled) {
-    background: var(--soft);
   }
   .btn-ghost {
-    background: transparent;
     color: var(--foreground);
-    border-color: transparent;
   }
+  .btn-secondary:hover:not(:disabled),
   .btn-ghost:hover:not(:disabled) {
     background: var(--soft);
   }
-  .btn-ghost-on-dark {
-    background: transparent;
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.35);
-  }
-  .btn-ghost-on-dark:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.7);
-  }
   .btn-danger {
     background: var(--danger);
-    color: #ffffff;
-    border-color: var(--foreground);
+    color: var(--background);
   }
   .btn-danger:hover:not(:disabled) {
     filter: brightness(0.92);
@@ -437,13 +400,13 @@ body {
     width: 100%;
     border-radius: 12px;
     border: 2px solid var(--foreground);
-    background: var(--card);
+    background: var(--background);
     color: var(--foreground);
     padding: 10px 14px;
     font-size: 16px;
   }
   .field-input:focus-visible {
-    outline: 2px solid var(--link);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
 }

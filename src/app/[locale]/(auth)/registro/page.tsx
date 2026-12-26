@@ -22,7 +22,7 @@ export default async function SignUpPage({
   const t = await getTranslations('auth')
   const next = safeNext((await searchParams).next)
   return (
-    <main className="flex-1 bg-indigo text-white">
+    <main className="flex-1 bg-pink text-plum">
       <div className="wrap flex flex-wrap items-center gap-12 py-14">
         <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-5">
           <Manito pose="saluda" className="w-28 md:w-40" />
@@ -32,7 +32,7 @@ export default async function SignUpPage({
           >
             {t('signUp.hero')}
           </h1>
-          <p className="max-w-[26em] text-xl leading-[1.5] text-white/85">{t('signUp.lead')}</p>
+          <p className="max-w-[26em] text-xl leading-[1.5]">{t('signUp.lead')}</p>
         </div>
         <AuthForm mode="signUp" next={next} />
       </div>

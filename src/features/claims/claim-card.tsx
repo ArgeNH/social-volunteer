@@ -49,7 +49,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
   ] as const
 
   return (
-    <li className="sticker flex flex-col gap-4 p-6">
+    <li className="panel flex flex-col gap-4 p-6">
       <div>
         <h2 className="text-2xl font-bold">
           <Link href={`/organizaciones/${claim.organization_id}`} className="underline">
@@ -58,7 +58,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
         </h2>
         <p className="text-muted">{claim.org_city}</p>
         <p
-          className={`mt-2 inline-block rounded-full px-3 py-0.5 text-sm font-semibold ${claim.kind === 'remove' ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
+          className={`mt-2 inline-block rounded-lg px-3 py-0.5 text-sm font-semibold ${claim.kind === 'remove' ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
         >
           {t(`kinds.${claim.kind}`)}
         </p>
@@ -72,7 +72,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
         ))}
       </dl>
       {claim.message && <p className="whitespace-pre-line">{claim.message}</p>}
-      <div className="flex flex-col gap-2 rounded-xl border-l-4 border-sun bg-soft px-3 py-2 text-sm">
+      <div className="flex flex-col gap-2 rounded-xl bg-soft px-3 py-2 text-sm">
         <p>{t(matches ? 'domainMatches' : 'domainDiffers')}</p>
         <p>
           {t('confirmFirst')}{' '}

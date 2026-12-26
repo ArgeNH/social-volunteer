@@ -13,14 +13,14 @@ export function MineTabs({ current }: { current: 'applications' | 'favorites' })
   return (
     <nav
       aria-label={ta('mineNav')}
-      className="inline-flex max-w-full flex-wrap rounded-full border border-white/20 bg-white/10 p-1"
+      className="inline-flex max-w-full flex-wrap rounded-2xl bg-white/50 p-1"
     >
       {tabs.map(([key, href, label]) => (
         <Link
           key={key}
           href={href}
           aria-current={key === current ? 'page' : undefined}
-          className="inline-flex h-10 items-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap aria-[current=page]:bg-white aria-[current=page]:text-ink sm:px-[18px] sm:text-base"
+          className="inline-flex h-10 items-center rounded-xl px-3.5 text-sm font-semibold whitespace-nowrap aria-[current=page]:bg-white aria-[current=page]:text-plum sm:px-[18px] sm:text-base"
         >
           {label}
         </Link>

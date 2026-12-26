@@ -26,7 +26,7 @@ export default async function CreditsPage({ params }: PageProps<'/[locale]/credi
   const t = await getTranslations({ locale, namespace: 'landing' })
   return (
     <PageShell narrow big title={t('creditsTitle')}>
-      <ul className="sticker flex flex-col gap-0 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
+      <ul className="panel flex flex-col gap-0 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
         {credits.photos.map((p) => (
           <li key={p.id} className="border-t-2 border-foreground py-4 first:border-t-0 first:pt-0">
             <a href={p.page} rel="noopener noreferrer" className="underline underline-offset-2">

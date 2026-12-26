@@ -145,7 +145,8 @@
     "viewMap": "Mapa",
     "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona.",
     "question": "¿Qué quieres hacer este fin de semana?",
-    "title": "Buscar voluntariados"
+    "title": "Buscar voluntariados",
+    "wholeCountry": "Todo el país"
   },
   "opportunity": {
     "back": "Volver a la búsqueda",

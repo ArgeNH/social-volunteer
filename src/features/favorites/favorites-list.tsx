@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react'
 
 import { FavoriteButton } from './favorite-button'
 
+import { CauseHand } from '@/components/cause-hand'
 import { Manito } from '@/components/manito'
 import { signInHref } from '@/features/auth/next-path'
 import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
-import { CAUSE_COLORS, type Cause } from '@/lib/causes'
+import { type Cause } from '@/lib/causes'
 import { isSeveralCities } from '@/lib/public-call'
 
 interface Saved {
@@ -68,10 +69,7 @@ export function FavoritesList() {
     return (
       <div role="status" className="grid gap-4 sm:grid-cols-2">
         {[0, 1].map((i) => (
-          <div
-            key={i}
-            className="h-44 animate-pulse rounded-[20px] border-2 border-foreground/20 bg-soft"
-          />
+          <div key={i} className="h-44 animate-pulse leaf bg-soft" />
         ))}
         <span className="sr-only">{t('loading')}</span>
       </div>
@@ -91,17 +89,10 @@ export function FavoritesList() {
   return (
     <ul className="grid gap-5 sm:grid-cols-2">
       {rows.map((r) => (
-        <li
-          key={r.id}
-          className="lift flex flex-col overflow-hidden rounded-[20px] border-2 border-foreground bg-card shadow-[4px_4px_0_var(--foreground)]"
-        >
+        <li key={r.id} className="lift flex flex-col overflow-hidden leaf bg-background">
           <div className="flex items-center justify-between gap-2 border-b border-foreground/15 bg-soft px-4 py-2 text-[13px] font-semibold">
             <span className="inline-flex items-center gap-2">
-              <span
-                aria-hidden
-                className="size-2.5 rounded-full"
-                style={{ background: CAUSE_COLORS[r.cause] }}
-              />
+              <CauseHand cause={r.cause} icon className="h-7 flex-none" />
               {tc(r.cause)}
             </span>
             <span className="text-muted">

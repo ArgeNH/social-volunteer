@@ -74,7 +74,7 @@ export function LocationPicker({
   useEffect(() => {
     const m = map.current
     if (!m || !value) return
-    marker.current ??= new Marker({ color: '#1e2a78' }).setLngLat([value.lng, value.lat]).addTo(m)
+    marker.current ??= new Marker({ color: '#5b2bb5' }).setLngLat([value.lng, value.lat]).addTo(m)
     marker.current.setLngLat([value.lng, value.lat])
   }, [value])
 
@@ -99,7 +99,7 @@ export function LocationPicker({
             map.current?.easeTo({ center: [v.lng, v.lat], duration: 300 })
           }
         }}
-        className="w-full rounded border border-current/40 bg-transparent px-3 py-2 focus-visible:outline-2 focus-visible:outline-link"
+        className="field-input"
       />
     </div>
   )
@@ -113,7 +113,7 @@ export function LocationPicker({
             ref={el}
             role="region"
             aria-label={t('mapLabel')}
-            className="h-80 w-full overflow-hidden rounded border border-current/20"
+            className="h-80 w-full overflow-hidden rounded-2xl"
           />
         </>
       )}

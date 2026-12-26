@@ -100,13 +100,22 @@ const FINGERS = [
  * The hand of a cause holding its object (DESIGN.md › Manos). Decorative: name the cause in HTML
  * beside it. Plain attributes only, no classes or tokens, so it can also be drawn in an image.
  */
-export function CauseHand({ cause, className }: { cause: Cause; className?: string }) {
+export function CauseHand({
+  cause,
+  icon = false,
+  className,
+}: {
+  cause: Cause
+  /** Cropped to the fist and its object, to read at the size of a label. */
+  icon?: boolean
+  className?: string
+}) {
   const { skin, shade, sleeve } = HANDS[cause]
   // Every other arm is a left one.
   const side = CAUSES.indexOf(cause) % 2 ? { transform: 'matrix(-1 0 0 1 150 0)' } : {}
   const finger = { height: 21, rx: 10.5, fill: skin, stroke: shade, strokeWidth: 2.5 }
   return (
-    <svg viewBox="0 -4 150 384" aria-hidden="true" className={className}>
+    <svg viewBox={icon ? '0 -6 150 196' : '0 -4 150 384'} aria-hidden="true" className={className}>
       <g {...side}>
         <rect x="52" y="160" width="48" height="230" fill={skin} />
         <path d="M52 184q24 12 48 0v14q-24 10-48 0z" fill={shade} />

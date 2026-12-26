@@ -41,13 +41,8 @@ export default async function PrivacyPage({ params }: PageProps<'/[locale]/priva
     </a>
   )
   return (
-    <PageShell
-      narrow
-      big
-      title={t('title')}
-      band={<p className="text-lg text-white/85">{t('effective')}</p>}
-    >
-      <article className="sticker flex flex-col gap-5 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
+    <PageShell narrow big title={t('title')} band={<p className="text-lg">{t('effective')}</p>}>
+      <article className="panel flex flex-col gap-5 p-6 text-[17px] leading-[1.7] md:px-12 md:py-10">
         <p className="text-xl leading-[1.6]">{t('intro')}</p>
         {SECTIONS.map((s) => (
           <section key={s} className="flex flex-col gap-2 border-t-2 border-foreground pt-5">

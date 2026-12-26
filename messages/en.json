@@ -145,7 +145,8 @@
     "viewMap": "Map",
     "mapUnavailable": "The map isn't available right now. The list still works.",
     "question": "What do you want to do this weekend?",
-    "title": "Find volunteering"
+    "title": "Find volunteering",
+    "wholeCountry": "Whole country"
   },
   "opportunity": {
     "back": "Back to search",

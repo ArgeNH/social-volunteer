@@ -34,10 +34,7 @@ export async function ReviewList({ locale, reviews }: { locale: Locale; reviews:
           </p>
           <ul className="flex flex-col gap-3">
             {reviews.map((r) => (
-              <li
-                key={r.id}
-                className="flex flex-col gap-1 rounded-2xl border border-foreground/15 bg-background/60 p-4"
-              >
+              <li key={r.id} className="flex flex-col gap-1 rounded-2xl bg-background p-4">
                 <p className="flex flex-wrap items-center gap-2 text-sm">
                   <span className="font-bold">{r.author_name}</span>
                   <span aria-hidden>{stars(r.rating)}</span>

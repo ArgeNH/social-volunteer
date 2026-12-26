@@ -66,7 +66,7 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
     <div className="mb-4 flex items-start gap-3">
       <span
         aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun text-sm font-extrabold text-ink"
+        className="grid size-8 shrink-0 place-items-center rounded-full bg-yellow text-sm font-extrabold text-plum"
         style={{ fontFamily: 'var(--font-display)' }}
       >
         {num}
@@ -164,7 +164,7 @@ export function OrganizationForm({
       <input type="hidden" name="locale" value={locale} />
       {organization && <input type="hidden" name="org_id" value={organization.id} />}
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <StepHeader num={1} title={t('steps.identity')} hint={t('steps.identityHint')} />
         <div className="grid gap-4 sm:grid-cols-2">
           {IDENTITY_FIELDS.map((f) => (
@@ -175,12 +175,12 @@ export function OrganizationForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <StepHeader num={2} title={t('steps.links')} hint={t('steps.linksHint')} />
         <div className="grid gap-4 sm:grid-cols-2">{LINK_FIELDS.map(renderField)}</div>
         <div role="status">
           {matches.length > 0 && (
-            <div className="mt-4 flex flex-col gap-2 rounded-xl border-l-4 border-sun bg-soft px-3 py-2 text-sm">
+            <div className="mt-4 flex flex-col gap-2 rounded-xl bg-soft px-3 py-2 text-sm">
               <p className="font-semibold">{t('listed.title', { count: matches.length })}</p>
               <p>{t('listed.help')}</p>
               <ul className="flex flex-col gap-1">
@@ -201,7 +201,7 @@ export function OrganizationForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-foreground/15 bg-background/60 p-5">
+      <section className="rounded-2xl bg-background p-5">
         <StepHeader num={3} title={t('steps.location')} />
         <div className="grid gap-4 sm:grid-cols-2">{LOCATION_FIELDS.map(renderField)}</div>
       </section>

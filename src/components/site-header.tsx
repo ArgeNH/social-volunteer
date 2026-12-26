@@ -136,11 +136,11 @@ export function SiteHeader() {
               </button>
             </>
           )}
-          {onLanding && !signedIn && link(action, 'btn btn-plum')}
+          {onLanding && !signedIn && link(action, 'btn btn-primary')}
         </div>
         {/* Keyed by route so it closes after a pick. */}
         <details key={pathname} className={`group ${narrow}`}>
-          <summary className="btn btn-plum list-none px-4 [&::-webkit-details-marker]:hidden">
+          <summary className="btn btn-primary list-none px-4 [&::-webkit-details-marker]:hidden">
             <span className="group-open:hidden">{t('menu')}</span>
             <span className="hidden group-open:inline">{t('closeMenu')}</span>
           </summary>
@@ -153,7 +153,7 @@ export function SiteHeader() {
             {signedIn ? (
               <button
                 type="button"
-                className="btn btn-pink mt-5 h-[54px] w-full text-lg"
+                className="btn btn-primary mt-5 h-[54px] w-full text-lg"
                 onClick={() => void signOut()}
               >
                 {t('signOut')}
@@ -161,7 +161,7 @@ export function SiteHeader() {
             ) : (
               <>
                 {status === 'signedOut' && link(['/ingresar', t('signIn')], row)}
-                {link(action, 'btn btn-pink mt-5 h-[54px] w-full text-lg')}
+                {link(action, 'btn btn-primary mt-5 h-[54px] w-full text-lg')}
               </>
             )}
           </nav>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getFormatter, getTranslations } from 'next-intl/server'
 
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { SocialLinkButton } from '@/components/social-icons'
 import { ReviewList } from '@/features/reviews/review-list'
@@ -9,7 +10,6 @@ import { Link } from '@/i18n/navigation'
 import { routing, type Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 import { userBackend } from '@/lib/backend/server'
-import { CAUSE_COLORS } from '@/lib/causes'
 import { orgBadge } from '@/lib/org-badge'
 import { isSeveralCities, isUndated } from '@/lib/public-call'
 import { buildPublicMetadata } from '@/lib/seo'
@@ -102,11 +102,11 @@ export default async function PublicOrganizationPage({
       eyebrow={
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {badge === 'verified' ? (
-            <span className="rounded-full bg-sun px-3 py-1 text-ink">
+            <span className="rounded-lg bg-yellow px-3 py-1 text-plum">
               <span aria-hidden="true">✓</span> {to('verified')}
             </span>
           ) : (
-            <span className="rounded-full bg-white/15 px-3 py-1 text-white">
+            <span className="rounded-lg bg-white px-3 py-1 text-plum">
               {org.is_sample
                 ? ts('sample')
                 : badge === 'unclaimed'
@@ -114,14 +114,14 @@ export default async function PublicOrganizationPage({
                   : t(`status.${org.status}`)}
             </span>
           )}
-          <span className="text-white/85">
+          <span className="">
             {org.city}, {org.region}
           </span>
         </p>
       }
-      band={<p className="max-w-prose text-white/90">{org.description}</p>}
+      band={<p className="max-w-prose">{org.description}</p>}
     >
-      <div className="sticker flex flex-col gap-6 p-6 md:p-7">
+      <div className="panel flex flex-col gap-6 p-6 md:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-foreground/15 pb-4">
           <div className="flex flex-wrap gap-2">
             {org.website && org.website.startsWith('https://') && (
@@ -143,7 +143,7 @@ export default async function PublicOrganizationPage({
               {to('claimLink')}
             </Link>
           )}
-          <span className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
+          <span className="rounded-lg bg-soft px-3 py-1 text-sm font-semibold">
             {t('activeOpportunities', { count: opps.length })}
           </span>
         </div>
@@ -152,17 +152,10 @@ export default async function PublicOrganizationPage({
           {opps.map((o) => {
             const { nextMs } = o
             return (
-              <article
-                key={o.id}
-                className="lift flex flex-col overflow-hidden rounded-[20px] border-2 border-foreground bg-card shadow-[4px_4px_0_var(--foreground)]"
-              >
+              <article key={o.id} className="lift flex flex-col overflow-hidden leaf bg-background">
                 <div className="flex items-center justify-between gap-2 border-b border-foreground/15 bg-soft px-4 py-2 text-[13px] font-semibold">
                   <span className="inline-flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className="size-2.5 rounded-full"
-                      style={{ background: CAUSE_COLORS[o.cause] }}
-                    />
+                    <CauseHand cause={o.cause} icon className="h-7 flex-none" />
                     {tc(o.cause)}
                   </span>
                   <span className="text-muted">
