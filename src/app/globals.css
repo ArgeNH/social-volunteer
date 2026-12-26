@@ -281,7 +281,7 @@ body {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    padding-inline: 25%;
+    padding: 60px 25% 0; /* room above for a raised object */
   }
   .arms::-webkit-scrollbar {
     display: none;
@@ -298,7 +298,20 @@ body {
     font-family: var(--font-display), system-ui, sans-serif;
     font-size: 21px;
   }
-  .arm-flat {
+  .arm-hand {
+    height: var(--arm);
+    contain: layout; /* what the floor hides adds no height */
+    container-type: inline-size;
+    clip-path: inset(-60px -35% 0); /* only the floor cuts the arm */
+  }
+  /* Same scale as the 3D (hands-scene.ts): the box shows 305 units up and 152 across. */
+  .arm-still {
+    --unit: min(var(--arm) / 305, 100cqw / 152);
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: calc(160 * var(--unit));
+    max-width: none;
     transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15);
   }
   @media (min-width: 768px) {
@@ -314,7 +327,7 @@ body {
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .arm-flat {
+    .arm-still {
       transition: none;
     }
   }

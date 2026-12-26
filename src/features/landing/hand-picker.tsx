@@ -1,12 +1,21 @@
 'use client'
 
 import { useFormatter, useTranslations } from 'next-intl'
+import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
+import { RAISED, REST, STILL } from './hand-frame'
 import type { Hands } from './hands-scene'
 import { causeSearchHref, type CauseRows } from './landing-data'
+import animals from './stills/animals.webp'
+import childrenElderly from './stills/children_elderly.webp'
+import education from './stills/education.webp'
+import emergencies from './stills/emergencies.webp'
+import environment from './stills/environment.webp'
+import equalityInclusion from './stills/equality_inclusion.webp'
+import health from './stills/health.webp'
+import hungerPoverty from './stills/hunger_poverty.webp'
 
-import { CauseHand } from '@/components/cause-hand'
 import { pageIdle } from '@/components/page-idle'
 import { resultLocationLabel } from '@/features/search/result-location'
 import type { SearchResult } from '@/features/search/search-opportunities'
@@ -14,8 +23,17 @@ import { Link } from '@/i18n/navigation'
 import { CAUSES, type Cause } from '@/lib/causes'
 import { startsAtMidnight } from '@/lib/dates'
 
-// How far each flat arm sinks while its cause is not chosen.
-const SUNK = [26, 34, 22, 30, 24, 36, 28, 20]
+/** The 3D's first frame, drawn by scripts/hand-stills.ts. */
+const STILLS = {
+  environment,
+  animals,
+  education,
+  health,
+  hunger_poverty: hungerPoverty,
+  equality_inclusion: equalityInclusion,
+  children_elderly: childrenElderly,
+  emergencies,
+}
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
 function Arrow({ d }: { d: string }) {
@@ -75,7 +93,7 @@ function Card({ row }: { row: SearchResult }) {
 
 /**
  * Eight arms to pick a cause, and its opportunities below (DESIGN.md › Manos). On a phone the arms
- * are a carousel and the one in the middle is the chosen cause. The flat hands come first; the 3D
+ * are a carousel and the one in the middle is the chosen cause. Stills of the 3D come first; it
  * replaces them, and they stay without WebGL, with reduced motion, or if the 3D fails.
  */
 export function HandPicker({ data, initial }: { data: CauseRows | null; initial: Cause }) {
@@ -184,7 +202,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
         onLost: stop,
       })
     }
-    start().catch(stop) // no WebGL or no network: the flat ones stay
+    start().catch(stop) // no WebGL or no network: the stills stay
     reduced.addEventListener('change', stop)
     return stop
   }, [])
@@ -192,13 +210,9 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
   const arrow = 'grid size-12 flex-none place-items-center rounded-full bg-pink text-plum'
   return (
     <>
-      <div className="relative mt-1.5">
+      <div className="relative -mt-[54px]">
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[78px] bg-rose" />
-        <div
-          ref={layer}
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 -top-[60px] bottom-0"
-        />
+        <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
         <div ref={strip} role="group" aria-label={t('causes')} className="arms">
           {CAUSES.map((c, i) => {
             const on = c === cause
@@ -210,15 +224,20 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                 onClick={() => {
                   pick(i)
                 }}
-                className="arm relative flex flex-col overflow-hidden text-plum"
+                className="arm relative flex flex-col text-plum"
               >
-                <span data-hand className="block h-(--arm) w-full overflow-hidden">
-                  <span
-                    className={`arm-flat block px-1 ${ready ? 'invisible' : ''}`}
-                    style={{ transform: `translateY(${on ? '0' : String(SUNK[i])}%)` }}
-                  >
-                    <CauseHand cause={c} className="block w-full" />
-                  </span>
+                <span data-hand className="arm-hand relative block w-full">
+                  <Image
+                    src={STILLS[c]}
+                    alt=""
+                    unoptimized
+                    loading="eager"
+                    draggable={false}
+                    className={`arm-still ${ready ? 'invisible' : ''}`}
+                    style={{
+                      transform: `translate(-50%, calc(${String(-STILL.bottom - (on ? RAISED : (REST[i] ?? RAISED)))} * var(--unit)))`,
+                    }}
+                  />
                 </span>
                 <span
                   className={`arm-label relative flex min-h-[78px] w-full items-center justify-center px-1 py-2 text-center leading-[1.1] font-bold ${on ? 'bg-plum text-white' : 'bg-rose'}`}
