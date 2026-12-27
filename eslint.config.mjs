@@ -19,7 +19,13 @@ export default defineConfig([
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
       '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
+      // Bun types `vi.mock` as possibly async; with a plain factory there is nothing to await.
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        { allowForKnownSafeCalls: [{ from: 'package', package: 'bun-types', name: 'mock' }] },
+      ],
+      // The only rule here that `bun lint` cannot run (it exits with 2 when it is on).
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
   {

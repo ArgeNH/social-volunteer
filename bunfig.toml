@@ -1,0 +1,3 @@
+[test]
+# Unit tests only: integration needs the local stack and e2e runs with Playwright.
+pathIgnorePatterns = ["tests/**"]
