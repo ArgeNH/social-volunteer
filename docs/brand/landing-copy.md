@@ -38,9 +38,9 @@ Cada convocatoria pública enlaza a la página de su organización. Las revisamo
 
 ## Organizaciones verificadas y datos protegidos
 
-### Solo ves organizaciones verificadas
+### Sabes si la organización está verificada
 
-Un voluntariado aparece cuando su organización ya pasó la verificación de Una Mano.
+Cada ficha lo dice. Una convocatoria pública no la hace verificada: solo lo está cuando Una Mano aprobó a quien la administra.
 
 ### Tus favoritos son solo tuyos
 

@@ -28,13 +28,16 @@ export function serviceRole(): Client {
   })
 }
 
-export async function newUser(tag: string): Promise<{ client: Client; id: string; email: string }> {
+export async function newUser(
+  tag: string,
+  name = `Test ${tag}`,
+): Promise<{ client: Client; id: string; email: string }> {
   const client = anon()
   const email = `rls-${tag}-${randomUUID().slice(0, 8)}@cerca.test`
   const { data, error } = await client.auth.signUp.email({
     email,
     password: `pw-${randomUUID()}`,
-    name: `Test ${tag}`,
+    name,
   })
   if (error) throw new Error(`sign-up failed: ${JSON.stringify(error)}`)
   created.push(email)

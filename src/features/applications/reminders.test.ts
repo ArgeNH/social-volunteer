@@ -17,6 +17,7 @@ const row = (id: string) => ({
   org_name: 'O',
   starts_at: '2026-01-02T10:00:00+00:00',
   opportunity_id: 'opp-1',
+  volunteer_name: 'Ana',
 })
 const db = (rows: ReturnType<typeof row>[]) =>
   ({ rpc: () => Promise.resolve({ data: rows, error: null }) }) as unknown as BackendClient
@@ -32,6 +33,7 @@ describe('runReminders', () => {
         applicationId: 'a',
         to: 'a@x.test',
         locale: 'en',
+        vars: expect.objectContaining({ volunteerName: 'Ana' }) as unknown,
       }),
     )
   })

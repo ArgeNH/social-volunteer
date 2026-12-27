@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  countPanelFilters,
   DEFAULT_CENTER,
   DEFAULT_RADIUS_KM,
   searchCenter,
@@ -43,6 +44,22 @@ describe('parseSearchParams', () => {
   })
 })
 
+test('keeps keywords up to 300 characters and drops longer ones', () => {
+  const p = (q: string) => parseSearchParams(new URLSearchParams({ q }))
+  expect(p('  educación  ').q).toBe('educación')
+  expect(p('a'.repeat(300)).q).toHaveLength(300)
+  expect(p('a'.repeat(301)).q).toBeUndefined()
+})
+
+test('days of the week travel in the URL and reach the database', () => {
+  const p = (q: string) => parseSearchParams(new URLSearchParams(q))
+  expect(p('days=6,0,6').weekdays).toEqual([0, 6])
+  expect(p('days=7').weekdays).toBeUndefined()
+  expect(p('days=').weekdays).toBeUndefined()
+  expect(p(toSearchParams(p('days=0,6')).toString())).toEqual(p('days=0,6'))
+  expect(toRpcArgs(p('days=6')).p_weekdays).toEqual([6])
+})
+
 describe('toSearchParams', () => {
   test('round-trips through toSearchParams', () => {
     const f = parseSearchParams(new URLSearchParams(full))
@@ -52,6 +69,14 @@ describe('toSearchParams', () => {
 })
 
 describe('toRpcArgs', () => {
+  test('passes keywords as p_q', () => {
+    expect(toRpcArgs(parseSearchParams(new URLSearchParams('q=educación'))).p_q).toBe('educación')
+  })
+
+  test('passes the chosen order as p_sort', () => {
+    expect(toRpcArgs(parseSearchParams(new URLSearchParams('sort=date'))).p_sort).toBe('date')
+  })
+
   test('maps dates to Bogotá day bounds', () => {
     const args = toRpcArgs(parseSearchParams(new URLSearchParams(full)))
     expect(args).toEqual({
@@ -89,4 +114,24 @@ test('searchCenter: default centre only when neither a centre nor a place is cho
   })
   // A chosen place searches the whole place, not 10 km around Bogotá.
   expect(searchCenter(parseSearchParams(new URLSearchParams('city=Medellín')))).toBeUndefined()
+})
+
+test('countPanelFilters: one per field changed in the panel, none for what shows outside it', () => {
+  const count = (q: string) => countPanelFilters(parseSearchParams(new URLSearchParams(q)))
+  expect(count('')).toBe(0)
+  // Cause, keywords and order have their own controls; "near me" only moves the centre.
+  expect(count('cause=health&q=leer&sort=date&lat=4.65&lng=-74.06')).toBe(0)
+  expect(count('radius=25')).toBe(1)
+  expect(count('country=CO&region=Antioquia&city=Medellín')).toBe(1)
+  expect(count('days=0,6')).toBe(1)
+  // A place is searched whole, so the radius does nothing there.
+  expect(count('radius=25&city=Cali')).toBe(1)
+  expect(count('radius=5&city=Cali&mode=onsite&from=2026-12-20&to=2026-12-31&days=6')).toBe(5)
+})
+
+test('the whole country is every row: a country alone sends no place and has no centre', () => {
+  const f = parseSearchParams(new URLSearchParams('country=CO'))
+  expect(toRpcArgs({ ...f, ...searchCenter(f) })).toEqual({ p_radius_km: 10, p_mode: 'any' })
+  const city = parseSearchParams(new URLSearchParams('country=CO&region=Antioquia&city=Medellín'))
+  expect(toRpcArgs(city)).toMatchObject({ p_country: 'CO', p_city: 'Medellín' })
 })

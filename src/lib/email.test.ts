@@ -26,14 +26,22 @@ function fakeDb() {
         return Promise.resolve({ error: dup ? { code: 'WRITE_CONFLICT' } : null })
       },
       update: (patch: Partial<Row>) => ({
-        eq: () => ({
-          eq: () => ({
-            eq: (_c3: string, cycle: string) => {
-              Object.assign(rows.find((x) => x.cycle === cycle) ?? {}, patch)
-              return Promise.resolve({ error: null })
-            },
-          }),
-        }),
+        match: ({ cycle }: Row) => {
+          const row = rows.find((x) => x.cycle === cycle)
+          // Claiming a failed email to send it again.
+          if ('error' in patch && !patch.error) {
+            const failed = row?.error && !row.sent_at ? [row] : []
+            for (const r of failed) delete r.error
+            const chain = {
+              is: () => chain,
+              not: () => chain,
+              select: () => Promise.resolve({ data: failed, error: null }),
+            }
+            return chain
+          }
+          Object.assign(row ?? {}, patch)
+          return Promise.resolve({ error: null })
+        },
       }),
     }),
   } as unknown as BackendClient
@@ -87,4 +95,14 @@ test('a SES failure returns failed, records the error and does not throw', async
   const send = vi.fn().mockRejectedValue(new Error('SES down'))
   expect(await sendApplicationEmail(input, { db, send })).toBe('failed')
   expect(rows[0]?.error).toBe('SES down')
+})
+
+test('a failed email goes out on the next try, once', async () => {
+  const { db, rows } = fakeDb()
+  const send = vi.fn().mockRejectedValueOnce(new Error('SES down')).mockResolvedValue(undefined)
+  expect(await sendApplicationEmail(input, { db, send })).toBe('failed')
+  expect(await sendApplicationEmail(input, { db, send })).toBe('sent')
+  expect(await sendApplicationEmail(input, { db, send })).toBe('duplicate')
+  expect(rows).toHaveLength(1)
+  expect(rows[0]?.error).toBeUndefined()
 })

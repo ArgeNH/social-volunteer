@@ -3,20 +3,36 @@ import 'server-only'
 import nodemailer from 'nodemailer'
 
 import type { BackendClient } from '@/lib/backend/browser'
+import { isDuplicateError } from '@/lib/backend/errors'
 import type { Locale } from '@/i18n/routing'
-import { type EmailKind, type EmailVars, renderEmail } from '@/lib/email-templates'
+import {
+  type ChangeEmailVars,
+  type ChangeKind,
+  type Decision,
+  type ClaimEmailVars,
+  type EmailKind,
+  type EmailVars,
+  renderChangeEmail,
+  renderClaimEmail,
+  renderEmail,
+  renderOrganizationEmail,
+  renderReviewRequestEmail,
+  type OrganizationEmailVars,
+  type ReviewTopic,
+} from '@/lib/email-templates'
 import { parseServerEnv } from '@/lib/env'
 
 export type { EmailKind, EmailVars }
 
-interface Message {
+export interface EmailMessage {
   to: string
   subject: string
   text: string
   html: string
+  headers?: Record<string, string>
 }
 
-async function defaultSend(msg: Message): Promise<void> {
+export async function sendEmail(msg: EmailMessage): Promise<void> {
   const env = parseServerEnv(process.env)
   if (env.EMAIL_TRANSPORT === 'log') {
     console.info(`[email] to=${msg.to} subject=${msg.subject}`) // never the body
@@ -32,8 +48,61 @@ async function defaultSend(msg: Message): Promise<void> {
     .sendMail({ from: env.EMAIL_FROM, ...msg })
 }
 
-/** Logs first (the unique key makes a repeat a no-op), then sends. Never throws. */
-export async function sendApplicationEmail(
+export interface SendDeps {
+  db?: BackendClient
+  send?: (msg: EmailMessage) => Promise<void>
+}
+
+/** Logs first (the unique key makes a repeat a no-op, unless it failed), then sends. Never throws. */
+async function sendLogged(
+  log: { kind: EmailKind | ChangeKind | 'to_review'; cycle: string } & (
+    | { application_id: string }
+    | { claim_id: string }
+    | { organization_id: string }
+    | { report_target_id: string }
+  ),
+  to: string,
+  render: () => Omit<EmailMessage, 'to'>,
+  deps: SendDeps,
+): Promise<'sent' | 'duplicate' | 'failed'> {
+  try {
+    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
+    const send = deps.send ?? sendEmail
+    const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
+    if (insertError) {
+      if (!isDuplicateError(insertError)) throw new Error(insertError.message)
+      // A failed one is sent again; clearing its error first keeps two callers from both doing it.
+      const { data: retry, error: retryError } = await db
+        .from('email_log')
+        .update({ error: null })
+        .match({ ...log, recipient: to })
+        .is('sent_at', null)
+        .not('error', 'is', null)
+        .select('id')
+      if (retryError) throw new Error(retryError.message)
+      if (retry.length === 0) return 'duplicate'
+    }
+    let patch: { sent_at: string } | { error: string }
+    try {
+      await send({ to, ...render() })
+      patch = { sent_at: new Date().toISOString() }
+    } catch (e) {
+      patch = { error: e instanceof Error ? e.message : 'send failed' }
+    }
+    const { error: updateError } = await db
+      .from('email_log')
+      .update(patch)
+      .match({ ...log, recipient: to })
+    // The email already went out or failed; only its trace is missing.
+    if (updateError) console.error('[email] log update failed', updateError.message)
+    return 'error' in patch ? 'failed' : 'sent'
+  } catch (e) {
+    console.error('[email] log failed', e)
+    return 'failed'
+  }
+}
+
+export function sendApplicationEmail(
   input: {
     kind: EmailKind
     applicationId: string
@@ -42,35 +111,94 @@ export async function sendApplicationEmail(
     locale: Locale
     vars: EmailVars
   },
-  deps: { db?: BackendClient; send?: (msg: Message) => Promise<void> } = {},
-): Promise<'sent' | 'duplicate' | 'failed'> {
-  try {
-    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
-    const send = deps.send ?? defaultSend
-    const { kind, applicationId, cycle, to } = input
-    const { error: insertError } = await db
-      .from('email_log')
-      .insert({ kind, application_id: applicationId, cycle, recipient: to })
-    if (insertError) {
-      return insertError.code === '23505' || insertError.code === 'WRITE_CONFLICT'
-        ? 'duplicate'
-        : 'failed'
-    }
-    let patch: { sent_at: string } | { error: string }
-    try {
-      await send({ to, ...renderEmail(kind, input.locale, input.vars) })
-      patch = { sent_at: new Date().toISOString() }
-    } catch (e) {
-      patch = { error: e instanceof Error ? e.message : 'send failed' }
-    }
-    await db
-      .from('email_log')
-      .update(patch)
-      .eq('kind', kind)
-      .eq('application_id', applicationId)
-      .eq('cycle', cycle)
-    return 'error' in patch ? 'failed' : 'sent'
-  } catch {
-    return 'failed'
-  }
+  deps: SendDeps = {},
+) {
+  const { kind, applicationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, application_id: applicationId, cycle },
+    to,
+    () => renderEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendChangeEmail(
+  input: {
+    kind: ChangeKind
+    applicationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: ChangeEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, applicationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, application_id: applicationId, cycle },
+    to,
+    () => renderChangeEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendClaimEmail(
+  input: {
+    kind: Decision
+    claimId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: ClaimEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, claimId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, claim_id: claimId, cycle },
+    to,
+    () => renderClaimEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+export function sendOrganizationEmail(
+  input: {
+    kind: Decision
+    organizationId: string
+    cycle: string
+    to: string
+    locale: Locale
+    vars: OrganizationEmailVars
+  },
+  deps: SendDeps = {},
+) {
+  const { kind, organizationId, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind, organization_id: organizationId, cycle },
+    to,
+    () => renderOrganizationEmail(kind, locale, vars),
+    deps,
+  )
+}
+
+/** Tells an admin that something awaits their decision. */
+export function sendReviewRequestEmail(
+  input: {
+    subject: { organization_id: string } | { claim_id: string } | { report_target_id: string }
+    topic: ReviewTopic
+    cycle: string
+    to: string
+    locale: Locale
+    vars: { name: string; url: string }
+  },
+  deps: SendDeps = {},
+) {
+  const { subject, topic, cycle, to, locale, vars } = input
+  return sendLogged(
+    { kind: 'to_review', ...subject, cycle },
+    to,
+    () => renderReviewRequestEmail(topic, locale, vars),
+    deps,
+  )
 }

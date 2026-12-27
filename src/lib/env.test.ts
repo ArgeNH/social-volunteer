@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { ZodError } from 'zod'
 
-import { parsePublicEnv, parseServerEnv } from './env'
+import { getSiteUrl, parsePublicEnv, parseServerEnv } from './env'
 
 test('returns both values when valid', () => {
   expect(
@@ -50,4 +50,34 @@ test('SITE_URL defaults to localhost and must be a URL', () => {
   expect(parseServerEnv({}).SITE_URL).toBe('http://localhost:3000')
   expect(parseServerEnv({ SITE_URL: 'https://x.example' }).SITE_URL).toBe('https://x.example')
   expect(() => parseServerEnv({ SITE_URL: 'nope' })).toThrow(ZodError)
+})
+
+test('getSiteUrl normalizes trailing slashes and ignores unrelated server env vars', () => {
+  expect(getSiteUrl({})).toBe('http://localhost:3000')
+  expect(getSiteUrl({ SITE_URL: 'https://cerca.example///' })).toBe('https://cerca.example')
+  expect(getSiteUrl({ SITE_URL: 'https://cerca.example/', EMAIL_TRANSPORT: 'smtp' })).toBe(
+    'https://cerca.example',
+  )
+  expect(() => getSiteUrl({ SITE_URL: 'not-a-url' })).toThrow(ZodError)
+})
+
+test('natural-language search limits default to 20 per IP an hour and 500 a day', () => {
+  expect(parseServerEnv({})).toMatchObject({
+    NL_SEARCH_LIMIT_PER_IP_HOUR: 20,
+    NL_SEARCH_LIMIT_PER_DAY: 500,
+  })
+  expect(
+    parseServerEnv({ NL_SEARCH_LIMIT_PER_IP_HOUR: '3', NL_SEARCH_LIMIT_PER_DAY: '0' }),
+  ).toMatchObject({
+    NL_SEARCH_LIMIT_PER_IP_HOUR: 3,
+    NL_SEARCH_LIMIT_PER_DAY: 0,
+  })
+  expect(() => parseServerEnv({ NL_SEARCH_LIMIT_PER_DAY: 'many' })).toThrow(ZodError)
+  expect(parseServerEnv({}).BEDROCK_MODEL_ID).toBeUndefined()
+})
+
+test('imports are limited to 20 per organization a day by default', () => {
+  expect(parseServerEnv({}).IMPORT_LIMIT_PER_ORG_DAY).toBe(20)
+  expect(parseServerEnv({ IMPORT_LIMIT_PER_ORG_DAY: '5' }).IMPORT_LIMIT_PER_ORG_DAY).toBe(5)
+  expect(() => parseServerEnv({ IMPORT_LIMIT_PER_ORG_DAY: 'x' })).toThrow(ZodError)
 })

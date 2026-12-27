@@ -1,5 +1,9 @@
+import { isDuplicateError } from '@/lib/backend/errors'
+
 export type ApplyErrorKey =
   'login' | 'adult_required' | 'no_spots' | 'closed' | 'already' | 'unknown'
+
+export type CancelErrorKey = 'session_started' | 'cancel'
 
 // Messages raised by apply_to_session / decide_application (P0001), checked as substrings
 // because the gateway may wrap them.
@@ -17,6 +21,11 @@ export function applyErrorKey(e: { code?: string; message?: string }): ApplyErro
   const message = e.message ?? ''
   const hit = BY_MESSAGE.find(([m]) => message.includes(m))
   if (hit) return hit[1]
-  if (e.code === '23505' || e.code === 'WRITE_CONFLICT') return 'already'
+  if (isDuplicateError(e)) return 'already'
   return 'unknown'
+}
+
+export function cancelErrorKey(e: { code?: string; message?: string }): CancelErrorKey {
+  if ((e.message ?? '').includes('session_started')) return 'session_started'
+  return 'cancel'
 }

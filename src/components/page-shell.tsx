@@ -2,10 +2,8 @@ import type { ReactNode } from 'react'
 
 import { Link } from '@/i18n/navigation'
 
-const display = { fontFamily: 'var(--font-display)' }
-
 /**
- * Interior page layout (DESIGN.md › PageShell): an indigo band with the title, and the content
+ * Interior page layout (DESIGN.md › PageShell): a pink band with the title, and the content
  * mounted 72px over its bottom edge. No server imports, so client views can use it too.
  */
 export function PageShell({
@@ -30,8 +28,8 @@ export function PageShell({
   const box = narrow ? 'mx-auto w-full max-w-[816px] px-6' : 'wrap'
   return (
     <div className="flex-1">
-      <section className="bg-indigo pt-10 pb-[112px] text-white">
-        <div className={`${box} flex flex-col gap-4`}>
+      <section className="bg-pink pt-6 pb-[112px] text-plum md:pt-8">
+        <div className={`${box} relative flex flex-col gap-4`}>
           {back && (
             <Link href={back.href} className="self-start text-[15px] font-semibold">
               ← {back.label}
@@ -42,11 +40,10 @@ export function PageShell({
               {eyebrow}
               <h1
                 style={{
-                  ...display,
                   fontSize: big ? 'clamp(48px, 8vw, 104px)' : 'clamp(40px, 6vw, 72px)',
-                  lineHeight: big ? 0.95 : 1,
+                  lineHeight: 0.95,
                 }}
-                className="font-extrabold tracking-[-0.03em] break-words"
+                className="font-black tracking-[-0.03em] break-words"
               >
                 {title}
               </h1>

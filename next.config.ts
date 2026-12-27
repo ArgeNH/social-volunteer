@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
     })
     return Promise.resolve([{ source: '/:path*', headers }])
   },
+  experimental: {
+    turbopackPluginRuntimeStrategy: 'workerThreads',
+  },
   turbopack: {
     rules: {
       '*.css': {

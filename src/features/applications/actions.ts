@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
-import { applyErrorKey, type ApplyErrorKey } from './errors'
+import { applyErrorKey, cancelErrorKey, type ApplyErrorKey, type CancelErrorKey } from './errors'
 import { notifyApplication } from './notify'
 
 import { routing } from '@/i18n/routing'
@@ -52,12 +52,15 @@ export async function applyToSession(
   return { ok: true, status }
 }
 
-export async function cancelApplication(id: string): Promise<{ ok: boolean }> {
-  if (!z.uuid().safeParse(id).success) return { ok: false }
+export type CancelResult = { ok: true } | { ok: false; error: CancelErrorKey }
+
+export async function cancelApplication(id: string): Promise<CancelResult> {
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: 'cancel' }
   const client = await userBackend(routing.defaultLocale)
-  if (!client) return { ok: false }
+  if (!client) return { ok: false, error: 'cancel' }
   const { error } = await client.rpc('cancel_application', { p_id: id })
-  return { ok: !error }
+  if (error) return { ok: false, error: cancelErrorKey(error) }
+  return { ok: true }
 }
 
 const decideInput = z.object({ id: z.uuid(), decision: z.enum(['approved', 'rejected']) })
@@ -80,4 +83,31 @@ export async function decideApplication(
     return { ok: false, error: applyErrorKey(error) === 'no_spots' ? 'no_spots' : 'unknown' }
   await notifyApplication(parsed.data.id, [parsed.data.decision])
   return { ok: true }
+}
+
+const hoursInput = z.object({ id: z.uuid(), hours: z.number().min(0).max(999) })
+
+/** The database refuses sessions not yet ended, non-approved applications and other organizations. */
+export async function confirmHours(id: string, hours: number): Promise<{ ok: boolean }> {
+  const parsed = hoursInput.safeParse({ id, hours })
+  if (!parsed.success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { error } = await client.rpc('confirm_hours', {
+    p_id: parsed.data.id,
+    p_hours: parsed.data.hours,
+  })
+  revalidatePath('/[locale]/organizacion', 'page')
+  return { ok: !error }
+}
+
+/** Same code while the confirmed total is unchanged; the database refuses zero hours. */
+export async function getCertificate(
+  opportunityId: string,
+): Promise<{ ok: true; code: string } | { ok: false }> {
+  if (!z.uuid().safeParse(opportunityId).success) return { ok: false }
+  const client = await userBackend(routing.defaultLocale)
+  if (!client) return { ok: false }
+  const { data, error } = await client.rpc('issue_certificate', { p_opportunity_id: opportunityId })
+  return error ? { ok: false } : { ok: true, code: data }
 }

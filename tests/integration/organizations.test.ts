@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
-import { adminSql, deleteCreatedUsers, newUser } from './helpers'
+import { adminSql, anon, deleteCreatedUsers, newUser } from './helpers'
+
+import { getMyOrganization } from '@/features/organizations/get-my-organization'
 
 const org = (name: string) => ({
   name,
@@ -72,7 +74,7 @@ describe('admin review', () => {
   test('admins list pending organizations', async () => {
     const { data, error } = await admin.client.rpc('pending_organizations')
     expect(error).toBeNull()
-    expect(data?.map((o) => o.id)).toContain(orgId)
+    expect(data?.find((o) => o.id === orgId)?.legal_id).toBe('900123456-7')
   })
 
   test('rejecting requires a reason', async () => {
@@ -153,5 +155,32 @@ describe('admin review', () => {
       .eq('id', orgId)
       .single()
     expect(data).toEqual({ status: 'verified', rejection_reason: null })
+  })
+})
+
+// Runs last: the organization above is verified by now, so anyone can read its public data.
+describe('the NIT', () => {
+  test('nobody reads or filters by it through the table, not even its own administrator', async () => {
+    const other = await newUser('other')
+    for (const client of [anon(), other.client, admin.client, owner.client]) {
+      const open = await client.from('organizations').select('name').eq('id', orgId)
+      expect(open.data).toEqual([{ name: 'Org corregida' }])
+
+      const read = await client.from('organizations').select('legal_id').eq('id', orgId)
+      expect(read.error?.code).toBe('42501')
+      const filter = await client.from('organizations').select('id').eq('legal_id', '900123456-8')
+      expect(filter.error?.code).toBe('42501')
+      const embedded = await client.from('opportunities').select('organizations(legal_id)')
+      expect(embedded.error?.code).toBe('42501')
+    }
+  })
+
+  test('its administrator still gets it with their organization, and nobody else does', async () => {
+    expect(await getMyOrganization(owner.client)).toMatchObject({
+      id: orgId,
+      legal_id: '900123456-8',
+    })
+    expect(await getMyOrganization(admin.client)).toBeNull()
+    expect((await anon().rpc('my_organization')).error?.code).toBe('42501')
   })
 })

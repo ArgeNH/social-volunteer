@@ -4,12 +4,11 @@
     "description": "Una Mano: volunteering near you"
   },
   "home": {
-    "lead": "Find volunteering near you: what to do, where, when and who runs it.",
-    "sampleNotice": "Most data is sample data (marked \"Sample\"). Items marked \"Public call\" are real and link to their source.",
+    "lead": "Find volunteering near you: what to do, where and who organizes it. Filter by cause, distance or date.",
+    "sampleNotice": "Opportunities marked \"Sample\" are not real: they show how Una Mano works. Those marked \"Public call\" are real and link to their source.",
     "tagline": "Volunteering near you"
   },
   "localeSwitcher": {
-    "label": "Language",
     "es": "Español",
     "en": "English"
   },
@@ -30,26 +29,32 @@
     "myOrganization": "My organization",
     "registerOrganization": "Register organization",
     "myApplications": "My applications",
+    "profile": "My profile",
     "menu": "Menu",
-    "audience": "I am",
     "volunteers": "Volunteers",
     "organizations": "Organizations",
-    "search": "Search"
+    "search": "Search",
+    "impact": "Impact",
+    "nav": "Main navigation",
+    "admin": "Administration",
+    "closeMenu": "Close"
   },
   "auth": {
     "name": "Name",
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 10 characters.",
+    "forgot": "Forgot your password?",
     "submitting": "Sending…",
     "google": "Continue with Google",
+    "orEmail": "or with email",
     "signIn": {
       "title": "Sign in",
       "submit": "Sign in",
       "switchPrompt": "No account yet?",
       "switchLink": "Sign up",
       "hero": "Welcome back.",
-      "lead": "Sign in to save favourites, apply for a date and get the reminder by email."
+      "lead": "Sign in to save favorites, apply for a date and get the reminder by email."
     },
     "signUp": {
       "title": "Create account",
@@ -57,13 +62,28 @@
       "switchPrompt": "Already have an account?",
       "switchLink": "Sign in",
       "hero": "Welcome.",
-      "lead": "Create your account to save favourites and apply. You don't need one to search."
+      "lead": "Create your account to save favorites and apply. You don't need one to search."
+    },
+    "reset": {
+      "title": "Reset password",
+      "hero": "Get back in.",
+      "lead": "We'll email you a link to create a new password.",
+      "submit": "Send link",
+      "sent": "If there's an account with that email, you'll get a link in a few minutes. It works once and expires in 1 hour. If it stops working, come back here and request another.",
+      "back": "Back to sign in",
+      "newTitle": "Create a new password",
+      "newPassword": "New password",
+      "newSubmit": "Save password",
+      "done": "Your password was changed. You can now sign in with the new one.",
+      "signIn": "Sign in",
+      "another": "Request another link"
     },
     "errors": {
       "invalidCredentials": "Wrong email or password.",
       "passwordTooShort": "The password needs at least 10 characters.",
       "userExists": "An account with that email already exists.",
-      "emailNotVerified": "Confirm your email before signing in. We sent you a new link.",
+      "emailNotVerified": "Confirm your email before signing in: open the link we sent you.",
+      "invalidLink": "This link no longer works: it expired, was already used or is incomplete.",
       "network": "No connection. Try again.",
       "unknown": "Something went wrong. Try again."
     },
@@ -76,6 +96,7 @@
     "locating": "Finding your location…",
     "geoDenied": "We couldn't use your location. Showing results near central Bogotá.",
     "filters": "Filters",
+    "filtersToggle": "{count, plural, =0 {Filters} one {Filters: # active} other {Filters: # active}}",
     "radius": "Radius",
     "radiusValue": "{km} km",
     "cause": "Cause",
@@ -90,7 +111,22 @@
     },
     "from": "From",
     "to": "To",
+    "weekdays": "Days of the week",
+    "widened": {
+      "keywords": "Nothing matched everything you asked for. We removed the keywords.",
+      "dates": "Nothing matched everything you asked for. We removed the dates and days.",
+      "both": "Nothing matched everything you asked for. We removed the keywords, dates and days."
+    },
     "clear": "Clear filters",
+    "queryLabel": "Tell us what you want to do",
+    "queryPlaceholder": "E.g. teach kids to read on Saturdays",
+    "queryTooLong": "Use {max} characters or fewer. Shorten your sentence and try again.",
+    "searchButton": "Search",
+    "searchButtonPending": "Understanding…",
+    "simpleSearch": "Simple search for now",
+    "sort": "Sort by",
+    "sortDistance": "Closest first",
+    "sortDate": "Soonest date",
     "results": "{count, plural, =0 {No results} one {# opportunity} other {# opportunities}}",
     "loading": "Looking for opportunities…",
     "empty": "We found no opportunities with these filters.",
@@ -100,6 +136,8 @@
     "remote": "Remote",
     "distance": "{km} km away",
     "next": "Next date: {date}",
+    "undated": "No date published",
+    "severalCities": "Several cities",
     "sample": "Sample",
     "publicCall": "Public call",
     "views": "View",
@@ -107,20 +145,25 @@
     "viewMap": "Map",
     "mapUnavailable": "The map isn't available right now. The list still works.",
     "question": "What do you want to do this weekend?",
-    "title": "Find volunteering"
+    "title": "Find volunteering",
+    "wholeCountry": "Whole country"
   },
   "opportunity": {
     "back": "Back to search",
     "verified": "Verified",
+    "unclaimed": "No administrator on Una Mano",
     "remote": "Remote: you can take part from anywhere.",
     "where": "Where",
     "mapAlt": "Map of the location: {place}",
     "when": "When",
     "noSessions": "No upcoming dates.",
     "duration": "{hours, plural, one {# hour} other {# hours}} per session",
-    "spots": "{n, plural, one {# spot} other {# spots}}",
+    "spots": "{n, plural, =0 {Full} one {# spot} other {# spots}}",
     "requirements": "Requirements",
     "minAge": "Minimum age: {age}",
+    "minAgeUnknown": "The source doesn't state a minimum age.",
+    "cost": "Cost: {cost}",
+    "costUnknown": "The source doesn't state the cost.",
     "skills": "Skills: {list}",
     "languages": "Languages: {list}",
     "includes": "Includes",
@@ -131,11 +174,15 @@
     },
     "contact": "Contact",
     "source": "See the official call",
+    "newTab": "(opens in a new tab)",
     "share": "Share",
     "copied": "Link copied",
     "shareFailed": "We couldn't share. Copy the address from the browser bar.",
     "notFoundTitle": "This opportunity doesn't exist or is no longer published",
-    "notFoundBody": "It may have been closed, or the link may be incomplete."
+    "notFoundBody": "It may have been closed, or the link may be incomplete.",
+    "reviewedOn": "Reviewed on {date}",
+    "oldSource": "The organization's page hasn't changed since {year}. Confirm with them before you go.",
+    "claimLink": "Is this your organization? Manage it or ask us to remove it"
   },
   "favorites": {
     "title": "My favorites",
@@ -144,75 +191,105 @@
     "error": "Couldn't save. Try again.",
     "empty": "No favorites yet. Save opportunities from the search.",
     "search": "Find opportunities",
-    "loading": "Loading your favorites…",
-    "loadError": "We couldn't load your favorites."
+    "loading": "Loading your favorites…"
   },
   "privacy": {
     "title": "Privacy notice",
-    "effective": "Effective from December 10, 2026.",
+    "effective": "Effective from December 21, 2026.",
     "intro": "This notice explains how Una Mano handles your personal data under Colombia's Law 1581 of 2012 and Decree 1377 of 2013.",
     "controllerTitle": "Data controller",
     "controller": "Arge Niño, responsible for Una Mano. Contact for anything about your data: <mail>{email}</mail>.",
     "dataTitle": "What data we handle",
-    "data": "Your name, your email, your preferred language and the opportunities you save as favorites. Later, when those features exist, also your applications and logged volunteer hours.",
+    "data": "We store what you type or generate while using Una Mano. Your city, causes, messages and comments are optional.",
+    "dataItems": {
+      "account": "<b>Account:</b> your name, your email, your password in protected form, your language and the date you accepted this notice and confirmed you are an adult. If you sign in with Google, Google gives us your name and email.",
+      "preferences": "<b>Preferences:</b> your home city and its coordinates, your favorite causes, whether you want the weekly digest and the opportunities you save as favorites.",
+      "applications": "<b>Applications and hours:</b> the date you apply for, the message you write, the organization's decision and the hours it confirms.",
+      "certificates": "<b>Certificates:</b> your name, the opportunity, the organization, the dates, the total hours and a code to verify it.",
+      "reviews": "<b>Reviews and reports:</b> the rating and comment of each review, and the reason and details of each report you send.",
+      "organizations": "<b>Organizations:</b> if you register one, the details you enter about it, including its tax ID (NIT). If you ask to manage an organization or not to have it listed, also your role, the work email and the message you send and, only to manage it, its NIT.",
+      "search": "<b>Searches:</b> we use the sentence you type and, if you allow it, your location to show you results nearby. We don't save them in your account, but your location, the filters and sometimes the sentence stay in the page address: if you share that link, you share them too. To limit use of the AI search we store a code calculated from your IP address, not the address itself.",
+      "technical": "<b>Sign-ins, emails and cookies:</b> each time you sign in, your IP address and browser, to protect your account; a record of the notices we send you, and the cookies needed to remember your account and language. We don't use advertising or tracking cookies."
+    },
     "purposeTitle": "What we use it for",
-    "purpose": "To create and keep your account, manage your applications to opportunities and email you about them. We don't sell or share your data for commercial purposes.",
+    "purpose": "We use your data to:",
+    "purposeItems": {
+      "account": "create and keep your account;",
+      "applications": "manage your applications, email you about each decision and remind you within the 24 hours before your date;",
+      "hours": "record your confirmed hours and issue the certificates you ask for;",
+      "digest": "send you the weekly digest based on your city and causes, only if you turn it on; you can stop it from any of those emails or in your profile;",
+      "moderation": "review organizations, requests and reports, and prevent abuse."
+    },
+    "sharingTitle": "Who we share it with, and when",
+    "sharing": "We don't sell your data or share it for commercial purposes. This is what other people see in each case:",
+    "sharingItems": {
+      "apply": "<b>When you apply on Una Mano:</b> the organization sees your display name, your message and the date you chose. It doesn't see your email yet, unless that opportunity approves applications automatically: then it sees it right away.",
+      "approved": "<b>When it approves your application:</b> it also sees your email, and once the activity ends it confirms your hours. If you cancel later, we stop showing it your email, but it keeps the application in its history.",
+      "never": "<b>What the organization never sees:</b> your home city, your causes, your favorites or your applications to other organizations.",
+      "external": "<b>On a public call:</b> you sign up on the organization's own site, under its own privacy notice. We don't send it your data.",
+      "reviews": "<b>When you publish a review:</b> anyone can see the rating, the comment, your first name and your last-name initial.",
+      "certificates": "<b>When you request a certificate:</b> anyone with the code can see your full name, the opportunity, the organization, the dates and the hours.",
+      "reports": "<b>When you send a report or a request about an organization:</b> only the Una Mano team reviews it. We don't say who sent a report.",
+      "organization": "<b>When you manage an organization:</b> its details are public once we approve it, and so is the contact you add to each opportunity. Its NIT is not: only you and the Una Mano team see it.",
+      "impact": "<b>On the Impact Dashboard:</b> there are only totals, no names."
+    },
+    "providersTitle": "Providers we use",
+    "providers": "Amazon Web Services (AWS) hosts the app, sends the emails, shows the maps and locates your home city. When you view a map, your browser requests it directly from AWS. Amazon Bedrock's AI processes the sentence you search for and the text an organization pastes to import an opportunity, so don't enter sensitive data there. Google is involved only if you sign in with your Google account or add a date to Google Calendar.",
     "rightsTitle": "Your rights",
-    "rights": "You can access, update and correct your data, ask us to delete it, and withdraw this authorization at any time, unless the law requires us to keep it.",
+    "rights": "You can access, update and correct your data, ask us to delete it, and withdraw this authorization at any time, unless the law requires us to keep it. Deleting an account that doesn't manage organizations also deletes its applications, hours, reviews and certificates, and their codes stop working.",
     "channelTitle": "How to exercise them",
     "channel": "Write to <mail>{email}</mail> from your account's email. We answer inquiries within 10 business days and complaints within 15 business days.",
     "ageTitle": "Minimum age",
     "age": "Una Mano is only for people over 18.",
     "transferTitle": "International transfer",
-    "transfer": "Your data is hosted on Amazon Web Services (AWS), in the us-east-2 region (Ohio, United States). By accepting this notice you authorize that international transfer.",
+    "transfer": "Your data is hosted on AWS, in the us-east-2 region (Ohio, United States). AI search and import may be processed in other AWS regions in the United States. By accepting this notice you authorize that international transfer.",
     "contactEmail": "darley1054@gmail.com"
   },
   "footer": {
-    "privacy": "Privacy notice"
+    "privacy": "Privacy notice",
+    "impact": "Impact dashboard",
+    "nav": "Footer links",
+    "favorites": "Favorites"
   },
   "landing": {
     "metaTitle": "Una Mano: volunteering near you, on a map",
-    "metaDescription": "Find volunteering by distance, cause and date, with the organization that posts it. Free, no account needed to search.",
+    "metaDescription": "Find volunteering by distance, cause and date, and see who organizes it. Free, no account needed to search.",
     "primary": "Find volunteering",
-    "mapAlt": "Map of central Bogotá",
-    "closeTitle": "Your next Saturday morning could help someone.",
-    "how3Favorites": "Favorites",
     "credits": "Credits",
     "creditsTitle": "Photograph credits",
     "creditsChanged": "Cropped and resized for this page.",
-    "heroLine1Vol": "Lend a",
-    "heroLine1Org": "Ask for a",
-    "heroHand": "hand",
-    "heroLine2": "near you.",
-    "heroLeadVol": "Verified volunteering in your neighbourhood, with the date, the place and who organises it. No account needed to search.",
+    "heroLeadVol": "Pick a cause and see who needs hands. No account needed to search.",
     "heroLeadOrg": "Post your volunteering with dates and spots, and get applications from people who live nearby.",
-    "heroCauseLabel": "What you want to do",
-    "heroSearch": "Search",
     "registerOrg": "Register organization",
-    "stickersLabel": "Volunteering nearby",
-    "editorialTitle": "Verified volunteering, with the date, the place and who organises it.",
     "step1Title": "Search by distance",
     "step1Body": "From 1 to 100 km, by cause and by date. No account.",
-    "step2Title": "Apply for a date",
-    "step2Body": "You leave a message and the organization replies by email.",
+    "step2Title": "Apply",
+    "step2Body": "You leave a message and the organization replies by email. For public calls, you sign up on the organization's own site.",
     "step3Title": "Get a reminder",
     "step3Body": "An email 24 hours before your approved session.",
     "orgBandTitle": "Run an organization?",
     "orgBandBody": "Register your organization, post your volunteering and get applications with spots and reminders.",
     "orgMetaTitle": "Una Mano for organizations: post volunteering near your community",
     "orgMetaDescription": "Register your organization, post volunteering with dates and spots, and get applications from people who live nearby.",
-    "mapTitle": "Explore on the map",
-    "mapLead": "Pick a cause, a distance from central Bogotá and a date. The map shows what is nearby and who organises it.",
-    "mapWhat": "What",
-    "mapWhere": "Where",
-    "mapWhen": "When",
-    "mapRadius": "Within {km} km",
-    "whenAny": "Any date",
-    "whenWeekend": "This weekend",
-    "whenWeek": "Next 7 days",
-    "whenMonth": "This month",
-    "mapCauses": "Causes",
-    "mapSearch": "Search"
+    "heroTitleVol": "Lend a hand near you",
+    "heroTitleOrg": "Ask for a hand near you",
+    "causes": "Causes",
+    "previousCause": "Previous cause",
+    "nextCause": "Next cause",
+    "causeCount": "{cause}: {count, plural, =0 {nothing yet} one {# opportunity} other {# opportunities}}",
+    "seeAll": "See all in Search",
+    "causeEmpty": "There are no real opportunities for this cause yet. Turn on the weekly digest and we will email you on Thursdays if one comes up.",
+    "loadFailed": "We could not load the opportunities. Try looking for them in the full list.",
+    "turnOnDigest": "Turn on the weekly digest",
+    "seeSamples": "See samples in Search",
+    "stepsTitle": "Pick, apply and go help.",
+    "orgStepsTitle": "Register, post and welcome your volunteers.",
+    "orgStep1Title": "Register your organization",
+    "orgStep1Body": "We review it before you can post, and email you the result.",
+    "orgStep2Title": "Post with dates and spots",
+    "orgStep2Body": "People find it by distance, cause and date.",
+    "orgStep3Title": "Approve who is coming",
+    "orgStep3Body": "They get a reminder one day before."
   },
   "organization": {
     "panelTitle": "My organization",
@@ -261,10 +338,40 @@
     },
     "submit": "Send for review",
     "resubmit": "Resend for review",
-    "submitting": "Sending…"
+    "submitting": "Sending…",
+    "publicProfile": "View public profile",
+    "publicProfileTitle": "Organization profile",
+    "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
+    "viewPublic": "View opportunity",
+    "spotsOccupied": "{used} / {total} spots",
+    "pendingBanner": "While we verify your organization you can create drafts, but you cannot publish opportunities yet.",
+    "tabs": {
+      "applications": "Applications",
+      "opportunities": "Opportunities",
+      "profile": "My organization",
+      "hours": "Hours to confirm"
+    },
+    "steps": {
+      "identity": "Organization identity",
+      "identityHint": "We use these details to verify that your organization is real.",
+      "links": "Website & social links",
+      "linksHint": "Helps volunteers get to know you.",
+      "location": "Location"
+    },
+    "hints": {
+      "legal_id": "Only you and the Una Mano team see it.",
+      "description": "At least 30 characters. Shown on your public profile."
+    },
+    "reviewsComingSoonTitle": "Volunteer reviews",
+    "reviewsComingSoonBody": "Verified ratings from volunteers with confirmed hours will appear here soon.",
+    "listed": {
+      "title": "{count, plural, one {This organization is already on Una Mano and nobody manages it} other {These organizations are already on Una Mano and nobody manages them}}",
+      "help": "If it's yours, ask to manage it instead of adding it twice. If yours is another branch, continue registering.",
+      "claim": "Manage {org}"
+    }
   },
   "admin": {
-    "title": "Pending organizations",
+    "title": "Admin",
     "empty": "No organizations are waiting for review.",
     "legalId": "Legal ID",
     "place": "Location",
@@ -274,8 +381,35 @@
     "approve": "Approve",
     "reject": "Reject",
     "confirmReject": "Confirm rejection",
+    "cancel": "Cancel",
     "reason": "Reason for rejection (the organization will see it)",
-    "error": "We could not save the decision. Please try again."
+    "error": "We could not save the decision. Please try again.",
+    "tabs": {
+      "organizations": "Pending organizations",
+      "reports": "Reports",
+      "calls": "Public calls",
+      "claims": "Organization requests"
+    },
+    "reports": {
+      "empty": "There are no open reports.",
+      "count": "{n, plural, one {# report} other {# reports}}",
+      "review": "Review of {org}",
+      "dismiss": "Dismiss",
+      "hide": "Hide {target, select, review {review} other {opportunity}}"
+    },
+    "calls": {
+      "empty": "There are no published public calls.",
+      "intro": "Open the source and mark the call as reviewed if nothing changed. Without a review in 30 days, the call of an organization with no administrator stops showing.",
+      "hidden": "Not showing",
+      "reviewedOn": "Reviewed on {date}",
+      "neverReviewed": "Not reviewed",
+      "sourceChanged": "Source changed on {date}",
+      "markReviewed": "Mark as reviewed today",
+      "close": "Close",
+      "closeWarning": "It will stop showing, and you can't reopen it from here.",
+      "confirmClose": "Confirm closing"
+    },
+    "claimsEmpty": "There are no pending requests."
   },
   "opportunityForm": {
     "newTitle": "New opportunity",
@@ -354,11 +488,67 @@
     "nextSession": "Next session: {date}",
     "noNextSession": "No upcoming sessions.",
     "preview": "Preview",
-    "previewLabel": "How it will look in search"
+    "previewLabel": "How it will look in search",
+    "steps": {
+      "basics": "The basics",
+      "basicsHint": "Clear title, cause and what volunteers will do.",
+      "schedule": "Dates & spots",
+      "scheduleHint": "Set when it happens and how many people can join.",
+      "location": "Place or remote",
+      "requirements": "Requirements & what's included"
+    },
+    "chipPlaceholder": "Type and press Enter…",
+    "chipSuggestions": "Suggestions:",
+    "removeChip": "Remove {value}",
+    "receive": {
+      "external": "Applications go to your <link>official site</link>. If you like, you can receive them on Una Mano.",
+      "button": "Receive applications here",
+      "warning": "We'll remove the link to your official site and people will apply on Una Mano. You won't be able to add the link back.",
+      "confirm": "Yes, receive them here",
+      "cancel": "Cancel",
+      "missingTitle": "To receive applications here, you still need to:",
+      "missing": {
+        "sessions": "Add a future session with spots.",
+        "spots": "Confirm the spots of the sessions. We copied them from your site and don't know how many people can come.",
+        "duration_hours": "Say how many hours each session lasts.",
+        "min_age": "Set the minimum age, 18 or older.",
+        "lat": "Put the pin on the map or mark it as remote."
+      },
+      "complete": "Complete the details"
+    },
+    "hiddenByModeration": "Hidden by moderation",
+    "import": {
+      "open": "Import from text",
+      "label": "Paste the text of your call for volunteers",
+      "hint": "We fill in the form for you to review. Nothing is saved until you save the draft, and you set the map point yourself.",
+      "count": "{n} of {max} characters",
+      "submit": "Fill in the form",
+      "pending": "Reading the call…",
+      "tooLong": "The text is longer than {max} characters. Trim it and try again.",
+      "limit": "You've used today's imports. You can keep filling in the form by hand.",
+      "unverified": "Only verified organizations can import from text.",
+      "failed": "We couldn't read the call. Try again or fill in the form by hand.",
+      "done": "Done. Review the form, especially the fields marked \"review\", and set the map point.",
+      "review": "review"
+    },
+    "closing": {
+      "warning": "{n, plural, one {# person} other {# people}} applied to dates that are still ahead. If you continue, we will cancel their applications and email them.",
+      "confirm": "Yes, close and notify",
+      "cancel": "Don't close"
+    },
+    "change": {
+      "title": "People have applied to dates you are about to change",
+      "row": "{from} → {to}",
+      "people": "{n, plural, one {# person} other {# people}}",
+      "hint": "Choose what to do with them. Either way we will email them. If you move them and there are not enough spots, we add more.",
+      "move": "Move them to the new date",
+      "cancel": "Cancel their applications"
+    }
   },
   "apply": {
     "button": "Apply",
     "login": "Sign in to apply",
+    "loginFull": "Already applied? Sign in",
     "dialogTitle": "Apply for this date",
     "message": "Message for the organization (optional)",
     "adult": "I confirm I am 18 or older",
@@ -371,7 +561,7 @@
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Not approved",
-      "cancelled": "Cancelled"
+      "cancelled": "Canceled"
     },
     "errors": {
       "login": "Your session ended. Sign in again to apply.",
@@ -380,13 +570,24 @@
       "closed": "This date is no longer accepting applications.",
       "already": "You already applied for this date.",
       "unknown": "We couldn't send your application. Please try again.",
-      "cancel": "We couldn't cancel your application. Please try again."
+      "cancel": "We couldn't cancel your application. Please try again.",
+      "session_started": "You can't cancel an application after the date has started."
+    },
+    "cancelledBy": {
+      "organization": "Canceled by the organization",
+      "moderation": "Canceled: no longer available"
     }
   },
   "applications": {
     "title": "Applications",
     "pending": "Pending",
     "approved": "Approved",
+    "history": "History",
+    "upcoming": "Upcoming",
+    "addToCalendar": "Add to calendar",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Download .ics",
+    "emailPrivacyHint": "Volunteer email is revealed only once approved.",
     "none": "No applications yet.",
     "approve": "Approve",
     "reject": "Reject",
@@ -421,6 +622,341 @@
       "body": "Hi {name}, a reminder that \"{title}\" with {org} is on {date}."
     },
     "link": "View details",
-    "fallbackName": "volunteer"
+    "fallbackName": "volunteer",
+    "badge": {
+      "received": "New application",
+      "approved": "Spot confirmed",
+      "rejected": "Update",
+      "reminder": "Reminder · 24h",
+      "cancelled": "Cancellation",
+      "moved": "Date change"
+    },
+    "cta": {
+      "received": "Review in my panel",
+      "approved": "View my applications",
+      "rejected": "Explore more opportunities",
+      "reminder": "View session details"
+    },
+    "details": {
+      "opportunity": "Opportunity",
+      "date": "Date",
+      "organization": "Organization"
+    },
+    "footer": "Una Mano · Volunteering near you",
+    "digest": {
+      "badge": "Weekly digest",
+      "subject": "Your weekly volunteer digest",
+      "greeting": "Hi {name}, here are upcoming opportunities for you:",
+      "remote": "Remote",
+      "distanceKm": "{km} km",
+      "publicCall": "Public call",
+      "cta": "Explore more opportunities",
+      "unsubscribe": "Unsubscribe from the weekly digest",
+      "unsubscribeHint": "You can update your preferences at any time."
+    },
+    "claim": {
+      "approved": {
+        "subject": "You can now manage {org} on Una Mano",
+        "body": "We approved your request to manage {org}. You can now edit its details and its volunteer opportunities. Sign-ups stay on its official site until you turn on applications in Una Mano.",
+        "cta": "Go to my organization"
+      },
+      "rejected": {
+        "subject": "We didn't approve your request to manage {org}",
+        "body": "We reviewed your request to manage {org} and didn't approve it.",
+        "cta": "See my request"
+      }
+    },
+    "removal": {
+      "approved": {
+        "subject": "{org} no longer appears on Una Mano",
+        "body": "We approved your request: we closed {org}'s opportunities and hid its page. We won't load them again.",
+        "cta": "See my request"
+      },
+      "rejected": {
+        "subject": "We didn't approve your request to remove {org}",
+        "body": "We reviewed your request not to have {org} listed on Una Mano and didn't approve it.",
+        "cta": "See my request"
+      }
+    },
+    "cancelled": {
+      "subject": "Canceled: {title}",
+      "body": "Hi {name}, {org} canceled {count, plural, one {this date} other {these dates}} of \"{title}\":",
+      "moderation": "Hi {name}, \"{title}\" by {org} is no longer available on Una Mano. {count, plural, one {This date was} other {These dates were}} canceled:",
+      "hint": "Your application was canceled and you don't need to do anything. There are more opportunities on Una Mano."
+    },
+    "moved": {
+      "subject": "New date for {title}",
+      "body": "Hi {name}, {org} changed {count, plural, one {this date} other {these dates}} of \"{title}\" and moved your application to the new one:",
+      "before": "Before: {date}",
+      "now": "Now: {date}",
+      "hint": "If you can't make it, cancel your application in \"My applications\" to free the spot."
+    },
+    "organization": {
+      "cta": "Go to my organization",
+      "reason": "Reason: {reason}",
+      "approved": {
+        "badge": "Verified",
+        "subject": "{org} is now verified on Una Mano",
+        "body": "We reviewed {org}'s details and verified it. You can now publish volunteer opportunities."
+      },
+      "rejected": {
+        "badge": "Rejected",
+        "subject": "We couldn't verify {org}",
+        "body": "We reviewed {org}'s details and didn't approve it. You can correct them in your panel and send it for review again."
+      }
+    },
+    "toReview": {
+      "badge": "To review",
+      "cta": "Review in Administration",
+      "organization": {
+        "subject": "Organization to review: {name}",
+        "body": "{name} is waiting for your review before it can publish opportunities."
+      },
+      "manage": {
+        "subject": "Request to manage {name}",
+        "body": "Someone asked to manage {name}."
+      },
+      "remove": {
+        "subject": "Request to remove {name}",
+        "body": "Someone asked for {name} not to appear on Una Mano."
+      },
+      "opportunity": {
+        "subject": "Reported opportunity: {name}",
+        "body": "Someone reported \"{name}\". We won't email you about each new report while this one is unresolved."
+      },
+      "review": {
+        "subject": "Reported review: {name}",
+        "body": "Someone reported a review of {name}. We won't email you about each new report while this one is unresolved."
+      }
+    }
+  },
+  "hours": {
+    "none": "No hours to confirm. They show up once a session with approved volunteers has ended.",
+    "toConfirm": "To confirm",
+    "confirmed": "{hours} h confirmed",
+    "noShow": "Did not attend",
+    "hoursLabel": "Hours",
+    "confirm": "Confirm",
+    "update": "Correct",
+    "markNoShow": "Did not attend",
+    "error": "We couldn't save the hours. Please try again.",
+    "mine": "Confirmed hours: {hours} h",
+    "mineNoShow": "Marked as did not attend (0 h)",
+    "minePending": "The organization has not confirmed your hours yet"
+  },
+  "certificate": {
+    "get": "Get certificate",
+    "error": "We couldn't issue your certificate. Please try again.",
+    "title": "Volunteering certificate",
+    "statement": "Una Mano certifies that",
+    "gave": "gave {hours, plural, one {# hour} other {# hours}} of volunteering in",
+    "with": "with the organization",
+    "dates": "Dates of participation",
+    "issued": "Issued on {date}",
+    "code": "Verification code",
+    "verifyAt": "Verify this certificate at {url}",
+    "print": "Download PDF",
+    "missingTitle": "This certificate does not exist",
+    "missing": "We found no certificate with code {code}. Check that it is spelled correctly."
+  },
+  "reviews": {
+    "title": "Volunteer reviews",
+    "empty": "No reviews yet. Only volunteers with confirmed hours can write them.",
+    "summary": "{average} out of 5 · {count, plural, one {# review} other {# reviews}}",
+    "stars": "{n, plural, one {# star} other {# stars}}",
+    "mineTitle": "Review the organizations you volunteered with",
+    "commentLabel": "Comment (optional)",
+    "publish": "Publish review",
+    "update": "Save changes",
+    "saved": "Review saved.",
+    "error": "We couldn't save your review. Please try again.",
+    "hidden": "An admin hid this review: only you can see it."
+  },
+  "reports": {
+    "report": "Report",
+    "title": "Why are you reporting this {target, select, review {review} other {opportunity}}?",
+    "reasons": {
+      "scam": "Scam or fraud",
+      "false_info": "False information",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "details": "Details (optional)",
+    "detailsRequired": "Tell us what is wrong",
+    "send": "Send report",
+    "cancel": "Cancel",
+    "sent": "Thanks. We will review your report.",
+    "duplicate": "You already reported this {target, select, review {review} other {opportunity}}.",
+    "error": "We could not send the report. Please try again."
+  },
+  "impact": {
+    "metaTitle": "Impact dashboard · Una Mano",
+    "metaDescription": "Confirmed hours, active volunteers, verified organizations and published opportunities on Una Mano by cause and city.",
+    "title": "Impact dashboard",
+    "lead": "Real cumulative impact on Una Mano, without personal data or sample opportunities.",
+    "cta": "Find volunteering",
+    "metrics": {
+      "confirmedHours": "Confirmed hours",
+      "confirmedHoursHint": "Confirmed by organizations after each session ends.",
+      "activeVolunteers": "Active volunteers",
+      "activeVolunteersHint": "People with more than 0 confirmed hours.",
+      "verifiedOrganizations": "Verified organizations",
+      "verifiedOrganizationsHint": "Real organizations with an administrator approved by Una Mano.",
+      "publishedOpportunities": "Published opportunities",
+      "publishedOpportunitiesHint": "Includes public calls from organizations with no administrator on Una Mano."
+    },
+    "zeroStateTitle": "The board is just getting started",
+    "zeroStateBody": "Confirmed hours and active volunteers grow as sessions finish and each organization confirms attendance. Sample opportunities are excluded from these numbers.",
+    "byCauseTitle": "By cause",
+    "byCauseEmpty": "No real opportunities or confirmed hours by cause yet.",
+    "byCityTitle": "By city",
+    "byCityEmpty": "No real opportunities or confirmed hours by city yet.",
+    "remote": "Remote",
+    "opportunitiesCount": "{count, plural, =0 {0 opportunities} one {# opportunity} other {# opportunities}}",
+    "hoursCount": "{hours} confirmed h",
+    "methodology": "Excludes sample opportunities, sample organizations and hidden records. Only organizations with an administrator on Una Mano count as verified; public calls from the others still count as published opportunities. Figures refresh every 5 minutes using aggregate totals and never expose individual records."
+  },
+  "profile": {
+    "title": "My profile",
+    "lead": "Set your display name, home city, and weekly digest preferences.",
+    "sections": {
+      "account": "Personal details",
+      "location": "Home city",
+      "causes": "Favorite causes",
+      "digest": "Weekly digest"
+    },
+    "fields": {
+      "display_name": "Display name",
+      "locale": "Preferred language",
+      "home_city": "Home city in Colombia",
+      "favorite_causes": "Pick the causes you care about most",
+      "digest_opt_in": "Receive the weekly digest by email"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "English"
+    },
+    "hints": {
+      "display_name": "Between 2 and 80 characters. This is how you appear on Una Mano.",
+      "home_city": "We use your city to include in-person opportunities within 25 km in your weekly digest.",
+      "home_cityPlaceholder": "e.g. Bogotá, Medellín, Cali",
+      "home_citySaved": "Saved location: {city} ({lat}, {lng})",
+      "causes": "If you leave all unchecked, we include every available cause.",
+      "digest": "We send one email per week only when upcoming opportunities match your preferences. Without a home city, you will receive remote opportunities only; with a home city, you will also receive in-person opportunities within 25 km."
+    },
+    "clearCity": "Clear city",
+    "submit": "Save preferences",
+    "submitting": "Saving…",
+    "saved": "Your preferences have been saved.",
+    "errors": {
+      "display_name": "Enter a name between 2 and 80 characters.",
+      "locale": "Choose a valid language.",
+      "home_city": "City cannot exceed 80 characters.",
+      "home_city_not_found": "We couldn't find that city in Colombia. Try the full city name.",
+      "home_city_unavailable": "We couldn't locate that city right now. Try a major city or try again later.",
+      "favorite_causes": "One of the selected causes is not valid.",
+      "session": "Your session expired. Sign in again to save your changes.",
+      "unknown": "We couldn't save your preferences. Please try again."
+    }
+  },
+  "digestUnsubscribe": {
+    "title": "Weekly digest",
+    "askHeading": "Do you want to stop receiving the weekly digest?",
+    "askBody": "You will still get emails about your applications. You can turn it back on from your profile.",
+    "confirm": "Stop receiving it",
+    "submitting": "Saving…",
+    "confirmedHeading": "You are unsubscribed from the weekly digest",
+    "confirmedBody": "We turned off the weekly digest on your account. You can turn it back on anytime from your profile.",
+    "invalidHeading": "This link is not valid",
+    "invalidBody": "The unsubscribe link is incomplete or was tampered with. No changes were made to your account.",
+    "errorHeading": "We couldn't update your preference",
+    "errorBody": "A temporary error prevented us from turning off the weekly digest. Try again in a few minutes or update it from your profile.",
+    "goToProfile": "Go to my profile",
+    "explore": "Explore opportunities"
+  },
+  "claims": {
+    "title": "Request about this organization",
+    "intro": "Ask to represent {org} on Una Mano or, if you prefer, not to have it listed. We confirm each request through a channel published on its official site before approving it.",
+    "optional": "(optional)",
+    "fields": {
+      "role_title": "Your role",
+      "legal_id": "Organization's tax ID (NIT)",
+      "email": "Work email",
+      "message": "Message"
+    },
+    "hints": {
+      "role_title": "For example: volunteer coordinator.",
+      "legal_id": "5 to 30 characters: numbers, letters, dots or hyphens.",
+      "email": "Preferably one on the organization's domain. Only the Una Mano team sees it."
+    },
+    "errors": {
+      "role_title": "Enter a role of 2 to 80 characters.",
+      "legal_id": "Use 5 to 30 characters: numbers, letters, dots or hyphens.",
+      "email": "Enter a valid email.",
+      "message": "Use at most 1000 characters.",
+      "has_organization": "Your account already manages an organization, and only one is allowed per account. To manage this one, use another account.",
+      "not_claimable": "This organization already has an administrator or doesn't accept requests.",
+      "already_pending": "You already have a pending request for this organization.",
+      "not_pending": "This request was already decided.",
+      "session": "Your session ended. Sign in again to continue.",
+      "unknown": "We couldn't send the request. Try again."
+    },
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "status": {
+      "pending": "Request pending",
+      "approved": "Request approved",
+      "rejected": "Request rejected"
+    },
+    "statusHelp": {
+      "pending": "We're confirming it with the organization. You'll see the decision here.",
+      "approved": "You can now manage the organization and its opportunities."
+    },
+    "reason": "Reason: {reason}",
+    "otherApproved": "We approved another person's request for this organization.",
+    "again": "Request again",
+    "yours": "You manage this organization.",
+    "goToPanel": "Go to my organization",
+    "mine": "My requests",
+    "facts": {
+      "role_title": "Role",
+      "legal_id": "NIT",
+      "email": "Work email",
+      "account": "Account",
+      "date": "Date"
+    },
+    "domainMatches": "The email matches the official site's domain. It's a hint, not proof: anyone can type someone else's email.",
+    "domainDiffers": "The email doesn't match the official site's domain.",
+    "confirmFirst": "Before approving, confirm the request through a channel published on the official site.",
+    "officialSite": "Open the official site",
+    "rejectReason": "Reason for rejection (the requester will see it)",
+    "decideErrors": {
+      "has_organization": "This person already manages another organization. Reject the request and tell them why.",
+      "not_claimable": "The organization already has an administrator.",
+      "already_pending": "We couldn't save the decision. Try again.",
+      "not_pending": "This request was already decided. Reload the page.",
+      "unknown": "We couldn't save the decision. Try again."
+    },
+    "kindLegend": "What would you like to ask for?",
+    "kinds": {
+      "manage": "I want to manage it",
+      "remove": "I'd rather it not appear"
+    },
+    "removeHelp": "If we approve it, we'll close its opportunities and permanently hide its page. You won't have to manage it.",
+    "removed": "The organization and its opportunities no longer appear on Una Mano, and we won't load them again.",
+    "orgRemoved": "We already removed this organization from Una Mano after another request.",
+    "removalWarning": "Approving closes its opportunities and permanently takes its page offline. Nobody becomes its administrator.",
+    "approveRemoval": "Approve and remove"
+  },
+  "notFound": {
+    "title": "We couldn't find this page",
+    "body": "The link may be incomplete, or the page may no longer exist.",
+    "search": "Find volunteering"
+  },
+  "errorPage": {
+    "title": "We couldn't load this page",
+    "body": "Something went wrong on our side. Try again in a few seconds.",
+    "retry": "Try again",
+    "search": "Find volunteering"
   }
 }

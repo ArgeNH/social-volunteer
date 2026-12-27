@@ -4,12 +4,11 @@
     "description": "Una Mano: voluntariado cerca de ti"
   },
   "home": {
-    "lead": "Encuentra voluntariados cerca de ti: qué hacer, dónde, cuándo y quién lo organiza.",
-    "sampleNotice": "Casi todos los datos son de ejemplo (marcados \"Ejemplo\"). Los marcados \"Convocatoria pública\" son reales y enlazan a su fuente.",
+    "lead": "Encuentra voluntariados cerca de ti: qué hacer, dónde y quién lo organiza. Filtra por causa, distancia o fecha.",
+    "sampleNotice": "Los voluntariados marcados \"Ejemplo\" no son reales: muestran cómo funciona Una Mano. Los marcados \"Convocatoria pública\" son reales y enlazan a su fuente.",
     "tagline": "Voluntariado cerca de ti"
   },
   "localeSwitcher": {
-    "label": "Idioma",
     "es": "Español",
     "en": "English"
   },
@@ -30,19 +29,25 @@
     "myOrganization": "Mi organización",
     "registerOrganization": "Registrar organización",
     "myApplications": "Mis postulaciones",
+    "profile": "Mi perfil",
     "menu": "Menú",
-    "audience": "Soy",
     "volunteers": "Voluntarios",
     "organizations": "Organizaciones",
-    "search": "Buscar"
+    "search": "Buscar",
+    "impact": "Impacto",
+    "nav": "Navegación principal",
+    "admin": "Administración",
+    "closeMenu": "Cerrar"
   },
   "auth": {
     "name": "Nombre",
     "email": "Correo",
     "password": "Contraseña",
     "passwordHint": "Mínimo 10 caracteres.",
+    "forgot": "¿Olvidaste tu contraseña?",
     "submitting": "Enviando…",
     "google": "Continuar con Google",
+    "orEmail": "o con tu correo",
     "signIn": {
       "title": "Ingresar",
       "submit": "Ingresar",
@@ -59,11 +64,26 @@
       "hero": "Te damos la bienvenida.",
       "lead": "Crea tu cuenta para guardar favoritos y postularte. Para buscar no la necesitas."
     },
+    "reset": {
+      "title": "Recuperar contraseña",
+      "hero": "Vuelve a entrar.",
+      "lead": "Te enviamos un enlace por correo para crear una contraseña nueva.",
+      "submit": "Enviar enlace",
+      "sent": "Si hay una cuenta con ese correo, en unos minutos recibirás un enlace. Funciona una sola vez y vence en 1 hora. Si ya no sirve, vuelve aquí y pide otro.",
+      "back": "Volver a ingresar",
+      "newTitle": "Crear contraseña nueva",
+      "newPassword": "Contraseña nueva",
+      "newSubmit": "Guardar contraseña",
+      "done": "Tu contraseña cambió. Ya puedes ingresar con la nueva.",
+      "signIn": "Ingresar",
+      "another": "Pedir otro enlace"
+    },
     "errors": {
       "invalidCredentials": "Correo o contraseña incorrectos.",
       "passwordTooShort": "La contraseña debe tener al menos 10 caracteres.",
       "userExists": "Ya existe una cuenta con ese correo.",
-      "emailNotVerified": "Confirma tu correo antes de ingresar. Te enviamos un enlace nuevo.",
+      "emailNotVerified": "Confirma tu correo antes de ingresar: abre el enlace que te enviamos.",
+      "invalidLink": "Este enlace ya no funciona: venció, ya se usó o está incompleto.",
       "network": "No hay conexión. Intenta de nuevo.",
       "unknown": "Algo salió mal. Intenta de nuevo."
     },
@@ -76,6 +96,7 @@
     "locating": "Buscando tu ubicación…",
     "geoDenied": "No pudimos usar tu ubicación. Mostramos resultados cerca del centro de Bogotá.",
     "filters": "Filtros",
+    "filtersToggle": "{count, plural, =0 {Filtros} one {Filtros: # activo} other {Filtros: # activos}}",
     "radius": "Radio",
     "radiusValue": "{km} km",
     "cause": "Causa",
@@ -90,7 +111,22 @@
     },
     "from": "Desde",
     "to": "Hasta",
+    "weekdays": "Días de la semana",
+    "widened": {
+      "keywords": "No había resultados con todo lo que pediste. Quitamos las palabras clave.",
+      "dates": "No había resultados con todo lo que pediste. Quitamos las fechas y los días.",
+      "both": "No había resultados con todo lo que pediste. Quitamos las palabras clave, las fechas y los días."
+    },
     "clear": "Limpiar filtros",
+    "queryLabel": "Cuéntanos qué quieres hacer",
+    "queryPlaceholder": "Ej.: enseñar a leer a niños los sábados",
+    "queryTooLong": "Escribe máximo {max} caracteres. Acorta la frase e intenta de nuevo.",
+    "searchButton": "Buscar",
+    "searchButtonPending": "Entendiendo…",
+    "simpleSearch": "Búsqueda simple por ahora",
+    "sort": "Ordenar por",
+    "sortDistance": "Más cercana",
+    "sortDate": "Próxima fecha",
     "results": "{count, plural, =0 {Sin resultados} one {# voluntariado} other {# voluntariados}}",
     "loading": "Buscando voluntariados…",
     "empty": "No encontramos voluntariados con estos filtros.",
@@ -100,6 +136,8 @@
     "remote": "Remoto",
     "distance": "a {km} km",
     "next": "Próxima fecha: {date}",
+    "undated": "Sin fecha publicada",
+    "severalCities": "Varias ciudades",
     "sample": "Ejemplo",
     "publicCall": "Convocatoria pública",
     "views": "Vista",
@@ -107,20 +145,25 @@
     "viewMap": "Mapa",
     "mapUnavailable": "El mapa no está disponible en este momento. La lista sí funciona.",
     "question": "¿Qué quieres hacer este fin de semana?",
-    "title": "Buscar voluntariados"
+    "title": "Buscar voluntariados",
+    "wholeCountry": "Todo el país"
   },
   "opportunity": {
     "back": "Volver a la búsqueda",
     "verified": "Verificada",
+    "unclaimed": "Sin administrador en Una Mano",
     "remote": "Remoto: puedes participar desde cualquier lugar.",
     "where": "Dónde",
     "mapAlt": "Mapa de la ubicación: {place}",
     "when": "Cuándo",
     "noSessions": "No hay fechas próximas.",
-    "duration": "{hours, plural, one {# hora} other {# horas}} por sesión",
-    "spots": "{n, plural, one {# cupo} other {# cupos}}",
+    "duration": "{hours, plural, one {# hora} other {# horas}} por jornada",
+    "spots": "{n, plural, =0 {Completo} one {# cupo} other {# cupos}}",
     "requirements": "Requisitos",
     "minAge": "Edad mínima: {age} años",
+    "minAgeUnknown": "La fuente no informa la edad mínima.",
+    "cost": "Costo: {cost}",
+    "costUnknown": "La fuente no informa el costo.",
     "skills": "Habilidades: {list}",
     "languages": "Idiomas: {list}",
     "includes": "Incluye",
@@ -131,11 +174,15 @@
     },
     "contact": "Contacto",
     "source": "Ver la convocatoria oficial",
+    "newTab": "(se abre en otra pestaña)",
     "share": "Compartir",
     "copied": "Enlace copiado",
     "shareFailed": "No pudimos compartir. Copia la dirección de la barra del navegador.",
     "notFoundTitle": "Este voluntariado no existe o ya no está publicado",
-    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto."
+    "notFoundBody": "Puede que lo hayan cerrado o que el enlace esté incompleto.",
+    "reviewedOn": "Revisada el {date}",
+    "oldSource": "La página de la organización no cambia desde {year}. Confirma con ella antes de ir.",
+    "claimLink": "¿Es tu organización? Adminístrala o pide que no aparezca"
   },
   "favorites": {
     "title": "Mis favoritos",
@@ -144,75 +191,105 @@
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
     "search": "Buscar voluntariados",
-    "loading": "Cargando tus favoritos…",
-    "loadError": "No pudimos cargar tus favoritos."
+    "loading": "Cargando tus favoritos…"
   },
   "privacy": {
     "title": "Aviso de privacidad",
-    "effective": "Vigente desde el 10 de diciembre de 2026.",
+    "effective": "Vigente desde el 21 de diciembre de 2026.",
     "intro": "Este aviso explica cómo Una Mano trata tus datos personales, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.",
     "controllerTitle": "Responsable del tratamiento",
     "controller": "Arge Niño, responsable de Una Mano. Contacto para todo lo relacionado con tus datos: <mail>{email}</mail>.",
     "dataTitle": "Qué datos tratamos",
-    "data": "Tu nombre, tu correo, tu idioma preferido y los voluntariados que guardas como favoritos. Más adelante, cuando existan esas funciones, también tus postulaciones y las horas de voluntariado registradas.",
+    "data": "Guardamos lo que escribes o generas al usar Una Mano. La ciudad, las causas, los mensajes y los comentarios son opcionales.",
+    "dataItems": {
+      "account": "<b>Cuenta:</b> tu nombre, tu correo, tu contraseña protegida, tu idioma y la fecha en que aceptaste este aviso y confirmaste que eres mayor de edad. Si entras con Google, recibimos de Google tu nombre y tu correo.",
+      "preferences": "<b>Preferencias:</b> tu ciudad base y sus coordenadas, tus causas favoritas, si quieres recibir el Resumen semanal y los voluntariados que guardas como favoritos.",
+      "applications": "<b>Postulaciones y horas:</b> la fecha a la que te postulas, el mensaje que escribas, la decisión de la organización y las horas que confirma.",
+      "certificates": "<b>Certificados:</b> tu nombre, el voluntariado, la organización, las fechas, el total de horas y un código para verificarlo.",
+      "reviews": "<b>Reseñas y reportes:</b> la calificación y el comentario de cada reseña, y el motivo y los detalles de cada reporte que envíes.",
+      "organizations": "<b>Organizaciones:</b> si registras una, los datos que escribas de ella, incluido el NIT. Si pides administrar una organización o que no aparezca, también tu cargo, el correo institucional y el mensaje que envíes y, solo para administrarla, el NIT.",
+      "search": "<b>Búsquedas:</b> usamos la frase que escribes y, si nos das permiso, tu ubicación para mostrarte resultados cerca. No las guardamos en tu cuenta, pero tu ubicación, los filtros y a veces la frase quedan en la dirección de la página: si compartes ese enlace, los compartes también. Para limitar el uso de la búsqueda con IA guardamos un código calculado a partir de tu dirección IP, no la dirección.",
+      "technical": "<b>Ingresos, correos y cookies:</b> cada vez que ingresas, tu dirección IP y tu navegador, para proteger tu cuenta; un registro de los avisos que te enviamos, y las cookies necesarias para recordar tu cuenta y tu idioma. No usamos cookies de publicidad ni de seguimiento."
+    },
     "purposeTitle": "Para qué los usamos",
-    "purpose": "Para crear y mantener tu cuenta, gestionar tus postulaciones a voluntariados y enviarte avisos por correo relacionados con ellas. No vendemos ni cedemos tus datos con fines comerciales.",
+    "purpose": "Usamos tus datos para:",
+    "purposeItems": {
+      "account": "crear y mantener tu cuenta;",
+      "applications": "gestionar tus postulaciones, avisarte por correo de cada decisión y recordarte tu fecha dentro de las 24 horas previas;",
+      "hours": "registrar tus horas confirmadas y emitir los certificados que pidas;",
+      "digest": "enviarte el Resumen semanal según tu ciudad y tus causas, solo si lo activas; puedes dejarlo desde cada correo o en tu perfil;",
+      "moderation": "revisar organizaciones, solicitudes y reportes, y evitar abusos."
+    },
+    "sharingTitle": "Con quién los compartimos y cuándo",
+    "sharing": "No vendemos tus datos ni los cedemos con fines comerciales. Esto es lo que ven otras personas en cada caso:",
+    "sharingItems": {
+      "apply": "<b>Al postularte en Una Mano:</b> la organización ve tu nombre visible, tu mensaje y la fecha elegida. Todavía no ve tu correo, salvo que ese voluntariado apruebe las postulaciones automáticamente: entonces lo ve de inmediato.",
+      "approved": "<b>Cuando aprueba tu postulación:</b> también ve tu correo, y al terminar la jornada confirma tus horas. Si después cancelas, dejamos de mostrarle el correo, pero conserva la postulación en su historial.",
+      "never": "<b>Lo que nunca ve la organización:</b> tu ciudad base, tus causas, tus favoritos ni tus postulaciones a otras organizaciones.",
+      "external": "<b>En una convocatoria pública:</b> te inscribes en el sitio de la organización, con su propio aviso de privacidad. No le enviamos tus datos.",
+      "reviews": "<b>Al publicar una reseña:</b> cualquiera ve la calificación, el comentario, tu primer nombre y la inicial de tu apellido.",
+      "certificates": "<b>Al pedir un certificado:</b> quien tenga el código ve tu nombre completo, el voluntariado, la organización, las fechas y las horas.",
+      "reports": "<b>Al enviar un reporte o una solicitud sobre una organización:</b> los revisa solo el equipo de Una Mano. No decimos quién envió un reporte.",
+      "organization": "<b>Al administrar una organización:</b> sus datos son públicos cuando la aprobamos, y también el contacto que pongas en cada voluntariado. El NIT no: solo lo ven tú y el equipo de Una Mano.",
+      "impact": "<b>En el Tablero de impacto:</b> solo hay totales, sin nombres."
+    },
+    "providersTitle": "Proveedores que usamos",
+    "providers": "Amazon Web Services (AWS) aloja la aplicación, envía los correos, muestra los mapas y ubica tu ciudad base. Al ver un mapa, tu navegador lo pide directamente a AWS. La IA de Amazon Bedrock procesa la frase que buscas y el texto que una organización pega para importar un voluntariado, así que no escribas ahí datos sensibles. Google interviene solo si entras con tu cuenta de Google o si agregas una fecha a Google Calendar.",
     "rightsTitle": "Tus derechos",
-    "rights": "Puedes conocer, actualizar y rectificar tus datos, pedir que los suprimamos y revocar esta autorización en cualquier momento, salvo que la ley obligue a conservarlos.",
+    "rights": "Puedes conocer, actualizar y rectificar tus datos, pedir que los suprimamos y revocar esta autorización en cualquier momento, salvo que la ley obligue a conservarlos. Al suprimir una cuenta que no administra organizaciones se borran también sus postulaciones, horas, reseñas y certificados, y sus códigos dejan de funcionar.",
     "channelTitle": "Cómo ejercerlos",
     "channel": "Escribe a <mail>{email}</mail> desde el correo de tu cuenta. Respondemos las consultas en un máximo de 10 días hábiles y los reclamos en un máximo de 15 días hábiles.",
     "ageTitle": "Edad mínima",
     "age": "Una Mano es solo para personas mayores de 18 años.",
     "transferTitle": "Transferencia internacional",
-    "transfer": "Tus datos se alojan en Amazon Web Services (AWS), en la región us-east-2 (Ohio, Estados Unidos). Al aceptar este aviso autorizas esa transferencia internacional.",
+    "transfer": "Tus datos se alojan en AWS, en la región us-east-2 (Ohio, Estados Unidos). La búsqueda y la importación con IA pueden procesarse en otras regiones de AWS en Estados Unidos. Al aceptar este aviso autorizas esa transferencia internacional.",
     "contactEmail": "darley1054@gmail.com"
   },
   "footer": {
-    "privacy": "Aviso de privacidad"
+    "privacy": "Aviso de privacidad",
+    "impact": "Tablero de impacto",
+    "nav": "Enlaces del pie",
+    "favorites": "Favoritos"
   },
   "landing": {
     "metaTitle": "Una Mano: voluntariado cerca de ti, en un mapa",
-    "metaDescription": "Busca voluntariados por distancia, causa y fecha, con la organización que los publica. Gratis y sin cuenta para buscar.",
+    "metaDescription": "Busca voluntariados por distancia, causa y fecha, y mira quién los organiza. Gratis y sin cuenta para buscar.",
     "primary": "Buscar voluntariados",
-    "mapAlt": "Mapa del centro de Bogotá",
-    "closeTitle": "Tu próxima mañana de sábado puede servirle a alguien.",
-    "how3Favorites": "Favoritos",
     "credits": "Créditos",
     "creditsTitle": "Créditos de las fotografías",
     "creditsChanged": "Recortada y redimensionada para esta página.",
-    "heroLine1Vol": "Echa una",
-    "heroLine1Org": "Pide una",
-    "heroHand": "mano",
-    "heroLine2": "cerca de ti.",
-    "heroLeadVol": "Voluntariados verificados en tu barrio, con fecha, lugar y quién organiza. Para buscar no necesitas cuenta.",
+    "heroLeadVol": "Elige una causa y mira quién necesita manos. Para buscar no necesitas cuenta.",
     "heroLeadOrg": "Publica tus voluntariados con fechas y cupos, y recibe postulaciones de gente que vive cerca.",
-    "heroCauseLabel": "Qué quieres hacer",
-    "heroSearch": "Buscar",
     "registerOrg": "Registrar organización",
-    "stickersLabel": "Voluntariados cerca",
-    "editorialTitle": "Voluntariados verificados, con fecha, lugar y quién organiza.",
     "step1Title": "Busca por cercanía",
     "step1Body": "De 1 a 100 km, por causa y por fecha. Sin cuenta.",
-    "step2Title": "Postúlate a una fecha",
-    "step2Body": "Dejas un mensaje y la organización te responde por correo.",
+    "step2Title": "Postúlate",
+    "step2Body": "Dejas un mensaje y la organización te responde por correo. En las convocatorias públicas te inscribes en el sitio de la organización.",
     "step3Title": "Recibe un recordatorio",
-    "step3Body": "Un correo 24 horas antes de tu sesión aprobada.",
+    "step3Body": "Un correo 24 horas antes de tu fecha aprobada.",
     "orgBandTitle": "¿Tienes una organización?",
     "orgBandBody": "Registra tu organización, publica tus voluntariados y recibe postulaciones con cupos y recordatorios.",
     "orgMetaTitle": "Una Mano para organizaciones: publica voluntariados cerca de tu comunidad",
     "orgMetaDescription": "Registra tu organización, publica voluntariados con fechas y cupos, y recibe postulaciones de gente que vive cerca.",
-    "mapTitle": "Explora en el mapa",
-    "mapLead": "Elige una causa, una distancia desde el centro de Bogotá y una fecha. El mapa muestra qué hay cerca y quién lo organiza.",
-    "mapWhat": "Qué",
-    "mapWhere": "Dónde",
-    "mapWhen": "Cuándo",
-    "mapRadius": "A {km} km",
-    "whenAny": "Cualquier fecha",
-    "whenWeekend": "Este fin de semana",
-    "whenWeek": "Próximos 7 días",
-    "whenMonth": "Este mes",
-    "mapCauses": "Causas",
-    "mapSearch": "Buscar"
+    "heroTitleVol": "Echa una mano cerca de ti",
+    "heroTitleOrg": "Pide una mano cerca de ti",
+    "causes": "Causas",
+    "previousCause": "Causa anterior",
+    "nextCause": "Causa siguiente",
+    "causeCount": "{cause}: {count, plural, =0 {nada por ahora} one {# voluntariado} other {# voluntariados}}",
+    "seeAll": "Ver todos en Buscar",
+    "causeEmpty": "Todavía no hay voluntariados reales de esta causa. Activa el resumen semanal y te escribimos los jueves si aparece alguno.",
+    "loadFailed": "No pudimos cargar los voluntariados. Intenta buscarlos en la lista completa.",
+    "turnOnDigest": "Activar resumen semanal",
+    "seeSamples": "Ver ejemplos en Buscar",
+    "stepsTitle": "Elige, postúlate y ve a ayudar.",
+    "orgStepsTitle": "Registra, publica y recibe a quienes van.",
+    "orgStep1Title": "Registra tu organización",
+    "orgStep1Body": "La revisamos antes de que puedas publicar y te avisamos por correo.",
+    "orgStep2Title": "Publica con fechas y cupos",
+    "orgStep2Body": "La gente la encuentra por cercanía, causa y fecha.",
+    "orgStep3Title": "Aprueba a quienes van",
+    "orgStep3Body": "Reciben un recordatorio un día antes."
   },
   "organization": {
     "panelTitle": "Mi organización",
@@ -261,10 +338,40 @@
     },
     "submit": "Enviar a revisión",
     "resubmit": "Reenviar a revisión",
-    "submitting": "Enviando…"
+    "submitting": "Enviando…",
+    "publicProfile": "Ver perfil público",
+    "publicProfileTitle": "Perfil de organización",
+    "activeOpportunities": "{count, plural, =0 {Sin voluntariados activos} one {# voluntariado activo} other {# voluntariados activos}}",
+    "viewPublic": "Ver ficha",
+    "spotsOccupied": "{used} / {total} cupos",
+    "pendingBanner": "Mientras verificamos tu organización puedes crear borradores, pero aún no podrás publicar voluntariados.",
+    "tabs": {
+      "applications": "Postulaciones",
+      "opportunities": "Voluntariados",
+      "profile": "Mi organización",
+      "hours": "Horas por confirmar"
+    },
+    "steps": {
+      "identity": "Identidad de la organización",
+      "identityHint": "Usamos estos datos para verificar que tu organización es real.",
+      "links": "Sitio web y redes sociales",
+      "linksHint": "Ayudan a los voluntarios a conocerte mejor.",
+      "location": "Ubicación"
+    },
+    "hints": {
+      "legal_id": "Solo lo ven tú y el equipo de Una Mano.",
+      "description": "Mínimo 30 caracteres. Aparecerá en tu perfil público."
+    },
+    "reviewsComingSoonTitle": "Reseñas de voluntarios",
+    "reviewsComingSoonBody": "Pronto verás aquí las calificaciones de voluntarios con horas confirmadas.",
+    "listed": {
+      "title": "{count, plural, one {Esta organización ya está en Una Mano y no tiene administrador} other {Estas organizaciones ya están en Una Mano y no tienen administrador}}",
+      "help": "Si es la tuya, pide administrarla para no duplicarla. Si es otra sede o seccional, continúa con el registro.",
+      "claim": "Administrar {org}"
+    }
   },
   "admin": {
-    "title": "Organizaciones pendientes",
+    "title": "Administración",
     "empty": "No hay organizaciones pendientes de revisión.",
     "legalId": "NIT o identificación legal",
     "place": "Ubicación",
@@ -274,21 +381,48 @@
     "approve": "Aprobar",
     "reject": "Rechazar",
     "confirmReject": "Confirmar rechazo",
+    "cancel": "Cancelar",
     "reason": "Motivo del rechazo (lo verá la organización)",
-    "error": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    "error": "No pudimos guardar la decisión. Inténtalo de nuevo.",
+    "tabs": {
+      "organizations": "Organizaciones pendientes",
+      "reports": "Reportes",
+      "calls": "Convocatorias públicas",
+      "claims": "Solicitudes de organizaciones"
+    },
+    "reports": {
+      "empty": "No hay reportes abiertos.",
+      "count": "{n, plural, one {# reporte} other {# reportes}}",
+      "review": "Reseña sobre {org}",
+      "dismiss": "Descartar",
+      "hide": "Ocultar {target, select, review {Reseña} other {Voluntariado}}"
+    },
+    "calls": {
+      "empty": "No hay convocatorias públicas publicadas.",
+      "intro": "Abre la fuente y márcala como revisada si sigue igual. Sin revisión en 30 días, la de una organización sin administrador deja de mostrarse.",
+      "hidden": "No se muestra",
+      "reviewedOn": "Revisada el {date}",
+      "neverReviewed": "Sin revisar",
+      "sourceChanged": "La fuente cambió el {date}",
+      "markReviewed": "Marcar como revisada hoy",
+      "close": "Cerrar",
+      "closeWarning": "Dejará de mostrarse y no podrás reabrirla desde aquí.",
+      "confirmClose": "Confirmar cierre"
+    },
+    "claimsEmpty": "No hay solicitudes pendientes."
   },
   "opportunityForm": {
-    "newTitle": "Nueva oportunidad",
-    "editTitle": "Editar oportunidad",
-    "listTitle": "Oportunidades",
-    "empty": "Aún no has creado oportunidades.",
+    "newTitle": "Nuevo voluntariado",
+    "editTitle": "Editar voluntariado",
+    "listTitle": "Voluntariados",
+    "empty": "Aún no has creado voluntariados.",
     "choose": "Elige una causa",
     "where": "Dónde",
     "when": "Cuándo",
     "requirements": "Requisitos y detalles",
     "optional": "(opcional)",
     "mapHelp": "Haz clic en el mapa para poner el pin, o escribe la latitud y la longitud.",
-    "mapLabel": "Mapa para ubicar la oportunidad",
+    "mapLabel": "Mapa para ubicar el voluntariado",
     "skillsHint": "Separadas por comas",
     "scheduleType": {
       "recurring": "Se repite cada semana",
@@ -308,8 +442,8 @@
       "weekdays": "Días de la semana",
       "start": "Hora de inicio",
       "end": "Hora de fin",
-      "spots": "Cupos por sesión",
-      "duration_hours": "Horas por sesión",
+      "spots": "Cupos por fecha",
+      "duration_hours": "Horas por jornada",
       "min_age": "Edad mínima",
       "skills": "Habilidades",
       "languages": "Idiomas (códigos separados por comas, como es, en)",
@@ -331,7 +465,7 @@
       "start": "Escribe una hora de inicio.",
       "end": "La hora de fin debe ser después de la de inicio.",
       "spots": "Escribe de 1 a 500 cupos.",
-      "duration_hours": "Escribe cuántas horas dura cada sesión.",
+      "duration_hours": "Escribe cuántas horas dura cada fecha.",
       "min_age": "La edad mínima es de 18 años o más.",
       "skills": "Usa hasta 10 habilidades de máximo 60 caracteres.",
       "languages": "Usa códigos de dos letras, como es o en.",
@@ -351,14 +485,70 @@
       "published": "Publicadas",
       "closed": "Cerradas"
     },
-    "nextSession": "Próxima sesión: {date}",
-    "noNextSession": "Sin sesiones próximas.",
+    "nextSession": "Próxima fecha: {date}",
+    "noNextSession": "Sin fechas próximas.",
     "preview": "Vista previa",
-    "previewLabel": "Así se verá en la búsqueda"
+    "previewLabel": "Así se verá en la búsqueda",
+    "steps": {
+      "basics": "Lo esencial",
+      "basicsHint": "Título claro, causa y descripción de lo que hará el voluntario.",
+      "schedule": "Fechas y cupos",
+      "scheduleHint": "Define cuándo ocurre la jornada y cuántas personas pueden asistir.",
+      "location": "Lugar o remoto",
+      "requirements": "Requisitos y qué incluye"
+    },
+    "chipPlaceholder": "Escribe y presiona Enter…",
+    "chipSuggestions": "Sugeridas:",
+    "removeChip": "Quitar {value}",
+    "receive": {
+      "external": "Las postulaciones llegan a tu <link>sitio oficial</link>. Si quieres, puedes recibirlas en Una Mano.",
+      "button": "Recibir postulaciones aquí",
+      "warning": "Quitaremos el enlace a tu sitio oficial y las personas se postularán en Una Mano. No podrás volver a poner el enlace.",
+      "confirm": "Sí, recibirlas aquí",
+      "cancel": "Cancelar",
+      "missingTitle": "Para recibir postulaciones aquí falta:",
+      "missing": {
+        "sessions": "Agregar una fecha futura con cupos.",
+        "spots": "Confirmar los cupos de las fechas. Las copiamos de tu sitio y no sabemos cuántas personas pueden ir.",
+        "duration_hours": "Indicar cuántas horas dura cada jornada.",
+        "min_age": "Indicar la edad mínima, de 18 años o más.",
+        "lat": "Poner el punto en el mapa o marcar que es remota."
+      },
+      "complete": "Completar los datos"
+    },
+    "hiddenByModeration": "Oculto por moderación",
+    "import": {
+      "open": "Importar desde texto",
+      "label": "Pega el texto de tu convocatoria",
+      "hint": "Llenamos el formulario para que lo revises. Nada se guarda hasta que guardes el borrador, y el punto en el mapa lo pones tú.",
+      "count": "{n} de {max} caracteres",
+      "submit": "Llenar el formulario",
+      "pending": "Leyendo la convocatoria…",
+      "tooLong": "El texto tiene más de {max} caracteres. Recórtalo e inténtalo de nuevo.",
+      "limit": "Ya usaste las importaciones de hoy. Puedes seguir llenando el formulario a mano.",
+      "unverified": "Solo las organizaciones verificadas pueden importar desde texto.",
+      "failed": "No pudimos leer la convocatoria. Inténtalo de nuevo o llena el formulario a mano.",
+      "done": "Listo. Revisa el formulario, sobre todo los campos marcados «revisar», y pon el punto en el mapa.",
+      "review": "revisar"
+    },
+    "closing": {
+      "warning": "{n, plural, one {# persona se postuló} other {# personas se postularon}} a fechas que aún no pasan. Si continúas, cancelaremos sus postulaciones y les avisaremos por correo.",
+      "confirm": "Sí, cerrar y avisar",
+      "cancel": "No cerrar"
+    },
+    "change": {
+      "title": "Hay personas postuladas a fechas que vas a cambiar",
+      "row": "{from} → {to}",
+      "people": "{n, plural, one {# persona} other {# personas}}",
+      "hint": "Elige qué hacer con ellas. En los dos casos les avisaremos por correo. Si las pasas y faltan cupos, los ampliamos.",
+      "move": "Pasarlas a la fecha nueva",
+      "cancel": "Cancelar sus postulaciones"
+    }
   },
   "apply": {
     "button": "Postularme",
     "login": "Ingresa para postularte",
+    "loginFull": "¿Ya te postulaste? Ingresa",
     "dialogTitle": "Postularme a esta fecha",
     "message": "Mensaje para la organización (opcional)",
     "adult": "Confirmo que soy mayor de 18 años",
@@ -366,7 +556,7 @@
     "sent": "¡Listo! Enviamos tu postulación. La organización la revisará.",
     "close": "Cerrar",
     "cancel": "Cancelar",
-    "sample": "Oportunidad de ejemplo, no recibe postulaciones",
+    "sample": "Voluntariado de ejemplo, no recibe postulaciones",
     "status": {
       "pending": "Pendiente",
       "approved": "Aprobada",
@@ -380,13 +570,24 @@
       "closed": "Esta fecha ya no recibe postulaciones.",
       "already": "Ya te postulaste a esta fecha.",
       "unknown": "No pudimos enviar tu postulación. Inténtalo de nuevo.",
-      "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo."
+      "cancel": "No pudimos cancelar tu postulación. Inténtalo de nuevo.",
+      "session_started": "No puedes cancelar una postulación cuando la fecha ya empezó."
+    },
+    "cancelledBy": {
+      "organization": "Cancelada por la organización",
+      "moderation": "Cancelada: ya no está disponible"
     }
   },
   "applications": {
     "title": "Postulaciones",
     "pending": "Pendientes",
     "approved": "Aprobadas",
+    "history": "Historial",
+    "upcoming": "Próximas",
+    "addToCalendar": "Añadir al calendario",
+    "googleCalendar": "Google Calendar",
+    "downloadIcs": "Descargar .ics",
+    "emailPrivacyHint": "El correo del voluntario se muestra solo al aprobar.",
     "none": "Aún no hay postulaciones.",
     "approve": "Aprobar",
     "reject": "Rechazar",
@@ -399,7 +600,7 @@
     "search": "Buscar voluntariados",
     "mineNav": "Mis cosas",
     "person": "Persona",
-    "when": "Oportunidad y fecha",
+    "when": "Voluntariado y fecha",
     "message": "Mensaje",
     "decision": "Decisión"
   },
@@ -414,13 +615,348 @@
     },
     "rejected": {
       "subject": "Tu postulación a {title} no fue aprobada",
-      "body": "Hola {name}, {org} no pudo aprobar tu postulación a «{title}» para el {date}. Hay más oportunidades en Una Mano."
+      "body": "Hola {name}, {org} no pudo aprobar tu postulación a «{title}» para el {date}. Hay más voluntariados en Una Mano."
     },
     "reminder": {
       "subject": "Recordatorio: {title}",
       "body": "Hola {name}, te recordamos que «{title}» con {org} es el {date}."
     },
     "link": "Ver detalles",
-    "fallbackName": "voluntario"
+    "fallbackName": "voluntario",
+    "badge": {
+      "received": "Nueva postulación",
+      "approved": "Cupo confirmado",
+      "rejected": "Actualización",
+      "reminder": "Recordatorio · 24 h",
+      "cancelled": "Cancelación",
+      "moved": "Cambio de fecha"
+    },
+    "cta": {
+      "received": "Revisar en mi panel",
+      "approved": "Ver mis postulaciones",
+      "rejected": "Explorar más voluntariados",
+      "reminder": "Ver detalles de la jornada"
+    },
+    "details": {
+      "opportunity": "Voluntariado",
+      "date": "Fecha",
+      "organization": "Organización"
+    },
+    "footer": "Una Mano · Voluntariado cerca de ti",
+    "digest": {
+      "badge": "Resumen semanal",
+      "subject": "Tu resumen semanal de voluntariados",
+      "greeting": "Hola {name}, estos son algunos voluntariados próximos para ti:",
+      "remote": "Remoto",
+      "distanceKm": "{km} km",
+      "publicCall": "Convocatoria pública",
+      "cta": "Explorar más voluntariados",
+      "unsubscribe": "Dejar de recibir el resumen semanal",
+      "unsubscribeHint": "Puedes cambiar tus preferencias en cualquier momento."
+    },
+    "claim": {
+      "approved": {
+        "subject": "Ya puedes administrar {org} en Una Mano",
+        "body": "Aprobamos tu solicitud de administración de {org}. Ya puedes editar sus datos y sus voluntariados. Las inscripciones seguirán en su sitio oficial hasta que actives las postulaciones en Una Mano.",
+        "cta": "Ir a mi organización"
+      },
+      "rejected": {
+        "subject": "No aprobamos tu solicitud para administrar {org}",
+        "body": "Revisamos tu solicitud de administración de {org} y no la aprobamos.",
+        "cta": "Ver mi solicitud"
+      }
+    },
+    "removal": {
+      "approved": {
+        "subject": "{org} ya no aparece en Una Mano",
+        "body": "Aprobamos tu solicitud: cerramos los voluntariados de {org} y ocultamos su página. No volveremos a cargarlos.",
+        "cta": "Ver mi solicitud"
+      },
+      "rejected": {
+        "subject": "No aprobamos tu solicitud de quitar {org}",
+        "body": "Revisamos tu solicitud de que {org} no aparezca en Una Mano y no la aprobamos.",
+        "cta": "Ver mi solicitud"
+      }
+    },
+    "cancelled": {
+      "subject": "Se canceló: {title}",
+      "body": "Hola {name}, {org} canceló {count, plural, one {esta fecha} other {estas fechas}} de «{title}»:",
+      "moderation": "Hola {name}, «{title}» de {org} ya no está disponible en Una Mano. Se {count, plural, one {canceló esta fecha} other {cancelaron estas fechas}}:",
+      "hint": "Tu postulación quedó cancelada y no tienes que hacer nada. Hay más voluntariados en Una Mano."
+    },
+    "moved": {
+      "subject": "Cambió la fecha de {title}",
+      "body": "Hola {name}, {org} cambió {count, plural, one {esta fecha} other {estas fechas}} de «{title}» y pasó tu postulación a la nueva:",
+      "before": "Antes: {date}",
+      "now": "Ahora: {date}",
+      "hint": "Si no puedes ir, cancela tu postulación en «Mis postulaciones» para liberar el cupo."
+    },
+    "organization": {
+      "cta": "Ir a mi organización",
+      "reason": "Motivo: {reason}",
+      "approved": {
+        "badge": "Verificada",
+        "subject": "{org} ya está verificada en Una Mano",
+        "body": "Revisamos los datos de {org} y la verificamos. Ya puedes publicar voluntariados."
+      },
+      "rejected": {
+        "badge": "Rechazada",
+        "subject": "No pudimos verificar {org}",
+        "body": "Revisamos los datos de {org} y no la aprobamos. Puedes corregirlos en tu panel y enviarla de nuevo a revisión."
+      }
+    },
+    "toReview": {
+      "badge": "Por revisar",
+      "cta": "Revisar en Administración",
+      "organization": {
+        "subject": "Organización por revisar: {name}",
+        "body": "{name} espera tu revisión para poder publicar voluntariados."
+      },
+      "manage": {
+        "subject": "Solicitud para administrar {name}",
+        "body": "Una persona pidió administrar {name}."
+      },
+      "remove": {
+        "subject": "Solicitud para quitar {name}",
+        "body": "Una persona pidió que {name} no aparezca en Una Mano."
+      },
+      "opportunity": {
+        "subject": "Voluntariado reportado: {name}",
+        "body": "Alguien reportó «{name}». No te escribiremos por cada reporte nuevo mientras este siga sin resolver."
+      },
+      "review": {
+        "subject": "Reseña reportada: {name}",
+        "body": "Alguien reportó una reseña sobre {name}. No te escribiremos por cada reporte nuevo mientras este siga sin resolver."
+      }
+    }
+  },
+  "hours": {
+    "none": "No hay horas por confirmar. Aparecen cuando termina una Fecha con voluntarios aprobados.",
+    "toConfirm": "Por confirmar",
+    "confirmed": "{hours} h confirmadas",
+    "noShow": "No asistió",
+    "hoursLabel": "Horas",
+    "confirm": "Confirmar",
+    "update": "Corregir",
+    "markNoShow": "No asistió",
+    "error": "No pudimos guardar las horas. Inténtalo de nuevo.",
+    "mine": "Horas confirmadas: {hours} h",
+    "mineNoShow": "Marcado como no asistió (0 h)",
+    "minePending": "La organización aún no confirma tus horas"
+  },
+  "certificate": {
+    "get": "Obtener certificado",
+    "error": "No pudimos emitir tu certificado. Inténtalo de nuevo.",
+    "title": "Certificado de voluntariado",
+    "statement": "Una Mano certifica que",
+    "gave": "dio {hours, plural, one {# hora} other {# horas}} de voluntariado en",
+    "with": "con la organización",
+    "dates": "Fechas en que participó",
+    "issued": "Emitido el {date}",
+    "code": "Código de verificación",
+    "verifyAt": "Verifica este certificado en {url}",
+    "print": "Descargar PDF",
+    "missingTitle": "Este certificado no existe",
+    "missing": "No encontramos ningún certificado con el código {code}. Revisa que esté bien escrito."
+  },
+  "reviews": {
+    "title": "Reseñas de voluntarios",
+    "empty": "Todavía no hay reseñas. Solo pueden escribirlas voluntarios con horas confirmadas.",
+    "summary": "{average} de 5 · {count, plural, one {# reseña} other {# reseñas}}",
+    "stars": "{n, plural, one {# estrella} other {# estrellas}}",
+    "mineTitle": "Reseña las organizaciones donde participaste",
+    "commentLabel": "Comentario (opcional)",
+    "publish": "Publicar reseña",
+    "update": "Guardar cambios",
+    "saved": "Reseña guardada.",
+    "error": "No pudimos guardar la reseña. Inténtalo de nuevo.",
+    "hidden": "Un administrador ocultó esta reseña: solo tú la ves."
+  },
+  "reports": {
+    "report": "Reportar",
+    "title": "¿Por qué reportas {target, select, review {esta Reseña} other {este Voluntariado}}?",
+    "reasons": {
+      "scam": "Engaño o estafa",
+      "false_info": "Información falsa",
+      "inappropriate": "Contenido inapropiado",
+      "other": "Otro"
+    },
+    "details": "Detalles (opcional)",
+    "detailsRequired": "Cuéntanos qué pasa",
+    "send": "Enviar reporte",
+    "cancel": "Cancelar",
+    "sent": "Gracias. Revisaremos tu reporte.",
+    "duplicate": "Ya reportaste {target, select, review {esta Reseña} other {este Voluntariado}}.",
+    "error": "No pudimos enviar el reporte. Inténtalo de nuevo."
+  },
+  "impact": {
+    "metaTitle": "Tablero de impacto · Una Mano",
+    "metaDescription": "Horas confirmadas, voluntarios activos, organizaciones verificadas y voluntariados publicados en Una Mano por causa y ciudad.",
+    "title": "Tablero de impacto",
+    "lead": "Cifras reales acumuladas en Una Mano, sin datos personales ni ejemplos.",
+    "cta": "Buscar voluntariados",
+    "metrics": {
+      "confirmedHours": "Horas confirmadas",
+      "confirmedHoursHint": "Confirmadas por organizaciones al terminar cada jornada.",
+      "activeVolunteers": "Voluntarios activos",
+      "activeVolunteersHint": "Personas con más de 0 horas confirmadas.",
+      "verifiedOrganizations": "Organizaciones verificadas",
+      "verifiedOrganizationsHint": "Organizaciones reales con un administrador aprobado por Una Mano.",
+      "publishedOpportunities": "Voluntariados publicados",
+      "publishedOpportunitiesHint": "Incluye convocatorias públicas de organizaciones sin administrador en Una Mano."
+    },
+    "zeroStateTitle": "El tablero apenas empieza a llenarse",
+    "zeroStateBody": "Las horas confirmadas y los voluntarios activos se suman a medida que terminan las jornadas y cada organización confirma la asistencia. Los voluntariados de ejemplo no entran en estas cifras.",
+    "byCauseTitle": "Por causa",
+    "byCauseEmpty": "Todavía no hay voluntariados reales ni horas confirmadas por causa.",
+    "byCityTitle": "Por ciudad",
+    "byCityEmpty": "Todavía no hay voluntariados reales ni horas confirmadas por ciudad.",
+    "remote": "Remoto",
+    "opportunitiesCount": "{count, plural, =0 {0 voluntariados} one {# voluntariado} other {# voluntariados}}",
+    "hoursCount": "{hours} h confirmadas",
+    "methodology": "Excluye voluntariados y organizaciones de ejemplo y registros ocultos. Solo cuentan como verificadas las organizaciones con administrador en Una Mano; las convocatorias públicas de las demás sí suman como voluntariados publicados. Las cifras se actualizan cada 5 minutos con totales agregados y nunca exponen datos individuales."
+  },
+  "profile": {
+    "title": "Mi perfil",
+    "lead": "Configura tu nombre, ciudad base y preferencias del resumen semanal.",
+    "sections": {
+      "account": "Datos personales",
+      "location": "Ciudad base",
+      "causes": "Causas favoritas",
+      "digest": "Resumen semanal"
+    },
+    "fields": {
+      "display_name": "Nombre visible",
+      "locale": "Idioma preferido",
+      "home_city": "Ciudad base en Colombia",
+      "favorite_causes": "Elige las causas que más te interesan",
+      "digest_opt_in": "Recibir el resumen semanal por correo"
+    },
+    "locales": {
+      "es": "Español",
+      "en": "English"
+    },
+    "hints": {
+      "display_name": "Entre 2 y 80 caracteres. Así te identificas en Una Mano.",
+      "home_city": "Usamos tu ciudad para mostrarte voluntariados presenciales a 25 km en el resumen semanal.",
+      "home_cityPlaceholder": "Ej. Bogotá, Medellín, Cali",
+      "home_citySaved": "Ubicación guardada: {city} ({lat}, {lng})",
+      "causes": "Si no marcas ninguna, incluimos todas las causas disponibles.",
+      "digest": "Enviamos un correo a la semana solo cuando hay voluntariados nuevos que coinciden con tus preferencias. Si no configuras ciudad base, recibirás solo voluntariados remotos; con ciudad base, también recibirás presenciales a 25 km."
+    },
+    "clearCity": "Limpiar ciudad",
+    "submit": "Guardar preferencias",
+    "submitting": "Guardando…",
+    "saved": "Tus preferencias se guardaron.",
+    "errors": {
+      "display_name": "Escribe un nombre entre 2 y 80 caracteres.",
+      "locale": "Elige un idioma válido.",
+      "home_city": "La ciudad no puede superar los 80 caracteres.",
+      "home_city_not_found": "No encontramos esa ciudad en Colombia. Prueba con el nombre completo.",
+      "home_city_unavailable": "No pudimos ubicar esa ciudad en este momento. Intenta con una ciudad principal o más tarde.",
+      "favorite_causes": "Alguna causa seleccionada no es válida.",
+      "session": "Tu sesión venció. Ingresa de nuevo para guardar tus cambios.",
+      "unknown": "No pudimos guardar tus preferencias. Intenta de nuevo."
+    }
+  },
+  "digestUnsubscribe": {
+    "title": "Resumen semanal",
+    "askHeading": "¿Quieres dejar de recibir el resumen semanal?",
+    "askBody": "Seguirás recibiendo los correos sobre tus postulaciones. Puedes volver a activarlo desde tu perfil.",
+    "confirm": "Dejar de recibirlo",
+    "submitting": "Guardando…",
+    "confirmedHeading": "Listo, ya no recibirás el resumen semanal",
+    "confirmedBody": "Desactivamos el resumen semanal en tu cuenta. Si más adelante quieres volver a recibirlo, puedes activarlo desde tu perfil.",
+    "invalidHeading": "Este enlace no es válido",
+    "invalidBody": "El enlace para darte de baja está incompleto o fue alterado. No cambiamos nada en tu cuenta.",
+    "errorHeading": "No pudimos actualizar tu preferencia",
+    "errorBody": "Ocurrió un error temporal al desactivar el resumen semanal. Intenta de nuevo en unos minutos o cámbialo desde tu perfil.",
+    "goToProfile": "Ir a mi perfil",
+    "explore": "Explorar voluntariados"
+  },
+  "claims": {
+    "title": "Solicitud sobre esta organización",
+    "intro": "Pide representar a {org} en Una Mano o, si lo prefieres, que no aparezca. Confirmaremos la solicitud por un canal publicado en su sitio oficial antes de aprobarla.",
+    "optional": "(opcional)",
+    "fields": {
+      "role_title": "Tu cargo",
+      "legal_id": "NIT de la organización",
+      "email": "Correo institucional",
+      "message": "Mensaje"
+    },
+    "hints": {
+      "role_title": "Por ejemplo: coordinación de voluntariado.",
+      "legal_id": "De 5 a 30 caracteres: números, letras, puntos o guiones.",
+      "email": "Mejor uno del dominio de la organización. Solo lo ve el equipo de Una Mano."
+    },
+    "errors": {
+      "role_title": "Escribe un cargo de 2 a 80 caracteres.",
+      "legal_id": "Usa de 5 a 30 caracteres: números, letras, puntos o guiones.",
+      "email": "Escribe un correo válido.",
+      "message": "Escribe máximo 1000 caracteres.",
+      "has_organization": "Tu cuenta ya administra una organización y solo se permite una por cuenta. Para administrar esta, usa otra cuenta.",
+      "not_claimable": "Esta organización ya tiene administrador o no admite solicitudes.",
+      "already_pending": "Ya tienes una solicitud pendiente para esta organización.",
+      "not_pending": "Esta solicitud ya se decidió.",
+      "session": "Ingresa de nuevo para continuar.",
+      "unknown": "No pudimos enviar la solicitud. Inténtalo de nuevo."
+    },
+    "submit": "Enviar solicitud",
+    "submitting": "Enviando…",
+    "status": {
+      "pending": "Solicitud pendiente",
+      "approved": "Solicitud aprobada",
+      "rejected": "Solicitud rechazada"
+    },
+    "statusHelp": {
+      "pending": "Estamos confirmándola con la organización. Verás aquí la decisión.",
+      "approved": "Ya puedes administrar la organización y sus voluntariados."
+    },
+    "reason": "Motivo: {reason}",
+    "otherApproved": "Aprobamos la solicitud de otra persona para esta organización.",
+    "again": "Solicitar de nuevo",
+    "yours": "Tú administras esta organización.",
+    "goToPanel": "Ir a mi organización",
+    "mine": "Mis solicitudes",
+    "facts": {
+      "role_title": "Cargo",
+      "legal_id": "NIT",
+      "email": "Correo institucional",
+      "account": "Cuenta",
+      "date": "Fecha"
+    },
+    "domainMatches": "El correo coincide con el dominio del sitio oficial. Es una pista, no una prueba: cualquiera puede escribir un correo ajeno.",
+    "domainDiffers": "El correo no coincide con el dominio del sitio oficial.",
+    "confirmFirst": "Antes de aprobar, confirma la solicitud por un canal publicado en el sitio oficial.",
+    "officialSite": "Abrir el sitio oficial",
+    "rejectReason": "Motivo del rechazo (lo verá quien hizo la solicitud)",
+    "decideErrors": {
+      "has_organization": "Esta persona ya administra otra organización. Rechaza la solicitud e indícale el motivo.",
+      "not_claimable": "La organización ya tiene administrador.",
+      "already_pending": "No pudimos guardar la decisión. Inténtalo de nuevo.",
+      "not_pending": "Esta solicitud ya se decidió. Recarga la página.",
+      "unknown": "No pudimos guardar la decisión. Inténtalo de nuevo."
+    },
+    "kindLegend": "¿Qué quieres pedir?",
+    "kinds": {
+      "manage": "Quiero administrarla",
+      "remove": "Prefiero que no aparezca"
+    },
+    "removeHelp": "Si la aprobamos, cerraremos sus voluntariados y ocultaremos su página de forma permanente. No tendrás que administrarla.",
+    "removed": "La organización y sus voluntariados ya no aparecen en Una Mano, y no volveremos a cargarlos.",
+    "orgRemoved": "Ya quitamos esta organización de Una Mano por otra solicitud.",
+    "removalWarning": "Al aprobar, se cierran sus voluntariados y su página deja de ser pública de forma permanente. Nadie queda como administrador.",
+    "approveRemoval": "Aprobar y quitar"
+  },
+  "notFound": {
+    "title": "No encontramos esta página",
+    "body": "Puede que el enlace esté incompleto o que la página ya no exista.",
+    "search": "Buscar voluntariados"
+  },
+  "errorPage": {
+    "title": "No pudimos cargar la página",
+    "body": "Algo falló de nuestro lado. Inténtalo de nuevo en unos segundos.",
+    "retry": "Reintentar",
+    "search": "Buscar voluntariados"
   }
 }

@@ -10,23 +10,21 @@ export function LocaleSwitcher() {
   const locale = useLocale()
   const pathname = usePathname()
   const router = useRouter()
+
+  // Two languages: the button offers the other one.
+  const other = routing.locales.find((l) => l !== locale) ?? routing.defaultLocale
+
   return (
-    <label className="flex items-center gap-2 self-end text-sm">
-      {/* Visible from sm up; on phones the select keeps its accessible name. */}
-      <span className="sr-only sm:not-sr-only">{t('label')}</span>
-      <select
-        className="rounded-xl border border-current bg-transparent px-2 py-1 *:bg-background *:text-foreground"
-        value={locale}
-        onChange={(e) => {
-          router.replace(pathname, { locale: e.target.value })
-        }}
-      >
-        {routing.locales.map((l) => (
-          <option key={l} value={l}>
-            {t(l)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <button
+      type="button"
+      lang={other}
+      aria-label={t(other)}
+      onClick={() => {
+        router.replace(`${pathname}${window.location.search}`, { locale: other })
+      }}
+      className="grid size-11 place-items-center font-bold underline-offset-[7px] hover:underline"
+    >
+      {other.toUpperCase()}
+    </button>
   )
 }

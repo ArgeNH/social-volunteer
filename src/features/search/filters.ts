@@ -4,8 +4,11 @@ import { CAUSES, type Cause } from '@/lib/causes'
 import type { Database } from '@/lib/backend/types'
 
 export type SearchMode = 'any' | 'onsite' | 'remote'
+export type SearchSort = 'distance' | 'date'
 
 export interface SearchFilters {
+  q?: string
+  sort?: SearchSort
   lat?: number
   lng?: number
   radiusKm: number
@@ -18,6 +21,8 @@ export interface SearchFilters {
   from?: string
   /** YYYY-MM-DD, a day in Bogotá */
   to?: string
+  /** Days of the week in Bogotá, 0 = Sunday. */
+  weekdays?: number[]
 }
 
 export type SearchArgs = Database['public']['Functions']['search_opportunities']['Args']
@@ -33,8 +38,16 @@ const radius = z.coerce
   .transform((n) => Math.min(100, Math.max(1, n)))
 const cause = z.enum(CAUSES)
 const mode = z.enum(['any', 'onsite', 'remote'])
+const sort = z.enum(['distance', 'date'])
 const day = z.iso.date()
+const weekdays = z
+  .string()
+  .regex(/^[0-6](,[0-6])*$/)
+  .transform((s) => [...new Set(s.split(',').map(Number))].sort())
 const place = z.string().trim().min(1).max(80)
+/** Longer keywords are rejected in the form and ignored in the URL. */
+export const QUERY_MAX_LENGTH = 300
+const queryText = z.string().trim().min(1).max(QUERY_MAX_LENGTH)
 
 /** Each field is validated on its own: a bad value falls back to its default, the rest stay. */
 export function parseSearchParams(params: URLSearchParams): SearchFilters {
@@ -64,6 +77,12 @@ export function parseSearchParams(params: URLSearchParams): SearchFilters {
   if (from) f.from = from
   const to = get('to', day)
   if (to) f.to = to
+  const days = get('days', weekdays)
+  if (days) f.weekdays = days
+  const q = get('q', queryText)
+  if (q) f.q = q
+  const s = get('sort', sort)
+  if (s && s !== 'distance') f.sort = s
   return f
 }
 
@@ -90,7 +109,22 @@ export function toSearchParams(f: SearchFilters): URLSearchParams {
   if (f.mode !== 'any') p.set('mode', f.mode)
   if (f.from) p.set('from', f.from)
   if (f.to) p.set('to', f.to)
+  if (f.weekdays?.length) p.set('days', f.weekdays.join(','))
+  if (f.q) p.set('q', f.q)
+  if (f.sort && f.sort !== 'distance') p.set('sort', f.sort)
   return p
+}
+
+/** How many fields of the filter panel are set: what a folded panel would hide. */
+export function countPanelFilters(f: SearchFilters): number {
+  return [
+    searchCenter(f) && f.radiusKm !== DEFAULT_RADIUS_KM, // a place is searched whole
+    f.city ?? f.region ?? f.country,
+    f.mode !== 'any',
+    f.from,
+    f.to,
+    f.weekdays?.length,
+  ].filter(Boolean).length
 }
 
 /** Where the search is centred: the chosen point, nothing when a place is chosen, else central Bogotá. */
@@ -110,9 +144,13 @@ export function toRpcArgs(f: SearchFilters): SearchArgs {
     args.p_lng = f.lng
   }
   if (f.cause) args.p_cause = f.cause
-  if (f.country) args.p_country = f.country
+  // The country alone means everything: only Colombia is listed, and remote rows name no country.
+  if (f.country && (f.region ?? f.city)) args.p_country = f.country
   if (f.region) args.p_region = f.region
   if (f.city) args.p_city = f.city
+  if (f.q) args.p_q = f.q
+  if (f.weekdays?.length) args.p_weekdays = f.weekdays
+  if (f.sort === 'date') args.p_sort = f.sort
   if (f.from) args.p_from = new Date(`${f.from}T00:00:00.000${BOGOTA_OFFSET}`).toISOString()
   if (f.to) args.p_to = new Date(`${f.to}T23:59:59.999${BOGOTA_OFFSET}`).toISOString()
   return args

@@ -1,18 +1,34 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-
 import {
-  DEFAULT_CENTER,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from 'react'
+
+import { interpretSearchAction } from './actions'
+import {
+  countPanelFilters,
+  DEFAULT_RADIUS_KM,
+  QUERY_MAX_LENGTH,
   parseSearchParams,
   patchFilters,
   searchCenter,
   toSearchParams,
   type SearchFilters,
+  type SearchSort,
 } from './filters'
 import { FiltersForm } from './filters-form'
+import type { InitialSearchData } from './initial-search'
+import type { Interpretation } from './interpret'
 import { ResultCard } from './result-card'
 import {
   listPlaces,
@@ -20,19 +36,31 @@ import {
   type Place,
   type SearchResult,
 } from './search-opportunities'
+import { applySentence, widenSentence, type Removed } from './sentence-search'
 
 import { Manito } from '@/components/manito'
+import { CauseHand } from '@/components/cause-hand'
 import { PageShell } from '@/components/page-shell'
 import { useSession } from '@/features/auth/use-session'
 import { FavoriteButton, useFavoriteIds } from '@/features/favorites/favorite-button'
 import { backend } from '@/lib/backend/browser'
-import { CAUSE_COLORS, CAUSES } from '@/lib/causes'
+import { CAUSES } from '@/lib/causes'
 
 type Status = 'loading' | 'ready' | 'error'
 
+interface Answer {
+  key: string
+  rows: SearchResult[] | null
+}
+
+// Going back from a result paints the list at once, so the browser can restore the scroll. The
+// page's own data is no use there: it belongs to the first address, before any filter.
+let lastAnswer: Answer | null = null
+
 export interface MapSlotProps {
   results: SearchResult[]
-  center: { lat: number; lng: number }
+  /** Nothing when a place is searched whole: the map shows every result instead of a radius. */
+  center: { lat: number; lng: number } | undefined
   radiusKm: number
   selectedId: string | null
   onSelect: (id: string) => void
@@ -42,53 +70,89 @@ export function SearchView({
   renderMap,
   title,
   notice,
+  initial,
 }: {
   renderMap?: (p: MapSlotProps) => ReactNode
   title: ReactNode
   notice: ReactNode
+  initial?: InitialSearchData | undefined
 }) {
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const locale = useLocale() as 'es' | 'en'
-  const router = useRouter()
   const pathname = usePathname()
   const params = useSearchParams()
-  const query = params.toString()
+  // useSearchParams follows in a transition, which waits for the AI: show each choice at once.
+  // Rewritten in the app's order: the host sorts the parameters, so the server sees another text.
+  const [query, setQuery] = useOptimistic(
+    toSearchParams(parseSearchParams(new URLSearchParams(params))).toString(),
+  )
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
+  // For answers that arrive later, such as the location or the AI: other filters may have changed.
+  const latestFilters = useRef(filters)
+  useEffect(() => {
+    latestFilters.current = filters
+  }, [filters])
 
   const [attempt, setAttempt] = useState(0)
   // The answer remembers which search it belongs to; any other search is still loading.
   const key = `${query}|${locale}|${String(attempt)}`
-  const [answer, setAnswer] = useState<{ key: string; rows: SearchResult[] | null } | null>(null)
+  const initialSearchKey =
+    initial && initial.results !== null ? `${initial.query}|${locale}|0` : null
+  const hydratedSearchKey = useRef<string | null>(initialSearchKey)
+  const [answer, setAnswer] = useState<Answer | null>(() => {
+    if (lastAnswer?.key === key) return lastAnswer
+    return initialSearchKey && initial ? { key: initialSearchKey, rows: initial.results } : null
+  })
   const status: Status = answer?.key !== key ? 'loading' : answer.rows === null ? 'error' : 'ready'
   const results = answer?.key === key ? (answer.rows ?? []) : []
-  const [places, setPlaces] = useState<Place[]>([])
+  const hydratedPlacesLocale = useRef<string | null>(
+    initial && initial.places !== null ? locale : null,
+  )
+  const [places, setPlaces] = useState<Place[]>(() => initial?.places ?? [])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
+  const [queryTooLong, setQueryTooLong] = useState(false)
+  const [simpleSearch, setSimpleSearch] = useState(false)
+  // What the last sentence set: the next one replaces that, never the filters chosen by hand.
+  const sentence = useRef<Interpretation | null>(null)
+  // Belongs to one search: any later change of filters hides it.
+  const [widened, setWidened] = useState<{ query: string; removed: Removed[] } | null>(null)
+  const [interpreting, startInterpreting] = useTransition()
   const session = useSession().status
   const favoriteIds = useFavoriteIds(session)
   // Render the toggles once their state is known, so they never flip after showing.
   const favoritesReady = session === 'signedOut' || favoriteIds !== null
 
-  const center = {
-    lat: filters.lat ?? DEFAULT_CENTER.lat,
-    lng: filters.lng ?? DEFAULT_CENTER.lng,
-  }
+  const center = searchCenter(filters)
 
   const update = useCallback(
     (f: SearchFilters) => {
+      // A location or an AI answer can arrive after leaving: never write over another page's address.
+      if (window.location.pathname !== pathname) return
       const qs = toSearchParams(f).toString()
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      startTransition(() => {
+        setQuery(qs)
+        // Not router.replace: the results load here, and page requests that overlap can answer
+        // out of order and reload an older address.
+        window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname)
+      })
     },
-    [router, pathname],
+    [pathname, setQuery],
   )
 
   useEffect(() => {
+    if (hydratedSearchKey.current === key) return
+    hydratedSearchKey.current = null
     let live = true
     searchOpportunities(backend(locale), { ...filters, ...searchCenter(filters) }).then(
       (rows) => {
-        if (live) setAnswer({ key, rows })
+        if (!live) return
+        lastAnswer = { key, rows }
+        setAnswer(lastAnswer)
       },
       () => {
         if (live) setAnswer({ key, rows: null })
@@ -100,6 +164,8 @@ export function SearchView({
   }, [filters, locale, key])
 
   useEffect(() => {
+    if (hydratedPlacesLocale.current === locale) return
+    hydratedPlacesLocale.current = null
     listPlaces(backend(locale)).then(setPlaces, () => {
       setPlaces([])
     })
@@ -116,7 +182,7 @@ export function SearchView({
         setGeo('idle')
         const round = (n: number) => Math.round(n * 10_000) / 10_000
         update(
-          patchFilters(filters, {
+          patchFilters(latestFilters.current, {
             lat: round(coords.latitude),
             lng: round(coords.longitude),
             country: undefined,
@@ -154,31 +220,143 @@ export function SearchView({
       title={title}
       band={
         <div className="flex flex-col gap-4">
-          <p className="max-w-prose text-sm text-white/85">{notice}</p>
-          <div className="flex flex-wrap items-center gap-4">
+          <p className="max-w-prose text-sm">{notice}</p>
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={nearMe}
               disabled={geo === 'locating'}
-              className="btn btn-sun disabled:opacity-60"
+              className="btn btn-secondary"
             >
               {geo === 'locating' ? t('locating') : t('nearMe')}
             </button>
             <button
               type="button"
-              className="text-sm font-semibold underline underline-offset-4"
+              className="btn btn-sm btn-secondary"
               onClick={() => {
-                update({ radiusKm: filters.radiusKm, mode: 'any' })
+                setQueryDraft('')
+                setQueryTooLong(false)
+                setSimpleSearch(false)
+                sentence.current = null
+                update({ radiusKm: DEFAULT_RADIUS_KM, mode: 'any' })
               }}
             >
               {t('clear')}
             </button>
           </div>
-          {geo === 'denied' && (
-            <p
-              role="status"
-              className="rounded-xl border-l-4 border-sun bg-white/10 px-3 py-2 text-sm"
+          <form
+            className="flex flex-wrap items-stretch gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const q = queryDraft.trim()
+              setSimpleSearch(false)
+              if (q.length > QUERY_MAX_LENGTH) {
+                setQueryTooLong(true)
+                return
+              }
+              if (!q) {
+                update(patchFilters(filters, { q: undefined }))
+                return
+              }
+              startInterpreting(async () => {
+                // Any failure, the action's or the network's, ends in a simple search, never an error page.
+                const r = await interpretSearchAction(q).catch(() => ({ kind: 'simple' as const }))
+                if (r.kind === 'tooLong') {
+                  setQueryTooLong(true)
+                } else if (r.kind === 'simple') {
+                  setSimpleSearch(true)
+                  const said: Interpretation = { mode: 'any', q }
+                  update(applySentence(latestFilters.current, sentence.current, said))
+                  sentence.current = said
+                } else {
+                  const before = latestFilters.current
+                  const previous = sentence.current
+                  const asked = applySentence(before, previous, r.filters)
+                  sentence.current = r.filters
+                  let wide = await widenSentence(asked, r, async (f) => {
+                    const rows = await searchOpportunities(backend(locale), {
+                      ...f,
+                      ...searchCenter(f),
+                    })
+                    return rows.length
+                  }).catch(() => ({ filters: asked, removed: [] }))
+                  // Another filter was chosen meanwhile: keep it, and leave the sentence as asked.
+                  if (latestFilters.current !== before)
+                    wide = {
+                      filters: applySentence(latestFilters.current, previous, r.filters),
+                      removed: [],
+                    }
+                  setWidened({
+                    query: toSearchParams(wide.filters).toString(),
+                    removed: wide.removed,
+                  })
+                  update(wide.filters)
+                  setQueryDraft(wide.filters.q ?? '')
+                }
+              })
+            }}
+          >
+            <label className="sr-only" htmlFor="search-keyword">
+              {t('queryLabel')}
+            </label>
+            <input
+              id="search-keyword"
+              type="search"
+              value={queryDraft}
+              onChange={(e) => {
+                setQueryDraft(e.target.value)
+                setQueryTooLong(false)
+                setSimpleSearch(false)
+              }}
+              aria-invalid={queryTooLong}
+              aria-describedby={queryTooLong ? 'search-keyword-error' : undefined}
+              placeholder={t('queryPlaceholder')}
+              className="field-input min-w-60 flex-[2_1_280px]"
+            />
+            <label className="sr-only" htmlFor="search-sort">
+              {t('sort')}
+            </label>
+            <select
+              id="search-sort"
+              value={filters.sort ?? 'distance'}
+              onChange={(e) => {
+                const nextSort = e.target.value as SearchSort
+                update(
+                  patchFilters(filters, {
+                    sort: nextSort === 'distance' ? undefined : nextSort,
+                  }),
+                )
+              }}
+              className="field-input min-w-44 flex-[0.7_1_180px]"
             >
+              <option value="distance">{t('sortDistance')}</option>
+              <option value="date">{t('sortDate')}</option>
+            </select>
+            <button type="submit" className="btn btn-primary h-12" disabled={interpreting}>
+              {interpreting ? t('searchButtonPending') : t('searchButton')}
+            </button>
+            {queryTooLong && (
+              <p
+                id="search-keyword-error"
+                role="alert"
+                className="w-full rounded-xl bg-background px-3 py-2 text-sm"
+              >
+                {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
+              </p>
+            )}
+            {simpleSearch && (
+              <p role="status" className="w-full rounded-xl bg-background px-3 py-2 text-sm">
+                {t('simpleSearch')}
+              </p>
+            )}
+          </form>
+          {widened?.query === query && widened.removed.length > 0 && (
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
+              {t(`widened.${widened.removed.length > 1 ? 'both' : (widened.removed[0] ?? 'both')}`)}
+            </p>
+          )}
+          {geo === 'denied' && (
+            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
               {t('geoDenied')}
             </p>
           )}
@@ -195,20 +373,41 @@ export function SearchView({
                 onClick={() => {
                   update(patchFilters(filters, { cause: c }))
                 }}
-                className="inline-flex h-10 flex-none items-center gap-2 rounded-full border-2 border-white/20 bg-white/10 px-3.5 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-background px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
               >
-                {c && (
-                  <span
-                    aria-hidden
-                    className="size-2.5 rounded-full shadow-[0_0_0_2px_#ffffff]"
-                    style={{ background: CAUSE_COLORS[c] }}
-                  />
-                )}
+                {c && <CauseHand cause={c} icon className="h-7 flex-none" />}
                 {c ? tc(c) : t('anyCause')}
               </button>
             ))}
           </div>
-          <div className="rounded-[28px] bg-card p-2 text-foreground">
+          {/* Phones only: folded, so the first result shows without scrolling. */}
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="search-filters"
+            onClick={() => {
+              setFiltersOpen((open) => !open)
+            }}
+            className="btn btn-secondary self-start sm:hidden"
+          >
+            {t('filtersToggle', { count: countPanelFilters(filters) })}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={`size-4 ${filtersOpen ? 'rotate-180' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div
+            id="search-filters"
+            className={`${filtersOpen ? '' : 'hidden'} leaf bg-background p-2 sm:block`}
+          >
             <FiltersForm filters={filters} places={places} onChange={update} />
           </div>
         </div>
@@ -216,17 +415,13 @@ export function SearchView({
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className="flex flex-col gap-4" aria-labelledby="results-heading">
-          {/* One row over the band's lower edge, white on indigo: it fits the 72px overlap on phones too. */}
-          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-            <h2 id="results-heading" className="font-semibold text-white" aria-live="polite">
+          {/* One row over the band's lower edge, plum on pink: it fits the 72px overlap on phones too. */}
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 bg-pink text-plum">
+            <h2 id="results-heading" className="font-bold" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
             </h2>
             {map !== undefined && (
-              <div
-                role="group"
-                aria-label={t('views')}
-                className="flex gap-2 rounded-full bg-indigo text-white lg:hidden"
-              >
+              <div role="group" aria-label={t('views')} className="flex gap-2 lg:hidden">
                 {(['list', 'map'] as const).map((v) => (
                   <button
                     key={v}
@@ -235,7 +430,7 @@ export function SearchView({
                     onClick={() => {
                       setView(v)
                     }}
-                    className="h-10 rounded-full border-2 border-white/30 bg-indigo px-4 text-sm font-semibold aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-ink"
+                    className="h-10 rounded-xl bg-background px-4 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
                   >
                     {v === 'list' ? t('viewList') : t('viewMap')}
                   </button>
@@ -248,16 +443,16 @@ export function SearchView({
             {status === 'loading' && (
               <ul className="flex flex-col gap-3" aria-hidden>
                 {[0, 1, 2].map((i) => (
-                  <li key={i} className="h-32 animate-pulse rounded-[20px] bg-current/10" />
+                  <li key={i} className="h-32 animate-pulse leaf bg-current/10" />
                 ))}
               </ul>
             )}
             {status === 'error' && (
-              <div role="alert" className="sticker flex flex-col items-start gap-2 p-6">
+              <div role="alert" className="panel flex flex-col items-start gap-3 p-6">
                 <p>{t('error')}</p>
                 <button
                   type="button"
-                  className="underline"
+                  className="btn btn-sm btn-primary"
                   onClick={() => {
                     setAttempt((a) => a + 1)
                   }}
@@ -267,13 +462,13 @@ export function SearchView({
               </div>
             )}
             {status === 'ready' && results.length === 0 && (
-              <div className="sticker flex flex-col items-start gap-2 p-6">
+              <div className="panel flex flex-col items-start gap-3 p-6">
                 <Manito pose="saluda" className="w-40" />
                 <p>{t('empty')}</p>
-                {filters.radiusKm < 25 && (
+                {center && filters.radiusKm < 25 && (
                   <button
                     type="button"
-                    className="underline"
+                    className="btn btn-sm btn-primary"
                     onClick={() => {
                       update(patchFilters(filters, { radiusKm: 25 }))
                     }}
@@ -311,7 +506,7 @@ export function SearchView({
         </section>
         {map !== undefined && (
           <div
-            className={`${view === 'map' ? '' : 'hidden'} overflow-hidden rounded-[28px] border-2 border-ink shadow-[8px_8px_0_#ffd21f] lg:sticky lg:top-4 lg:block`}
+            className={`${view === 'map' ? '' : 'hidden'} overflow-hidden leaf lg:sticky lg:top-4 lg:block`}
           >
             {map}
           </div>

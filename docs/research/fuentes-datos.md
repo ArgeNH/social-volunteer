@@ -43,7 +43,7 @@ Se buscaron convocatorias con sesión entre el 16 dic 2026 y el 28 feb 2027.
    - Fuente: https://www.bancodealimentos.org.co/ayudanos-a-ayudar/voluntariado-corporativo/ y su presentación https://www.bancodealimentos.org.co/wp-content/uploads/2025/05/presentacion-voluntariado.pdf
    - Tomado: actividad ("selección, clasificación y alistamiento de alimentos y bienes"), horario ("Lunes a viernes: 8:00 a.m. a 4:00 p.m. y los sábados de 8:00 a.m. a 12:00 m."), lugar ("CALLE 19 A # 32-50"), "máximo de 10 personas" por sesión, contacto de gestión social.
    - Coordenadas: Amazon Location (búsqueda por nombre y por dirección coinciden): 4.62087, -74.08973.
-   - Supuestos: se listan solo los sábados del 19 dic al 27 feb; edad mínima 18 (la fuente no la dice).
+   - Supuestos: se listan solo los sábados del 19 dic al 27 feb; la edad mínima y el costo quedan sin informar (la fuente no los dice).
 2. **Cruz Roja Colombiana Seccional Cundinamarca y Bogotá, ciclo 1.**
    - Fuente: https://www.cruzrojabogota.org.co/haztevoluntario
    - Tomado: inscripciones "10 de diciembre al 10 de enero", inicio del curso "22 al 30 de enero", requisitos ("Ser mayor de 14 años", "Estar estudiando o trabajando", "Tener disponibilidad"), costo de inscripción y de curso, dirección "Carrera 23 # 73 - 19", teléfono y WhatsApp.

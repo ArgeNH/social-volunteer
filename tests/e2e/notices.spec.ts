@@ -1,0 +1,97 @@
+import { expect, test } from '@playwright/test'
+
+import {
+  canRunLocalE2E,
+  cleanupFixture,
+  createClaimFixture,
+  loggedEmails,
+  organizationIdByName,
+  signInInBrowser,
+} from './helpers'
+
+test('register, report and decide: each one tells who has to know', async ({
+  browser,
+  baseURL,
+}) => {
+  test.skip(!canRunLocalE2E(baseURL), 'Requires a local BASE_URL and local Amplify stack.')
+  const options = baseURL ? { baseURL } : {}
+  const contexts = await Promise.all([1, 2].map(() => browser.newContext(options)))
+  const data = await createClaimFixture()
+  const name = `Registrada ${data.orgName}`
+  let orgId: string | undefined
+  try {
+    const [page, adminPage] = await Promise.all(contexts.map((c) => c.newPage()))
+    if (!page || !adminPage) throw new Error('no pages')
+    const toAdmin = { kind: 'to_review', recipient: data.adminUser.email }
+
+    await test.step('Reporting tells the admin', async () => {
+      await signInInBrowser(page, data.representative)
+      await page.goto(`/es/voluntariados/${data.opportunityId}`)
+      await page.getByRole('button', { name: 'Reportar' }).first().click()
+      await page.getByRole('button', { name: 'Enviar reporte' }).click()
+      await expect(page.getByRole('main').getByRole('status')).toBeVisible()
+      expect(loggedEmails('report_target_id', data.opportunityId)).toContainEqual(toAdmin)
+    })
+
+    await test.step('Registering an organization tells the admin', async () => {
+      await page.goto('/es/organizacion/registro')
+      await page.getByLabel('Nombre de la organización').fill(name)
+      await page.getByLabel('NIT o identificación legal').fill('900123456-7')
+      await page.getByLabel('Descripción').fill('Organización registrada para la prueba E2E.')
+      await page.getByLabel('Ciudad').fill('Cali')
+      await page.getByLabel('Departamento').fill('Valle del Cauca')
+      await page.getByRole('button', { name: 'Enviar a revisión' }).click()
+      await page.waitForURL(/\/es\/organizacion$/)
+      orgId = organizationIdByName(name)
+      expect(loggedEmails('organization_id', orgId)).toContainEqual(toAdmin)
+    })
+
+    await test.step('Only an admin has the link, on desktop and on a phone', async () => {
+      await page.reload()
+      // The menu has loaded what it shows for this person.
+      await expect(page.getByRole('banner').getByText('Mi organización').first()).toBeAttached()
+      await expect(page.getByRole('banner').getByText('Administración')).toHaveCount(0)
+
+      await signInInBrowser(adminPage, data.adminUser)
+      const link = adminPage.getByRole('banner').getByRole('link', { name: 'Administración' })
+      for (const [width, path] of [
+        [390, '/es/perfil'],
+        [1280, '/es/perfil'],
+        [1536, '/es/perfil'],
+        [1536, '/es'],
+      ] as const) {
+        await adminPage.setViewportSize({ width, height: 800 })
+        await adminPage.goto(path)
+        // Attached first: the header picks the menu or the row once it knows who this is.
+        await expect(
+          adminPage.getByRole('banner').getByText('Administración').first(),
+        ).toBeAttached()
+        const menu = adminPage.getByText('Menú', { exact: true })
+        if (await menu.isVisible()) await menu.click()
+        await expect(link).toBeVisible()
+        const extra = await adminPage.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        )
+        expect(extra, `${path} at ${String(width)}px`).toBe(0)
+      }
+      await link.click()
+      await adminPage.waitForURL(/\/es\/admin$/)
+    })
+
+    await test.step('Rejecting tells its administrator', async () => {
+      const card = adminPage.locator('li', { hasText: name })
+      await card.getByRole('button', { name: 'Rechazar' }).click()
+      await card.getByLabel('Motivo del rechazo').fill('Falta el sitio web')
+      await card.getByRole('button', { name: 'Confirmar rechazo' }).click()
+      await expect(card).toBeHidden()
+      expect(loggedEmails('organization_id', String(orgId))).toContainEqual({
+        kind: 'rejected',
+        recipient: data.representative.email,
+      })
+    })
+  } finally {
+    await Promise.all(contexts.map((c) => c.close()))
+    if (orgId) cleanupFixture({ orgId })
+    data.cleanup()
+  }
+})

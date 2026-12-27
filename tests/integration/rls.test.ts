@@ -58,12 +58,12 @@ afterAll(() => {
 
 describe('organizations', () => {
   test('anon cannot read pending organizations', async () => {
-    const { data } = await anon().from('organizations').select().eq('id', orgA)
+    const { data } = await anon().from('organizations').select('id').eq('id', orgA)
     expect(data).toHaveLength(0)
   })
 
   test('owner can read own pending organization', async () => {
-    const { data } = await A.client.from('organizations').select().eq('id', orgA)
+    const { data } = await A.client.from('organizations').select('id').eq('id', orgA)
     expect(data).toHaveLength(1)
   })
 

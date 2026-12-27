@@ -1,27 +1,35 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
-import { asLocale, CartelHome } from '@/features/landing/cartel-home'
+import { JsonLd } from '@/components/json-ld'
+import { CartelHome } from '@/features/landing/cartel-home'
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/json-ld'
+import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
-// Real counts on every request.
-export const dynamic = 'force-dynamic'
+// Revalidate landing counts and featured Opportunities every 5 minutes.
+export const revalidate = 300
 
 export async function generateMetadata({ params }: PageProps<'/[locale]'>): Promise<Metadata> {
-  const locale = asLocale((await params).locale)
+  const locale = resolveLocale((await params).locale)
   const t = await getTranslations({ locale, namespace: 'landing' })
-  return {
+  return buildPublicMetadata({
+    locale,
+    pathname: '',
     title: t('metaTitle'),
     description: t('metaDescription'),
-    openGraph: {
-      title: t('metaTitle'),
-      description: t('metaDescription'),
-      locale,
-      type: 'website',
-    },
     other: { 'page-type': 'software', 'site-kind': 'software' },
-  }
+  })
 }
 
 export default async function Home({ params }: PageProps<'/[locale]'>) {
-  return <CartelHome locale={asLocale((await params).locale)} audience="vol" />
+  const locale = resolveLocale((await params).locale)
+  const tm = await getTranslations({ locale, namespace: 'meta' })
+  const description = tm('description')
+  return (
+    <>
+      <JsonLd data={buildOrganizationJsonLd({ description })} />
+      <JsonLd data={buildWebSiteJsonLd({ locale, description })} />
+      <CartelHome locale={locale} audience="vol" />
+    </>
+  )
 }

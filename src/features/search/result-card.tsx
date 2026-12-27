@@ -3,10 +3,11 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
+import { resultLocationLabel } from './result-location'
 import type { SearchResult } from './search-opportunities'
 
+import { CauseHand } from '@/components/cause-hand'
 import { Link } from '@/i18n/navigation'
-import { CAUSE_COLORS } from '@/lib/causes'
 import { startsAtMidnight } from '@/lib/dates'
 
 export function ResultCard({
@@ -23,60 +24,55 @@ export function ResultCard({
   const t = useTranslations('search')
   const tc = useTranslations('causes')
   const format = useFormatter()
-  const where =
-    result.is_remote || result.distance_km === null
-      ? t('remote')
-      : t('distance', { km: format.number(result.distance_km, { maximumFractionDigits: 1 }) })
+  const where = resultLocationLabel(result, {
+    remote: t('remote'),
+    severalCities: t('severalCities'),
+    distance: (km) => t('distance', { km: format.number(km, { maximumFractionDigits: 1 }) }),
+  })
   return (
     <article
       id={`result-${result.id}`}
       onMouseEnter={onSelect}
       onFocus={onSelect}
-      className={`overflow-hidden rounded-[20px] border-2 bg-card transition-[border-color,box-shadow] ${selected ? 'border-foreground shadow-[5px_5px_0_var(--foreground)]' : 'border-current/15'}`}
+      className={`overflow-hidden leaf border-2 bg-card transition-colors ${selected ? 'border-foreground' : 'border-transparent'}`}
     >
-      <p
-        className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm font-semibold"
-        style={{
-          backgroundColor: `color-mix(in srgb, ${CAUSE_COLORS[result.cause]} 14%, var(--card))`,
-        }}
-      >
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-soft px-4 py-2 text-sm font-semibold">
         <span>{tc(result.cause)}</span>
-        <span className="text-muted">
-          {where}
-          {result.city && !result.is_remote ? ` · ${result.city}` : ''}
-        </span>
+        {where && <span className="text-muted">{where}</span>}
       </p>
-      <div className="flex flex-col gap-1 p-4">
+      <div className="relative flex flex-col gap-1 p-4 pr-24">
+        <span className="absolute right-4 bottom-0 h-[104px] w-16 overflow-hidden">
+          <CauseHand cause={result.cause} className="w-full" />
+        </span>
         {(result.is_sample || result.source_url) && (
-          <p className="flex flex-wrap gap-2 text-xs font-semibold">
+          <p className="flex flex-wrap gap-2 text-[13px] font-semibold">
             {result.is_sample && (
-              <span className="rounded-full bg-sun px-2 py-0.5 text-ink">{t('sample')}</span>
+              <span className="rounded-lg bg-yellow px-2 py-0.5 text-plum">{t('sample')}</span>
             )}
             {result.source_url && (
-              <span className="rounded-full bg-danger px-2 py-0.5 text-white dark:text-ink">
+              <span className="rounded-lg bg-foreground px-2 py-0.5 text-background">
                 {t('publicCall')}
               </span>
             )}
           </p>
         )}
         <h2 className="text-[22px] font-bold leading-tight">
-          <Link
-            href={`/voluntariados/${result.id}`}
-            className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-link"
-          >
+          <Link href={`/voluntariados/${result.id}`} className="underline-offset-2 hover:underline">
             {result.title}
           </Link>
         </h2>
         <p className="text-sm text-muted">
           {result.org_name}
           {' · '}
-          {t('next', {
-            date: format.dateTime(new Date(result.next_session_at), {
-              dateStyle: 'medium',
-              ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
-              timeZone: 'America/Bogota',
-            }),
-          })}
+          {result.next_session_at === null
+            ? t('undated')
+            : t('next', {
+                date: format.dateTime(new Date(result.next_session_at), {
+                  dateStyle: 'medium',
+                  ...(startsAtMidnight(result.next_session_at) ? {} : { timeStyle: 'short' }),
+                  timeZone: 'America/Bogota',
+                }),
+              })}
         </p>
         {action && <div className="mt-2">{action}</div>}
       </div>

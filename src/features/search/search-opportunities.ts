@@ -4,9 +4,9 @@ import type { BackendClient } from '@/lib/backend/browser'
 import type { Database } from '@/lib/backend/types'
 
 type Generated = Database['public']['Functions']['search_opportunities']['Returns'][number]
-type Nullable = 'city' | 'lat' | 'lng' | 'distance_km' | 'source_url'
+type Nullable = 'city' | 'lat' | 'lng' | 'distance_km' | 'next_session_at' | 'source_url'
 
-/** The generated type marks every returned column non-null; these can be null (remote rows, no source). */
+/** The generated type marks every returned column non-null; these can be null (remote rows, no source, no published date). */
 export type SearchResult = Omit<Generated, Nullable> & { [K in Nullable]: Generated[K] | null }
 
 export type Place = Database['public']['Functions']['opportunity_places']['Returns'][number]
