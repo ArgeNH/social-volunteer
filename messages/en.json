@@ -31,8 +31,8 @@
     "myApplications": "My applications",
     "profile": "My profile",
     "menu": "Menu",
-    "volunteers": "Volunteers",
-    "organizations": "Organizations",
+    "forOrganizations": "For organizations",
+    "account": "Your account",
     "search": "Search",
     "impact": "Impact",
     "nav": "Main navigation",
@@ -191,7 +191,8 @@
     "error": "Couldn't save. Try again.",
     "empty": "No favorites yet. Save opportunities from the search.",
     "search": "Find opportunities",
-    "loading": "Loading your favorites…"
+    "loading": "Loading your favorites…",
+    "view": "View"
   },
   "privacy": {
     "title": "Privacy notice",

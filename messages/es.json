@@ -31,8 +31,8 @@
     "myApplications": "Mis postulaciones",
     "profile": "Mi perfil",
     "menu": "Menú",
-    "volunteers": "Voluntarios",
-    "organizations": "Organizaciones",
+    "forOrganizations": "Para organizaciones",
+    "account": "Tu cuenta",
     "search": "Buscar",
     "impact": "Impacto",
     "nav": "Navegación principal",
@@ -191,7 +191,8 @@
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "empty": "Aún no tienes favoritos. Guarda voluntariados desde la búsqueda.",
     "search": "Buscar voluntariados",
-    "loading": "Cargando tus favoritos…"
+    "loading": "Cargando tus favoritos…",
+    "view": "Ver ficha"
   },
   "privacy": {
     "title": "Aviso de privacidad",
