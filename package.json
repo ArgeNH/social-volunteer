@@ -36,7 +36,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@playwright/test": "^1.66.0",
-    "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22",
     "@types/nodemailer": "^8.0.2",
