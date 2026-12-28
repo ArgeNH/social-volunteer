@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # The types must match the runtime version.
+      bun:
+        patterns: ['bun', 'bun-types']
     ignore:
       # typescript-eslint supports TypeScript <6.1; bump manually when it does.
       - dependency-name: typescript

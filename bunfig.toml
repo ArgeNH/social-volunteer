@@ -1,0 +1,4 @@
+[test]
+# Unit tests only: integration needs the local stack and e2e runs with Playwright.
+# `test:integration` replaces this list with its own --path-ignore-patterns; without that flag it finds no files.
+pathIgnorePatterns = ["tests/**"]

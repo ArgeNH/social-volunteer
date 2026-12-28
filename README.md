@@ -214,11 +214,13 @@ aws amplifygen3 local stop
 ### Verificación rápida (sin base de datos — igual que CI)
 
 ```bash
-pnpm typecheck   # next typegen && tsc --noEmit
-pnpm lint        # eslint .
-pnpm test        # pruebas unitarias (Vitest)
+pnpm check       # next typegen && bun check (tipos)
+pnpm lint        # bun lint (lee eslint.config.mjs)
+pnpm test        # pruebas unitarias (bun test)
 pnpm build       # compilación de producción (next build)
 ```
+
+`pnpm fmt` da formato con `bun fmt`, que lee `.prettierrc.json` y `.prettierignore`. Bun viene fijado en `devDependencies`, así que `pnpm install` basta. Las pruebas importan de `vitest` porque `bun test` trae ese módulo integrado; el paquete no está instalado.
 
 El flujo de CI en [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta estos cuatro comandos y escanea secretos con **Gitleaks** en cada PR.
 

@@ -4,6 +4,7 @@ allowBuilds:
   lefthook: true
   '@parcel/watcher': false
   '@swc/core': false
+  bun: true
   esbuild: true
 
 # Flat node_modules: the Amplify Next.js adapter cannot package the proxy from pnpm's symlinked store.

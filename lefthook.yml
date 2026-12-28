@@ -1,13 +1,13 @@
 pre-commit:
   parallel: false
   commands:
-    eslint:
+    lint:
       glob: '*.{ts,tsx,js,mjs}'
-      run: pnpm eslint --fix {staged_files}
+      run: pnpm exec bun lint --no-script --fix {staged_files}
       stage_fixed: true
-    prettier:
+    fmt:
       glob: '*.{ts,tsx,js,mjs,json,css,md}'
-      run: pnpm prettier --write --ignore-unknown {staged_files}
+      run: pnpm exec bun fmt --no-script {staged_files}
       stage_fixed: true
     design-guardrails:
       glob: 'src/**/*.tsx'
@@ -16,8 +16,8 @@ pre-commit:
     email-templates:
       glob: 'email-templates/**/*.html'
       run: aws amplifygen3 templates validate
-    typecheck:
-      run: pnpm typecheck
+    check:
+      run: pnpm check
 commit-msg:
   commands:
     commitlint:
