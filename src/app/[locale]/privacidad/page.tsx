@@ -18,6 +18,9 @@ const SECTIONS = [
   'transfer',
 ] as const
 
+// Amplify answers navigations to a fully static page with its HTML, which reloads the document.
+export const revalidate = 300
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/privacidad'>): Promise<Metadata> {

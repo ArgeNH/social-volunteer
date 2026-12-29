@@ -62,12 +62,13 @@ test('register, report and decide: each one tells who has to know', async ({
       ] as const) {
         await adminPage.setViewportSize({ width, height: 800 })
         await adminPage.goto(path)
-        // Attached first: the header picks the menu or the row once it knows who this is.
+        // Attached first: the link arrives once the header knows who this is.
         await expect(
           adminPage.getByRole('banner').getByText('Administración').first(),
         ).toBeAttached()
         const menu = adminPage.getByText('Menú', { exact: true })
-        if (await menu.isVisible()) await menu.click()
+        const account = adminPage.getByRole('button', { name: 'Tu cuenta' })
+        await menu.or(account).filter({ visible: true }).click()
         await expect(link).toBeVisible()
         const extra = await adminPage.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

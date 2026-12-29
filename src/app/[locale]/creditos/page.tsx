@@ -7,6 +7,9 @@ import { PageShell } from '@/components/page-shell'
 import { BRAND } from '@/lib/brand'
 import { buildPublicMetadata, resolveLocale } from '@/lib/seo'
 
+// Amplify answers navigations to a fully static page with its HTML, which reloads the document.
+export const revalidate = 300
+
 export async function generateMetadata({
   params,
 }: PageProps<'/[locale]/creditos'>): Promise<Metadata> {

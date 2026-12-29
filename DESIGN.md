@@ -113,7 +113,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 
 - **Botón primario** (`btn btn-primary`): `plum` con texto blanco; en oscuro, `pink` con texto `plum`. Alto 44 px; 52–54 px en la home. Uno por pantalla o tarjeta.
 - **Botón secundario** (`btn-secondary`): borde 2 px `foreground`, sin fondo. **Discreto** (`btn-ghost`): sin borde. **Peligro** (`btn-danger`).
-- **Encabezado** (`site-header.tsx`): rosa, o celeste en `/para-organizaciones`. La página actual va subrayada. Cuando no cabe, todo pasa a un panel `plum` tras el botón "Menú". El idioma es un botón con el otro idioma.
+- **Encabezado** (`site-header.tsx`): rosa, o celeste en `/para-organizaciones`. Los mismos enlaces en todas las páginas: Buscar, Impacto y Para organizaciones; a la derecha, el idioma y "Ingresar", o Favoritos y la cuenta, que abre un panel `plum` con lo demás. La página actual va subrayada. Bajo 1024 px, con sesión o sin ella, todo pasa a un panel `plum` tras el botón "Menú". Nada cambia de lugar al llegar la sesión. El idioma es un botón con el otro idioma.
 - **Home** (`cartel-home.tsx`, `hand-picker.tsx`): título, manos, lista de la causa sobre `plum`, tres pasos y banda celeste. Abre en la causa con más voluntariados reales de todo el país; muestra hasta 6 y nunca ejemplos. Una causa vacía ofrece el resumen semanal o ver ejemplos en Buscar. Si la carga falla, lo dice: no es lo mismo que estar vacía.
 - **`PageShell`**: toda página interior abre con una franja rosa y el título; el contenido se monta 72 px sobre su borde.
 - **`.panel`**: la tarjeta principal de cada página interior. Sus secciones van sobre `background`.

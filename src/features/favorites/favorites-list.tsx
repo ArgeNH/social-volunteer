@@ -8,7 +8,6 @@ import { FavoriteButton } from './favorite-button'
 import { CauseHand } from '@/components/cause-hand'
 import { Manito } from '@/components/manito'
 import { signInHref } from '@/features/auth/next-path'
-import { useSession } from '@/features/auth/use-session'
 import { Link, useRouter } from '@/i18n/navigation'
 import { backend } from '@/lib/backend/browser'
 import { type Cause } from '@/lib/causes'
@@ -30,46 +29,60 @@ export function FavoritesList() {
   const ts = useTranslations('search')
   const locale = useLocale() as 'es' | 'en'
   const router = useRouter()
-  const { status } = useSession()
   const [rows, setRows] = useState<Saved[] | 'error' | null>(null)
 
   useEffect(() => {
-    if (status === 'signedOut') router.replace(signInHref('/favoritos'))
-    if (status !== 'signedIn') return
     let active = true
-    void backend(locale)
-      .from('favorites')
-      .select(
-        'created_at, opportunity:opportunities!inner(id, title, cause, city, lat, is_remote, organization:organizations!inner(name))',
-      )
-      .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (!active) return
-        // RLS hides opportunities that are no longer published; the inner join drops them.
-        setRows(
-          error
-            ? 'error'
-            : data.map(({ opportunity: o }) => ({
-                id: o.id,
-                title: o.title,
-                cause: o.cause,
-                org: o.organization.name,
-                city: o.city,
-                isRemote: o.is_remote,
-                severalCities: isSeveralCities(o),
-              })),
+    const load = async () => {
+      const client = backend(locale)
+      // Not useSession: it waits for the profile, which the header already takes care of.
+      const { data: auth, error: authError } = await client.auth.getSession()
+      if (!active) return
+      // Signed out is no error: this is a failed read, and the error page can retry it.
+      if (authError) throw authError
+      if (!auth.session) {
+        router.replace(signInHref('/favoritos'))
+        return
+      }
+      const { data, error } = await client
+        .from('favorites')
+        .select(
+          'created_at, opportunity:opportunities!inner(id, title, cause, city, lat, is_remote, organization:organizations!inner(name))',
         )
-      })
+        .order('created_at', { ascending: false })
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the cleanup may run while it loads.
+      if (!active) return
+      // RLS hides opportunities that are no longer published; the inner join drops them.
+      setRows(
+        error
+          ? 'error'
+          : data.map(({ opportunity: o }) => ({
+              id: o.id,
+              title: o.title,
+              cause: o.cause,
+              org: o.organization.name,
+              city: o.city,
+              isRemote: o.is_remote,
+              severalCities: isSeveralCities(o),
+            })),
+      )
+    }
+    load().catch(() => {
+      if (active) setRows('error')
+    })
     return () => {
       active = false
     }
-  }, [status, locale, router])
+  }, [locale, router])
 
   if (rows === null)
     return (
-      <div role="status" className="grid gap-4 sm:grid-cols-2">
-        {[0, 1].map((i) => (
-          <div key={i} className="h-44 animate-pulse leaf bg-soft" />
+      <div role="status" className="grid gap-5 sm:grid-cols-2">
+        {[0, 1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className={`h-[188px] animate-pulse leaf bg-soft ${i > 1 ? 'max-sm:hidden' : ''}`}
+          />
         ))}
         <span className="sr-only">{t('loading')}</span>
       </div>
@@ -123,7 +136,7 @@ export function FavoritesList() {
                 }}
               />
               <Link href={`/voluntariados/${r.id}`} className="btn btn-sm btn-primary">
-                {t('search') === 'Find opportunities' ? 'View' : 'Ver ficha'}
+                {t('view')}
               </Link>
             </div>
           </div>
