@@ -55,7 +55,7 @@ Los colores por causa (`CAUSE_COLORS` en `src/lib/causes.ts`) quedan para los pi
 
 ## Cinta
 
-Una banda que ondula, hecha de cuadritos de 4,5 px de un solo color, elegidos con un patrón Bayer de 8×8 que no se mueve. Se funde con el fondo por los dos bordes. Es el único gradiente permitido.
+Una banda que ondula, hecha de cuadritos de 4,5 px de un solo color, elegidos con un patrón Bayer de 8×8 que no se mueve. Se funde con el fondo por los dos bordes. Es el único gradiente permitido, junto al borde difuminado de las causas en Buscar.
 
 | Cinta, de arriba abajo | 1         | 2         | 3         | 4         |
 | ---------------------- | --------- | --------- | --------- | --------- |

@@ -27,6 +27,17 @@ function row(n: number, eastKm: number) {
 
 const ROWS = [0, 5, -5, 2.5, -2.5, 7, -7, 8.5].map((km, i) => row(i + 1, km))
 
+/** Answers the map's requests with an empty style, and keeps their addresses. */
+async function stubMap(page: Page, mapLoads = true) {
+  const mapRequests: string[] = []
+  await page.route('https://maps.geo.*/**', async (route) => {
+    mapRequests.push(route.request().url())
+    if (mapLoads) await route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
+    else await route.abort()
+  })
+  return mapRequests
+}
+
 async function openSearch(
   page: Page,
   {
@@ -35,12 +46,7 @@ async function openSearch(
     search = SEARCH,
   }: { mapLoads?: boolean; rows?: object[]; search?: string } = {},
 ) {
-  const mapRequests: string[] = []
-  await page.route('https://maps.geo.*/**', async (route) => {
-    mapRequests.push(route.request().url())
-    if (mapLoads) await route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
-    else await route.abort()
-  })
+  const mapRequests = await stubMap(page, mapLoads)
   await page.route('**/rpc/search_opportunities**', (route) => route.fulfill({ json: rows }))
   await page.goto(search)
   // The first results come from the server: a change of filter asks from the browser.
@@ -53,6 +59,8 @@ const title = (page: Page, n: number) =>
   page.getByRole('link', { name: `Voluntariado ${String(n)}`, exact: true })
 
 const card = (page: Page, n: number) => page.getByRole('article').filter({ has: title(page, n) })
+
+const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth)
 
 const canvas = (page: Page) => page.locator('canvas.maplibregl-canvas')
 
@@ -459,7 +467,7 @@ test.describe('Search pages on a phone', () => {
       expect(b.right).toBeLessThanOrEqual(390)
       expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44)
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    expect(await pageWidth(page)).toBe(390)
   })
 
   test('tapping a pin of another page shows its card in the list', async ({ page }) => {
@@ -476,12 +484,11 @@ test.describe('Search pages on a phone', () => {
 
 const causes = (page: Page) => page.getByRole('group', { name: /^(Causa|Cause)$/ })
 
-const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth)
-
 test.describe('Cause chips', () => {
   for (const lang of ['es', 'en']) {
     for (const width of [1440, 1280]) {
       test(`all nine are on screen at ${String(width)}px in ${lang}`, async ({ page }) => {
+        await stubMap(page)
         await page.setViewportSize({ width, height: 900 })
         await page.goto(SEARCH.replace('/es/', `/${lang}/`))
         const chips = causes(page).getByRole('button')
@@ -554,15 +561,19 @@ test.describe('Cause chips on a phone', () => {
 
 for (const lang of ['es', 'en']) {
   test(`search is never wider than the screen in ${lang}`, async ({ page }) => {
+    await stubMap(page)
     await page.goto(SEARCH.replace('/es/', `/${lang}/`))
     await expect(causes(page)).toBeVisible()
-    for (const width of [320, 390, 639, 640, 768, 1024, 1280, 1440]) {
+    for (const width of [320, 360, 390, 639, 640, 768, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 900 })
       expect(await pageWidth(page), `at ${String(width)}px`).toBeLessThanOrEqual(width)
     }
     // Open, the menu's button is wider.
     await page.setViewportSize({ width: 320, height: 900 })
     await page.locator('header summary').click()
-    expect(await pageWidth(page)).toBeLessThanOrEqual(320)
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await pageWidth(page), `menu open at ${String(width)}px`).toBeLessThanOrEqual(width)
+    }
   })
 }

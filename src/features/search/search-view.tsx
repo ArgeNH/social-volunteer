@@ -440,7 +440,7 @@ export function SearchView({
           <div
             role="group"
             aria-label={t('cause')}
-            className="flex gap-2 max-sm:-mx-6 max-sm:-my-1.5 max-sm:scroll-pr-12 max-sm:scroll-pl-6 max-sm:overflow-x-auto max-sm:py-1.5 max-sm:pr-12 max-sm:pl-6 max-sm:[mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-40px),transparent)] max-sm:[scrollbar-width:none] sm:flex-wrap"
+            className="flex gap-2 max-sm:-mx-6 max-sm:-my-1.5 max-sm:scroll-pr-12 max-sm:scroll-pl-6 max-sm:overflow-x-auto max-sm:py-1.5 max-sm:pr-12 max-sm:pl-6 max-sm:[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-40px),transparent)] max-sm:[scrollbar-width:none] sm:flex-wrap"
           >
             {([undefined, ...CAUSES] as const).map((c) => (
               <button

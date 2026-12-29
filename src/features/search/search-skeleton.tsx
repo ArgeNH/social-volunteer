@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { PageShell } from '@/components/page-shell'
+import { CAUSES } from '@/lib/causes'
 
 /** Height-reserving fallback for the search Suspense boundary to prevent CLS. */
 export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: ReactNode }) {
@@ -17,9 +18,9 @@ export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: Re
           <div className="h-[104px] motion-safe:animate-pulse rounded-xl bg-card md:h-12" />
           {/* The cause chips. This width makes them wrap into as many lines as the real ones. */}
           <div className="flex gap-2 overflow-hidden sm:flex-wrap">
-            {Array.from({ length: 9 }, (_, i) => (
+            {['all', ...CAUSES].map((c) => (
               <div
-                key={i}
+                key={c}
                 className="h-10 w-36 flex-none motion-safe:animate-pulse rounded-xl bg-card"
               />
             ))}
