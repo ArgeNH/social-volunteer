@@ -15,11 +15,12 @@ export function SearchSkeleton({ title, notice }: { title: ReactNode; notice: Re
             <div className="h-5 w-24 motion-safe:animate-pulse rounded bg-card" />
           </div>
           <div className="h-[104px] motion-safe:animate-pulse rounded-xl bg-card md:h-12" />
-          <div className="flex gap-2 overflow-hidden pb-1">
-            {[0, 1, 2, 3, 4].map((i) => (
+          {/* The cause chips. This width makes them wrap into as many lines as the real ones. */}
+          <div className="flex gap-2 overflow-hidden sm:flex-wrap">
+            {Array.from({ length: 9 }, (_, i) => (
               <div
                 key={i}
-                className="h-10 w-28 flex-none motion-safe:animate-pulse rounded-xl bg-card"
+                className="h-10 w-36 flex-none motion-safe:animate-pulse rounded-xl bg-card"
               />
             ))}
           </div>

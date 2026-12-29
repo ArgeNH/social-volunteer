@@ -435,10 +435,12 @@ export function SearchView({
               {t('geoDenied')}
             </p>
           )}
+          {/* On phones the row slides under faded edges. Its padding is wider than the fade plus
+              the focus ring, so the first, the last and the focused chip stay out of it. */}
           <div
             role="group"
             aria-label={t('cause')}
-            className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0"
+            className="flex gap-2 max-sm:-mx-6 max-sm:-my-1.5 max-sm:scroll-pr-12 max-sm:scroll-pl-6 max-sm:overflow-x-auto max-sm:py-1.5 max-sm:pr-12 max-sm:pl-6 max-sm:[mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-40px),transparent)] max-sm:[scrollbar-width:none] sm:flex-wrap"
           >
             {([undefined, ...CAUSES] as const).map((c) => (
               <button
@@ -447,6 +449,11 @@ export function SearchView({
                 aria-pressed={filters.cause === c}
                 onClick={() => {
                   update(patchFilters(filters, { cause: c }))
+                }}
+                // The browser leaves a chip that is partly in view where it is, under the fade.
+                onFocus={(e) => {
+                  if (e.currentTarget.matches(':focus-visible'))
+                    e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
                 }}
                 className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-card px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
               >

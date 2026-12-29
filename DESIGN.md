@@ -105,7 +105,7 @@ La mano de píxeles (`brand-mark.tsx`), en una cuadrícula de 14×16, junto a "U
 | Campo          | 12 px, borde 2 px `foreground`                | `.field-input`                       |
 | Etiqueta       | 8 px                                          | Causa, lugar, "Convocatoria pública" |
 
-Las tarjetas no llevan borde ni sombra; solo lo lleva el aviso de causa vacía de la home. Una lista de voluntariados dentro de una `.panel` conserva la forma de hoja. No se usan más gradientes que la cinta.
+Las tarjetas no llevan borde ni sombra; solo lo lleva el aviso de causa vacía de la home. Una lista de voluntariados dentro de una `.panel` conserva la forma de hoja. No se usan más gradientes que la cinta y el borde difuminado de las causas en Buscar.
 
 ## Las manos
 
@@ -135,7 +135,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 - **Tarjeta de resultado** (`result-card.tsx`): franja `soft` con la causa y la distancia, etiquetas, título, organización y fecha, "Guardar" y la mano a la derecha. La seleccionada en el mapa lleva borde `foreground`.
 - **Pines del mapa** (`opportunity-map.tsx`): el resaltado, el de la tarjeta bajo el mouse o el foco, crece y conserva el borde blanco. El seleccionado es un anillo del color de su causa con centro blanco, que se ve en el mapa claro y en el oscuro; si es ambos, manda la selección.
 - **Etiquetas:** "Ejemplo" en `sun`; lo aprobado o verificado en `forest`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en `card` sobre el fondo.
-- **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`. Páginas de 12 (`result-pages.tsx`): botones de 44 px, máximo cinco casillas entre las flechas para caber a 390 px; la actual en `foreground`.
+- **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`. Las causas se reparten en varias líneas desde 640 px; en teléfono se deslizan bajo un borde difuminado, que es una máscara y no tapa toques ni foco. Páginas de 12 (`result-pages.tsx`): botones de 44 px, máximo cinco casillas entre las flechas para caber a 390 px; la actual en `foreground`.
 - **Pie** (`site-footer.tsx`): el mismo en todas las páginas, en `soft`, con "Una Mano" gigante.
 - **Foco:** anillo de 3 px, `foreground` en claro y `accent` en oscuro. En las manos son dos, uno claro y uno oscuro, para verse sobre la cinta.
 - **Íconos:** SVG de línea con trazo 2–3 y extremos redondeados. Nunca emoji.
