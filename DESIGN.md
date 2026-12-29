@@ -133,6 +133,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 - **`PageShell`**: toda página interior, también las de cuenta y el certificado, abre con el título (con `big`, clamp 48–104 en las de texto y de cuenta) y la cinta debajo; el contenido se monta 72 px sobre ella.
 - **`.panel`**: la tarjeta principal de cada página interior. Sus secciones van sobre `background`.
 - **Tarjeta de resultado** (`result-card.tsx`): franja `soft` con la causa y la distancia, etiquetas, título, organización y fecha, "Guardar" y la mano a la derecha. La seleccionada en el mapa lleva borde `foreground`.
+- **Pines del mapa** (`opportunity-map.tsx`): el resaltado, el de la tarjeta bajo el mouse o el foco, crece y conserva el borde blanco. El seleccionado es un anillo del color de su causa con centro blanco, que se ve en el mapa claro y en el oscuro; si es ambos, manda la selección.
 - **Etiquetas:** "Ejemplo" en `sun`; lo aprobado o verificado en `forest`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en `card` sobre el fondo.
 - **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`.
 - **Pie** (`site-footer.tsx`): el mismo en todas las páginas, en `soft`, con "Una Mano" gigante.

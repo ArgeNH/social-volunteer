@@ -47,7 +47,11 @@ function circle(center: { lat: number; lng: number }, km: number): Feature<Polyg
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }
 }
 
-function points(results: MapSlotProps['results'], selectedId: string | null) {
+function points(
+  results: MapSlotProps['results'],
+  selectedId: string | null,
+  highlightedId: string | null,
+) {
   return {
     type: 'FeatureCollection' as const,
     features: results.flatMap((r) =>
@@ -56,7 +60,11 @@ function points(results: MapSlotProps['results'], selectedId: string | null) {
         : [
             {
               type: 'Feature' as const,
-              properties: { id: r.id, color: CAUSE_COLORS[r.cause], selected: r.id === selectedId },
+              properties: {
+                id: r.id,
+                color: CAUSE_COLORS[r.cause],
+                mark: r.id === selectedId ? 2 : r.id === highlightedId ? 1 : 0,
+              },
               geometry: { type: 'Point' as const, coordinates: [r.lng, r.lat] },
             },
           ],
@@ -64,7 +72,14 @@ function points(results: MapSlotProps['results'], selectedId: string | null) {
   }
 }
 
-export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect }: MapSlotProps) {
+export function OpportunityMap({
+  results,
+  center,
+  radiusKm,
+  selectedId,
+  highlightedId,
+  onSelect,
+}: MapSlotProps) {
   const t = useTranslations('search')
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MlMap | null>(null)
@@ -99,21 +114,24 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
         source: 'radius',
         paint: { 'line-color': '#0f6b43', 'line-width': 2, 'line-dasharray': [2, 2] },
       })
-      m.addSource('pins', { type: 'geojson', data: points([], null) })
+      m.addSource('pins', { type: 'geojson', data: points([], null, null) })
       m.addLayer({
         id: 'pins',
         type: 'circle',
         source: 'pins',
+        // The selected pin (2) and the highlighted one (1) are drawn over the rest. The selected one is
+        // a ring with a white centre: a dark border would be lost on the dark map.
+        layout: { 'circle-sort-key': ['get', 'mark'] },
         paint: {
-          'circle-color': ['get', 'color'],
-          'circle-radius': ['case', ['get', 'selected'], 10, 7],
-          'circle-stroke-color': ['case', ['get', 'selected'], '#0a2117', '#ffffff'],
-          'circle-stroke-width': ['case', ['get', 'selected'], 3, 2],
+          'circle-color': ['match', ['get', 'mark'], 2, '#ffffff', ['get', 'color']],
+          'circle-radius': ['match', ['get', 'mark'], 2, 8, 1, 10, 7],
+          'circle-stroke-color': ['match', ['get', 'mark'], 2, ['get', 'color'], '#ffffff'],
+          'circle-stroke-width': ['match', ['get', 'mark'], 2, 6, 1, 3, 2],
         },
       })
-      m.on('click', 'pins', (e) => {
-        const id: unknown = e.features?.[0]?.properties.id
-        if (typeof id === 'string') onSelectRef.current(id)
+      m.on('click', (e) => {
+        const id: unknown = m.queryRenderedFeatures(e.point, { layers: ['pins'] })[0]?.properties.id
+        onSelectRef.current(typeof id === 'string' ? id : null)
       })
       m.on('mouseenter', 'pins', () => {
         m.getCanvas().style.cursor = 'pointer'
@@ -135,8 +153,8 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
   useEffect(() => {
     const m = map.current
     if (!ready || !m) return
-    void m.getSource<GeoJSONSource>('pins')?.setData(points(results, selectedId))
-  }, [ready, results, selectedId])
+    void m.getSource<GeoJSONSource>('pins')?.setData(points(results, selectedId, highlightedId))
+  }, [ready, results, selectedId, highlightedId])
 
   useEffect(() => {
     const m = map.current
@@ -144,7 +162,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
     if (!center) {
       void m.getSource<GeoJSONSource>('radius')?.setData(NO_CIRCLE)
       const bounds = new LngLatBounds()
-      for (const f of points(results, null).features)
+      for (const f of points(results, null, null).features)
         bounds.extend(f.geometry.coordinates as [number, number])
       // One pin, or several together, must not zoom into a single street.
       m.fitBounds(bounds.isEmpty() ? COUNTRY : bounds, { padding: 48, maxZoom: 12, duration: 0 })
@@ -166,7 +184,8 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
     const m = map.current
     const hit = results.find((r) => r.id === selectedId)
     if (!ready || !m || typeof hit?.lat !== 'number' || typeof hit.lng !== 'number') return
-    m.easeTo({ center: [hit.lng, hit.lat], duration: 300 })
+    const pin: [number, number] = [hit.lng, hit.lat]
+    if (!m.getBounds().contains(pin)) m.easeTo({ center: pin, duration: 300 })
   }, [ready, selectedId, results])
 
   if (!key || failed) {

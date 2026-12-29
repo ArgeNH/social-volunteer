@@ -13,12 +13,13 @@ import { startsAtMidnight } from '@/lib/dates'
 export function ResultCard({
   result,
   selected,
-  onSelect,
+  onHighlight,
   action,
 }: {
   result: SearchResult
   selected: boolean
-  onSelect: () => void
+  /** The mouse or the focus entered the card, or left it. */
+  onHighlight: (on: boolean) => void
   action?: ReactNode
 }) {
   const t = useTranslations('search')
@@ -32,8 +33,19 @@ export function ResultCard({
   return (
     <article
       id={`result-${result.id}`}
-      onMouseEnter={onSelect}
-      onFocus={onSelect}
+      aria-current={selected || undefined}
+      onMouseEnter={() => {
+        onHighlight(true)
+      }}
+      onMouseLeave={() => {
+        onHighlight(false)
+      }}
+      onFocus={() => {
+        onHighlight(true)
+      }}
+      onBlur={() => {
+        onHighlight(false)
+      }}
       className={`overflow-hidden leaf border-2 bg-card transition-colors ${selected ? 'border-foreground' : 'border-transparent'}`}
     >
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-soft px-4 py-2 text-sm font-semibold">
