@@ -1,16 +1,16 @@
-/** Rebuilds the app icons and the Manito SVGs from manito.tsx: `npx tsx scripts/brand-icons.tsx`. */
-import { mkdirSync, writeFileSync } from 'node:fs'
+/**
+ * Rebuilds the logo's files and the app icons from brand-mark.tsx, and the Manito SVGs from
+ * manito.tsx: `npx tsx scripts/brand-icons.tsx`.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import sharp from 'sharp' // installed by next, not listed in package.json
 
-import { INK, Manito, n, POSES, SUN } from '../src/components/manito'
-import { OG_PALETTE } from '../src/lib/og-card'
+import { HAND_PATHS, HAND_SIZE } from '../src/components/brand-mark'
+import { INK, Manito } from '../src/components/manito'
 
-const { pink: PINK } = OG_PALETTE
-// --link and --danger, light theme
-const LINK = '#3346c9'
-const DANGER = '#c4231a'
+import { four, token } from './tokens'
 
 mkdirSync('docs/brand', { recursive: true })
 mkdirSync('public/icons', { recursive: true })
@@ -22,94 +22,56 @@ for (const pose of ['saluda', 'senala', 'celebra'] as const)
     renderToStaticMarkup(<Manito pose={pose} />)
       .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="520" ')
       .replaceAll('currentColor', INK)
-      .replaceAll('var(--danger)', DANGER)
-      .replaceAll('var(--link)', LINK) + '\n',
+      .replaceAll('var(--danger)', token('danger', 'light'))
+      .replaceAll('var(--link)', token('link', 'light')) + '\n',
   )
 
-/** The open hand; `small` drops the mouth, eye highlights and cuff. */
-function hand(strokeWidth: number, small: boolean) {
-  const line = { stroke: INK, strokeWidth }
-  const finger = (x: number, len: number, angle: number, width = 18, base = 112) => (
-    <rect
-      key={x}
-      x={x - width / 2}
-      y={base - len}
-      width={width}
-      height={len + 28}
-      rx={width / 2}
-      transform={n`rotate(${angle} ${x} ${base + 16})`}
-      fill={SUN}
-      {...line}
-    />
-  )
-  const { thumb, fingers } = POSES.celebra
-  return (
-    <>
-      {finger(104, thumb[0], thumb[1], 19, 150)}
-      {fingers.map(([len, angle], i) => finger(118 + 18 * i, len, angle))}
-      <rect x={124} y={190} width={52} height={150} fill={LINK} {...line} />
-      <rect x={102} y={104} width={96} height={92} rx={36} fill={SUN} {...line} />
-      <circle cx={133} cy={146} r={small ? 9 : 7} fill={INK} />
-      <circle cx={167} cy={146} r={small ? 9 : 7} fill={INK} />
-      {!small && (
-        <>
-          <circle cx={135.5} cy={143.5} r={2.4} fill="#fff" />
-          <circle cx={169.5} cy={143.5} r={2.4} fill="#fff" />
-          <path
-            d="M136 164q14 13 28 0"
-            fill="none"
-            stroke={INK}
-            strokeWidth={6}
-            strokeLinecap="round"
-          />
-          <rect x={112} y={190} width={76} height={24} rx={10} fill={LINK} {...line} />
-        </>
-      )}
-    </>
-  )
-}
+const hand = (colors: string[]) => HAND_PATHS.map((d, i) => <path key={d} d={d} fill={colors[i]} />)
 
-function icon(o: { scale: number; top: number; radius: number; stroke: number; small?: boolean }) {
-  return renderToStaticMarkup(
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width={512} height={512}>
-      <clipPath id="t">
-        <rect width={512} height={512} rx={o.radius} />
-      </clipPath>
-      <g clipPath="url(#t)">
-        <rect width={512} height={512} fill={PINK} />
-        <g
-          transform={n`translate(${256 - 130 * o.scale} ${o.top - 46 * o.scale}) scale(${o.scale})`}
-        >
-          {hand(o.stroke, o.small ?? false)}
-        </g>
+/** The name's outlines, so the files need no font: its letters are 136 units tall. */
+const NAME = /<path[^>]* d="([^"]+)"/.exec(
+  readFileSync('docs/brand/wordmark-sobre-claro.svg', 'utf8').replace(/<g.*<\/g>/s, ''),
+)?.[1]
+
+const wordmark = (colors: string[], ink: string) =>
+  renderToStaticMarkup(
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="-184 -160 1040 176"
+      width={1040}
+      height={176}
+      role="img"
+      aria-label="Una Mano"
+    >
+      <g transform="translate(-184 -160) scale(11)" shapeRendering="crispEdges">
+        {hand(colors)}
+      </g>
+      <path fill={ink} d={NAME} />
+    </svg>,
+  ) + '\n'
+
+/** The hand on its dark square: `scale` is a whole number of pixels per square, so none blurs. */
+const icon = (size: number, scale: number, radius: number) =>
+  renderToStaticMarkup(
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${String(size)} ${String(size)}`}
+      width={size}
+      height={size}
+    >
+      <rect width={size} height={size} rx={size * radius} fill={token('background', 'dark')} />
+      <g
+        transform={`translate(${String((size - HAND_SIZE.width * scale) / 2)} ${String((size - HAND_SIZE.height * scale) / 2)}) scale(${String(scale)})`}
+        shapeRendering="crispEdges"
+      >
+        {hand(four('hand', 'dark'))}
       </g>
     </svg>,
   )
-}
 
-// 16 px: drawn on the pixel grid, because the hand above blurs at that size.
-const tiny = renderToStaticMarkup(
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width={16} height={16}>
-    <rect width={16} height={16} rx={3} fill={PINK} />
-    <g fill={SUN}>
-      <rect x={4} y={3} width={2} height={8} rx={1} />
-      <rect x={7} y={2} width={2} height={8} rx={1} />
-      <rect x={10} y={2} width={2} height={8} rx={1} />
-      <rect x={13} y={3} width={2} height={8} rx={1} />
-      <rect x={1} y={8} width={5} height={2} rx={1} />
-      <rect x={4} y={7} width={11} height={7} rx={2} />
-    </g>
-    <path d="M6 9h2v2h-2zM11 9h2v2h-2z" fill={INK} />
-  </svg>,
-)
-
-const large = icon({ scale: 2.45, top: 44, radius: 112, stroke: 5 })
-const small = icon({ scale: 2.75, top: 22, radius: 96, stroke: 7, small: true })
-const png = (svg: string, size: number) =>
-  sharp(Buffer.from(svg), { density: 288 }).resize(size, size).ensureAlpha().png().toBuffer()
+const png = (svg: string) => sharp(Buffer.from(svg)).ensureAlpha().png().toBuffer()
 // iOS and Android crop these themselves: square corners, no transparency.
-const opaque = (svg: string, size: number) =>
-  sharp(Buffer.from(svg), { density: 288 }).resize(size, size).removeAlpha().png().toBuffer()
+const opaque = (svg: string) => sharp(Buffer.from(svg)).removeAlpha().png().toBuffer()
 
 /** Packs PNG frames into an .ico: a 6-byte header, 16 bytes per frame, then the frames. */
 function ico(frames: { size: number; data: Buffer }[]) {
@@ -131,25 +93,24 @@ function ico(frames: { size: number; data: Buffer }[]) {
 }
 
 async function main() {
-  writeFileSync('docs/brand/icono.svg', large + '\n')
+  const [light, dark] = [token('foreground', 'light'), token('foreground', 'dark')]
+  writeFileSync('docs/brand/wordmark-sobre-claro.svg', wordmark(four('hand', 'light'), light))
+  writeFileSync('docs/brand/wordmark-sobre-oscuro.svg', wordmark(four('hand', 'dark'), dark))
+  writeFileSync('docs/brand/wordmark-un-color.svg', wordmark(Array<string>(4).fill(light), light))
+  writeFileSync('docs/brand/icono.svg', icon(512, 21, 0.23) + '\n')
   writeFileSync(
     'src/app/favicon.ico',
     ico([
-      { size: 16, data: await png(tiny, 16) },
-      { size: 32, data: await png(small, 32) },
-      { size: 48, data: await png(large, 48) },
+      { size: 16, data: await png(icon(16, 1, 0.15)) },
+      { size: 32, data: await png(icon(32, 2, 0.15)) },
+      { size: 48, data: await png(icon(48, 2, 0.15)) },
     ]),
   )
-  writeFileSync(
-    'src/app/apple-icon.png',
-    await opaque(icon({ scale: 2.3, top: 62, radius: 0, stroke: 5 }), 180),
-  )
-  writeFileSync('public/icons/icon-192.png', await png(large, 192))
-  writeFileSync('public/icons/icon-512.png', await png(large, 512))
-  writeFileSync(
-    'public/icons/icon-maskable-512.png',
-    await opaque(icon({ scale: 2, top: 88, radius: 0, stroke: 5 }), 512),
-  )
+  writeFileSync('src/app/apple-icon.png', await opaque(icon(180, 7, 0)))
+  writeFileSync('public/icons/icon-192.png', await png(icon(192, 8, 0.23)))
+  writeFileSync('public/icons/icon-512.png', await png(icon(512, 21, 0.23)))
+  // Android may leave only the middle 80 %.
+  writeFileSync('public/icons/icon-maskable-512.png', await opaque(icon(512, 18, 0)))
 }
 
 void main()

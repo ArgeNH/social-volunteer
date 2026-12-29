@@ -71,7 +71,7 @@ function BreakdownCard({
                   className="h-2.5 w-full overflow-hidden rounded-full bg-soft"
                 >
                   <div
-                    className={`h-full rounded-full ${row.barColor ? '' : 'bg-violet'}`}
+                    className={`h-full rounded-full ${row.barColor ? '' : 'bg-accent'}`}
                     style={{
                       width: barWidth(weight, max),
                       ...(row.barColor ? { backgroundColor: row.barColor } : {}),

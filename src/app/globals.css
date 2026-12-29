@@ -1,63 +1,77 @@
 @import 'tailwindcss';
 
-/* Values and allowed pairs live in DESIGN.md. The brand's fixed backgrounds set the tokens too, so
-   what stands on them reads the same in light and dark. */
-:root,
-.bg-pink,
-.bg-sky {
+/* Values and allowed pairs live in DESIGN.md. The menus' panels are dark in both modes: they set the
+   tokens too, so what stands on them reads the same. */
+:root {
   color-scheme: light;
-  --background: #ffffff;
-  --foreground: #2a0a22;
-  --card: #ffeef5;
-  --muted: #6b4a62;
-  --soft: #ffd6e7;
-  --link: #3346c9;
-  --danger: #c4231a;
-  --focus: #2a0a22;
-  --primary: #2a0a22;
-  --primary-hover: #4a1f40;
-  --on-primary: #ffffff;
+  --background: #f7faec;
+  --foreground: #0a2117;
+  --card: #ffffff;
+  --muted: #4b5c50;
+  --soft: #e3f0c4;
+  --accent: #0f6b43;
+  --on-accent: #ffffff;
+  --link: #0f6b43;
+  --danger: #b8210f;
+  --focus: #0a2117;
+  --primary-hover: #1d4232;
+  /* The ribbon and the logo's hand, from top to bottom. */
+  --ribbon-1: #d5ec7e;
+  --ribbon-2: #4db85f;
+  --ribbon-3: #0f7a4b;
+  --ribbon-4: #ffb02e;
+  --hand-1: #0f6b43;
+  --hand-2: #2f9e55;
+  --hand-3: #6dbb3c;
+  --hand-4: #f08a00;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --background: #1c0716;
-    --foreground: #fff3f8;
-    --card: #2a0a22;
-    --muted: #d3b3c7;
-    --soft: #4a1f40;
-    --link: #9aa8ff;
+    --background: #06140e;
+    --foreground: #f6f8df;
+    --card: #0f261b;
+    --muted: #b4c4b4;
+    --soft: #173727;
+    --accent: #a6e36b;
+    --on-accent: #06140e;
+    --link: #a6e36b;
     --danger: #ff8a80;
-    --focus: #7cc4f5;
-    --primary: #ffb7d5;
-    --primary-hover: #ffcbe1;
-    --on-primary: #2a0a22;
+    --focus: #a6e36b;
+    --primary-hover: #dfe6b8;
+    --ribbon-1: #0f7a4b;
+    --ribbon-2: #8fdb6a;
+    --ribbon-3: #fff3c4;
+    --ribbon-4: #ffb02e;
+    --hand-1: #3fbf6e;
+    --hand-2: #a6e36b;
+    --hand-3: #fff3c4;
+    --hand-4: #ffb02e;
   }
 }
-.bg-plum {
+.bg-night {
   color-scheme: dark;
-  --background: #1c0716;
-  --foreground: #fff3f8;
-  --card: #2a0a22;
-  --muted: #d3b3c7;
-  --soft: #4a1f40;
-  --link: #9aa8ff;
+  --background: #06140e;
+  --foreground: #f6f8df;
+  --card: #0f261b;
+  --muted: #b4c4b4;
+  --soft: #173727;
+  --accent: #a6e36b;
+  --on-accent: #06140e;
+  --link: #a6e36b;
   --danger: #ff8a80;
-  --focus: #7cc4f5;
-  --primary: #ffb7d5;
-  --primary-hover: #ffcbe1;
-  --on-primary: #2a0a22;
+  --focus: #a6e36b;
+  --primary-hover: #dfe6b8;
 }
 
 @theme inline {
   /* Fixed colours: the same in light and dark. */
-  --color-pink: #ffb7d5;
-  --color-rose: #ff93bf;
-  --color-plum: #2a0a22;
-  --color-sky: #7cc4f5;
-  --color-yellow: #ffc21a;
-  --color-violet: #5b2bb5;
-  --color-green: #1d6b35;
+  --color-ink: #0a2117;
+  --color-night: #0f261b;
+  --color-forest: #0f6b43;
+  --color-sun: #ffb02e;
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -272,6 +286,34 @@ body {
     }
   }
 
+  /* The ribbon (DESIGN.md › Cinta): a still of its first frame; on the home a canvas moves it.
+     One pixel of the image is one square of 4.5px, and it repeats sideways without a seam. */
+  .ribbon {
+    --rows: 36;
+    position: relative;
+    overflow: hidden;
+    height: calc(var(--rows) * 4.5px);
+    background: url('../components/ribbon/page-light.webp') 0 0 / 1152px 100% repeat-x;
+    image-rendering: pixelated;
+  }
+  .ribbon-home {
+    --rows: 96;
+    background-image: url('../components/ribbon/home-light.webp');
+  }
+  @media (prefers-color-scheme: dark) {
+    .ribbon {
+      background-image: url('../components/ribbon/page-dark.webp');
+    }
+    .ribbon-home {
+      background-image: url('../components/ribbon/home-dark.webp');
+    }
+  }
+  @media print {
+    .ribbon {
+      display: none;
+    }
+  }
+
   /* The home's arms (DESIGN.md › Manos): a row, and on phones a carousel that shows the chosen
      one in the middle and half of each neighbour. */
   .arms {
@@ -291,8 +333,14 @@ body {
     min-width: 0;
     scroll-snap-align: center;
   }
+  /* Two rings, dark and light: one of them shows on any colour of the ribbon and the labels. */
   .arm:focus-visible {
+    outline-color: var(--foreground);
     outline-offset: -3px;
+  }
+  .arm:focus-visible .arm-label {
+    outline: 3px solid var(--background);
+    outline-offset: -6px;
   }
   .arm-label {
     font-family: var(--font-display), system-ui, sans-serif;
@@ -313,6 +361,12 @@ body {
     width: calc(160 * var(--unit));
     max-width: none;
     transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  }
+  /* A thin edge in the page's colour: the green objects stand out from the green ribbon. On the
+     canvas itself: on its parent, Chrome without a GPU leaves part of the ribbon behind unpainted. */
+  .arm-edge > canvas,
+  .arm-still {
+    filter: drop-shadow(0 0 1.5px var(--background)) drop-shadow(0 0 1.5px var(--background));
   }
   @media (min-width: 768px) {
     .arms {
@@ -357,8 +411,8 @@ body {
     gap: 6px;
   }
   .btn-primary {
-    background: var(--primary);
-    color: var(--on-primary);
+    background: var(--foreground);
+    color: var(--background);
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--primary-hover);

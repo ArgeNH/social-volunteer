@@ -158,9 +158,9 @@ export function ApplySessions({
     if (app && app.status !== 'cancelled') {
       const pillClass =
         app.status === 'approved'
-          ? 'bg-green text-white'
+          ? 'bg-forest text-white'
           : app.status === 'pending'
-            ? 'bg-yellow text-plum'
+            ? 'bg-sun text-ink'
             : 'bg-soft text-foreground'
       const calEvent = calendarEventFor(s)
       return (
@@ -260,7 +260,7 @@ export function ApplySessions({
           setError(null)
           triggerRef.current?.focus()
         }}
-        className="panel m-auto w-[calc(100%-32px)] max-w-lg p-6 text-foreground backdrop:bg-plum/60 backdrop:backdrop-blur-[2px]"
+        className="panel m-auto w-[calc(100%-32px)] max-w-lg p-6 text-foreground backdrop:bg-night/70 backdrop:backdrop-blur-[2px]"
       >
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div className="flex items-start justify-between gap-3">
@@ -298,7 +298,7 @@ export function ApplySessions({
           </label>
           {mine && !mine.adult && (
             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
-              <input type="checkbox" name="adult" required className="mt-1 size-4 accent-violet" />
+              <input type="checkbox" name="adult" required className="mt-1 size-4 accent-accent" />
               <span>{t('adult')}</span>
             </label>
           )}

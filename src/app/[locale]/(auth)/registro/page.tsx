@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
 import { Manito } from '@/components/manito'
+import { PageShell } from '@/components/page-shell'
 import { AuthForm } from '@/features/auth/auth-form'
 import { safeNext } from '@/features/auth/next-path'
 import { buildPrivateMetadata, resolveLocale } from '@/lib/seo'
@@ -22,20 +23,16 @@ export default async function SignUpPage({
   const t = await getTranslations('auth')
   const next = safeNext((await searchParams).next)
   return (
-    <main className="flex-1 bg-pink text-plum">
-      <div className="wrap flex flex-wrap items-center gap-12 py-14">
-        <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-5">
-          <Manito pose="saluda" className="w-28 md:w-40" />
-          <h1
-            style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(48px, 7vw, 96px)' }}
-            className="leading-[0.95] font-extrabold tracking-[-0.03em]"
-          >
-            {t('signUp.hero')}
-          </h1>
-          <p className="max-w-[26em] text-xl leading-[1.5]">{t('signUp.lead')}</p>
-        </div>
+    <PageShell
+      narrow
+      big
+      title={t('signUp.hero')}
+      band={<p className="max-w-[26em] text-xl leading-[1.5]">{t('signUp.lead')}</p>}
+    >
+      <div className="flex items-center gap-12">
         <AuthForm mode="signUp" next={next} />
+        <Manito pose="saluda" className="hidden min-w-0 flex-1 md:block" />
       </div>
-    </main>
+    </PageShell>
   )
 }

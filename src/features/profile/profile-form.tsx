@@ -222,7 +222,7 @@ export function ProfileForm({
                   onChange={() => {
                     toggleCause(cause)
                   }}
-                  className="size-4 accent-violet"
+                  className="size-4 accent-accent"
                 />
                 <CauseHand cause={cause} icon className="h-7 flex-none" />
                 <span>{tc(cause)}</span>
@@ -247,7 +247,7 @@ export function ProfileForm({
               setDigestOptIn(e.target.checked)
             }}
             aria-describedby="profile-digest-hint"
-            className="mt-1 size-5 shrink-0 accent-violet"
+            className="mt-1 size-5 shrink-0 accent-accent"
           />
           <div className="flex flex-col gap-1">
             <label

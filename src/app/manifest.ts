@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     // Gives home-screen shortcuts the icon without turning the site into an installed app.
     display: 'browser',
-    background_color: OG_PALETTE.white,
-    theme_color: OG_PALETTE.pink,
+    background_color: OG_PALETTE.light,
+    theme_color: OG_PALETTE.light,
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

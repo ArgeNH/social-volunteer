@@ -63,7 +63,7 @@ export function OrgPanelTabs({
               {item.count !== undefined && (
                 <span
                   className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${
-                    active || item.highlight ? 'bg-yellow text-plum' : 'bg-soft text-foreground'
+                    active || item.highlight ? 'bg-sun text-ink' : 'bg-soft text-foreground'
                   }`}
                 >
                   {item.count}

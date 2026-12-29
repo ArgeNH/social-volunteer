@@ -12,16 +12,21 @@ import {
   type OpportunityOgInput,
 } from './og-card'
 
+import { HAND_PATHS } from '@/components/brand-mark'
 import { CauseHand } from '@/components/cause-hand'
-import { CAUSES } from '@/lib/causes'
 
-const { pink, rose, plum, yellow, white } = OG_PALETTE
+const { ground, text, soft, sun, ink, hand } = OG_PALETTE
 
 // Written out whole, so the build finds the files and ships them.
 const fontFiles = Promise.all([
   readFile(join(process.cwd(), 'assets/Gabarito-Black.ttf')),
   readFile(join(process.cwd(), 'assets/AtkinsonHyperlegible-Bold.ttf')),
 ]).catch(() => null) // without them the image uses the default font
+
+/** The ribbon and two of the 3D hands, drawn by scripts/ribbon-stills.ts. */
+const background = readFile(join(process.cwd(), 'assets/share-background.png'), 'base64').catch(
+  () => null, // without it the text stays on the plain colour
+)
 
 async function draw(children: ReactElement): Promise<ImageResponse> {
   const files = await fontFiles
@@ -43,14 +48,14 @@ const canvas = {
   display: 'flex',
   flexDirection: 'column',
   overflow: 'hidden',
-  backgroundColor: pink,
-  color: plum,
+  backgroundColor: ground,
+  color: text,
   fontFamily: 'Atkinson',
   fontSize: 28,
 } as const
 const title = { fontFamily: 'Gabarito', fontWeight: 900, letterSpacing: '-0.03em' } as const
 
-function Label({ bg, color = plum, children }: { bg: string; color?: string; children: string }) {
+function Label({ bg, color = text, children }: { bg: string; color?: string; children: string }) {
   return (
     <div
       style={{
@@ -67,66 +72,59 @@ function Label({ bg, color = plum, children }: { bg: string; color?: string; chi
   )
 }
 
-export function renderDefaultOgImage(locale: string): Promise<ImageResponse> {
+/** The hand at 3px per square. */
+function Brand({ name }: { name: string }) {
+  return (
+    <div style={{ ...title, display: 'flex', alignItems: 'center', gap: 14, fontSize: 42 }}>
+      <svg viewBox="0 0 14 16" width={42} height={48}>
+        {HAND_PATHS.map((d, i) => (
+          <path key={d} d={d} fill={hand[i]} />
+        ))}
+      </svg>
+      {name}
+    </div>
+  )
+}
+
+export async function renderDefaultOgImage(locale: string): Promise<ImageResponse> {
   const card = buildDefaultOgCard(locale)
+  const image = await background
   return draw(
     <div style={canvas}>
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a PNG, not a page.
+        <img
+          src={`data:image/png;base64,${image}`}
+          width={1200}
+          height={630}
+          style={{ position: 'absolute', left: 0, top: 0 }}
+        />
+      )}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '40px 56px 0',
+          padding: '44px 64px 0',
         }}
       >
-        <div style={{ ...title, display: 'flex', fontSize: 44 }}>{card.brand}</div>
-        <Label bg={plum} color={white}>
-          {card.badge}
-        </Label>
+        <Brand name={card.brand} />
+        <Label bg={soft}>{card.badge}</Label>
       </div>
       <div
         style={{
           ...title,
           display: 'flex',
-          justifyContent: 'center',
-          marginTop: 28,
-          fontSize: 96,
-          lineHeight: 1,
+          marginTop: 26,
+          marginLeft: 60,
+          width: 740,
+          fontSize: 100,
+          lineHeight: 0.95,
         }}
       >
         {card.headline}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 18 }}>
-        {card.subtitle}
-      </div>
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          bottom: 0,
-          width: 1200,
-          height: 28,
-          display: 'flex',
-          backgroundColor: rose,
-        }}
-      />
-      {CAUSES.map((cause, i) => (
-        <div
-          key={cause}
-          style={{
-            position: 'absolute',
-            left: 5 + i * 150,
-            // Uneven, as on the home.
-            top: 310 + (i % 3) * 22,
-            width: 140,
-            height: 292 - (i % 3) * 22,
-            display: 'flex',
-            overflow: 'hidden',
-          }}
-        >
-          <CauseHand cause={cause} width={140} />
-        </div>
-      ))}
+      <div style={{ display: 'flex', marginTop: 20, marginLeft: 64 }}>{card.subtitle}</div>
     </div>,
   )
 }
@@ -171,14 +169,11 @@ export function renderOpportunityOgImage(
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ ...title, display: 'flex', fontSize: 40 }}>{card.brand}</div>
+          <Brand name={card.brand} />
           <div style={{ display: 'flex', gap: 10, marginTop: 34 }}>
-            <Label bg={white}>{card.causeLabel}</Label>
+            <Label bg={soft}>{card.causeLabel}</Label>
             {card.tag && (
-              <Label
-                bg={card.tag.kind === 'public_call' ? plum : yellow}
-                color={card.tag.kind === 'public_call' ? white : plum}
-              >
+              <Label bg={card.tag.kind === 'public_call' ? text : sun} color={ink}>
                 {card.tag.label}
               </Label>
             )}

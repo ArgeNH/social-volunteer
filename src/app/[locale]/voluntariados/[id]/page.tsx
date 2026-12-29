@@ -105,18 +105,18 @@ export default async function OpportunityPage({
         back={{ href: '/buscar', label: t('back') }}
         title={<span className="block lg:pr-40">{opp.title}</span>}
         actions={
-          <span className="absolute right-0 -bottom-10 hidden h-[230px] w-[130px] overflow-hidden lg:block">
+          <span className="absolute right-0 -bottom-[120px] z-[1] hidden h-[255px] w-[130px] overflow-hidden lg:block">
             <CauseHand cause={opp.cause} className="w-full" />
           </span>
         }
         eyebrow={
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-            <span className="inline-flex items-center gap-2 rounded-lg bg-white px-3 py-1">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-1">
               <CauseHand cause={opp.cause} icon className="h-7 flex-none" />
               {tc(opp.cause)}
             </span>
             {opp.is_sample && (
-              <span className="rounded-lg bg-yellow px-3 py-1 text-plum">{ts('sample')}</span>
+              <span className="rounded-lg bg-sun px-3 py-1 text-ink">{ts('sample')}</span>
             )}
             {opp.source_url && (
               <span className="rounded-lg bg-foreground px-3 py-1 text-background">

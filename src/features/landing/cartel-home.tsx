@@ -9,10 +9,9 @@ import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { publicBackend } from '@/lib/backend/public-server'
 
-const h1 =
-  'mx-auto text-[min(13.6vw,clamp(54px,9.4vw,124px))] leading-[0.92] font-black tracking-[-0.03em]'
+const h1 = 'text-[min(13.6vw,clamp(54px,8.6vw,116px))] leading-[0.92] font-black tracking-[-0.03em]'
 const h2 = 'text-[clamp(36px,5.6vw,70px)] leading-[0.98] font-black tracking-[-0.025em]'
-const STEP_COLORS = ['bg-yellow text-plum', 'bg-violet text-white', 'bg-green text-white']
+const STEP_COLORS = ['bg-sun text-ink', 'bg-forest text-white', 'bg-soft']
 
 async function Steps({ locale, org }: { locale: Locale; org: boolean }) {
   const t = await getTranslations({ locale, namespace: 'landing' })
@@ -20,7 +19,7 @@ async function Steps({ locale, org }: { locale: Locale; org: boolean }) {
     ? (['orgStep1', 'orgStep2', 'orgStep3'] as const)
     : (['step1', 'step2', 'step3'] as const)
   return (
-    <section className="bg-background py-14 md:pt-[84px] md:pb-[90px]">
+    <section className="py-14 md:pt-[84px] md:pb-[90px]">
       <div className="wrap">
         <h2 className={`${h2} mb-10 max-w-[16ch]`}>{t(org ? 'orgStepsTitle' : 'stepsTitle')}</h2>
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-[18px]">
@@ -45,7 +44,7 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
   return (
     <main id="top" className="overflow-x-clip">
       {org ? (
-        <section className="bg-sky pt-6 pb-16 text-plum md:pb-24">
+        <section className="bg-soft pt-6 pb-16 md:pb-24">
           <div className="wrap flex flex-col-reverse items-center gap-x-14 gap-y-4 md:flex-row">
             <div className="flex-1">
               <h1 className={h1}>{t('heroTitleOrg')}</h1>
@@ -61,21 +60,24 @@ export async function CartelHome({ locale, audience }: { locale: Locale; audienc
           </div>
         </section>
       ) : (
-        <div className="bg-pink text-plum">
-          <div className="wrap relative z-1 pt-[22px] text-center md:pt-[30px]">
-            <h1 className={h1}>{t('heroTitleVol')}</h1>
-            <p className="mx-auto mt-[22px] max-w-[44ch] text-xl text-balance">
-              {t('heroLeadVol')}
-            </p>
+        <>
+          <div className="wrap relative z-1 flex flex-wrap items-end justify-between gap-x-12 gap-y-5 pt-[22px] md:pt-[30px]">
+            <h1 className={`${h1} max-w-[7em]`}>{t('heroTitleVol')}</h1>
+            <div className="flex max-w-[330px] flex-[1_1_260px] flex-col items-start gap-[18px]">
+              <p className="text-xl">{t('heroLeadVol')}</p>
+              <Link href="/buscar" className="btn btn-primary h-[52px] text-lg">
+                {t('primary')}
+              </Link>
+            </div>
           </div>
           <HandPicker data={data} initial={busiestCause(data)} />
-        </div>
+        </>
       )}
 
       <Steps locale={locale} org={org} />
 
       {!org && (
-        <section className="bg-sky py-14 text-plum">
+        <section className="bg-soft py-14">
           <div className="wrap flex flex-wrap items-center gap-x-14 gap-y-5">
             <Manito3d pose="celebra" className="w-[min(300px,70vw)] flex-none" />
             <div className="min-w-0 flex-[1_1_440px]">

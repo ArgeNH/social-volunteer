@@ -93,7 +93,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
             >
               <span>{label}</span>
               <span
-                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${n > 0 ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${n > 0 ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
               >
                 {n}
               </span>

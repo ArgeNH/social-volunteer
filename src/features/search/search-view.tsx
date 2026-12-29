@@ -339,24 +339,24 @@ export function SearchView({
               <p
                 id="search-keyword-error"
                 role="alert"
-                className="w-full rounded-xl bg-background px-3 py-2 text-sm"
+                className="w-full rounded-xl bg-card px-3 py-2 text-sm"
               >
                 {t('queryTooLong', { max: QUERY_MAX_LENGTH })}
               </p>
             )}
             {simpleSearch && (
-              <p role="status" className="w-full rounded-xl bg-background px-3 py-2 text-sm">
+              <p role="status" className="w-full rounded-xl bg-card px-3 py-2 text-sm">
                 {t('simpleSearch')}
               </p>
             )}
           </form>
           {widened?.query === query && widened.removed.length > 0 && (
-            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
+            <p role="status" className="rounded-xl bg-card px-3 py-2 text-sm">
               {t(`widened.${widened.removed.length > 1 ? 'both' : (widened.removed[0] ?? 'both')}`)}
             </p>
           )}
           {geo === 'denied' && (
-            <p role="status" className="rounded-xl bg-background px-3 py-2 text-sm">
+            <p role="status" className="rounded-xl bg-card px-3 py-2 text-sm">
               {t('geoDenied')}
             </p>
           )}
@@ -373,7 +373,7 @@ export function SearchView({
                 onClick={() => {
                   update(patchFilters(filters, { cause: c }))
                 }}
-                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-background px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
+                className="inline-flex h-10 flex-none items-center gap-2 rounded-xl bg-card px-3.5 text-sm font-semibold aria-pressed:bg-foreground aria-pressed:text-background"
               >
                 {c && <CauseHand cause={c} icon className="h-7 flex-none" />}
                 {c ? tc(c) : t('anyCause')}
@@ -406,7 +406,7 @@ export function SearchView({
           </button>
           <div
             id="search-filters"
-            className={`${filtersOpen ? '' : 'hidden'} leaf bg-background p-2 sm:block`}
+            className={`${filtersOpen ? '' : 'hidden'} leaf bg-card p-2 sm:block`}
           >
             <FiltersForm filters={filters} places={places} onChange={update} />
           </div>
@@ -415,8 +415,8 @@ export function SearchView({
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
         <section className="flex flex-col gap-4" aria-labelledby="results-heading">
-          {/* One row over the band's lower edge, plum on pink: it fits the 72px overlap on phones too. */}
-          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 bg-pink text-plum">
+          {/* One row over the ribbon: it fits the 72px overlap on phones too. */}
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-1">
             <h2 id="results-heading" className="font-bold" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
             </h2>

@@ -56,9 +56,9 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
 
   const badge = (status: OrgApplication['status']) =>
     status === 'approved'
-      ? 'bg-green text-white'
+      ? 'bg-forest text-white'
       : status === 'pending'
-        ? 'bg-yellow text-plum'
+        ? 'bg-sun text-ink'
         : 'bg-soft text-foreground'
 
   return (
@@ -80,7 +80,7 @@ export function OrgApplications({ rows }: { rows: OrgApplication[] }) {
               >
                 <span>{f.label}</span>
                 <span
-                  className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+                  className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
                 >
                   {f.count}
                 </span>

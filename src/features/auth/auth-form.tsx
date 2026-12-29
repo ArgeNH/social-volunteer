@@ -14,8 +14,7 @@ export const text = (v: FormDataEntryValue | null): string => (typeof v === 'str
 
 export const field =
   'h-12 w-full rounded-xl border-2 border-foreground bg-transparent px-3.5 text-base'
-export const card =
-  'flex w-full max-w-[480px] min-w-0 flex-[1_1_420px] flex-col gap-4 leaf bg-background p-6 md:p-8'
+export const card = 'panel flex w-full max-w-[480px] flex-col gap-4 p-6 md:p-8'
 
 export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?: string }) {
   const t = useTranslations('auth')
@@ -91,7 +90,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
       <button
         type="button"
         onClick={() => void onGoogle()}
-        className="btn w-full border-2 border-plum bg-white text-[#1f1f1f] hover:bg-[#f3f4f8]"
+        className="btn w-full border-2 border-foreground bg-white text-[#1f1f1f] hover:bg-[#f3f4f8]"
       >
         <svg className="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -157,7 +156,7 @@ export function AuthForm({ mode, next = '' }: { mode: 'signIn' | 'signUp'; next?
         )}
         {mode === 'signUp' && (
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-violet" />
+            <input type="checkbox" name="privacy" required className="mt-1 size-4 accent-accent" />
             <span>
               {t.rich('privacyConsent', {
                 link: (chunks) => (

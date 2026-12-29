@@ -11,12 +11,15 @@ export const OG_IMAGE_SIZE = {
   height: 630,
 } as const
 
+/** Images cannot read the tokens: these are the dark ones, and the light page's background. */
 export const OG_PALETTE = {
-  pink: '#ffb7d5',
-  rose: '#ff93bf',
-  plum: '#2a0a22',
-  yellow: '#ffc21a',
-  white: '#ffffff',
+  light: '#f7faec',
+  ground: '#06140e',
+  text: '#f6f8df',
+  soft: '#173727',
+  sun: '#ffb02e',
+  ink: '#0a2117',
+  hand: ['#3fbf6e', '#a6e36b', '#fff3c4', '#ffb02e'],
 } as const
 
 const TIME_ZONE = 'America/Bogota'

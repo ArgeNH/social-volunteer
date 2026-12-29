@@ -74,7 +74,7 @@ export function LocationPicker({
   useEffect(() => {
     const m = map.current
     if (!m || !value) return
-    marker.current ??= new Marker({ color: '#5b2bb5' }).setLngLat([value.lng, value.lat]).addTo(m)
+    marker.current ??= new Marker({ color: '#0f6b43' }).setLngLat([value.lng, value.lat]).addTo(m)
     marker.current.setLngLat([value.lng, value.lat])
   }, [value])
 

@@ -24,10 +24,10 @@ const messages = { es, en }
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`)
 
 const BADGE_STYLE: Record<EmailKind, { bg: string; fg: string }> = {
-  received: { bg: '#ffd6e7', fg: '#2a0a22' },
-  approved: { bg: '#e6f5ec', fg: '#1d6b35' },
-  rejected: { bg: '#fdecea', fg: '#c4231a' },
-  reminder: { bg: '#ffc21a', fg: '#2a0a22' },
+  received: { bg: '#e3f0c4', fg: '#0a2117' },
+  approved: { bg: '#e6f5ec', fg: '#0f6b43' },
+  rejected: { bg: '#fdecea', fg: '#b8210f' },
+  reminder: { bg: '#ffb02e', fg: '#0a2117' },
 }
 
 interface EmailLayoutOptions {
@@ -56,13 +56,13 @@ function wrapEmailHtml(opts: EmailLayoutOptions): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escapeHtml(opts.subject)}</title>
   </head>
-  <body style="margin:0;padding:24px 12px;background-color:#ffeef5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#2a0a22;">
+  <body style="margin:0;padding:24px 12px;background-color:#f7faec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a2117;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
       <tr>
         <td align="center">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border-radius:26px 26px 26px 6px;overflow:hidden;">
             <tr>
-              <td style="background-color:${opts.headerBg ?? '#ffb7d5'};padding:22px 28px;color:#2a0a22;">
+              <td style="background-color:${opts.headerBg ?? '#e3f0c4'};padding:22px 28px;color:#0a2117;">
                 <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">
                   ${escapeHtml(BRAND)}
                 </div>
@@ -76,7 +76,7 @@ function wrapEmailHtml(opts: EmailLayoutOptions): string {
                 ${opts.bodyHtml}
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                   <tr>
-                    <td style="border-radius:14px;background-color:#2a0a22;">
+                    <td style="border-radius:14px;background-color:#0a2117;">
                       <a href="${safeCtaUrl}" style="display:inline-block;padding:12px 24px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;">
                         ${escapeHtml(opts.ctaLabel)}
                       </a>
@@ -87,7 +87,7 @@ function wrapEmailHtml(opts: EmailLayoutOptions): string {
               </td>
             </tr>
             <tr>
-              <td style="background-color:#ffeef5;padding:${footerPadding};border-top:1px solid #ffd6e7;font-size:12px;line-height:1.6;color:#6b4a62;">
+              <td style="background-color:#f7faec;padding:${footerPadding};border-top:1px solid #e3f0c4;font-size:12px;line-height:1.6;color:#4b5c50;">
                 ${opts.footerHtml}
               </td>
             </tr>
@@ -127,16 +127,16 @@ export function renderEmail(
   const html = wrapEmailHtml({
     locale,
     subject,
-    ...(kind === 'reminder' && { headerBg: '#ffc21a' }),
+    ...(kind === 'reminder' && { headerBg: '#ffb02e' }),
     badgeBg: badge.bg,
     badgeFg: badge.fg,
     badgeLabel: t(`badge.${kind}`),
-    bodyHtml: `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#2a0a22;">
+    bodyHtml: `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#0a2117;">
                   ${htmlBody}
                 </p>
-                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffeef5;border:1px solid #ffd6e7;border-radius:14px;margin-bottom:22px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f7faec;border:1px solid #e3f0c4;border-radius:14px;margin-bottom:22px;">
                   <tr>
-                    <td style="padding:14px 16px;font-size:14px;line-height:1.6;color:#2a0a22;">
+                    <td style="padding:14px 16px;font-size:14px;line-height:1.6;color:#0a2117;">
                       <div><strong>${escapeHtml(t('details.opportunity'))}:</strong> ${escaped.title}</div>
                       <div><strong>${escapeHtml(t('details.date'))}:</strong> ${escapeHtml(date)}</div>
                       <div><strong>${escapeHtml(t('details.organization'))}:</strong> ${escaped.org}</div>
@@ -145,8 +145,8 @@ export function renderEmail(
                 </table>`,
     ctaUrl: vars.url,
     ctaLabel: t(`cta.${kind}`),
-    afterCtaHtml: `<p style="margin:18px 0 0;font-size:12px;color:#6b4a62;">
-                  ${escapeHtml(t('link'))}: <a href="${safeUrl}" style="color:#3346c9;word-break:break-all;">${safeUrl}</a>
+    afterCtaHtml: `<p style="margin:18px 0 0;font-size:12px;color:#4b5c50;">
+                  ${escapeHtml(t('link'))}: <a href="${safeUrl}" style="color:#0f6b43;word-break:break-all;">${safeUrl}</a>
                 </p>`,
     footerHtml: escapeHtml(t('footer')),
   })
@@ -209,7 +209,7 @@ export function renderChangeEmail(
   const badge = BADGE_STYLE[kind === 'moved' ? 'reminder' : 'rejected']
   const cta = t('cta.approved')
   const paragraph = (p: string) =>
-    `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#2a0a22;">${escapeHtml(p)}</p>`
+    `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#0a2117;">${escapeHtml(p)}</p>`
 
   const html = wrapEmailHtml({
     locale,
@@ -218,7 +218,7 @@ export function renderChangeEmail(
     badgeFg: badge.fg,
     badgeLabel: t(`badge.${kind}`),
     bodyHtml: `${paragraph(body)}
-                <ul style="margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.6;color:#2a0a22;">
+                <ul style="margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.6;color:#0a2117;">
                   ${dates.map((d) => `<li>${d.map(escapeHtml).join('<br />')}</li>`).join('\n')}
                 </ul>
                 ${paragraph(hint)}`,
@@ -335,7 +335,7 @@ function renderNotice(opts: {
     bodyHtml: paragraphs
       .map(
         (p) =>
-          `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#2a0a22;white-space:pre-line;">${escapeHtml(p)}</p>`,
+          `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#0a2117;white-space:pre-line;">${escapeHtml(p)}</p>`,
       )
       .join('\n'),
     ctaUrl: url,
@@ -410,18 +410,18 @@ export function renderDigestEmail(
       const location = formatLocation(item)
       const safeUrl = escapeHtml(item.url)
       const callBadge = item.isPublicCall
-        ? `<span style="display:inline-block;background-color:#2a0a22;color:#ffffff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px;">${escapeHtml(t('digest.publicCall'))}</span>`
+        ? `<span style="display:inline-block;background-color:#0a2117;color:#ffffff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;margin-left:6px;">${escapeHtml(t('digest.publicCall'))}</span>`
         : ''
       return `<tr>
         <td style="padding:0 0 12px;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffeef5;border:1px solid #ffd6e7;border-radius:14px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f7faec;border:1px solid #e3f0c4;border-radius:14px;">
             <tr>
-              <td style="padding:14px 16px;font-size:14px;line-height:1.5;color:#2a0a22;">
+              <td style="padding:14px 16px;font-size:14px;line-height:1.5;color:#0a2117;">
                 <div style="margin-bottom:4px;">
-                  <a href="${safeUrl}" style="font-size:16px;font-weight:700;color:#2a0a22;text-decoration:none;">${escapeHtml(item.title)}</a>${callBadge}
+                  <a href="${safeUrl}" style="font-size:16px;font-weight:700;color:#0a2117;text-decoration:none;">${escapeHtml(item.title)}</a>${callBadge}
                 </div>
-                <div style="color:#6b4a62;margin-bottom:4px;">${escapeHtml(item.orgName)}</div>
-                <div style="font-size:13px;color:#2a0a22;">
+                <div style="color:#4b5c50;margin-bottom:4px;">${escapeHtml(item.orgName)}</div>
+                <div style="font-size:13px;color:#0a2117;">
                   ${escapeHtml(causeLabel)} · ${escapeHtml(date)}${location ? ` · ${escapeHtml(location)}` : ''}
                 </div>
               </td>
@@ -435,10 +435,10 @@ export function renderDigestEmail(
   const html = wrapEmailHtml({
     locale,
     subject,
-    badgeBg: '#ffc21a',
-    badgeFg: '#2a0a22',
+    badgeBg: '#ffb02e',
+    badgeFg: '#0a2117',
     badgeLabel: t('digest.badge'),
-    bodyHtml: `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#2a0a22;">
+    bodyHtml: `<p style="margin:0 0 18px;font-size:16px;line-height:1.6;color:#0a2117;">
                   ${greetingHtml}
                 </p>
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:16px;">
@@ -450,7 +450,7 @@ export function renderDigestEmail(
     footerHtml: `<div>${escapeHtml(t('footer'))}</div>
                 <div style="margin-top:6px;">
                   ${escapeHtml(t('digest.unsubscribeHint'))}
-                  <a href="${safeUnsubscribeUrl}" style="color:#3346c9;">${escapeHtml(t('digest.unsubscribe'))}</a>
+                  <a href="${safeUnsubscribeUrl}" style="color:#0f6b43;">${escapeHtml(t('digest.unsubscribe'))}</a>
                 </div>`,
   })
 
