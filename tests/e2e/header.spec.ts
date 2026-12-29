@@ -1,5 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
+// Without a graphics card, drawing the hands and the map holds the page for seconds, and the header
+// arrives after the test gives up. Nothing here looks at them; no-webgl.spec.ts checks the pages.
+test.use({ launchOptions: { args: ['--disable-3d-apis'] } })
+
 const USER = {
   id: '00000000-0000-4000-8000-000000000001',
   email: 'prueba@example.com',
