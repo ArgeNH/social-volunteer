@@ -135,7 +135,7 @@ Ocho brazos, uno por causa, cada uno con su piel, su manga y su objeto (`HANDS` 
 - **Tarjeta de resultado** (`result-card.tsx`): franja `soft` con la causa y la distancia, etiquetas, título, organización y fecha, "Guardar" y la mano a la derecha. La seleccionada en el mapa lleva borde `foreground`.
 - **Pines del mapa** (`opportunity-map.tsx`): el resaltado, el de la tarjeta bajo el mouse o el foco, crece y conserva el borde blanco. El seleccionado es un anillo del color de su causa con centro blanco, que se ve en el mapa claro y en el oscuro; si es ambos, manda la selección.
 - **Etiquetas:** "Ejemplo" en `sun`; lo aprobado o verificado en `forest`; "Convocatoria pública" en `foreground` con texto `background`; causas e información en `soft`, o en `card` sobre el fondo.
-- **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`.
+- **Búsqueda** (`search-view.tsx`): si cambia el alto de los filtros, se ajusta también `search-skeleton.tsx`. Páginas de 12 (`result-pages.tsx`): botones de 44 px, máximo cinco casillas entre las flechas para caber a 390 px; la actual en `foreground`.
 - **Pie** (`site-footer.tsx`): el mismo en todas las páginas, en `soft`, con "Una Mano" gigante.
 - **Foco:** anillo de 3 px, `foreground` en claro y `accent` en oscuro. En las manos son dos, uno claro y uno oscuro, para verse sobre la cinta.
 - **Íconos:** SVG de línea con trazo 2–3 y extremos redondeados. Nunca emoji.

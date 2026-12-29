@@ -81,6 +81,7 @@ describe('loadInitialSearch', () => {
           p_lng: DEFAULT_CENTER.lng,
           p_radius_km: DEFAULT_RADIUS_KM,
           p_mode: 'any',
+          p_limit: 200,
         },
       },
       {
@@ -114,6 +115,7 @@ describe('loadInitialSearch', () => {
         p_cause: 'animals',
         p_mode: 'remote',
         p_radius_km: 25,
+        p_limit: 200,
       },
     })
   })

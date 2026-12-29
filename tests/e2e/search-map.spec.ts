@@ -27,15 +27,22 @@ function row(n: number, eastKm: number) {
 
 const ROWS = [0, 5, -5, 2.5, -2.5, 7, -7, 8.5].map((km, i) => row(i + 1, km))
 
-async function openSearch(page: Page, { mapLoads = true } = {}) {
+async function openSearch(
+  page: Page,
+  {
+    mapLoads = true,
+    rows = ROWS,
+    search = SEARCH,
+  }: { mapLoads?: boolean; rows?: object[]; search?: string } = {},
+) {
   const mapRequests: string[] = []
   await page.route('https://maps.geo.*/**', async (route) => {
     mapRequests.push(route.request().url())
     if (mapLoads) await route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
     else await route.abort()
   })
-  await page.route('**/rpc/search_opportunities**', (route) => route.fulfill({ json: ROWS }))
-  await page.goto(SEARCH)
+  await page.route('**/rpc/search_opportunities**', (route) => route.fulfill({ json: rows }))
+  await page.goto(search)
   // The first results come from the server: a change of filter asks from the browser.
   await page.getByRole('button', { name: 'Ambiente' }).click()
   await expect(card(page, 1)).toBeVisible()
@@ -249,5 +256,196 @@ test.describe('Search map on a phone', () => {
     await expect(page.getByText('El mapa no está disponible en este momento.')).toBeVisible()
     await page.getByRole('button', { name: 'Lista', exact: true }).click()
     await expect(card(page, 8)).toBeVisible()
+  })
+})
+
+/** `count` results, all remote but three: 1 (at the centre), 2 (5 km east) and 20 (8.5 km east). */
+const manyRows = (count: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const km = { 1: 0, 2: 5, 20: 8.5 }[i + 1]
+    return km === undefined
+      ? { ...row(i + 1, 0), is_remote: true, city: null, region: null, lat: null, lng: null }
+      : row(i + 1, km)
+  })
+
+const pages = (page: Page) => page.getByRole('navigation', { name: 'Páginas de resultados' })
+
+/** The cards on screen, by their first and last number, and the page the controls announce. */
+async function expectPage(page: Page, n: number, first: number, last: number) {
+  await expect(pages(page).locator('[aria-current="page"]')).toHaveText(String(n))
+  const cards = page.getByRole('main').getByRole('article')
+  await expect(cards).toHaveCount(last - first + 1)
+  await expect(cards.first()).toContainText(`Voluntariado ${String(first)}`)
+  await expect(cards.last()).toContainText(`Voluntariado ${String(last)}`)
+}
+
+/** Counts the searches asked from here on. */
+function countSearches(page: Page) {
+  const searches: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/rpc/search_opportunities')) searches.push(r.url())
+  })
+  return searches
+}
+
+const FILTERED = `${SEARCH}&cause=environment`
+
+test.describe('Search pages', () => {
+  test('pages go in the address and in the history, without searching again', async ({ page }) => {
+    await openSearch(page, { rows: manyRows(30) })
+    const searches = countSearches(page)
+    await expectPage(page, 1, 1, 12)
+    await expect(page).toHaveURL(FILTERED)
+    await expect(pages(page).getByRole('button', { name: 'Página anterior' })).toBeDisabled()
+
+    await pages(page).getByRole('button', { name: 'Página siguiente' }).click()
+    await expectPage(page, 2, 13, 24)
+    await expect(page).toHaveURL(`${FILTERED}&page=2`)
+    const heading = page.locator('#results-heading')
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    await expect(heading).toHaveText('30 voluntariados, página 2 de 3')
+
+    await pages(page).getByRole('button', { name: 'Página 3', exact: true }).click()
+    await expectPage(page, 3, 25, 30)
+    await expect(pages(page).getByRole('button', { name: 'Página siguiente' })).toBeDisabled()
+
+    await page.goBack()
+    await expectPage(page, 2, 13, 24)
+    await page.goBack()
+    await expectPage(page, 1, 1, 12)
+    await expect(page).toHaveURL(FILTERED)
+    expect(searches).toEqual([])
+  })
+
+  test('a new filter, order or sentence goes back to page 1, replacing the entry', async ({
+    page,
+  }) => {
+    await openSearch(page, { rows: manyRows(30) })
+    const next = pages(page).getByRole('button', { name: 'Página siguiente' })
+
+    await next.click()
+    await expectPage(page, 2, 13, 24)
+    await page.getByLabel('Ordenar por').selectOption('date')
+    await expectPage(page, 1, 1, 12)
+    await expect(page).toHaveURL(`${FILTERED}&sort=date`)
+
+    await next.click()
+    await expectPage(page, 2, 13, 24)
+    await page.getByRole('button', { name: 'Animales' }).click()
+    await expectPage(page, 1, 1, 12)
+    await expect(page).toHaveURL(`${SEARCH}&cause=animals&sort=date`)
+
+    // The sentence's action fails here on purpose: it ends in a simple search.
+    await page.route(/\/es\/buscar/, (route) =>
+      route.request().method() === 'POST' ? route.abort() : route.fallback(),
+    )
+    await next.click()
+    await expectPage(page, 2, 13, 24)
+    await page.getByRole('searchbox').fill('leer')
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await expectPage(page, 1, 1, 12)
+    await expect(page).toHaveURL(`${SEARCH}&cause=animals&q=leer&sort=date`)
+
+    // Back reaches the search before: its box must not keep the later sentence.
+    await page.goBack()
+    await expect(page).toHaveURL(`${SEARCH}&cause=animals&sort=date`)
+    await expect(page.getByRole('searchbox')).toHaveValue('')
+  })
+
+  test('changing page does not move the map', async ({ page }) => {
+    // The whole country: there the map is fitted to the results themselves, at its closest zoom.
+    await openSearch(page, { rows: manyRows(30), search: '/es/buscar?country=CO' })
+    const KM_PER_PX = (40_075 * Math.cos((CENTER.lat * Math.PI) / 180)) / (512 * 2 ** 12)
+    /** The pin at the centre of the search, `down` px under where the fit leaves it. */
+    const firstPin = async (down: number) => {
+      const middle = await pinPlace(canvas(page), 0)
+      return { x: middle.x - 4.25 / KM_PER_PX, y: middle.y + down }
+    }
+    const pin = await firstPin(0)
+    await expectPinAt(page, pin)
+    await page.mouse.move(pin.x + 60, pin.y + 60)
+    await page.mouse.down()
+    await page.mouse.move(pin.x + 60, pin.y + 160, { steps: 5 })
+    await page.waitForTimeout(300) // Without inertia.
+    await page.mouse.up()
+    await expectPinAt(page, await firstPin(100))
+
+    await pages(page).getByRole('button', { name: 'Página 2', exact: true }).click()
+    await expectPage(page, 2, 13, 24)
+    await page.waitForTimeout(500)
+    await expectPinAt(page, await firstPin(100))
+  })
+
+  test('a pin of another page opens it at its card, and stays selected', async ({ page }) => {
+    await openSearch(page, { rows: manyRows(30) })
+    const searches = countSearches(page)
+    await selectPin(page, 20, 8.5)
+    await expectPage(page, 2, 13, 24)
+    await expect(page).toHaveURL(`${FILTERED}&page=2`)
+    await expect(card(page, 20)).toBeInViewport({ ratio: 0.9 })
+
+    await pages(page).getByRole('button', { name: 'Página 1', exact: true }).click()
+    await expectSelected(page, null)
+    await pages(page).getByRole('button', { name: 'Página 2', exact: true }).click()
+    await expectSelected(page, 20)
+    expect(searches).toEqual([])
+  })
+
+  test('one page has no controls, and only a full search says there may be more', async ({
+    page,
+  }) => {
+    const more = page.getByText('puede haber más')
+    await openSearch(page, { rows: manyRows(12) })
+    await expect(page.getByRole('main').getByRole('article')).toHaveCount(12)
+    await expect(pages(page)).toHaveCount(0)
+    await expect(more).toHaveCount(0)
+
+    await page.unroute('**/rpc/search_opportunities**')
+    await page.route('**/rpc/search_opportunities**', (route) =>
+      route.fulfill({ json: manyRows(200) }),
+    )
+    await page.getByRole('button', { name: 'Animales' }).click()
+    await expect(more).toBeVisible()
+  })
+})
+
+test.describe('Search pages on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('the controls of 17 pages fit in one row', async ({ page }) => {
+    await openSearch(page, { rows: manyRows(200) })
+    await pages(page).getByRole('button', { name: 'Página 3', exact: true }).tap()
+    const next = pages(page).getByRole('button', { name: 'Página siguiente' })
+    for (let n = 4; n <= 9; n++) {
+      await next.tap()
+      await expect(pages(page).locator('[aria-current="page"]')).toHaveText(String(n))
+    }
+    const boxes = await pages(page)
+      .getByRole('button')
+      .evaluateAll((all) =>
+        all.map((b) => {
+          const { top, left, right, width, height } = b.getBoundingClientRect()
+          return { top, left, right, width, height }
+        }),
+      )
+    expect(new Set(boxes.map((b) => b.top)).size).toBe(1)
+    for (const b of boxes) {
+      expect(b.left).toBeGreaterThanOrEqual(0)
+      expect(b.right).toBeLessThanOrEqual(390)
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  })
+
+  test('tapping a pin of another page shows its card in the list', async ({ page }) => {
+    await openSearch(page, { rows: manyRows(30) })
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    const pin = await pinPlace(canvas(page), 8.5)
+    await expectPinAt(page, pin)
+    await page.touchscreen.tap(pin.x, pin.y)
+    await expectPage(page, 2, 13, 24)
+    await expectSelected(page, 20)
+    await expect(card(page, 20)).toBeInViewport({ ratio: 0.9 })
   })
 })

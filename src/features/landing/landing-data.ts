@@ -20,7 +20,7 @@ export async function getLandingData(
 ): Promise<CauseRows | null> {
   try {
     const client = typeof clientOrFactory === 'function' ? clientOrFactory() : clientOrFactory
-    // shortcut: one search returns at most 100 rows, real ones first; search per cause past that.
+    // shortcut: one search returns at most 200 rows, real ones first; search per cause past that.
     const found = await searchOpportunities(
       client,
       parseSearchParams(new URLSearchParams(COUNTRY_QUERY)),

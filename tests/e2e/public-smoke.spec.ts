@@ -190,6 +190,36 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
   })
 
+  test('a page of the address is there from the first paint', async ({ request }) => {
+    // The HTML as the server sends it, before any script runs.
+    const sent = async (asked: string) => {
+      const html = await (await request.get(`/es/buscar?country=CO&page=${asked}`)).text()
+      return {
+        cards: html.match(/<article/g)?.length ?? 0,
+        page: Number(/<button[^>]*aria-current="page"[^>]*>(\d+)</.exec(html)?.[1]),
+      }
+    }
+    expect(await sent('2')).toEqual({ cards: 12, page: 2 })
+    expect(await sent('0')).toEqual({ cards: 12, page: 1 })
+    // Past the end, the last page.
+    const last = await sent('999')
+    expect(last.page).toBeGreaterThan(2)
+    expect(last.cards).toBeGreaterThan(0)
+  })
+
+  test('going back from a result returns to the same place of its page', async ({ page }) => {
+    await page.goto('/es/buscar?country=CO')
+    await page.getByRole('button', { name: 'Página 2', exact: true }).click()
+    await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
+    const last = page.getByRole('main').getByRole('article').last()
+    const title = await last.getByRole('link').first().innerText()
+    await last.getByRole('link').first().click()
+    await expect(page).toHaveURL(/\/es\/voluntariados\//)
+    await page.goBack()
+    await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
+    await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
+  })
+
   test('choosing the same page in the menu closes it', async ({ page }) => {
     await page.goto('/es/buscar?mode=remote')
     await expect(sessionKnown(page)).toBeAttached()

@@ -29,7 +29,7 @@ test('groups real rows by cause, in order, without samples and at most 6 each', 
   expect(d?.health.rows.map((r) => r.id)).toEqual(['h0', 'h1', 'h2', 'h3', 'h4', 'h5'])
   expect(d?.education).toEqual({ total: 0, rows: [] })
   // The whole country, remote rows included: no place and no centre.
-  expect(seen).toEqual([{ p_radius_km: 10, p_mode: 'any' }])
+  expect(seen).toEqual([{ p_radius_km: 10, p_mode: 'any', p_limit: 200 }])
   expect(causeSearchHref('health')).toBe('/buscar?cause=health&country=CO')
 })
 

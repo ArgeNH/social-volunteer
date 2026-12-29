@@ -49,6 +49,9 @@ const place = z.string().trim().min(1).max(80)
 export const QUERY_MAX_LENGTH = 300
 const queryText = z.string().trim().min(1).max(QUERY_MAX_LENGTH)
 
+/** The most rows the database gives for one search. */
+export const SEARCH_LIMIT = 200
+
 /** Each field is validated on its own: a bad value falls back to its default, the rest stay. */
 export function parseSearchParams(params: URLSearchParams): SearchFilters {
   const get = <T>(key: string, schema: z.ZodType<T>): T | undefined => {
@@ -138,7 +141,7 @@ export function searchCenter(f: SearchFilters): { lat: number; lng: number } | u
 const BOGOTA_OFFSET = '-05:00'
 
 export function toRpcArgs(f: SearchFilters): SearchArgs {
-  const args: SearchArgs = { p_radius_km: f.radiusKm, p_mode: f.mode }
+  const args: SearchArgs = { p_radius_km: f.radiusKm, p_mode: f.mode, p_limit: SEARCH_LIMIT }
   if (f.lat !== undefined && f.lng !== undefined) {
     args.p_lat = f.lat
     args.p_lng = f.lng

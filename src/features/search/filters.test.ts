@@ -88,10 +88,12 @@ describe('toRpcArgs', () => {
       p_mode: 'onsite',
       p_from: '2026-12-20T05:00:00.000Z',
       p_to: '2027-01-01T04:59:59.999Z',
+      p_limit: 200,
     })
     expect(toRpcArgs(parseSearchParams(new URLSearchParams()))).toEqual({
       p_radius_km: DEFAULT_RADIUS_KM,
       p_mode: 'any',
+      p_limit: 200,
     })
   })
 })
@@ -131,7 +133,11 @@ test('countPanelFilters: one per field changed in the panel, none for what shows
 
 test('the whole country is every row: a country alone sends no place and has no centre', () => {
   const f = parseSearchParams(new URLSearchParams('country=CO'))
-  expect(toRpcArgs({ ...f, ...searchCenter(f) })).toEqual({ p_radius_km: 10, p_mode: 'any' })
+  expect(toRpcArgs({ ...f, ...searchCenter(f) })).toEqual({
+    p_radius_km: 10,
+    p_mode: 'any',
+    p_limit: 200,
+  })
   const city = parseSearchParams(new URLSearchParams('country=CO&region=Antioquia&city=Medellín'))
   expect(toRpcArgs(city)).toMatchObject({ p_country: 'CO', p_city: 'Medellín' })
 })
