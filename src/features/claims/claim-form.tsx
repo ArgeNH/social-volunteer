@@ -68,7 +68,7 @@ export function ClaimForm({
               onChange={() => {
                 setKind(k)
               }}
-              className="size-4 accent-violet"
+              className="size-4 accent-accent"
             />
             {t(`kinds.${k}`)}
           </label>

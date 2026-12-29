@@ -139,9 +139,9 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
 
   const statusPill = (status: 'draft' | 'published' | 'closed') =>
     status === 'published'
-      ? 'bg-green text-white'
+      ? 'bg-forest text-white'
       : status === 'draft'
-        ? 'bg-yellow text-plum'
+        ? 'bg-sun text-ink'
         : 'bg-soft text-foreground'
 
   return (
@@ -169,7 +169,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
         {org.status === 'pending' && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-soft px-5 py-3.5 text-sm font-medium">
             <p>{t('pendingBanner')}</p>
-            <span className="rounded-lg bg-yellow px-3 py-1 text-[13px] font-bold text-plum">
+            <span className="rounded-lg bg-sun px-3 py-1 text-[13px] font-bold text-ink">
               {t('status.pending')}
             </span>
           </div>
@@ -291,7 +291,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
                               </div>
                               <div className="h-2 overflow-hidden rounded-full border border-foreground/15 bg-soft">
                                 <div
-                                  className="h-full rounded-full bg-violet"
+                                  className="h-full rounded-full bg-accent"
                                   style={{ width: `${String(pct)}%` }}
                                 />
                               </div>

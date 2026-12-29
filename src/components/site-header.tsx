@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 
 import { initials, isActive } from './nav-helpers'
 
+import { BrandMark } from '@/components/brand-mark'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useSession } from '@/features/auth/use-session'
 import { ORG_PATH } from '@/features/landing/audience'
@@ -103,20 +104,21 @@ export function SiteHeader() {
   const inline =
     'inline-flex min-h-11 items-center whitespace-nowrap decoration-3 underline-offset-[7px] hover:underline aria-[current=page]:underline'
   const row =
-    'flex min-h-14 items-center border-b border-white/25 font-display text-2xl font-bold decoration-3 underline-offset-[7px] aria-[current=page]:underline'
+    'flex min-h-14 items-center border-b border-foreground/25 font-display text-2xl font-bold decoration-3 underline-offset-[7px] aria-[current=page]:underline'
   const accountRow =
     'flex min-h-11 items-center decoration-3 underline-offset-[7px] hover:underline aria-[current=page]:underline'
   const who = user?.name ?? user?.email ?? ''
 
   return (
     <header
-      className={`relative z-20 text-plum print:hidden ${pathname === ORG_PATH ? 'bg-sky' : 'bg-pink'}`}
+      className={`relative z-20 print:hidden ${pathname === ORG_PATH ? 'bg-soft' : 'bg-background'}`}
     >
       <div className="wrap flex min-h-(--nav) items-center gap-x-6 py-2.5 font-bold">
         <Link
           href="/"
-          className="mr-auto inline-flex min-h-11 items-center font-display text-[27px] font-black whitespace-nowrap lg:mr-0"
+          className="mr-auto inline-flex min-h-11 items-center gap-2.5 font-display text-[27px] font-black whitespace-nowrap lg:mr-0"
         >
+          <BrandMark className="h-8 w-7 flex-none" />
           {BRAND}
         </Link>
         <nav aria-label={t('nav')} className="mr-auto hidden gap-x-[22px] lg:flex">
@@ -136,7 +138,7 @@ export function SiteHeader() {
                 className="flex-none rounded-full"
               >
                 {/* Inside, so the focus ring keeps the colour that shows on the band. */}
-                <span className="grid size-11 place-items-center rounded-full bg-plum text-[15px] text-white">
+                <span className="grid size-11 place-items-center rounded-full bg-accent text-[15px] text-on-accent">
                   {who && initials(who)}
                 </span>
               </button>
@@ -145,7 +147,7 @@ export function SiteHeader() {
                 key={`account${pathname}`}
                 id="account-menu"
                 popover="auto"
-                className="absolute inset-auto top-(--nav) right-[max(var(--gut),calc(50%-640px))] w-72 rounded-[26px_6px_26px_26px] bg-plum px-6 py-5 text-white"
+                className="absolute inset-auto top-(--nav) right-[max(var(--gut),calc(50%-640px))] w-72 rounded-[26px_6px_26px_26px] bg-night px-6 py-5 text-foreground"
               >
                 {who && <p className="mb-2 truncate text-sm text-muted">{who}</p>}
                 <nav aria-label={t('account')}>
@@ -171,7 +173,7 @@ export function SiteHeader() {
           </summary>
           <nav
             aria-label={t('nav')}
-            className="absolute inset-x-3 top-full rounded-[26px_6px_26px_26px] bg-plum px-6 pt-2.5 pb-6 text-white"
+            className="absolute inset-x-3 top-full rounded-[26px_6px_26px_26px] bg-night px-6 pt-2.5 pb-6 text-foreground"
           >
             {[...pages, ...(signedIn ? [favorites, ...mine] : [])].map((l) => link(l, row))}
             {orgPending && <div className="min-h-14" />}

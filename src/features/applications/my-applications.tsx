@@ -90,9 +90,9 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   const pill = (status: MyApplication['status']) =>
     status === 'approved'
-      ? 'bg-green text-white'
+      ? 'bg-forest text-white'
       : status === 'pending'
-        ? 'bg-yellow text-plum'
+        ? 'bg-sun text-ink'
         : 'bg-soft text-foreground'
 
   const tabs: { id: Tab; label: string; count: number }[] = [
@@ -103,11 +103,11 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* One row, over the band's lower edge. */}
+      {/* One row, over the ribbon. */}
       <div
         role="tablist"
         aria-label={ta('mineTitle')}
-        className="-m-1 flex items-center gap-2 overflow-x-auto bg-pink p-1 text-plum [scrollbar-width:none]"
+        className="flex items-center gap-2 overflow-x-auto rounded-xl bg-card p-1.5 [scrollbar-width:none]"
       >
         {tabs.map((item) => {
           const active = tab === item.id
@@ -124,7 +124,7 @@ export function MyApplications({ rows }: { rows: MyApplication[] }) {
             >
               <span>{item.label}</span>
               <span
-                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+                className={`rounded-lg px-2 py-0.5 text-[13px] font-bold ${active ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
               >
                 {item.count}
               </span>

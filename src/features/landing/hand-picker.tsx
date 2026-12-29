@@ -17,6 +17,7 @@ import health from './stills/health.webp'
 import hungerPoverty from './stills/hunger_poverty.webp'
 
 import { InlineScript } from '@/components/inline-script'
+import { MovingRibbon } from '@/components/ribbon/moving-ribbon'
 import { pageIdle } from '@/components/page-idle'
 import { resultLocationLabel } from '@/features/search/result-location'
 import type { SearchResult } from '@/features/search/search-opportunities'
@@ -71,12 +72,12 @@ function Card({ row }: { row: SearchResult }) {
     <li className="flex">
       <Link
         href={`/voluntariados/${row.id}`}
-        className="lift leaf flex w-full flex-col gap-2 bg-white p-[26px] text-plum"
+        className="lift leaf flex w-full flex-col gap-2 bg-card p-[26px]"
       >
         <span className="flex flex-wrap gap-1.5 text-sm font-bold">
-          {where && <span className="rounded-lg bg-pink px-2.5 py-[3px]">{where}</span>}
+          {where && <span className="rounded-lg bg-soft px-2.5 py-[3px]">{where}</span>}
           {row.source_url && (
-            <span className="rounded-lg bg-plum px-2.5 py-[3px] text-white">
+            <span className="rounded-lg bg-foreground px-2.5 py-[3px] text-background">
               {ts('publicCall')}
             </span>
           )}
@@ -221,12 +222,14 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
     return stop
   }, [])
 
-  const arrow = 'grid size-12 flex-none place-items-center rounded-full bg-pink text-plum'
+  const arrow =
+    'grid size-12 flex-none place-items-center rounded-full bg-foreground text-background'
   return (
     <>
-      <div className="relative -mt-[54px]">
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[78px] bg-rose" />
-        <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
+      <div className="relative overflow-clip">
+        <MovingRibbon className="absolute! inset-x-0 top-2" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[78px] bg-soft" />
+        <div ref={layer} aria-hidden className="arm-edge pointer-events-none absolute inset-0" />
         <div
           ref={strip}
           role="group"
@@ -244,7 +247,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                 onClick={() => {
                   pick(i)
                 }}
-                className="arm relative flex flex-col text-plum"
+                className="arm relative flex flex-col"
               >
                 <span data-hand className="arm-hand relative block w-full">
                   <Image
@@ -260,7 +263,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                   />
                 </span>
                 <span
-                  className={`arm-label relative flex min-h-[78px] w-full items-center justify-center px-1 py-2 text-center leading-[1.1] font-bold ${on ? 'bg-plum text-white' : 'bg-rose'}`}
+                  className={`arm-label relative flex min-h-[78px] w-full items-center justify-center px-1 py-2 text-center leading-[1.1] font-bold ${on ? 'bg-accent text-on-accent' : 'bg-soft'}`}
                 >
                   {tc(c)}
                 </span>
@@ -271,7 +274,7 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
         <InlineScript html={centreScript(CAUSES.indexOf(initial))} />
       </div>
 
-      <section className="bg-plum pt-12 pb-[52px] text-white md:pt-16 md:pb-20">
+      <section className="pt-12 pb-[52px] md:pt-16 md:pb-20">
         <div className="wrap">
           <div className="mb-7 flex items-start gap-4">
             <h2
@@ -310,12 +313,12 @@ export function HandPicker({ data, initial }: { data: CauseRows | null; initial:
                   <Card key={row.id} row={row} />
                 ))}
               </ul>
-              <Link href={causeSearchHref(cause)} className="btn btn-primary mt-7 h-[52px]">
+              <Link href={causeSearchHref(cause)} className="btn btn-secondary mt-7 h-[52px]">
                 {t('seeAll')}
               </Link>
             </>
           ) : (
-            <div className="leaf border-[3px] border-pink p-[clamp(24px,4vw,44px)]">
+            <div className="leaf border-[3px] border-accent p-[clamp(24px,4vw,44px)]">
               <p className="mb-5 max-w-[46ch] text-[22px]">
                 {t(found ? 'causeEmpty' : 'loadFailed')}
               </p>

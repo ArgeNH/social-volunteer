@@ -7,7 +7,7 @@ export function SiteFooter() {
   const t = useTranslations('footer')
   const tl = useTranslations('landing')
   return (
-    <footer className="overflow-hidden bg-pink pt-[60px] pb-[34px] text-plum print:hidden">
+    <footer className="overflow-hidden bg-soft pt-[60px] pb-[34px] print:hidden">
       <div className="wrap">
         <p
           aria-hidden

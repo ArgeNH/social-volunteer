@@ -199,7 +199,7 @@ export function OpportunityForm({
   const review = new Set(imported?.review)
   const reviewTag = (name: string) =>
     review.has(name) && (
-      <span className="ml-2 rounded-lg bg-yellow px-2 py-0.5 text-[13px] font-semibold text-plum">
+      <span className="ml-2 rounded-lg bg-sun px-2 py-0.5 text-[13px] font-semibold text-ink">
         {t('import.review')}
       </span>
     )
@@ -258,7 +258,7 @@ export function OpportunityForm({
         name={name}
         value={value}
         defaultChecked={checked}
-        className="size-4 accent-violet"
+        className="size-4 accent-accent"
       />
       {label}
     </label>
@@ -357,7 +357,7 @@ export function OpportunityForm({
                     onChange={() => {
                       setType(v)
                     }}
-                    className="size-4 accent-violet"
+                    className="size-4 accent-accent"
                   />
                   {t(`scheduleType.${v}`)}
                 </label>
@@ -460,7 +460,7 @@ export function OpportunityForm({
                 onChange={(e) => {
                   setRemote(e.target.checked)
                 }}
-                className="size-4 accent-violet"
+                className="size-4 accent-accent"
               />
               {t('fields.is_remote')}
             </label>

@@ -1,6 +1,6 @@
-# Brand Guidelines v2.0
+# Brand Guidelines v3.0
 
-> Last updated: 2026-12-25 (rosa y ciruela, nombre sin punto)
+> Last updated: 2026-12-28 (paleta Selva, mano de píxeles)
 > Status: Active
 
 ## Quick Reference
@@ -9,8 +9,8 @@
 | --------------- | -------------------------------------------------- |
 | Name            | Una Mano                                           |
 | Tagline         | Voluntariado cerca de ti · Volunteering near you   |
-| Primary Color   | #FFB7D5 (rosa)                                     |
-| Secondary Color | #2A0A22 (ciruela)                                  |
+| Primary Color   | #0F6B43 (verde bosque)                             |
+| Secondary Color | #FFB02E (sol), sobre #F7FAEC o #06140E             |
 | Fonts           | Gabarito (títulos) + Atkinson Hyperlegible (texto) |
 | Mascota         | Manito                                             |
 | Voice           | Cercana, directa, concreta                         |
@@ -25,7 +25,7 @@
 
 ## 1. Color y 2. Tipografía
 
-Viven en [`DESIGN.md`](../DESIGN.md), junto con formas, componentes, movimiento, las manos de las causas y la mascota Manito. Esta guía conserva el nombre, el logo y la voz.
+Viven en [`DESIGN.md`](../DESIGN.md), junto con la cinta, formas, componentes, movimiento, las manos de las causas y la mascota Manito. Esta guía conserva el nombre, el logo y la voz.
 
 ---
 
@@ -33,27 +33,27 @@ Viven en [`DESIGN.md`](../DESIGN.md), junto con formas, componentes, movimiento,
 
 ### Variants
 
-- Wordmark: "Una Mano" en Gabarito 900, sin punto: ciruela sobre rosa o fondo claro, y claro sobre fondo oscuro.
-- Mascota: Manito (ver `DESIGN.md`).
-- Ícono: la mano abierta de Manito sobre un cuadro rosa, simplificada (ver `DESIGN.md` › Mascota). En `favicon.ico`, el de 16 px es un dibujo aparte, ajustado a la cuadrícula de píxeles, y el de 32 px va sin boca.
+- Logo: la mano de píxeles junto a "Una Mano" en Gabarito 900, sin punto. Hay versión para fondo claro, para fondo oscuro y de un solo color (ver `DESIGN.md` › Logo).
+- Ícono: la mano sobre verde casi negro.
+- Mascota: Manito (ver `DESIGN.md`). Acompaña, no reemplaza al logo.
 
 ### Archivos
 
-| Archivo                                                                                       | Uso                                                                                              |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `docs/brand/wordmark-sobre-rosa.svg`, `wordmark-sobre-oscuro.svg`, `wordmark-sobre-claro.svg` | Wordmark en curvas, no necesita la fuente. El de rosa trae su fondo; los otros son transparentes |
-| `docs/brand/manito-saluda.svg`, `manito-senala.svg`, `manito-celebra.svg`                     | Poses de Manito, exportadas de `manito.tsx`. Solo sobre fondo claro                              |
-| `docs/brand/icono.svg`                                                                        | Ícono vectorial, para perfiles y piezas grandes                                                  |
-| `src/app/favicon.ico`                                                                         | Pestaña del navegador (16, 32 y 48 px)                                                           |
-| `src/app/apple-icon.png`                                                                      | Inicio de iPhone y iPad (180 px, sin esquinas: iOS las redondea)                                 |
-| `public/icons/`                                                                               | Íconos de Android, enlazados desde `src/app/manifest.ts`                                         |
+| Archivo                                                                                     | Uso                                                                 |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `docs/brand/wordmark-sobre-claro.svg`, `wordmark-sobre-oscuro.svg`, `wordmark-un-color.svg` | Logo en curvas y sin fondo, no necesita la fuente                   |
+| `docs/brand/icono.svg`                                                                      | Ícono vectorial, para perfiles y piezas grandes                     |
+| `docs/brand/manito-saluda.svg`, `manito-senala.svg`, `manito-celebra.svg`                   | Poses de Manito, exportadas de `manito.tsx`. Solo sobre fondo claro |
+| `src/app/favicon.ico`                                                                       | Pestaña del navegador (16, 32 y 48 px)                              |
+| `src/app/apple-icon.png`                                                                    | Inicio de iPhone y iPad (180 px, sin esquinas: iOS las redondea)    |
+| `public/icons/`                                                                             | Íconos de Android, enlazados desde `src/app/manifest.ts`            |
 
-Los íconos y las poses se regeneran con `npx tsx scripts/brand-icons.tsx` cuando cambie `manito.tsx`. Los wordmarks son archivos fijos.
+Todos se regeneran con `npx tsx scripts/brand-icons.tsx` cuando cambien `brand-mark.tsx`, `manito.tsx` o sus colores.
 
 ### Don'ts
 
 - No escribir "UnaMano" junto, ni "una mano" en minúsculas, como marca.
-- No agregarle un punto al wordmark, ni girarlo, estirarlo o darle sombra.
+- No agregarle un punto al logo, ni girarlo, estirarlo, suavizar los cuadritos o darle sombra.
 - No traducir el nombre ("Lend a Hand" es solo una explicación, no la marca).
 
 ---

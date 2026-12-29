@@ -3,7 +3,7 @@
 export type ManitoPose = 'saluda' | 'senala' | 'celebra'
 
 export const SUN = '#ffd21f'
-export const INK = '#2a0a22'
+export const INK = '#0a2117'
 const outline = { stroke: INK, strokeWidth: 3.5 }
 
 // Finger lengths and angles, thumb [length, angle], whole-hand tilt and mouth per pose.
@@ -52,7 +52,7 @@ export const POSES: Record<
 }
 
 // Builds SVG attribute strings from numbers (tagged, so numbers need no String()).
-export const n = (parts: TemplateStringsArray, ...values: number[]) =>
+const n = (parts: TemplateStringsArray, ...values: number[]) =>
   String.raw({ raw: parts }, ...values)
 
 function Finger({

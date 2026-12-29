@@ -102,11 +102,11 @@ export default async function PublicOrganizationPage({
       eyebrow={
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
           {badge === 'verified' ? (
-            <span className="rounded-lg bg-green px-3 py-1 text-white">
+            <span className="rounded-lg bg-forest px-3 py-1 text-white">
               <span aria-hidden="true">✓</span> {to('verified')}
             </span>
           ) : (
-            <span className="rounded-lg bg-white px-3 py-1 text-plum">
+            <span className="rounded-lg bg-card px-3 py-1 text-foreground">
               {org.is_sample
                 ? ts('sample')
                 : badge === 'unclaimed'

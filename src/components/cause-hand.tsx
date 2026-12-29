@@ -11,11 +11,11 @@ export const HANDS: Record<Cause, { skin: string; shade: string; sleeve: string 
   hunger_poverty: { skin: '#f7cfa9', shade: '#dfaa7d', sleeve: '#e0245e' },
   equality_inclusion: { skin: '#6f4128', shade: '#55301b', sleeve: '#ffc21a' },
   children_elderly: { skin: '#c58351', shade: '#a4683a', sleeve: '#d52b1e' },
-  emergencies: { skin: '#efb688', shade: '#d29263', sleeve: '#2a0a22' },
+  emergencies: { skin: '#efb688', shade: '#d29263', sleeve: '#557181' },
 }
 
-// Dark parts, lighter than plum so they still show on a dark card.
-const DARK = '#7a5570'
+// Dark parts, light enough to show on a dark card.
+const DARK = '#5f7569'
 
 /** What each hand holds: a plant, a macaw, a pencil, a first aid kit, a carrot, an equals sign, a pinwheel, a torch. */
 const OBJECTS: Record<Cause, ReactNode> = {

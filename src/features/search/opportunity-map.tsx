@@ -97,7 +97,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
         id: 'radius',
         type: 'line',
         source: 'radius',
-        paint: { 'line-color': '#5b2bb5', 'line-width': 2, 'line-dasharray': [2, 2] },
+        paint: { 'line-color': '#0f6b43', 'line-width': 2, 'line-dasharray': [2, 2] },
       })
       m.addSource('pins', { type: 'geojson', data: points([], null) })
       m.addLayer({
@@ -107,7 +107,7 @@ export function OpportunityMap({ results, center, radiusKm, selectedId, onSelect
         paint: {
           'circle-color': ['get', 'color'],
           'circle-radius': ['case', ['get', 'selected'], 10, 7],
-          'circle-stroke-color': ['case', ['get', 'selected'], '#2a0a22', '#ffffff'],
+          'circle-stroke-color': ['case', ['get', 'selected'], '#0a2117', '#ffffff'],
           'circle-stroke-width': ['case', ['get', 'selected'], 3, 2],
         },
       })

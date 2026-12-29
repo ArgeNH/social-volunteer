@@ -58,7 +58,7 @@ export function ClaimCard({ claim }: { claim: OpenClaim }) {
         </h2>
         <p className="text-muted">{claim.org_city}</p>
         <p
-          className={`mt-2 inline-block rounded-lg px-3 py-0.5 text-sm font-semibold ${claim.kind === 'remove' ? 'bg-yellow text-plum' : 'bg-soft text-foreground'}`}
+          className={`mt-2 inline-block rounded-lg px-3 py-0.5 text-sm font-semibold ${claim.kind === 'remove' ? 'bg-sun text-ink' : 'bg-soft text-foreground'}`}
         >
           {t(`kinds.${claim.kind}`)}
         </p>
