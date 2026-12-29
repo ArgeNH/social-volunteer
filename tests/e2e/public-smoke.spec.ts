@@ -207,18 +207,28 @@ test.describe('Search filters on a phone (ES & EN)', () => {
     expect(last.cards).toBeGreaterThan(0)
   })
 
-  test('going back from a result returns to the same place of its page', async ({ page }) => {
-    await page.goto('/es/buscar?country=CO')
-    await page.getByRole('button', { name: 'Página 2', exact: true }).click()
-    await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
-    const last = page.getByRole('main').getByRole('article').last()
-    const title = await last.getByRole('link').first().innerText()
-    await last.getByRole('link').first().click()
-    await expect(page).toHaveURL(/\/es\/voluntariados\//)
-    await page.goBack()
-    await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
-    await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
-  })
+  for (const way of ['browser', 'link'] as const) {
+    test(`going back with the ${way} returns to the same place of the page`, async ({ page }) => {
+      const link = page.getByRole('link', { name: 'Volver a la búsqueda' })
+      await page.goto('/es/buscar?country=CO')
+      await page.getByRole('button', { name: 'Página 2', exact: true }).click()
+      await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
+      const last = page.getByRole('main').getByRole('article').last()
+      const title = await last.getByRole('link').first().innerText()
+      await last.getByRole('link').first().click()
+      await expect(page).toHaveURL(/\/es\/voluntariados\//)
+      const opportunity = page.url()
+      await (way === 'link' ? link.click() : page.goBack())
+      await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
+      await expect(page.getByRole('link', { name: title }).first()).toBeInViewport()
+
+      // Without a search before it, the link opens a new one.
+      await page.goto('/es')
+      await page.goto(opportunity)
+      await link.click()
+      await expect(page).toHaveURL('/es/buscar')
+    })
+  }
 
   test('choosing the same page in the menu closes it', async ({ page }) => {
     await page.goto('/es/buscar?mode=remote')

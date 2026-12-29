@@ -36,7 +36,10 @@ test.describe('Full volunteering E2E flow', () => {
 
       await test.step('Volunteer signs in and opens the Voluntariado from /es/buscar', async () => {
         await signInInBrowser(volunteerPage, data.volunteerUser)
-        await volunteerPage.goto(`/es/buscar?cause=${data.cause}`)
+        // With the title: other results of the cause could leave it on another page.
+        await volunteerPage.goto(
+          `/es/buscar?cause=${data.cause}&q=${encodeURIComponent(data.opportunityTitle)}`,
+        )
         const oppLink = volunteerPage.getByRole('link', { name: data.opportunityTitle })
         await expect(oppLink).toBeVisible()
         await oppLink.click()

@@ -275,7 +275,8 @@ export function SearchView({
     selectedId,
     highlightedId,
     onSelect: (id) => {
-      if (id === null) {
+      const index = results.findIndex((r) => r.id === id)
+      if (id === null || index < 0) {
         setSelectedId(null)
         return
       }
@@ -283,7 +284,7 @@ export function SearchView({
       flushSync(() => {
         setSelectedId(id)
         setView('list')
-        openPage(pageOfRow(results.findIndex((r) => r.id === id)))
+        openPage(pageOfRow(index))
       })
       scrollToElement(`result-${id}`, 'nearest')
     },
