@@ -13,6 +13,7 @@ import {
   useTransition,
   type ReactNode,
 } from 'react'
+import { flushSync } from 'react-dom'
 
 import { interpretSearchAction } from './actions'
 import {
@@ -62,8 +63,12 @@ export interface MapSlotProps {
   /** Nothing when a place is searched whole: the map shows every result instead of a radius. */
   center: { lat: number; lng: number } | undefined
   radiusKm: number
+  /** The pin chosen on the map. */
   selectedId: string | null
-  onSelect: (id: string) => void
+  /** The pin of the card under the mouse or the focus. */
+  highlightedId: string | null
+  /** Nothing when an empty part of the map is chosen. */
+  onSelect: (id: string | null) => void
 }
 
 export function SearchView({
@@ -111,6 +116,14 @@ export function SearchView({
   )
   const [places, setPlaces] = useState<Place[]>(() => initial?.places ?? [])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null)
+  // Both belong to one search. Compared here, not in update(): links and history change it too.
+  const [markedQuery, setMarkedQuery] = useState(query)
+  if (markedQuery !== query) {
+    setMarkedQuery(query)
+    setSelectedId(null)
+    setHighlightedId(null)
+  }
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -198,20 +211,26 @@ export function SearchView({
     )
   }
 
-  const select = (id: string) => {
-    setSelectedId(id)
-  }
   const map = renderMap?.({
     results,
     center,
     radiusKm: filters.radiusKm,
     selectedId,
+    highlightedId,
     onSelect: (id) => {
-      setSelectedId(id)
-      setView('list')
-      document
-        .getElementById(`result-${id}`)
-        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      if (id === null) {
+        setSelectedId(null)
+        return
+      }
+      // On phones the list is hidden behind the map: show it first, or there is nowhere to scroll.
+      flushSync(() => {
+        setSelectedId(id)
+        setView('list')
+      })
+      document.getElementById(`result-${id}`)?.scrollIntoView({
+        block: 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
     },
   })
 
@@ -485,8 +504,8 @@ export function SearchView({
                     <ResultCard
                       result={r}
                       selected={r.id === selectedId}
-                      onSelect={() => {
-                        select(r.id)
+                      onHighlight={(on) => {
+                        setHighlightedId((now) => (on ? r.id : now === r.id ? null : now))
                       }}
                       action={
                         favoritesReady && (
