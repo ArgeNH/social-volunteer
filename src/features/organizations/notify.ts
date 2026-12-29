@@ -38,3 +38,38 @@ export async function notifyOrganizationDecision(
     console.error('[email] organization notify failed', e)
   }
 }
+
+/** Tells whoever registered an organization, or sent it again, that it is under review. Never throws. */
+export async function notifyOrganizationReceived(
+  organizationId: string,
+  deps: SendDeps = {},
+): Promise<void> {
+  try {
+    const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
+    const { data, error } = await db.rpc('organization_received_recipient', {
+      p_org_id: organizationId,
+    })
+    if (error) throw new Error(error.message)
+    for (const r of data) {
+      const locale = asLocale(r.locale)
+      const result = await sendOrganizationEmail(
+        {
+          kind: 'organization_received',
+          organizationId,
+          cycle: r.cycle,
+          to: r.email,
+          locale,
+          vars: {
+            orgName: r.org_name,
+            reason: null,
+            url: `${getSiteUrl()}/${locale}/organizacion`,
+          },
+        },
+        { ...deps, db },
+      )
+      if (result === 'failed') console.error('[email] organization email failed', organizationId)
+    }
+  } catch (e) {
+    console.error('[email] organization notify failed', e)
+  }
+}

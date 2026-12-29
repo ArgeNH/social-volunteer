@@ -82,11 +82,14 @@ function StepHeader({ num, title, hint }: { num: number; title: string; hint?: s
 export function OrganizationForm({
   action,
   organization,
+  accountEmail,
   listed = [],
 }: {
   action: (prev: FormState, form: FormData) => Promise<FormState>
   /** A rejected organization to fix and resubmit; omitted when registering. */
   organization?: Org
+  /** Where the notices about the organization go. */
+  accountEmail: string | undefined
   /** Organizations nobody manages yet, suggested when they share the typed website. */
   listed?: Pick<Org, 'id' | 'name' | 'city' | 'website'>[]
 }) {
@@ -209,6 +212,14 @@ export function OrganizationForm({
       {errors.form && (
         <p role="alert" className="text-danger">
           {t(`errors.${errors.form}`)}
+        </p>
+      )}
+      {accountEmail && (
+        <p className="text-sm text-muted">
+          {t.rich('noticesTo', {
+            email: accountEmail,
+            mail: (chunks) => <strong className="break-words text-foreground">{chunks}</strong>,
+          })}
         </p>
       )}
       <button type="submit" disabled={pending} className="btn btn-primary self-start">

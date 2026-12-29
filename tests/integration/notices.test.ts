@@ -6,7 +6,10 @@ import { adminSql, deleteCreatedUsers, newUser, serviceRole } from './helpers'
 
 import { notifyAdmins } from '@/features/admin/notify'
 import { notifyClaimDecision } from '@/features/claims/notify'
-import { notifyOrganizationDecision } from '@/features/organizations/notify'
+import {
+  notifyOrganizationDecision,
+  notifyOrganizationReceived,
+} from '@/features/organizations/notify'
 import type { EmailMessage } from '@/lib/email'
 
 type User = Awaited<ReturnType<typeof newUser>>
@@ -112,6 +115,40 @@ test('every admin hears once, in their language, that an organization arrived', 
   expect(es?.html).not.toContain('900123456-7')
 })
 
+test('whoever registers hears once, in their language, that it is under review', async () => {
+  const quiet = vi.spyOn(console, 'error').mockReturnValue()
+  await notifyOrganizationReceived(orgId, {
+    ...deps,
+    send: () => Promise.reject(new Error('SES down')),
+  })
+  expect(quiet).toHaveBeenCalled()
+  quiet.mockRestore()
+
+  // The one that failed goes out now, and only once.
+  sent.length = 0
+  await notifyOrganizationReceived(orgId, deps)
+  await notifyOrganizationReceived(orgId, deps)
+  expect(sent.map((m) => [m.to, m.subject])).toEqual([[owner.email, 'We received Org avisada']])
+  expect(sent[0]?.text).toMatch(/\/en\/organizacion$/)
+  // The NIT stays in the panel.
+  expect(sent[0]?.html).not.toContain('900123456-7')
+})
+
+test('an organization nobody manages gets no confirmation', async () => {
+  sent.length = 0
+  const unclaimed = one(
+    `insert into public.organizations (owner_user_id, name, legal_id, description, city, region, status)
+     values (null, 'Org pendiente sin dueño', 'fuente: example.org', 'Transcrita', 'Cali', 'Valle', 'pending')
+     returning id`,
+  )
+  try {
+    await notifyOrganizationReceived(unclaimed, deps)
+    expect(sent).toEqual([])
+  } finally {
+    adminSql(`delete from public.organizations where id = '${unclaimed}'`)
+  }
+})
+
 test('each decision reaches the administrator in their language, a second rejection too', async () => {
   sent.length = 0
   // Still pending: nothing to say.
@@ -133,6 +170,11 @@ test('each decision reaches the administrator in their language, a second reject
   expect(toOurAdmins()).toHaveLength(2)
 
   sent.length = 0
+  await notifyOrganizationReceived(orgId, deps)
+  await notifyOrganizationReceived(orgId, deps)
+  expect(sent.map((m) => [m.to, m.subject])).toEqual([[owner.email, 'We received Org avisada']])
+
+  sent.length = 0
   expect((await decide('rejected', 'Falta el sitio')).error).toBeNull()
   await notifyOrganizationDecision(orgId, deps)
   expect(sent[0]?.text).toContain('Reason: Falta el sitio')
@@ -143,6 +185,11 @@ test('each decision reaches the administrator in their language, a second reject
   await notifyOrganizationDecision(orgId, deps)
   expect(sent.map((m) => m.subject)).toEqual(['Org avisada is now verified on Una Mano'])
   expect(sent[0]?.text).not.toContain('Reason')
+
+  // Already decided: nothing is under review.
+  sent.length = 0
+  await notifyOrganizationReceived(orgId, deps)
+  expect(sent).toEqual([])
 })
 
 test('the notice of a claim does not stop the email with its decision', async () => {
@@ -258,6 +305,64 @@ test('only the server reads who gets the emails', async () => {
     p_subject: 'organization',
     p_id: orgId,
   })
+  const received = await ana.client.rpc('organization_received_recipient', { p_org_id: orgId })
+  expect(received.error?.code).toBe('42501')
   expect(decision.error?.code).toBe('42501')
   expect(request.error?.code).toBe('42501')
+})
+
+test('the log takes every kind of notice, once per subject', () => {
+  const opportunity = one(
+    `insert into public.opportunities
+       (org_id, title, description, cause, is_remote, schedule_type, duration_hours, status)
+     values ('${orgId}', 'Jornada registrada', 'Prueba', 'environment', true, 'one_off', 2, 'published')
+     returning id`,
+  )
+  const session = () =>
+    one(
+      `insert into public.opportunity_sessions (opportunity_id, starts_at, ends_at, spots_total)
+       values ('${opportunity}', now() + interval '1 day', now() + interval '26 hours', 5)
+       returning id`,
+    )
+  const [first, second] = [session(), session()]
+  const application = one(
+    `insert into public.applications (session_id, volunteer_id, status)
+     values ('${first}', '${ben.id}', 'pending')
+     returning id`,
+  )
+  const review = one(
+    `begin;
+     alter table public.reviews disable trigger user;
+     insert into public.reviews (organization_id, volunteer_id, rating)
+     values ('${orgId}', '${ben.id}', 5);
+     alter table public.reviews enable trigger user;
+     commit;
+     select id from public.reviews where volunteer_id = '${ben.id}'`,
+  )
+  const log = (kind: string, subjects: Record<string, string>) =>
+    adminSql(
+      `insert into public.email_log (kind, cycle, recipient, ${Object.keys(subjects).join(', ')})
+       values ('${kind}', '2027-01-01', 'a@cerca.test',
+         ${Object.values(subjects)
+           .map((id) => `'${id}'`)
+           .join(', ')})`,
+    )
+  log('organization_received', { organization_id: orgId })
+  log('volunteer_cancelled', { application_id: application })
+  log('application_pending', { application_id: application })
+  log('certificate_available', { application_id: application })
+  log('opportunity_hidden', { opportunity_id: opportunity })
+  log('review_created', { review_id: review })
+  log('hours_to_confirm', { session_id: first })
+  // Two dates can end at the same time: each one has its own reminder.
+  log('hours_to_confirm', { session_id: second })
+
+  expect(() => log('hours_to_confirm', { session_id: first })).toThrow(/email_log_once/)
+  expect(() =>
+    log('opportunity_hidden', { opportunity_id: opportunity, session_id: first }),
+  ).toThrow(/email_log_one_subject/)
+  expect(() => log('unknown', { organization_id: orgId })).toThrow(/email_log_kind_check/)
+
+  // Its organization cannot be deleted while the application exists.
+  adminSql(`delete from public.applications where id = '${application}'`)
 })

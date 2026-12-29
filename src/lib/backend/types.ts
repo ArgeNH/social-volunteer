@@ -167,10 +167,13 @@ export type Database = {
           error: string | null
           id: number
           kind: string
+          opportunity_id: string | null
           organization_id: string | null
           recipient: string
           report_target_id: string | null
+          review_id: string | null
           sent_at: string | null
+          session_id: string | null
         }
         Insert: {
           application_id?: string | null
@@ -179,10 +182,13 @@ export type Database = {
           error?: string | null
           id?: never
           kind: string
+          opportunity_id?: string | null
           organization_id?: string | null
           recipient: string
           report_target_id?: string | null
+          review_id?: string | null
           sent_at?: string | null
+          session_id?: string | null
         }
         Update: {
           application_id?: string | null
@@ -191,10 +197,13 @@ export type Database = {
           error?: string | null
           id?: never
           kind?: string
+          opportunity_id?: string | null
           organization_id?: string | null
           recipient?: string
           report_target_id?: string | null
+          review_id?: string | null
           sent_at?: string | null
+          session_id?: string | null
         }
         Relationships: [
           {
@@ -212,10 +221,31 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "email_log_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "email_log_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_log_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_log_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity_sessions"
             referencedColumns: ["id"]
           },
         ]
@@ -937,6 +967,15 @@ export type Database = {
           org_name: string
           reason: string
           status: Database["public"]["Enums"]["org_status"]
+        }[]
+      }
+      organization_received_recipient: {
+        Args: { p_org_id: string }
+        Returns: {
+          cycle: string
+          email: string
+          locale: string
+          org_name: string
         }[]
       }
       organization_reviews: {

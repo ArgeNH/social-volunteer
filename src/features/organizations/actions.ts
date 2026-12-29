@@ -3,6 +3,7 @@
 import { hasLocale } from 'next-intl'
 import { z } from 'zod'
 
+import { notifyOrganizationReceived } from './notify'
 import { organizationSchema } from './schema'
 
 import { notifyAdmins } from '@/features/admin/notify'
@@ -71,7 +72,7 @@ export async function registerOrganization(_prev: FormState, form: FormData): Pr
       ok: false,
       errors: { form: error.code === 'WRITE_CONFLICT' ? 'duplicate' : 'unknown' },
     }
-  await notifyAdmins('organization', data.id)
+  await Promise.all([notifyAdmins('organization', data.id), notifyOrganizationReceived(data.id)])
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }
@@ -98,7 +99,10 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
     p_region: d.region,
   })
   if (error) return { ok: false, errors: { form: 'unknown' } }
-  await notifyAdmins('organization', orgId.data)
+  await Promise.all([
+    notifyAdmins('organization', orgId.data),
+    notifyOrganizationReceived(orgId.data),
+  ])
   redirect({ href: '/organizacion', locale })
   return { ok: true }
 }

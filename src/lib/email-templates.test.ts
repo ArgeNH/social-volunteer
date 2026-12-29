@@ -119,6 +119,18 @@ test('the organization email gives the reason only when rejected, escaped', () =
   expect(no.text + yes.text + no.subject + yes.subject).not.toMatch(/email\./)
 })
 
+test('the confirmation of a registration says it is under review, escaped', () => {
+  const vars = { orgName: 'Verde <i>', reason: null, url: 'https://example.org/es/organizacion' }
+  const es = renderOrganizationEmail('organization_received', 'es', vars)
+  expect(es.subject).toBe('Recibimos Verde <i>')
+  expect(es.text).toContain('en revisión')
+  expect(es.text).toContain(vars.url)
+  expect(es.html).not.toContain('<i>')
+  const en = renderOrganizationEmail('organization_received', 'en', vars)
+  expect(en.text).toContain('under review')
+  expect(es.text + en.text + es.html + en.html).not.toMatch(/email\./)
+})
+
 test('every notice to an admin renders in both locales', () => {
   for (const topic of ['organization', 'manage', 'remove', 'opportunity', 'review'] as const)
     for (const locale of ['es', 'en'] as const) {

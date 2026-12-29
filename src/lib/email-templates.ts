@@ -266,27 +266,29 @@ export function renderClaimEmail(
   })
 }
 
+export type OrganizationEmailKind = Decision | 'organization_received'
+
 export interface OrganizationEmailVars {
   orgName: string
-  /** Why it was rejected; null when verified. */
+  /** Why it was rejected; null otherwise. */
   reason: string | null
   url: string
 }
 
-/** The decision on a registered organization, for its administrator. */
+/** A registered organization is under review, or was decided: for its administrator. */
 export function renderOrganizationEmail(
-  decision: Decision,
+  kind: OrganizationEmailKind,
   locale: Locale,
   vars: OrganizationEmailVars,
 ): { subject: string; text: string; html: string } {
   const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
   return renderNotice({
     locale,
-    subject: t(`organization.${decision}.subject`, { org: vars.orgName }),
-    badge: BADGE_STYLE[decision],
-    badgeLabel: t(`organization.${decision}.badge`),
+    subject: t(`organization.${kind}.subject`, { org: vars.orgName }),
+    badge: BADGE_STYLE[kind === 'organization_received' ? 'received' : kind],
+    badgeLabel: t(`organization.${kind}.badge`),
     paragraphs: [
-      t(`organization.${decision}.body`, { org: vars.orgName }),
+      t(`organization.${kind}.body`, { org: vars.orgName }),
       ...(vars.reason ? [t('organization.reason', { reason: vars.reason })] : []),
     ],
     cta: t('organization.cta'),
