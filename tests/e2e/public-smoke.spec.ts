@@ -213,6 +213,10 @@ test.describe('Search filters on a phone (ES & EN)', () => {
       await page.goto('/es/buscar?country=CO')
       await page.getByRole('button', { name: 'Página 2', exact: true }).click()
       await expect(page).toHaveURL('/es/buscar?country=CO&page=2')
+      // The list is still moving to its start (16px from the top): leaving now would save that place.
+      await expect
+        .poll(async () => Math.round((await page.locator('#results').boundingBox())?.y ?? 0))
+        .toBe(16)
       const last = page.getByRole('main').getByRole('article').last()
       const title = await last.getByRole('link').first().innerText()
       await last.getByRole('link').first().click()
