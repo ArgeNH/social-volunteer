@@ -134,7 +134,7 @@ test('whoever registers hears once, in their language, that it is under review',
   expect(sent[0]?.html).not.toContain('900123456-7')
 })
 
-test('an organization nobody manages gets no confirmation', async () => {
+test('an unclaimed organization gets no confirmation', async () => {
   sent.length = 0
   const unclaimed = one(
     `insert into public.organizations (owner_user_id, name, legal_id, description, city, region, status)
