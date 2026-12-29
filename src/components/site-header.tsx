@@ -113,10 +113,10 @@ export function SiteHeader() {
     <header
       className={`relative z-20 print:hidden ${pathname === ORG_PATH ? 'bg-soft' : 'bg-background'}`}
     >
-      <div className="wrap flex min-h-(--nav) items-center gap-x-6 py-2.5 font-bold">
+      <div className="wrap flex min-h-(--nav) items-center gap-x-6 py-2.5 font-bold max-[359px]:gap-x-2">
         <Link
           href="/"
-          className="mr-auto inline-flex min-h-11 items-center gap-2.5 font-display text-[27px] font-black whitespace-nowrap lg:mr-0"
+          className="mr-auto inline-flex min-h-11 items-center gap-2.5 font-display text-[27px] font-black whitespace-nowrap max-[359px]:text-2xl lg:mr-0"
         >
           <BrandMark className="h-8 w-7 flex-none" />
           {BRAND}

@@ -27,6 +27,17 @@ function row(n: number, eastKm: number) {
 
 const ROWS = [0, 5, -5, 2.5, -2.5, 7, -7, 8.5].map((km, i) => row(i + 1, km))
 
+/** Answers the map's requests with an empty style, and keeps their addresses. */
+async function stubMap(page: Page, mapLoads = true) {
+  const mapRequests: string[] = []
+  await page.route('https://maps.geo.*/**', async (route) => {
+    mapRequests.push(route.request().url())
+    if (mapLoads) await route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
+    else await route.abort()
+  })
+  return mapRequests
+}
+
 async function openSearch(
   page: Page,
   {
@@ -35,12 +46,7 @@ async function openSearch(
     search = SEARCH,
   }: { mapLoads?: boolean; rows?: object[]; search?: string } = {},
 ) {
-  const mapRequests: string[] = []
-  await page.route('https://maps.geo.*/**', async (route) => {
-    mapRequests.push(route.request().url())
-    if (mapLoads) await route.fulfill({ json: { version: 8, sources: {}, layers: [] } })
-    else await route.abort()
-  })
+  const mapRequests = await stubMap(page, mapLoads)
   await page.route('**/rpc/search_opportunities**', (route) => route.fulfill({ json: rows }))
   await page.goto(search)
   // The first results come from the server: a change of filter asks from the browser.
@@ -53,6 +59,8 @@ const title = (page: Page, n: number) =>
   page.getByRole('link', { name: `Voluntariado ${String(n)}`, exact: true })
 
 const card = (page: Page, n: number) => page.getByRole('article').filter({ has: title(page, n) })
+
+const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth)
 
 const canvas = (page: Page) => page.locator('canvas.maplibregl-canvas')
 
@@ -459,7 +467,7 @@ test.describe('Search pages on a phone', () => {
       expect(b.right).toBeLessThanOrEqual(390)
       expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44)
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    expect(await pageWidth(page)).toBe(390)
   })
 
   test('tapping a pin of another page shows its card in the list', async ({ page }) => {
@@ -473,3 +481,99 @@ test.describe('Search pages on a phone', () => {
     await expect(card(page, 20)).toBeInViewport({ ratio: 0.9 })
   })
 })
+
+const causes = (page: Page) => page.getByRole('group', { name: /^(Causa|Cause)$/ })
+
+test.describe('Cause chips', () => {
+  for (const lang of ['es', 'en']) {
+    for (const width of [1440, 1280]) {
+      test(`all nine are on screen at ${String(width)}px in ${lang}`, async ({ page }) => {
+        await stubMap(page)
+        await page.setViewportSize({ width, height: 900 })
+        await page.goto(SEARCH.replace('/es/', `/${lang}/`))
+        const chips = causes(page).getByRole('button')
+        await expect(chips).toHaveCount(9)
+        for (const chip of await chips.all()) {
+          // Without scrolling to it: a chip past the edge of the row counts as hidden.
+          await expect(chip).toBeInViewport({ ratio: 0.99 })
+        }
+        expect(await causes(page).evaluate((row) => row.scrollWidth - row.clientWidth)).toBe(0)
+      })
+    }
+  }
+})
+
+test.describe('Cause chips on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  // The faded part of each side, and the focus ring outside a chip.
+  const FADE = { left: 16, right: 40 }
+  const RING = 5
+
+  test('they slide under a faded edge that takes taps', async ({ page }) => {
+    await openSearch(page)
+    const row = causes(page)
+    expect(await row.evaluate((r) => r.scrollWidth > r.clientWidth)).toBe(true)
+    expect(await row.evaluate((r) => getComputedStyle(r).maskImage)).toContain('gradient')
+    expect(await pageWidth(page)).toBe(390)
+
+    // Slide until a chip starts just inside the faded part, and tap it there.
+    const chip = row.getByRole('button', { name: 'Salud' })
+    await chip.evaluate((c, x) => {
+      c.parentElement?.scrollBy({ left: c.getBoundingClientRect().left - x, behavior: 'instant' })
+    }, 390 - FADE.right)
+    const box = await chip.boundingBox()
+    if (!box) throw new Error('The chip is not on screen')
+    await page.touchscreen.tap(390 - FADE.right / 2, box.y + box.height / 2)
+    await expect(chip).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('the keyboard brings each chip out of the faded edge', async ({ page }) => {
+    await openSearch(page)
+    const row = causes(page)
+    const chips = await row.getByRole('button').all()
+    const expectClear = async (chip: Locator) => {
+      await expect(chip).toBeFocused()
+      await expect
+        .poll(async () => {
+          const [c, r] = [await chip.boundingBox(), await row.boundingBox()]
+          if (!c || !r) return false
+          return (
+            c.x - RING >= FADE.left &&
+            c.x + c.width + RING <= 390 - FADE.right &&
+            c.y - RING >= r.y &&
+            c.y + c.height + RING <= r.y + r.height
+          )
+        })
+        .toBe(true)
+    }
+    await chips[0]?.focus()
+    for (const [i, chip] of chips.entries()) {
+      if (i > 0) await page.keyboard.press('Tab')
+      await expectClear(chip)
+    }
+    for (const chip of chips.slice(0, -1).reverse()) {
+      await page.keyboard.press('Shift+Tab')
+      await expectClear(chip)
+    }
+  })
+})
+
+for (const lang of ['es', 'en']) {
+  test(`search is never wider than the screen in ${lang}`, async ({ page }) => {
+    await stubMap(page)
+    await page.goto(SEARCH.replace('/es/', `/${lang}/`))
+    await expect(causes(page)).toBeVisible()
+    for (const width of [320, 360, 390, 639, 640, 768, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await pageWidth(page), `at ${String(width)}px`).toBeLessThanOrEqual(width)
+    }
+    // Open, the menu's button is wider.
+    await page.setViewportSize({ width: 320, height: 900 })
+    await page.locator('header summary').click()
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await pageWidth(page), `menu open at ${String(width)}px`).toBeLessThanOrEqual(width)
+    }
+  })
+}
