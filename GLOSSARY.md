@@ -49,7 +49,7 @@ The hours an **Organization** confirms a volunteer actually gave in one **Sessio
 _Avoid_: Logged hours, self-reported hours
 
 **Certificate** (ES: **Certificado**):
-A record, issued on the volunteer's request, of the **Confirmed Hours** they gave in one **Opportunity** as they stood on the issue date, with a public verification code. A later correction of hours leads to a new **Certificate**; earlier ones keep stating what was true when issued.
+A record, issued on the volunteer's request, of the **Confirmed Hours** they gave in one **Opportunity** as they stood on the issue date, with a public verification code. The **Organization** authorizes it by confirming those hours; it does not issue it. A later correction of hours leads to a new **Certificate**; earlier ones keep stating what was true when issued.
 _Avoid_: Diploma, constancia
 
 **Review** (ES: **Reseña**):
