@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { BackLink } from './back-link'
+
 import { Link } from '@/i18n/navigation'
 
 /**
@@ -17,7 +19,8 @@ export function PageShell({
   children,
 }: {
   title: ReactNode
-  back?: { href: string; label: string }
+  /** `restore`: go back in the history when the page before is the one of `href`. */
+  back?: { href: string; label: string; restore?: boolean }
   eyebrow?: ReactNode
   actions?: ReactNode
   band?: ReactNode
@@ -25,15 +28,16 @@ export function PageShell({
   big?: boolean
   children: ReactNode
 }) {
+  const Back = back?.restore ? BackLink : Link
   const box = narrow ? 'mx-auto w-full max-w-[816px] px-6' : 'wrap'
   return (
     <div className="flex-1">
       <section className="pt-6 pb-7 md:pt-8">
         <div className={`${box} relative flex flex-col gap-4`}>
           {back && (
-            <Link href={back.href} className="self-start text-[15px] font-semibold">
+            <Back href={back.href} className="self-start text-[15px] font-semibold">
               ← {back.label}
-            </Link>
+            </Back>
           )}
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex min-w-0 flex-col gap-3">

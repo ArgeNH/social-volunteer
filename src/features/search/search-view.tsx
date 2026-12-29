@@ -20,6 +20,7 @@ import {
   countPanelFilters,
   DEFAULT_RADIUS_KM,
   QUERY_MAX_LENGTH,
+  SEARCH_LIMIT,
   parseSearchParams,
   patchFilters,
   searchCenter,
@@ -30,7 +31,9 @@ import {
 import { FiltersForm } from './filters-form'
 import type { InitialSearchData } from './initial-search'
 import type { Interpretation } from './interpret'
+import { clampPage, pageCount, pageOfRow, pageRows, parsePage, searchUrl } from './pages'
 import { ResultCard } from './result-card'
+import { ResultPages } from './result-pages'
 import {
   listPlaces,
   searchOpportunities,
@@ -58,7 +61,15 @@ interface Answer {
 // page's own data is no use there: it belongs to the first address, before any filter.
 let lastAnswer: Answer | null = null
 
+function scrollToElement(id: string, block: ScrollLogicalPosition) {
+  document.getElementById(id)?.scrollIntoView({
+    block,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  })
+}
+
 export interface MapSlotProps {
+  /** Every result, not only the page of the list. */
   results: SearchResult[]
   /** Nothing when a place is searched whole: the map shows every result instead of a radius. */
   center: { lat: number; lng: number } | undefined
@@ -92,6 +103,8 @@ export function SearchView({
   const [query, setQuery] = useOptimistic(
     toSearchParams(parseSearchParams(new URLSearchParams(params))).toString(),
   )
+  // Apart from the query on purpose: another page is the same search.
+  const [askedPage, setAskedPage] = useOptimistic(parsePage(params))
   const filters = useMemo(() => parseSearchParams(new URLSearchParams(query)), [query])
   // For answers that arrive later, such as the location or the AI: other filters may have changed.
   const latestFilters = useRef(filters)
@@ -111,6 +124,8 @@ export function SearchView({
   })
   const status: Status = answer?.key !== key ? 'loading' : answer.rows === null ? 'error' : 'ready'
   const results = answer?.key === key ? (answer.rows ?? []) : []
+  const page = clampPage(askedPage, results.length)
+  const pages = pageCount(results.length)
   const hydratedPlacesLocale = useRef<string | null>(
     initial && initial.places !== null ? locale : null,
   )
@@ -124,10 +139,18 @@ export function SearchView({
     setSelectedId(null)
     setHighlightedId(null)
   }
+  // A card that leaves the list never says the mouse or the focus left it.
+  const [markedPage, setMarkedPage] = useState(page)
+  if (markedPage !== page) {
+    setMarkedPage(page)
+    setHighlightedId(null)
+  }
   const [geo, setGeo] = useState<'idle' | 'locating' | 'denied'>('idle')
   const [view, setView] = useState<'list' | 'map'>('list')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
+  // The keywords of the search the box belongs to, whatever is being written in it.
+  const boxKeywords = useRef(filters.q)
   const [queryTooLong, setQueryTooLong] = useState(false)
   const [simpleSearch, setSimpleSearch] = useState(false)
   // What the last sentence set: the next one replaces that, never the filters chosen by hand.
@@ -146,16 +169,50 @@ export function SearchView({
     (f: SearchFilters) => {
       // A location or an AI answer can arrive after leaving: never write over another page's address.
       if (window.location.pathname !== pathname) return
+      boxKeywords.current = f.q
       const qs = toSearchParams(f).toString()
       startTransition(() => {
         setQuery(qs)
+        setAskedPage(1)
         // Not router.replace: the results load here, and page requests that overlap can answer
         // out of order and reload an older address.
-        window.history.replaceState(null, '', qs ? `${pathname}?${qs}` : pathname)
+        window.history.replaceState(null, '', searchUrl(pathname, qs, 1))
       })
     },
-    [pathname, setQuery],
+    [pathname, setQuery, setAskedPage],
   )
+
+  // Back and forward also wait for the AI in useSearchParams: show the entry they reach at once.
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname !== pathname) return
+      const reached = new URLSearchParams(window.location.search)
+      const f = parseSearchParams(reached)
+      startTransition(() => {
+        setQuery(toSearchParams(f).toString())
+        setAskedPage(parsePage(reached))
+      })
+      setSimpleSearch(false)
+      // Only for other keywords: between pages of one search, what is being written stays.
+      if (f.q !== boxKeywords.current) {
+        boxKeywords.current = f.q
+        setQueryDraft(f.q ?? '')
+        setQueryTooLong(false)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+    }
+  }, [pathname, setQuery, setAskedPage])
+
+  function openPage(next: number) {
+    if (next === page) return
+    startTransition(() => {
+      setAskedPage(next)
+      window.history.pushState(null, '', searchUrl(pathname, query, next))
+    })
+  }
 
   useEffect(() => {
     if (hydratedSearchKey.current === key) return
@@ -218,7 +275,8 @@ export function SearchView({
     selectedId,
     highlightedId,
     onSelect: (id) => {
-      if (id === null) {
+      const index = results.findIndex((r) => r.id === id)
+      if (id === null || index < 0) {
         setSelectedId(null)
         return
       }
@@ -226,11 +284,9 @@ export function SearchView({
       flushSync(() => {
         setSelectedId(id)
         setView('list')
+        openPage(pageOfRow(index))
       })
-      document.getElementById(`result-${id}`)?.scrollIntoView({
-        block: 'nearest',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-      })
+      scrollToElement(`result-${id}`, 'nearest')
     },
   })
 
@@ -433,11 +489,18 @@ export function SearchView({
       }
     >
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
-        <section className="flex flex-col gap-4" aria-labelledby="results-heading">
+        <section
+          id="results"
+          className="flex scroll-mt-4 flex-col gap-4"
+          aria-labelledby="results-heading"
+        >
           {/* One row over the ribbon: it fits the 72px overlap on phones too. */}
           <div className="flex min-h-10 flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-4 py-1">
-            <h2 id="results-heading" className="font-bold" aria-live="polite">
+            <h2 id="results-heading" tabIndex={-1} className="font-bold" aria-live="polite">
               {status === 'loading' ? t('loading') : t('results', { count: results.length })}
+              {pages > 1 && (
+                <span className="sr-only">, {t('pageOf', { page, count: pages })}</span>
+              )}
             </h2>
             {map !== undefined && (
               <div role="group" aria-label={t('views')} className="flex gap-2 lg:hidden">
@@ -457,6 +520,12 @@ export function SearchView({
               </div>
             )}
           </div>
+
+          {results.length >= SEARCH_LIMIT && (
+            <p role="status" className="rounded-xl bg-card px-4 py-2 text-sm">
+              {t('limit', { count: SEARCH_LIMIT })}
+            </p>
+          )}
 
           <div className={view === 'map' ? 'hidden lg:block' : ''} aria-busy={status === 'loading'}>
             {status === 'loading' && (
@@ -499,7 +568,7 @@ export function SearchView({
             )}
             {status === 'ready' && results.length > 0 && (
               <ul className="flex flex-col gap-3">
-                {results.map((r) => (
+                {pageRows(results, page).map((r) => (
                   <li key={r.id}>
                     <ResultCard
                       result={r}
@@ -520,6 +589,19 @@ export function SearchView({
                   </li>
                 ))}
               </ul>
+            )}
+            {pages > 1 && (
+              <ResultPages
+                page={page}
+                count={pages}
+                onOpen={(next) => {
+                  flushSync(() => {
+                    openPage(next)
+                  })
+                  document.getElementById('results-heading')?.focus({ preventScroll: true })
+                  scrollToElement('results', 'start')
+                }}
+              />
             )}
           </div>
         </section>

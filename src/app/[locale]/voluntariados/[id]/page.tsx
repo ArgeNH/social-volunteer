@@ -102,7 +102,7 @@ export default async function OpportunityPage({
       <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={eventJsonLd} />
       <PageShell
-        back={{ href: '/buscar', label: t('back') }}
+        back={{ href: '/buscar', label: t('back'), restore: true }}
         title={<span className="block lg:pr-40">{opp.title}</span>}
         actions={
           <span className="absolute right-0 -bottom-[120px] z-[1] hidden h-[255px] w-[130px] overflow-hidden lg:block">
