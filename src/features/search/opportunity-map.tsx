@@ -93,13 +93,22 @@ export function OpportunityMap({
 
   useEffect(() => {
     if (!key || !el.current) return
-    const m = new MlMap({
-      container: el.current,
-      style: mapStyle(key),
-      center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat],
-      zoom: 11,
-      attributionControl: { compact: true },
-    })
+    let m: MlMap
+    try {
+      m = new MlMap({
+        container: el.current,
+        style: mapStyle(key),
+        center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat],
+        zoom: 11,
+        attributionControl: { compact: true },
+      })
+    } catch (e) {
+      // Without WebGL it throws here, before there is an 'error' event to listen to.
+      console.warn('map error', e)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- only creating the map tells it fails
+      setFailed(true)
+      return
+    }
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right')
     m.on('error', (e) => {
       // A style or tile that cannot load (bad key, network) leaves the list as the way in.

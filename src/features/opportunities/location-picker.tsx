@@ -44,13 +44,22 @@ export function LocationPicker({
   useEffect(() => {
     if (!key || !el.current) return
     const start = value ?? BOGOTA
-    const m = new MlMap({
-      container: el.current,
-      style: mapStyle(key),
-      center: [start.lng, start.lat],
-      zoom: value ? 15 : 11,
-      attributionControl: { compact: true },
-    })
+    let m: MlMap
+    try {
+      m = new MlMap({
+        container: el.current,
+        style: mapStyle(key),
+        center: [start.lng, start.lat],
+        zoom: value ? 15 : 11,
+        attributionControl: { compact: true },
+      })
+    } catch (e) {
+      // Without WebGL it throws here, before there is an 'error' event to listen to.
+      console.warn('map error', e)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- only creating the map tells it fails
+      setFailed(true)
+      return
+    }
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right')
     m.on('error', (e) => {
       if (!m.isStyleLoaded()) setFailed(true)
