@@ -351,6 +351,30 @@ test.describe('Search pages', () => {
     await page.goBack()
     await expect(page).toHaveURL(`${SEARCH}&cause=animals&sort=date`)
     await expect(page.getByRole('searchbox')).toHaveValue('')
+    await expect(page.getByText('Búsqueda simple por ahora')).toHaveCount(0)
+  })
+
+  test('back works while a sentence is being understood', async ({ page }) => {
+    await openSearch(page, { rows: manyRows(30) })
+    await pages(page).getByRole('button', { name: 'Página siguiente' }).click()
+    await expectPage(page, 2, 13, 24)
+    const { promise: asked, resolve: answer } = Promise.withResolvers<undefined>()
+    await page.route(/\/es\/buscar/, async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      await asked
+      await route.abort()
+    })
+    await page.getByRole('searchbox').fill('leer')
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Entendiendo…' })).toBeVisible()
+
+    await page.goBack()
+    await expectPage(page, 1, 1, 12)
+    // Same keywords in both entries: what is being written stays.
+    await expect(page.getByRole('searchbox')).toHaveValue('leer')
+    answer(undefined)
+    await expect(page).toHaveURL(/q=leer/)
+    await expectPage(page, 1, 1, 12)
   })
 
   test('changing page does not move the map', async ({ page }) => {

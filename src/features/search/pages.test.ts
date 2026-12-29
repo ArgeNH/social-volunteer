@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { clampPage, pageCount, pageSlots, parsePage, searchUrl } from './pages'
+import { clampPage, pageCount, pageOfRow, pageRows, pageSlots, parsePage, searchUrl } from './pages'
 
 describe('parsePage', () => {
   const p = (q: string) => parsePage(new URLSearchParams(q))
@@ -24,6 +24,13 @@ test('a page past the end is the last one', () => {
 
 test('there are 12 results in a page', () => {
   expect([0, 1, 12, 13, 24, 25, 200].map(pageCount)).toEqual([1, 1, 1, 2, 2, 3, 17])
+})
+
+test('a row is in the page that shows it', () => {
+  const rows = Array.from({ length: 25 }, (_, i) => i)
+  expect(pageRows(rows, 2)).toEqual([12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])
+  expect(pageRows(rows, 3)).toEqual([24])
+  expect([0, 11, 12, 24].map(pageOfRow)).toEqual([1, 1, 2, 3])
 })
 
 test('the address leaves out page 1', () => {

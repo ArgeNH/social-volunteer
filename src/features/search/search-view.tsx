@@ -31,7 +31,7 @@ import {
 import { FiltersForm } from './filters-form'
 import type { InitialSearchData } from './initial-search'
 import type { Interpretation } from './interpret'
-import { clampPage, PAGE_SIZE, pageCount, parsePage, searchUrl } from './pages'
+import { clampPage, pageCount, pageOfRow, pageRows, parsePage, searchUrl } from './pages'
 import { ResultCard } from './result-card'
 import { ResultPages } from './result-pages'
 import {
@@ -149,12 +149,8 @@ export function SearchView({
   const [view, setView] = useState<'list' | 'map'>('list')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [queryDraft, setQueryDraft] = useState(filters.q ?? '')
-  // Going back past a page can reach a search with other keywords.
-  const [draftedQuery, setDraftedQuery] = useState(filters.q)
-  if (draftedQuery !== filters.q) {
-    setDraftedQuery(filters.q)
-    setQueryDraft(filters.q ?? '')
-  }
+  // The keywords of the search the box belongs to, whatever is being written in it.
+  const boxKeywords = useRef(filters.q)
   const [queryTooLong, setQueryTooLong] = useState(false)
   const [simpleSearch, setSimpleSearch] = useState(false)
   // What the last sentence set: the next one replaces that, never the filters chosen by hand.
@@ -173,6 +169,7 @@ export function SearchView({
     (f: SearchFilters) => {
       // A location or an AI answer can arrive after leaving: never write over another page's address.
       if (window.location.pathname !== pathname) return
+      boxKeywords.current = f.q
       const qs = toSearchParams(f).toString()
       startTransition(() => {
         setQuery(qs)
@@ -184,6 +181,30 @@ export function SearchView({
     },
     [pathname, setQuery, setAskedPage],
   )
+
+  // Back and forward also wait for the AI in useSearchParams: show the entry they reach at once.
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname !== pathname) return
+      const reached = new URLSearchParams(window.location.search)
+      const f = parseSearchParams(reached)
+      startTransition(() => {
+        setQuery(toSearchParams(f).toString())
+        setAskedPage(parsePage(reached))
+      })
+      setSimpleSearch(false)
+      // Only for other keywords: between pages of one search, what is being written stays.
+      if (f.q !== boxKeywords.current) {
+        boxKeywords.current = f.q
+        setQueryDraft(f.q ?? '')
+        setQueryTooLong(false)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+    }
+  }, [pathname, setQuery, setAskedPage])
 
   function openPage(next: number) {
     if (next === page) return
@@ -262,7 +283,7 @@ export function SearchView({
       flushSync(() => {
         setSelectedId(id)
         setView('list')
-        openPage(Math.floor(results.findIndex((r) => r.id === id) / PAGE_SIZE) + 1)
+        openPage(pageOfRow(results.findIndex((r) => r.id === id)))
       })
       scrollToElement(`result-${id}`, 'nearest')
     },
@@ -546,7 +567,7 @@ export function SearchView({
             )}
             {status === 'ready' && results.length > 0 && (
               <ul className="flex flex-col gap-3">
-                {results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => (
+                {pageRows(results, page).map((r) => (
                   <li key={r.id}>
                     <ResultCard
                       result={r}

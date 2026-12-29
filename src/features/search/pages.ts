@@ -1,15 +1,27 @@
-export const PAGE_SIZE = 12
+import { z } from 'zod'
+
+const PAGE_SIZE = 12
+
+const pageNumber = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .transform(Number)
+  .catch(1)
 
 /** The page the address asks for: 1 when it is missing or not a positive whole number. */
-export function parsePage(params: URLSearchParams): number {
-  const raw = params.get('page') ?? ''
-  return /^[1-9]\d*$/.test(raw) ? Number(raw) : 1
-}
+export const parsePage = (params: URLSearchParams): number => pageNumber.parse(params.get('page'))
 
 export const pageCount = (total: number): number => Math.max(1, Math.ceil(total / PAGE_SIZE))
 
 /** A page past the end is the last one. */
 export const clampPage = (page: number, total: number): number => Math.min(page, pageCount(total))
+
+/** The rows of one page. */
+export const pageRows = <T>(rows: T[], page: number): T[] =>
+  rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+/** The page that holds the row at `index`. */
+export const pageOfRow = (index: number): number => Math.floor(index / PAGE_SIZE) + 1
 
 /** `query` holds the filters only: the page is not one of them. */
 export function searchUrl(pathname: string, query: string, page: number): string {
