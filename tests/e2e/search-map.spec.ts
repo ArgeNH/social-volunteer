@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // The browser's searches are answered here, and the map gets an empty style: no AWS, no seed.
+// The app needs any LOCATION_API_KEY: without one it does not try to load the map.
 const CENTER = { lat: 4.65, lng: -74.1 }
 const RADIUS_KM = 10
 const SEARCH = `/es/buscar?lat=${String(CENTER.lat)}&lng=${String(CENTER.lng)}`
@@ -187,7 +188,8 @@ test.describe('Search map', () => {
     await page.mouse.click(edge - 3, pin.y)
 
     await expectSelected(page, 8)
-    await expectPinAt(page, await pinPlace(canvas(page), 0))
+    // Its neighbour, the pin at 7 km, is 1.5 km west of the new centre. Nothing was there before.
+    await expectPinAt(page, await pinPlace(canvas(page), -1.5))
   })
 })
 

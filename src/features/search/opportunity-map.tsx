@@ -49,8 +49,8 @@ function circle(center: { lat: number; lng: number }, km: number): Feature<Polyg
 
 function points(
   results: MapSlotProps['results'],
-  selectedId: string | null,
-  highlightedId: string | null,
+  selectedId: string | null = null,
+  highlightedId: string | null = null,
 ) {
   return {
     type: 'FeatureCollection' as const,
@@ -114,7 +114,7 @@ export function OpportunityMap({
         source: 'radius',
         paint: { 'line-color': '#0f6b43', 'line-width': 2, 'line-dasharray': [2, 2] },
       })
-      m.addSource('pins', { type: 'geojson', data: points([], null, null) })
+      m.addSource('pins', { type: 'geojson', data: points([]) })
       m.addLayer({
         id: 'pins',
         type: 'circle',
@@ -162,7 +162,7 @@ export function OpportunityMap({
     if (!center) {
       void m.getSource<GeoJSONSource>('radius')?.setData(NO_CIRCLE)
       const bounds = new LngLatBounds()
-      for (const f of points(results, null, null).features)
+      for (const f of points(results).features)
         bounds.extend(f.geometry.coordinates as [number, number])
       // One pin, or several together, must not zoom into a single street.
       m.fitBounds(bounds.isEmpty() ? COUNTRY : bounds, { padding: 48, maxZoom: 12, duration: 0 })
