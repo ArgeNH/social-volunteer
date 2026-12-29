@@ -51,10 +51,22 @@ const canvas = (page: Page) => page.locator('canvas.maplibregl-canvas')
 
 /** Where a pin is drawn while the map stays fitted to the search radius. Scrolls to show the map. */
 async function pinPlace(map: Locator, eastKm: number) {
-  await map.evaluate((c) => {
-    c.scrollIntoView({ block: 'center', behavior: 'instant' })
-  })
-  const box = await map.boundingBox()
+  const look = async () => {
+    await map.evaluate((c) => {
+      c.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+    return map.boundingBox()
+  }
+  // A scroll to a card may still be running: wait until the map stays in its place.
+  let box = await look()
+  await expect
+    .poll(async () => {
+      const before = box
+      await map.page().waitForTimeout(100)
+      box = await look()
+      return box !== null && box.y === before?.y && box.height === before.height
+    })
+    .toBe(true)
   if (!box) throw new Error('The map is not on screen')
   const pxPerKm = (Math.min(box.width, box.height) / 2 - 24) / RADIUS_KM
   return { x: box.x + box.width / 2 + eastKm * pxPerKm, y: box.y + box.height / 2 }
