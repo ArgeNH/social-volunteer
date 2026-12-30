@@ -755,6 +755,7 @@ export type Database = {
         Args: { p_application_id: string }
         Returns: {
           applied_at: string
+          created_at: string
           opportunity_id: string
           opportunity_title: string
           org_name: string
@@ -773,7 +774,10 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
         }[]
       }
-      cancel_application: { Args: { p_id: string }; Returns: undefined }
+      cancel_application: {
+        Args: { p_id: string }
+        Returns: Database["public"]["Enums"]["application_status"]
+      }
       change_notices: {
         Args: { p_opportunity_id: string }
         Returns: {

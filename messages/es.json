@@ -202,7 +202,7 @@
   },
   "privacy": {
     "title": "Aviso de privacidad",
-    "effective": "Vigente desde el 21 de diciembre de 2026.",
+    "effective": "Vigente desde el 30 de diciembre de 2026.",
     "intro": "Este aviso explica cómo Una Mano trata tus datos personales, conforme a la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.",
     "controllerTitle": "Responsable del tratamiento",
     "controller": "Arge Niño, responsable de Una Mano. Contacto para todo lo relacionado con tus datos: <mail>{email}</mail>.",
@@ -222,8 +222,9 @@
     "purpose": "Usamos tus datos para:",
     "purposeItems": {
       "account": "crear y mantener tu cuenta;",
-      "applications": "gestionar tus postulaciones, avisarte por correo de cada decisión y recordarte tu fecha dentro de las 24 horas previas;",
+      "applications": "gestionar tus postulaciones, avisarte por correo cuando una quede pendiente y de cada decisión, y recordarte tu fecha dentro de las 24 horas previas;",
       "hours": "registrar tus horas confirmadas y emitir los certificados que pidas;",
+      "organizations": "si administras una organización, avisarte por correo de su revisión, de las postulaciones nuevas y canceladas, de los voluntariados que oculte moderación y de las reseñas nuevas;",
       "digest": "enviarte el Resumen semanal según tu ciudad y tus causas, solo si lo activas; puedes dejarlo desde cada correo o en tu perfil;",
       "moderation": "revisar organizaciones, solicitudes y reportes, y evitar abusos."
     },
@@ -232,6 +233,7 @@
     "sharingItems": {
       "apply": "<b>Al postularte en Una Mano:</b> la organización ve tu nombre visible, tu mensaje y la fecha elegida. Todavía no ve tu correo, salvo que ese voluntariado apruebe las postulaciones automáticamente: entonces lo ve de inmediato.",
       "approved": "<b>Cuando aprueba tu postulación:</b> también ve tu correo, y al terminar la jornada confirma tus horas. Si después cancelas, dejamos de mostrarle el correo, pero conserva la postulación en su historial.",
+      "cancel": "<b>Al cancelar una postulación:</b> le avisamos por correo a la organización con tu nombre, el voluntariado y la fecha, sin tu correo.",
       "never": "<b>Lo que nunca ve la organización:</b> tu ciudad base, tus causas, tus favoritos ni tus postulaciones a otras organizaciones.",
       "external": "<b>En una convocatoria pública:</b> te inscribes en el sitio de la organización, con su propio aviso de privacidad. No le enviamos tus datos.",
       "reviews": "<b>Al publicar una reseña:</b> cualquiera ve la calificación, el comentario, tu primer nombre y la inicial de tu apellido.",
@@ -629,6 +631,14 @@
       "subject": "Recordatorio: {title}",
       "body": "Hola {name}, te recordamos que «{title}» con {org} es el {date}."
     },
+    "application_pending": {
+      "subject": "Recibimos tu postulación a {title}",
+      "body": "Hola {name}, tu postulación a «{title}» para el {date} está pendiente. Te escribiremos cuando {org} responda."
+    },
+    "volunteer_cancelled": {
+      "subject": "{name} canceló: {title}",
+      "body": "{org}, {name} canceló su postulación a «{title}» para el {date}.{spot, select, opened { Se liberó un cupo.} other {}}"
+    },
     "link": "Ver detalles",
     "fallbackName": "voluntario",
     "badge": {
@@ -636,6 +646,8 @@
       "approved": "Cupo confirmado",
       "rejected": "Actualización",
       "reminder": "Recordatorio · 24 h",
+      "application_pending": "Pendiente",
+      "volunteer_cancelled": "Cancelación",
       "cancelled": "Cancelación",
       "moved": "Cambio de fecha"
     },
@@ -643,7 +655,9 @@
       "received": "Revisar en mi panel",
       "approved": "Ver mis postulaciones",
       "rejected": "Explorar más voluntariados",
-      "reminder": "Ver detalles de la jornada"
+      "reminder": "Ver detalles de la jornada",
+      "application_pending": "Ver mis postulaciones",
+      "volunteer_cancelled": "Ir a mi panel"
     },
     "details": {
       "opportunity": "Voluntariado",

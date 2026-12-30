@@ -262,13 +262,27 @@ export async function createClaimFixture() {
 }
 
 /** Who got each email of the app about a subject, from its log: the catcher only holds auth mail. */
-export function loggedEmails(column: 'organization_id' | 'report_target_id', id: string) {
+export function loggedEmails(
+  column: 'application_id' | 'organization_id' | 'report_target_id',
+  id: string,
+) {
   return JSON.parse(
     adminSql(
       `select kind, recipient from public.email_log
        where ${column} = '${escapeSql(id)}' and sent_at is not null order by id`,
     ),
   ) as { kind: string; recipient: string }[]
+}
+
+/** The only application of this person. */
+export function applicationIdOf(user: E2EUser): string {
+  return sqlOne(`select id from public.applications where volunteer_id = '${escapeSql(user.id)}'`)
+}
+
+export function approveAutomatically(opportunityId: string): void {
+  adminSql(
+    `update public.opportunities set auto_approve = true where id = '${escapeSql(opportunityId)}'`,
+  )
 }
 
 export function organizationIdByName(name: string): string {

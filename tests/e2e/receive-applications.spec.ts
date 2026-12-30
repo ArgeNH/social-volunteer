@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-import { canRunLocalE2E, createClaimFixture, signInInBrowser } from './helpers'
+import {
+  applicationIdOf,
+  approveAutomatically,
+  canRunLocalE2E,
+  createClaimFixture,
+  loggedEmails,
+  signInInBrowser,
+} from './helpers'
 
 test('claim → approve → add a Fecha → receive applications here → apply', async ({
   browser,
@@ -96,6 +103,36 @@ test('claim → approve → add a Fecha → receive applications here → apply'
       await expect(volunteerPage.getByText('Pendiente', { exact: true })).toBeVisible()
       await repPage.reload()
       await expect(repPage.locator('li', { hasText: data.volunteerUser.name })).toBeVisible()
+      expect(loggedEmails('application_id', applicationIdOf(data.volunteerUser))).toEqual([
+        { kind: 'received', recipient: data.representative.email },
+        { kind: 'application_pending', recipient: data.volunteerUser.email },
+      ])
+    })
+
+    await test.step('Canceling tells the organization', async () => {
+      await volunteerPage.goto('/es/mis-postulaciones')
+      const cancel = volunteerPage.getByRole('button', { name: 'Cancelar', exact: true })
+      await cancel.click()
+      await expect(cancel).toHaveCount(0)
+      expect(loggedEmails('application_id', applicationIdOf(data.volunteerUser))).toContainEqual({
+        kind: 'volunteer_cancelled',
+        recipient: data.representative.email,
+      })
+    })
+
+    await test.step('An automatic approval only sends its own email', async () => {
+      approveAutomatically(data.opportunityId)
+      await adminPage.goto(detail)
+      await adminPage.getByRole('button', { name: 'Postularme' }).click()
+      const dialog = adminPage.getByRole('dialog')
+      const adult = dialog.getByRole('checkbox')
+      if (await adult.isVisible()) await adult.check()
+      await dialog.getByRole('button', { name: 'Enviar postulación' }).click()
+      await expect(dialog).toBeHidden()
+      expect(loggedEmails('application_id', applicationIdOf(data.adminUser))).toEqual([
+        { kind: 'received', recipient: data.representative.email },
+        { kind: 'approved', recipient: data.adminUser.email },
+      ])
     })
   } finally {
     await Promise.all(contexts.map((c) => c.close()))

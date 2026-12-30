@@ -47,7 +47,7 @@ export async function applyToSession(
     return { ok: false, error: 'unknown' }
   await notifyApplication(
     applicationId,
-    status === 'approved' ? ['received', 'approved'] : ['received'],
+    status === 'approved' ? ['received', 'approved'] : ['received', 'application_pending'],
   )
   return { ok: true, status }
 }
@@ -58,8 +58,9 @@ export async function cancelApplication(id: string): Promise<CancelResult> {
   if (!z.uuid().safeParse(id).success) return { ok: false, error: 'cancel' }
   const client = await userBackend(routing.defaultLocale)
   if (!client) return { ok: false, error: 'cancel' }
-  const { error } = await client.rpc('cancel_application', { p_id: id })
+  const { data, error } = await client.rpc('cancel_application', { p_id: id })
   if (error) return { ok: false, error: cancelErrorKey(error) }
+  await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: data === 'approved' })
   return { ok: true }
 }
 

@@ -202,7 +202,7 @@
   },
   "privacy": {
     "title": "Privacy notice",
-    "effective": "Effective from December 21, 2026.",
+    "effective": "Effective from December 30, 2026.",
     "intro": "This notice explains how Una Mano handles your personal data under Colombia's Law 1581 of 2012 and Decree 1377 of 2013.",
     "controllerTitle": "Data controller",
     "controller": "Arge Niño, responsible for Una Mano. Contact for anything about your data: <mail>{email}</mail>.",
@@ -222,8 +222,9 @@
     "purpose": "We use your data to:",
     "purposeItems": {
       "account": "create and keep your account;",
-      "applications": "manage your applications, email you about each decision and remind you within the 24 hours before your date;",
+      "applications": "manage your applications, email you when one is pending and about each decision, and remind you within the 24 hours before your date;",
       "hours": "record your confirmed hours and issue the certificates you ask for;",
+      "organizations": "if you manage an organization, email you about its review, new and canceled applications, opportunities hidden by moderation and new reviews;",
       "digest": "send you the weekly digest based on your city and causes, only if you turn it on; you can stop it from any of those emails or in your profile;",
       "moderation": "review organizations, requests and reports, and prevent abuse."
     },
@@ -232,6 +233,7 @@
     "sharingItems": {
       "apply": "<b>When you apply on Una Mano:</b> the organization sees your display name, your message and the date you chose. It doesn't see your email yet, unless that opportunity approves applications automatically: then it sees it right away.",
       "approved": "<b>When it approves your application:</b> it also sees your email, and once the activity ends it confirms your hours. If you cancel later, we stop showing it your email, but it keeps the application in its history.",
+      "cancel": "<b>When you cancel an application:</b> we email the organization your name, the opportunity and the date, without your email.",
       "never": "<b>What the organization never sees:</b> your home city, your causes, your favorites or your applications to other organizations.",
       "external": "<b>On a public call:</b> you sign up on the organization's own site, under its own privacy notice. We don't send it your data.",
       "reviews": "<b>When you publish a review:</b> anyone can see the rating, the comment, your first name and your last-name initial.",
@@ -629,6 +631,14 @@
       "subject": "Reminder: {title}",
       "body": "Hi {name}, a reminder that \"{title}\" with {org} is on {date}."
     },
+    "application_pending": {
+      "subject": "We received your application to {title}",
+      "body": "Hi {name}, your application to \"{title}\" for {date} is pending. We will email you when {org} responds."
+    },
+    "volunteer_cancelled": {
+      "subject": "{name} canceled: {title}",
+      "body": "{org}, {name} canceled their application to \"{title}\" for {date}.{spot, select, opened { That means a spot opened up.} other {}}"
+    },
     "link": "View details",
     "fallbackName": "volunteer",
     "badge": {
@@ -636,6 +646,8 @@
       "approved": "Spot confirmed",
       "rejected": "Update",
       "reminder": "Reminder · 24h",
+      "application_pending": "Pending",
+      "volunteer_cancelled": "Cancellation",
       "cancelled": "Cancellation",
       "moved": "Date change"
     },
@@ -643,7 +655,9 @@
       "received": "Review in my panel",
       "approved": "View my applications",
       "rejected": "Explore more opportunities",
-      "reminder": "View session details"
+      "reminder": "View session details",
+      "application_pending": "View my applications",
+      "volunteer_cancelled": "Go to my panel"
     },
     "details": {
       "opportunity": "Opportunity",
