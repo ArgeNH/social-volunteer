@@ -23,25 +23,28 @@ export async function notifyApplication(
     const r = data?.[0]
     if (error || !r) throw new Error(error?.message ?? 'no recipients')
     const origin = parseServerEnv(process.env).SITE_URL.replace(/\/$/, '')
-    // One per UTC day to the owner, so cancel and re-apply cannot spam the org.
-    const cycles: Partial<Record<EmailKind, string>> = {
-      received: utcDay(r.applied_at),
-      volunteer_cancelled: utcDay(new Date().toISOString()),
-      application_pending: r.created_at,
+    const opportunity = `voluntariados/${r.opportunity_id}`
+    // To the owner, one per UTC day: cancel and re-apply cannot spam the org.
+    const emails: Record<EmailKind, { toOwner?: true; cycle: string; path: string }> = {
+      received: { toOwner: true, cycle: utcDay(r.applied_at), path: 'organizacion' },
+      volunteer_cancelled: {
+        toOwner: true,
+        cycle: utcDay(new Date().toISOString()),
+        path: 'organizacion',
+      },
+      application_pending: { cycle: r.created_at, path: 'mis-postulaciones' },
+      approved: { cycle: r.applied_at, path: opportunity },
+      rejected: { cycle: r.applied_at, path: opportunity },
+      reminder: { cycle: r.applied_at, path: opportunity },
     }
     for (const kind of kinds) {
-      const toOwner = kind === 'received' || kind === 'volunteer_cancelled'
+      const { toOwner, cycle, path } = emails[kind]
       const locale = asLocale(toOwner ? r.owner_locale : r.volunteer_locale)
-      const path = toOwner
-        ? 'organizacion'
-        : kind === 'application_pending'
-          ? 'mis-postulaciones'
-          : `voluntariados/${r.opportunity_id}`
       const result = await sendApplicationEmail(
         {
           kind,
           applicationId,
-          cycle: cycles[kind] ?? r.applied_at,
+          cycle,
           to: toOwner ? r.owner_email : r.volunteer_email,
           locale,
           vars: {

@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-import { canRunLocalE2E, cleanupFixture, createE2EFixture, signInInBrowser } from './helpers'
+import {
+  applicationIdOf,
+  canRunLocalE2E,
+  cleanupFixture,
+  createE2EFixture,
+  loggedEmails,
+  signInInBrowser,
+} from './helpers'
 
 test('changing the date, then closing, with an approved person', async ({ browser, baseURL }) => {
   test.skip(!canRunLocalE2E(baseURL), 'Requires a local BASE_URL and local Amplify stack.')
@@ -69,6 +76,12 @@ test('changing the date, then closing, with an approved person', async ({ browse
       await volunteerPage.reload()
       await expect(mine).toContainText('Cancelada por la organización')
       await expect(mine.getByRole('link')).toHaveCount(0)
+      const kinds = loggedEmails('application_id', applicationIdOf(data.volunteerUser)).map(
+        (m) => m.kind,
+      )
+      expect(kinds).toContain('cancelled')
+      // The organization is not told about what it canceled itself.
+      expect(kinds).not.toContain('volunteer_cancelled')
     })
   } finally {
     await Promise.all(contexts.map((c) => c.close()))
