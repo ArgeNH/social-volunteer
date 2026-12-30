@@ -272,32 +272,44 @@ export function renderClaimEmail(
   })
 }
 
-export type OrganizationEmailKind = Decision | 'organization_received'
+export type OrganizationEmailKind =
+  Decision | 'organization_received' | 'opportunity_hidden' | 'review_created'
 
 export interface OrganizationEmailVars {
   orgName: string
+  /** Only when it is about one of its opportunities. */
+  opportunityTitle?: string
   /** Why it was rejected; null otherwise. */
   reason: string | null
   url: string
 }
 
-/** A registered organization is under review, or was decided: for its administrator. */
+const ORGANIZATION_BADGE: Record<OrganizationEmailKind, EmailKind> = {
+  approved: 'approved',
+  rejected: 'rejected',
+  organization_received: 'received',
+  opportunity_hidden: 'rejected',
+  review_created: 'received',
+}
+
+/** What happened to an organization, its opportunities or its reviews: for its administrator. */
 export function renderOrganizationEmail(
   kind: OrganizationEmailKind,
   locale: Locale,
   vars: OrganizationEmailVars,
 ): { subject: string; text: string; html: string } {
   const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
+  const names = { org: vars.orgName, title: vars.opportunityTitle ?? '' }
   return renderNotice({
     locale,
-    subject: t(`organization.${kind}.subject`, { org: vars.orgName }),
-    badge: BADGE_STYLE[kind === 'organization_received' ? 'received' : kind],
+    subject: t(`organization.${kind}.subject`, names),
+    badge: BADGE_STYLE[ORGANIZATION_BADGE[kind]],
     badgeLabel: t(`organization.${kind}.badge`),
     paragraphs: [
-      t(`organization.${kind}.body`, { org: vars.orgName }),
+      t(`organization.${kind}.body`, names),
       ...(vars.reason ? [t('organization.reason', { reason: vars.reason })] : []),
     ],
-    cta: t('organization.cta'),
+    cta: t(kind === 'review_created' ? 'organization.review_created.cta' : 'organization.cta'),
     url: vars.url,
   })
 }

@@ -730,6 +730,17 @@
         "badge": "Rejected",
         "subject": "We couldn't verify {org}",
         "body": "We reviewed {org}'s details and didn't approve it. You can correct them in your panel and send it for review again."
+      },
+      "opportunity_hidden": {
+        "badge": "Hidden",
+        "subject": "We hid your opportunity: {title}",
+        "body": "The Una Mano team reviewed \"{title}\", by {org}, and hid it. It no longer appears on Una Mano, and you can't publish it again. If anyone had applied on Una Mano to one of its upcoming dates, their application was canceled."
+      },
+      "review_created": {
+        "badge": "New review",
+        "subject": "New review of {org}",
+        "body": "Someone who volunteered with {org} left a review. You can read it on its public page.",
+        "cta": "Read the review"
       }
     },
     "toReview": {

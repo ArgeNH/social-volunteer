@@ -44,6 +44,10 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
       host: 'email-smtp.us-east-2.amazonaws.com',
       port: 587,
       requireTLS: true,
+      // The action waits for this: a stalled server has to end in an error that can be retried.
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 10_000,
       auth: { user: env.APP_SMTP_USERNAME, pass: env.APP_SMTP_PASSWORD },
     })
     .sendMail({ from: env.EMAIL_FROM, ...msg })
@@ -61,6 +65,8 @@ async function sendLogged(
     | { claim_id: string }
     | { organization_id: string }
     | { report_target_id: string }
+    | { opportunity_id: string }
+    | { review_id: string }
   ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
@@ -166,7 +172,7 @@ export function sendClaimEmail(
 export function sendOrganizationEmail(
   input: {
     kind: OrganizationEmailKind
-    organizationId: string
+    subject: { organization_id: string } | { opportunity_id: string } | { review_id: string }
     cycle: string
     to: string
     locale: Locale
@@ -174,9 +180,9 @@ export function sendOrganizationEmail(
   },
   deps: SendDeps = {},
 ) {
-  const { kind, organizationId, cycle, to, locale, vars } = input
+  const { kind, subject, cycle, to, locale, vars } = input
   return sendLogged(
-    { kind, organization_id: organizationId, cycle },
+    { kind, ...subject, cycle },
     to,
     () => renderOrganizationEmail(kind, locale, vars),
     deps,

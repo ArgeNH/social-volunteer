@@ -221,10 +221,7 @@ export async function createClaimFixture() {
     const representative = await user('rep', `Representante E2E ${suffix}`)
     const adminUser = await user('admin', `Admin E2E ${suffix}`)
     const volunteerUser = await user('vol', `Voluntario E2E ${suffix}`)
-    adminSql(
-      `insert into public.profiles (user_id, is_admin) values ('${escapeSql(adminUser.id)}', true)
-       on conflict (user_id) do update set is_admin = true`,
-    )
+    makeAdmin(adminUser)
     orgId = sqlOne(
       `insert into public.organizations (name, legal_id, description, website, city, region, status)
        values ('${orgName}', 'fuente: example.org', 'Organización transcrita para la prueba E2E.',
@@ -263,7 +260,8 @@ export async function createClaimFixture() {
 
 /** Who got each email of the app about a subject, from its log: the catcher only holds auth mail. */
 export function loggedEmails(
-  column: 'application_id' | 'organization_id' | 'report_target_id',
+  column:
+    'application_id' | 'organization_id' | 'report_target_id' | 'opportunity_id' | 'review_id',
   id: string,
 ) {
   return JSON.parse(
@@ -287,6 +285,26 @@ export function approveAutomatically(opportunityId: string): void {
 
 export function organizationIdByName(name: string): string {
   return sqlOne(`select id from public.organizations where name = '${escapeSql(name)}'`)
+}
+
+export function makeAdmin(user: E2EUser): void {
+  adminSql(
+    `insert into public.profiles (user_id, is_admin) values ('${escapeSql(user.id)}', true)
+     on conflict (user_id) do update set is_admin = true`,
+  )
+}
+
+/** The only review of this person. */
+export function reviewIdOf(user: E2EUser): string {
+  return sqlOne(`select id from public.reviews where volunteer_id = '${escapeSql(user.id)}'`)
+}
+
+/** An approved application with its hours: the date has to be over. */
+export function confirmHours(sessionId: string, user: E2EUser, hours: number): void {
+  adminSql(
+    `insert into public.applications (session_id, volunteer_id, status, hours)
+     values ('${escapeSql(sessionId)}', '${escapeSql(user.id)}', 'approved', ${String(hours)})`,
+  )
 }
 
 /** Leaves the date with one spot, taken by `approved`, and `waiting` still pending. */

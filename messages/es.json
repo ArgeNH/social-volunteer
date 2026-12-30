@@ -730,6 +730,17 @@
         "badge": "Rechazada",
         "subject": "No pudimos verificar {org}",
         "body": "Revisamos los datos de {org} y no la aprobamos. Puedes corregirlos en tu panel y enviarla de nuevo a revisión."
+      },
+      "opportunity_hidden": {
+        "badge": "Oculto",
+        "subject": "Ocultamos tu voluntariado: {title}",
+        "body": "El equipo de Una Mano revisó «{title}», de {org}, y lo ocultó. Ya no aparece en Una Mano y no puedes volver a publicarlo. Si alguien se había postulado en Una Mano a una de sus próximas fechas, su postulación quedó cancelada."
+      },
+      "review_created": {
+        "badge": "Nueva reseña",
+        "subject": "Nueva reseña sobre {org}",
+        "body": "Alguien que participó como voluntario con {org} dejó una reseña. Puedes leerla en su página pública.",
+        "cta": "Leer la reseña"
       }
     },
     "toReview": {

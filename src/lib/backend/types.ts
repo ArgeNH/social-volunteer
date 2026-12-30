@@ -935,6 +935,16 @@ export type Database = {
           rating: number
         }[]
       }
+      opportunity_hidden_recipient: {
+        Args: { p_opportunity_id: string }
+        Returns: {
+          cycle: string
+          email: string
+          locale: string
+          opportunity_title: string
+          org_name: string
+        }[]
+      }
       opportunity_places: {
         Args: never
         Returns: {
@@ -1049,6 +1059,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      review_created_recipient: {
+        Args: { p_review_id: string }
+        Returns: {
+          cycle: string
+          email: string
+          locale: string
+          org_name: string
+          organization_id: string
+        }[]
+      }
       review_is_public: { Args: { p_id: string }; Returns: boolean }
       review_request_recipients: {
         Args: { p_id: string; p_subject: string }
@@ -1073,7 +1093,7 @@ export type Database = {
       }
       save_review: {
         Args: { p_comment: string; p_org_id: string; p_rating: number }
-        Returns: undefined
+        Returns: string
       }
       search_opportunities: {
         Args: {

@@ -145,6 +145,32 @@ test('the confirmation of a registration says it is under review, escaped', () =
   expect(es.text + en.text + es.html + en.html).not.toMatch(/email\./)
 })
 
+test('the notice of a hidden opportunity and of a new review render in both languages, escaped', () => {
+  const vars = {
+    orgName: 'Verde <i>',
+    opportunityTitle: 'Siembra <b>',
+    reason: null,
+    url: 'https://example.org',
+  }
+  const hidden = renderOrganizationEmail('opportunity_hidden', 'es', vars)
+  expect(hidden.subject).toBe('Ocultamos tu voluntariado: Siembra <b>')
+  expect(hidden.text).toContain('Ir a mi organización: https://example.org')
+  const review = renderOrganizationEmail('review_created', 'es', vars)
+  expect(review.text).toContain('Leer la reseña: https://example.org')
+  const en = [
+    renderOrganizationEmail('opportunity_hidden', 'en', vars),
+    renderOrganizationEmail('review_created', 'en', vars),
+  ]
+  expect(en.map((m) => m.subject)).toEqual([
+    'We hid your opportunity: Siembra <b>',
+    'New review of Verde <i>',
+  ])
+  for (const m of [hidden, review, ...en]) {
+    expect(m.html).not.toMatch(/<i>|<b>/)
+    expect(m.subject + m.text + m.html).not.toMatch(/email\./)
+  }
+})
+
 test('every notice to an admin renders in both locales', () => {
   for (const topic of ['organization', 'manage', 'remove', 'opportunity', 'review'] as const)
     for (const locale of ['es', 'en'] as const) {

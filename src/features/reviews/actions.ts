@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
+import { notifyReviewCreated } from '@/features/organizations/notify'
 import { routing } from '@/i18n/routing'
 import { userBackend } from '@/lib/backend/server'
 
@@ -22,7 +23,7 @@ export async function saveReview(
   if (!parsed.success) return { ok: false }
   const client = await userBackend(routing.defaultLocale)
   if (!client) return { ok: false }
-  const { error } = await client.rpc('save_review', {
+  const { data, error } = await client.rpc('save_review', {
     p_org_id: parsed.data.orgId,
     p_rating: parsed.data.rating,
     p_comment: parsed.data.comment,
@@ -30,5 +31,7 @@ export async function saveReview(
   revalidatePath('/[locale]/mis-postulaciones', 'page')
   revalidatePath('/[locale]/organizaciones/[id]', 'page')
   revalidatePath('/[locale]/voluntariados/[id]', 'page')
+  // The id of a new review; null after an edit.
+  if (data) await notifyReviewCreated(data)
   return { ok: !error }
 }
