@@ -9,13 +9,16 @@ import type { Enums } from '@/lib/backend/types'
 import { BRAND } from '@/lib/brand'
 import type { Cause } from '@/lib/causes'
 
-export type EmailKind = 'received' | 'approved' | 'rejected' | 'reminder'
+export type EmailKind =
+  'received' | 'approved' | 'rejected' | 'reminder' | 'application_pending' | 'volunteer_cancelled'
 
 export interface EmailVars {
   opportunityTitle: string
   orgName: string
   startsAt: string
   volunteerName?: string
+  /** The application the volunteer cancelled was approved. */
+  spotOpened?: boolean
   url: string
 }
 
@@ -28,6 +31,8 @@ const BADGE_STYLE: Record<EmailKind, { bg: string; fg: string }> = {
   approved: { bg: '#e6f5ec', fg: '#0f6b43' },
   rejected: { bg: '#fdecea', fg: '#b8210f' },
   reminder: { bg: '#ffb02e', fg: '#0a2117' },
+  application_pending: { bg: '#e3f0c4', fg: '#0a2117' },
+  volunteer_cancelled: { bg: '#fdecea', fg: '#b8210f' },
 }
 
 interface EmailLayoutOptions {
@@ -114,6 +119,7 @@ export function renderEmail(
     title: esc(vars.opportunityTitle),
     org: esc(vars.orgName),
     name: esc(vars.volunteerName ?? t('fallbackName')),
+    spot: vars.spotOpened ? 'opened' : 'none',
     date,
   })
   const plain = args((s) => s)

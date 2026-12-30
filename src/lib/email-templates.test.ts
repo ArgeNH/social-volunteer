@@ -33,12 +33,26 @@ test('en contains the title and the local date', () => {
 })
 
 test('every kind renders in both locales', () => {
-  for (const k of ['received', 'approved', 'rejected', 'reminder'] as const)
+  for (const k of [
+    'received',
+    'approved',
+    'rejected',
+    'reminder',
+    'application_pending',
+    'volunteer_cancelled',
+  ] as const)
     for (const l of ['es', 'en'] as const) {
       const m = renderEmail(k, l, vars)
       expect(m.subject).not.toMatch(/email\./)
       expect(m.text).not.toMatch(/email\./)
     }
+})
+
+test('a cancellation mentions the spot only when one opened', () => {
+  const opened = renderEmail('volunteer_cancelled', 'es', { ...vars, spotOpened: true })
+  expect(opened.text).toContain('Se liberó un cupo')
+  expect(opened.html).toContain('Se liberó un cupo')
+  expect(renderEmail('volunteer_cancelled', 'es', vars).text).not.toContain('cupo')
 })
 
 test('the change email lists every date with its hours and escapes the texts', () => {

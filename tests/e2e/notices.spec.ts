@@ -102,7 +102,8 @@ test('register, report and decide: each one tells who has to know', async ({
       const form = page.locator('form', { hasText: 'Reenviar a revisión' })
       await expect(form.getByText(data.representative.email)).toBeVisible()
       await form.getByRole('button', { name: 'Reenviar a revisión' }).click()
-      await expect(form).toBeHidden()
+      // Not the form: its button already changes while it is being sent.
+      await expect(page.getByRole('heading', { name: 'Corregir y reenviar' })).toHaveCount(0)
       const received = loggedEmails('organization_id', String(orgId)).filter(
         (m) => m.kind === 'organization_received',
       )
