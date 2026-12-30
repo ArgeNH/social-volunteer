@@ -734,7 +734,7 @@
       "opportunity_hidden": {
         "badge": "Oculto",
         "subject": "Ocultamos tu voluntariado: {title}",
-        "body": "El equipo de Una Mano revisó «{title}», de {org}, y lo ocultó. Ya no aparece en Una Mano, no puedes volver a publicarlo y las postulaciones a sus próximas fechas quedaron canceladas."
+        "body": "El equipo de Una Mano revisó «{title}», de {org}, y lo ocultó. Ya no aparece en Una Mano y no puedes volver a publicarlo. Si alguien se había postulado en Una Mano a una de sus próximas fechas, su postulación quedó cancelada."
       },
       "review_created": {
         "badge": "Nueva reseña",
