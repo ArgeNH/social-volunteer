@@ -121,7 +121,7 @@ test('a volunteer hears once that their application is pending, also after a fai
   expect(sent).toEqual([])
 })
 
-test('the owner hears of a cancellation, once a day, without the email of the volunteer', async () => {
+test('the owner hears of a cancellation and of applying again, without the email of the volunteer', async () => {
   const { id: opportunityId, session } = makeOpportunity('Siembra cancelada')
   const ben = await volunteer('appmail-ben', 'es')
   const id = await apply(ben, session)
@@ -200,18 +200,25 @@ test('applying and canceling in a loop stops writing to the owner, and ends on t
     await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })
     perRound.push(sent.map((m) => (m.subject.includes('canceled') ? 'canceled' : 'received')))
   }
-  expect(perRound.slice(0, 3)).toEqual(Array(3).fill(['received', 'canceled']))
   // Whatever the owner heard last, the volunteer is not coming.
   expect(perRound.flat().at(-1)).toBe('canceled')
-  expect(perRound.slice(4)).toEqual([[], []])
+  const told = ['received', 'canceled']
+  expect(perRound).toEqual([told, told, told, ['canceled'], [], []])
 })
 
-test('the owner always hears that someone they approved is not coming', async () => {
+test('the owner hears every time that someone they approved left, and that they applied again', async () => {
   const { session } = makeOpportunity('Siembra aprobada')
   const dana = await volunteer('appmail-dana', 'es')
   for (let round = 0; round < 5; round++) {
     const id = await apply(dana, session)
-    await owner.client.rpc('decide_application', { p_id: id, p_decision: 'approved' })
+    sent.length = 0
+    await notifyApplication(id, ['received'], { deps })
+    expect(sent).toHaveLength(1)
+    const { error } = await owner.client.rpc('decide_application', {
+      p_id: id,
+      p_decision: 'approved',
+    })
+    expect(error).toBeNull()
     expect(await cancel(dana, id)).toBe('approved')
     sent.length = 0
     await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })

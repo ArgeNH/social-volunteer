@@ -755,13 +755,14 @@ export type Database = {
         Args: { p_application_id: string }
         Returns: {
           applied_at: string
-          approved_exit_cycle: string
+          approved_cancel_cycle: string
           created_at: string
           opportunity_id: string
           opportunity_title: string
           org_name: string
           owner_email: string
           owner_locale: string
+          pending_cancel_cycle: string
           received_cycle: string
           starts_at: string
           volunteer_email: string

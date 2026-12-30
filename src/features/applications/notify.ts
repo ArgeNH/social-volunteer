@@ -7,8 +7,6 @@ import { parseServerEnv } from '@/lib/env'
 export const asLocale = (l: string): Locale =>
   routing.locales.find((x) => x === l) ?? routing.defaultLocale
 
-const utcDay = (iso: string) => `${iso.slice(0, 10)}T00:00:00.000Z`
-
 /** Sends the given emails for an application. Never throws and never changes the caller's result. */
 export async function notifyApplication(
   applicationId: string,
@@ -30,7 +28,7 @@ export async function notifyApplication(
       received: { toOwner: true, cycle: r.received_cycle, path: 'organizacion' },
       volunteer_cancelled: {
         toOwner: true,
-        cycle: spotOpened ? r.approved_exit_cycle : utcDay(new Date().toISOString()),
+        cycle: spotOpened ? r.approved_cancel_cycle : r.pending_cancel_cycle,
         path: 'organizacion',
       },
       application_pending: { cycle: r.created_at, path: 'mis-postulaciones' },
