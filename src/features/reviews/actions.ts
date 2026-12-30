@@ -28,10 +28,10 @@ export async function saveReview(
     p_rating: parsed.data.rating,
     p_comment: parsed.data.comment,
   })
-  // The id of a new review; null after an edit.
-  if (data) await notifyReviewCreated(data)
   revalidatePath('/[locale]/mis-postulaciones', 'page')
   revalidatePath('/[locale]/organizaciones/[id]', 'page')
   revalidatePath('/[locale]/voluntariados/[id]', 'page')
+  // The id of a new review; null after an edit.
+  if (data) await notifyReviewCreated(data)
   return { ok: !error }
 }

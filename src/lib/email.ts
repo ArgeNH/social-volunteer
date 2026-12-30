@@ -44,6 +44,10 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
       host: 'email-smtp.us-east-2.amazonaws.com',
       port: 587,
       requireTLS: true,
+      // The action waits for this: a stalled server has to end in an error that can be retried.
+      connectionTimeout: 5_000,
+      greetingTimeout: 5_000,
+      socketTimeout: 10_000,
       auth: { user: env.APP_SMTP_USERNAME, pass: env.APP_SMTP_PASSWORD },
     })
     .sendMail({ from: env.EMAIL_FROM, ...msg })
