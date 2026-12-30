@@ -61,6 +61,8 @@ async function sendLogged(
     | { claim_id: string }
     | { organization_id: string }
     | { report_target_id: string }
+    | { opportunity_id: string }
+    | { review_id: string }
   ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
@@ -166,7 +168,7 @@ export function sendClaimEmail(
 export function sendOrganizationEmail(
   input: {
     kind: OrganizationEmailKind
-    organizationId: string
+    subject: { organization_id: string } | { opportunity_id: string } | { review_id: string }
     cycle: string
     to: string
     locale: Locale
@@ -174,9 +176,9 @@ export function sendOrganizationEmail(
   },
   deps: SendDeps = {},
 ) {
-  const { kind, organizationId, cycle, to, locale, vars } = input
+  const { kind, subject, cycle, to, locale, vars } = input
   return sendLogged(
-    { kind, organization_id: organizationId, cycle },
+    { kind, ...subject, cycle },
     to,
     () => renderOrganizationEmail(kind, locale, vars),
     deps,
