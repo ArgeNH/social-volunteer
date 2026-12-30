@@ -343,6 +343,7 @@
       "session": "Your session ended. Sign in again to continue.",
       "unknown": "We could not save the organization. Please try again."
     },
+    "noticesTo": "We'll send notices to <mail>{email}</mail>, your account's address.",
     "submit": "Send for review",
     "resubmit": "Resend for review",
     "submitting": "Sending…",
@@ -701,6 +702,11 @@
     "organization": {
       "cta": "Go to my organization",
       "reason": "Reason: {reason}",
+      "organization_received": {
+        "badge": "Under review",
+        "subject": "We received {org}",
+        "body": "{org} is under review. We'll write to this address when we have an answer. In the meantime you can create draft opportunities."
+      },
       "approved": {
         "badge": "Verified",
         "subject": "{org} is now verified on Una Mano",

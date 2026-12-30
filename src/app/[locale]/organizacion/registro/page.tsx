@@ -8,7 +8,7 @@ import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrganizationForm } from '@/features/organizations/organization-form'
 import { redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { userBackend } from '@/lib/backend/server'
+import { getServerUser, userBackend } from '@/lib/backend/server'
 import { buildPrivateMetadata } from '@/lib/seo'
 
 export async function generateMetadata({
@@ -28,6 +28,7 @@ export default async function RegisterOrganizationPage({
   if (!client) return redirect({ href: signInHref('/organizacion/registro'), locale })
   // One organization per user: the panel is the place to see or fix it.
   if (await getMyOrganization(client)) return redirect({ href: '/organizacion', locale })
+  const user = await getServerUser()
   // Same condition as request_organization_claim: only these can be asked for.
   const { data: listed, error } = await client
     .from('organizations')
@@ -48,7 +49,11 @@ export default async function RegisterOrganizationPage({
       band={<p className="max-w-prose text-lg">{t('registerIntro')}</p>}
     >
       <div className="panel px-6 pt-6 pb-7 md:px-7">
-        <OrganizationForm action={registerOrganization} listed={listed ?? []} />
+        <OrganizationForm
+          action={registerOrganization}
+          accountEmail={user?.email}
+          listed={listed ?? []}
+        />
       </div>
     </PageShell>
   )

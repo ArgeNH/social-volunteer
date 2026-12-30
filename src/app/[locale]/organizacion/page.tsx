@@ -18,7 +18,7 @@ import { OrganizationForm } from '@/features/organizations/organization-form'
 import { orgStatusPillClass } from '@/features/organizations/status-pill'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import { userBackend } from '@/lib/backend/server'
+import { getServerUser, userBackend } from '@/lib/backend/server'
 import { buildPrivateMetadata } from '@/lib/seo'
 
 interface SessionRow {
@@ -54,6 +54,7 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
   const client = await userBackend(locale)
   if (!client) return redirect({ href: signInHref('/organizacion'), locale })
   const org = await getMyOrganization(client)
+  const user = org?.status === 'rejected' ? await getServerUser() : null
   const to = await getTranslations({ locale, namespace: 'opportunityForm' })
   const tc = await getTranslations({ locale, namespace: 'causes' })
   const format = await getFormatter({ locale })
@@ -347,7 +348,11 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
               {org.status === 'rejected' && (
                 <div className="border-t border-foreground/15 pt-5">
                   <h3 className="mb-4 text-xl font-bold">{t('resubmitTitle')}</h3>
-                  <OrganizationForm action={resubmitOrganization} organization={org} />
+                  <OrganizationForm
+                    action={resubmitOrganization}
+                    organization={org}
+                    accountEmail={user?.email}
+                  />
                 </div>
               )}
             </div>

@@ -33,17 +33,22 @@ test('register, report and decide: each one tells who has to know', async ({
       expect(loggedEmails('report_target_id', data.opportunityId)).toContainEqual(toAdmin)
     })
 
-    await test.step('Registering an organization tells the admin', async () => {
+    await test.step('Registering an organization tells the admin and whoever registered it', async () => {
       await page.goto('/es/organizacion/registro')
       await page.getByLabel('Nombre de la organización').fill(name)
       await page.getByLabel('NIT o identificación legal').fill('900123456-7')
       await page.getByLabel('Descripción').fill('Organización registrada para la prueba E2E.')
       await page.getByLabel('Ciudad').fill('Cali')
       await page.getByLabel('Departamento').fill('Valle del Cauca')
+      await expect(page.getByRole('main').getByText(data.representative.email)).toBeVisible()
       await page.getByRole('button', { name: 'Enviar a revisión' }).click()
       await page.waitForURL(/\/es\/organizacion$/)
       orgId = organizationIdByName(name)
       expect(loggedEmails('organization_id', orgId)).toContainEqual(toAdmin)
+      expect(loggedEmails('organization_id', orgId)).toContainEqual({
+        kind: 'organization_received',
+        recipient: data.representative.email,
+      })
     })
 
     await test.step('Only an admin has the link, on desktop and on a phone', async () => {
@@ -89,6 +94,19 @@ test('register, report and decide: each one tells who has to know', async ({
         kind: 'rejected',
         recipient: data.representative.email,
       })
+    })
+
+    await test.step('Sending it again confirms it again', async () => {
+      await page.goto('/es/organizacion')
+      await page.getByRole('tab', { name: 'Mi organización' }).click()
+      const form = page.locator('form', { hasText: 'Reenviar a revisión' })
+      await expect(form.getByText(data.representative.email)).toBeVisible()
+      await form.getByRole('button', { name: 'Reenviar a revisión' }).click()
+      await expect(form).toBeHidden()
+      const received = loggedEmails('organization_id', String(orgId)).filter(
+        (m) => m.kind === 'organization_received',
+      )
+      expect(received).toHaveLength(2)
     })
   } finally {
     await Promise.all(contexts.map((c) => c.close()))

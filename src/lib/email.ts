@@ -17,6 +17,7 @@ import {
   renderEmail,
   renderOrganizationEmail,
   renderReviewRequestEmail,
+  type OrganizationEmailKind,
   type OrganizationEmailVars,
   type ReviewTopic,
 } from '@/lib/email-templates'
@@ -55,7 +56,7 @@ export interface SendDeps {
 
 /** Logs first (the unique key makes a repeat a no-op, unless it failed), then sends. Never throws. */
 async function sendLogged(
-  log: { kind: EmailKind | ChangeKind | 'to_review'; cycle: string } & (
+  log: { kind: EmailKind | ChangeKind | OrganizationEmailKind | 'to_review'; cycle: string } & (
     | { application_id: string }
     | { claim_id: string }
     | { organization_id: string }
@@ -164,7 +165,7 @@ export function sendClaimEmail(
 
 export function sendOrganizationEmail(
   input: {
-    kind: Decision
+    kind: OrganizationEmailKind
     organizationId: string
     cycle: string
     to: string

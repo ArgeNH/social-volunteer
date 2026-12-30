@@ -343,6 +343,7 @@
       "session": "Tu sesión terminó. Ingresa de nuevo para continuar.",
       "unknown": "No pudimos guardar la organización. Inténtalo de nuevo."
     },
+    "noticesTo": "Te enviaremos los avisos a <mail>{email}</mail>, el correo de tu cuenta.",
     "submit": "Enviar a revisión",
     "resubmit": "Reenviar a revisión",
     "submitting": "Enviando…",
@@ -701,6 +702,11 @@
     "organization": {
       "cta": "Ir a mi organización",
       "reason": "Motivo: {reason}",
+      "organization_received": {
+        "badge": "En revisión",
+        "subject": "Recibimos {org}",
+        "body": "{org} está en revisión. Te escribiremos a este correo cuando tengamos una respuesta. Mientras tanto puedes crear borradores de voluntariados."
+      },
       "approved": {
         "badge": "Verificada",
         "subject": "{org} ya está verificada en Una Mano",
