@@ -125,6 +125,7 @@ test('the owner hears of a cancellation, once a day, without the email of the vo
   const { id: opportunityId, session } = makeOpportunity('Siembra cancelada')
   const ben = await volunteer('appmail-ben', 'es')
   const id = await apply(ben, session)
+  await notifyApplication(id, ['received'], { deps })
   expect(await cancel(ben, id)).toBe('pending')
 
   const quiet = vi.spyOn(console, 'error').mockReturnValue()
@@ -141,22 +142,79 @@ test('the owner hears of a cancellation, once a day, without the email of the vo
   expect(sent[0]?.text).not.toContain('spot')
   expect(JSON.stringify(sent)).not.toContain(ben.email)
 
-  // Applying and canceling again the same day says nothing; the next day it does.
+  // Applying again reaches the owner: the last they heard is that Ben canceled.
   await apply(ben, session)
-  adminSql(`update public.applications set status = 'approved' where id = '${id}'`)
+  sent.length = 0
+  const quietAgain = vi.spyOn(console, 'error').mockReturnValue()
+  await notifyApplication(id, ['received'], { deps: failing })
+  quietAgain.mockRestore()
+  await notifyApplication(id, ['received'], { deps })
+  await notifyApplication(id, ['received'], { deps })
+  expect(sent.map((m) => m.subject)).toEqual(['New application to Siembra cancelada'])
+
+  // Canceling a pending one again the same day says nothing, nor does what follows.
+  await cancel(ben, id)
+  await notifyApplication(id, ['volunteer_cancelled'], { deps })
+  await apply(ben, session)
+  await notifyApplication(id, ['received'], { deps })
+  expect(sent).toHaveLength(1)
+
+  // Someone the owner approved always counts, even on the same day.
+  const { error } = await owner.client.rpc('decide_application', {
+    p_id: id,
+    p_decision: 'approved',
+  })
+  expect(error).toBeNull()
   expect(await cancel(ben, id)).toBe('approved')
   sent.length = 0
   await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })
-  expect(sent).toEqual([])
-  adminSql(
-    `update public.email_log set cycle = cycle - interval '1 day'
-     where kind = 'volunteer_cancelled' and application_id = '${id}'`,
-  )
   await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })
   expect(sent).toHaveLength(1)
   expect(sent[0]?.text).toContain('a spot opened up')
 
+  // The next day a pending one is told again.
+  adminSql(
+    `update public.email_log set cycle = cycle - interval '1 day', sent_at = sent_at - interval '1 day'
+     where application_id = '${id}'`,
+  )
+  await apply(ben, session)
+  await cancel(ben, id)
+  sent.length = 0
+  await notifyApplication(id, ['volunteer_cancelled'], { deps })
+  expect(sent).toHaveLength(1)
+
   // The volunteer is not told about their own cancellation.
   const { data } = await deps.db.rpc('change_notices', { p_opportunity_id: opportunityId })
   expect(data).toEqual([])
+})
+
+test('applying and canceling in a loop stops writing to the owner, and ends on the truth', async () => {
+  const { session } = makeOpportunity('Siembra automática', true)
+  const caro = await volunteer('appmail-caro', 'es')
+  const perRound: string[][] = []
+  for (let round = 0; round < 6; round++) {
+    sent.length = 0
+    const id = await apply(caro, session)
+    await notifyApplication(id, ['received'], { deps })
+    expect(await cancel(caro, id)).toBe('approved')
+    await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })
+    perRound.push(sent.map((m) => (m.subject.includes('canceled') ? 'canceled' : 'received')))
+  }
+  expect(perRound.slice(0, 3)).toEqual(Array(3).fill(['received', 'canceled']))
+  // Whatever the owner heard last, the volunteer is not coming.
+  expect(perRound.flat().at(-1)).toBe('canceled')
+  expect(perRound.slice(4)).toEqual([[], []])
+})
+
+test('the owner always hears that someone they approved is not coming', async () => {
+  const { session } = makeOpportunity('Siembra aprobada')
+  const dana = await volunteer('appmail-dana', 'es')
+  for (let round = 0; round < 5; round++) {
+    const id = await apply(dana, session)
+    await owner.client.rpc('decide_application', { p_id: id, p_decision: 'approved' })
+    expect(await cancel(dana, id)).toBe('approved')
+    sent.length = 0
+    await notifyApplication(id, ['volunteer_cancelled'], { spotOpened: true, deps })
+    expect(sent).toHaveLength(1)
+  }
 })

@@ -24,12 +24,13 @@ export async function notifyApplication(
     if (error || !r) throw new Error(error?.message ?? 'no recipients')
     const origin = parseServerEnv(process.env).SITE_URL.replace(/\/$/, '')
     const opportunity = `voluntariados/${r.opportunity_id}`
-    // To the owner, one per UTC day: cancel and re-apply cannot spam the org.
+    // To the owner: application_recipients says when it is one per attempt and when one per UTC day,
+    // so that canceling and applying again neither floods the organization nor misleads it.
     const emails: Record<EmailKind, { toOwner?: true; cycle: string; path: string }> = {
-      received: { toOwner: true, cycle: utcDay(r.applied_at), path: 'organizacion' },
+      received: { toOwner: true, cycle: r.received_cycle, path: 'organizacion' },
       volunteer_cancelled: {
         toOwner: true,
-        cycle: utcDay(new Date().toISOString()),
+        cycle: spotOpened ? r.approved_exit_cycle : utcDay(new Date().toISOString()),
         path: 'organizacion',
       },
       application_pending: { cycle: r.created_at, path: 'mis-postulaciones' },
