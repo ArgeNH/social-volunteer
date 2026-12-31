@@ -819,14 +819,6 @@ export type Database = {
           status: Database["public"]["Enums"]["claim_status"]
         }[]
       }
-      claim_failed_emails: {
-        Args: never
-        Returns: {
-          id: number
-          message: Json
-          recipient: string
-        }[]
-      }
       confirm_hours: {
         Args: { p_hours: number; p_id: string }
         Returns: boolean
@@ -1173,6 +1165,14 @@ export type Database = {
           p_window: string
         }
         Returns: boolean
+      }
+      take_failed_emails: {
+        Args: never
+        Returns: {
+          id: number
+          message: Json
+          recipient: string
+        }[]
       }
       verify_certificate: {
         Args: { p_code: string }

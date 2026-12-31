@@ -76,7 +76,7 @@ export async function retryFailedEmails(
   deps: SendDeps = {},
 ): Promise<{ sent: number; failed: number }> {
   const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
-  const { data, error } = await db.rpc('claim_failed_emails')
+  const { data, error } = await db.rpc('take_failed_emails')
   if (error) throw new Error(error.message)
   const results = await Promise.all(
     data.map(async (r) => {
@@ -116,7 +116,7 @@ async function sendLogged(
       // A failed one is sent again; clearing its error first keeps two callers from both doing it.
       const { data: retry, error: retryError } = await db
         .from('email_log')
-        .update({ error: null })
+        .update({ error: null, created_at: new Date().toISOString() })
         .match({ ...log, recipient: to })
         .is('sent_at', null)
         .not('error', 'is', null)

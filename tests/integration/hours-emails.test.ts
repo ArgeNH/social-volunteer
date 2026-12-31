@@ -171,6 +171,7 @@ test('correcting hours that were confirmed before these emails is not the first 
 test('the job sends again what failed, as it was written, and only once', async () => {
   const gil = await volunteer('hm-gil')
   const id = makeApplication(makeSession('Correo caído'), gil)
+  await confirm(id, 2)
   await quietly(() => notifyApplication(id, ['certificate_available'], { deps: failing }))
 
   await retryFailedEmails(failing)
@@ -215,9 +216,52 @@ test('what is no longer true is not sent late', async () => {
   ).toBe('0')
 })
 
+test('a certificate or an approval that was taken back is not announced late', async () => {
+  const ivo = await volunteer('hm-ivo')
+  const corrected = makeApplication(makeSession('Corregida a cero'), ivo)
+  const again = makeApplication(makeSession('Otra vez pendiente', { ended: false }), ivo)
+  await confirm(corrected, 2)
+  await quietly(async () => {
+    await notifyApplication(corrected, ['certificate_available'], { deps: failing })
+    await notifyApplication(again, ['approved'], { deps: failing })
+  })
+  await confirm(corrected, 0)
+  adminSql(`update public.applications set status = 'pending' where id = '${again}'`)
+  sent.length = 0
+  await retryFailedEmails(deps)
+  expect(to(ivo)).toEqual([])
+})
+
+test('after an outage the owner still hears of the application that waits for them', async () => {
+  const jan = await volunteer('hm-jan')
+  const id = makeApplication(makeSession('Caída larga', { ended: false }), jan, 'pending')
+  // Applied, canceled and applied again: none of the emails went out.
+  await quietly(async () => {
+    await notifyApplication(id, ['received'], { deps: failing })
+    await notifyApplication(id, ['volunteer_cancelled'], { deps: failing })
+    await notifyApplication(id, ['received'], { deps: failing })
+  })
+  sent.length = 0
+  await retryFailedEmails(deps)
+  expect(to(owner).map((m) => m.subject)).toEqual(['New application to Caída larga'])
+})
+
+test('an email that fails again later is still sent by the job', async () => {
+  const kim = await volunteer('hm-kim')
+  const id = makeApplication(makeSession('Falla otra vez'), kim)
+  await quietly(() => notifyApplication(id, ['certificate_available'], { deps: failing }))
+  await confirm(id, 2)
+  // Like a row from before the retries, which has no date.
+  adminSql(`update public.email_log set created_at = null where application_id = '${id}'`)
+  await quietly(() => notifyApplication(id, ['certificate_available'], { deps: failing }))
+  sent.length = 0
+  await retryFailedEmails(deps)
+  expect(to(kim)).toHaveLength(1)
+})
+
 test('only the server reads the job lists', async () => {
   const due = await owner.client.rpc('due_hours_reminders')
-  const failed = await owner.client.rpc('claim_failed_emails')
+  const failed = await owner.client.rpc('take_failed_emails')
   expect(due.error?.code).toBe('42501')
   expect(failed.error?.code).toBe('42501')
 })

@@ -98,7 +98,7 @@ $$;
 -- Takes the emails that failed in the last day, clearing their error so that two runs never take the
 -- same one, and forgets the text of older ones. Reminders are not here: their own lists repeat them.
 -- shortcut: 20 per run, enough for a short outage; raise it if a day of failures ever exceeds 480.
-create function public.claim_failed_emails()
+create function public.take_failed_emails()
 returns table (id bigint, recipient text, message jsonb)
 language sql volatile security definer set search_path = public, pg_temp as $$
   update public.email_log set message = null
@@ -109,22 +109,29 @@ language sql volatile security definer set search_path = public, pg_temp as $$
       where l.error is not null and l.message is not null and l.sent_at is null
         and l.created_at > now() - interval '1 day'
         and l.kind not in ('reminder', 'hours_to_confirm')
-        -- Newer news about the same thing makes it old.
+        -- Newer news about the same thing makes it old. For an application, only if they went out:
+        -- its status below tells which of the ones that failed is still true.
         and not exists (
           select from public.email_log n
           where n.id > l.id and n.recipient = l.recipient
+            and (n.sent_at is not null or l.application_id is null)
             and (n.application_id, n.claim_id, n.organization_id, n.report_target_id,
                 n.opportunity_id, n.review_id)
               is not distinct from (l.application_id, l.claim_id, l.organization_id,
                 l.report_target_id, l.opportunity_id, l.review_id))
-        -- So does canceling since, or applying again after canceling.
         and not exists (
           select from public.applications a
-          where a.id = l.application_id
-            and l.kind in ('received', 'application_pending', 'approved', 'volunteer_cancelled')
-            and (a.status = 'cancelled') <> (l.kind = 'volunteer_cancelled'))
+          where a.id = l.application_id and not case l.kind
+            when 'received' then a.status in ('pending', 'approved')
+            when 'application_pending' then a.status = 'pending'
+            when 'approved' then a.status = 'approved'
+            when 'rejected' then a.status = 'rejected'
+            when 'moved' then a.status in ('pending', 'approved')
+            when 'volunteer_cancelled' then a.status = 'cancelled'
+            when 'certificate_available' then coalesce(a.hours, 0) > 0
+            else true end)
       order by l.id limit 20 for update skip locked)
     returning e.id, e.recipient, e.message;
 $$;
-revoke execute on function public.claim_failed_emails() from public, anon, authenticated;
-grant execute on function public.claim_failed_emails() to service_role;
+revoke execute on function public.take_failed_emails() from public, anon, authenticated;
+grant execute on function public.take_failed_emails() to service_role;
