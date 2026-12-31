@@ -7,8 +7,6 @@ import { parseServerEnv } from '@/lib/env'
 export const asLocale = (l: string): Locale =>
   routing.locales.find((x) => x === l) ?? routing.defaultLocale
 
-const utcDay = (iso: string) => `${iso.slice(0, 10)}T00:00:00.000Z`
-
 /** Sends the given emails for an application. Never throws and never changes the caller's result. */
 export async function notifyApplication(
   applicationId: string,
@@ -24,12 +22,13 @@ export async function notifyApplication(
     if (error || !r) throw new Error(error?.message ?? 'no recipients')
     const origin = parseServerEnv(process.env).SITE_URL.replace(/\/$/, '')
     const opportunity = `voluntariados/${r.opportunity_id}`
-    // To the owner, one per UTC day: cancel and re-apply cannot spam the org.
+    // To the owner: application_recipients says when it is one per attempt and when one per UTC day,
+    // so that canceling and applying again neither floods the organization nor misleads it.
     const emails: Record<EmailKind, { toOwner?: true; cycle: string; path: string }> = {
-      received: { toOwner: true, cycle: utcDay(r.applied_at), path: 'organizacion' },
+      received: { toOwner: true, cycle: r.received_cycle, path: 'organizacion' },
       volunteer_cancelled: {
         toOwner: true,
-        cycle: utcDay(new Date().toISOString()),
+        cycle: spotOpened ? r.approved_cancel_cycle : r.pending_cancel_cycle,
         path: 'organizacion',
       },
       application_pending: { cycle: r.created_at, path: 'mis-postulaciones' },
