@@ -48,11 +48,20 @@ export async function generateMetadata({
   return buildPrivateMetadata(t('panelTitle'))
 }
 
-export default async function OrganizationPage({ params }: PageProps<'/[locale]/organizacion'>) {
+export default async function OrganizationPage({
+  params,
+  searchParams,
+}: PageProps<'/[locale]/organizacion'>) {
   const locale = (await params).locale as Locale
   const t = await getTranslations({ locale, namespace: 'organization' })
   const client = await userBackend(locale)
-  if (!client) return redirect({ href: signInHref('/organizacion'), locale })
+  // The reminder to confirm hours links straight to them.
+  const toHours = (await searchParams).tab === 'horas'
+  if (!client)
+    return redirect({
+      href: signInHref(toHours ? '/organizacion?tab=horas' : '/organizacion'),
+      locale,
+    })
   const org = await getMyOrganization(client)
   const user = org?.status === 'rejected' ? await getServerUser() : null
   const to = await getTranslations({ locale, namespace: 'opportunityForm' })
@@ -191,9 +200,11 @@ export default async function OrganizationPage({ params }: PageProps<'/[locale]/
           defaultTab={
             org.status === 'rejected'
               ? 'profile'
-              : pendingCount > 0
-                ? 'applications'
-                : 'opportunities'
+              : toHours
+                ? 'hours'
+                : pendingCount > 0
+                  ? 'applications'
+                  : 'opportunities'
           }
           applications={
             <OrgApplications

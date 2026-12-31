@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { runReminders } from './reminders'
 
 import { POST } from '@/app/api/jobs/reminders/route'
+import { adminBackend } from '@/lib/backend/admin'
 import type { BackendClient } from '@/lib/backend/browser'
 
 vi.mock('server-only', () => ({}))
@@ -61,5 +62,38 @@ describe('POST /api/jobs/reminders', () => {
     expect((await call('wrong-secret!')).status).toBe(401)
     vi.stubEnv('JOB_SECRET', '')
     expect((await call('')).status).toBe(401)
+  })
+
+  test('a group that fails does not stop the others, and the answer tells each result', async () => {
+    vi.stubEnv('JOB_SECRET', 'right-secret')
+    const quiet = vi.spyOn(console, 'error').mockReturnValue()
+    const run = async (broken: string) => {
+      vi.mocked(adminBackend).mockReturnValue({
+        rpc: (name: string) =>
+          Promise.resolve(
+            name === broken
+              ? { data: null, error: { message: 'down' } }
+              : { data: [], error: null },
+          ),
+      } as unknown as BackendClient)
+      const response = await POST(
+        new Request('http://x/api/jobs/reminders', {
+          method: 'POST',
+          headers: { 'x-job-secret': 'right-secret' },
+        }),
+      )
+      return [response.status, await response.json()] as unknown
+    }
+    const ok = { sent: 0, failed: 0 }
+    expect(await run('none')).toEqual([200, { retries: ok, reminders: ok, hours: ok }])
+    expect(await run('due_reminders')).toEqual([
+      500,
+      { retries: ok, reminders: 'error', hours: ok },
+    ])
+    expect(await run('due_hours_reminders')).toEqual([
+      500,
+      { retries: ok, reminders: ok, hours: 'error' },
+    ])
+    quiet.mockRestore()
   })
 })

@@ -59,6 +59,7 @@ export function OrgHours({ rows }: { rows: OrgHoursRow[] }) {
               <p className="text-sm text-muted">
                 <span className="font-semibold text-foreground">{r.opportunity}</span> · {r.when}
               </p>
+              {!r.hours && <p className="mt-1 text-sm">{t('authorizes')}</p>}
             </div>
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-sm font-semibold">

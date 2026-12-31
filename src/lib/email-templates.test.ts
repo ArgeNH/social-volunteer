@@ -40,6 +40,7 @@ test('every kind renders in both locales', () => {
     'reminder',
     'application_pending',
     'volunteer_cancelled',
+    'certificate_available',
   ] as const)
     for (const l of ['es', 'en'] as const) {
       const m = renderEmail(k, l, vars)
@@ -169,6 +170,23 @@ test('the notice of a hidden opportunity and of a new review render in both lang
     expect(m.html).not.toMatch(/<i>|<b>/)
     expect(m.subject + m.text + m.html).not.toMatch(/email\./)
   }
+})
+
+test('the reminder of hours counts who is missing and says when it was', () => {
+  const render = (locale: 'es' | 'en', volunteers: number) =>
+    renderOrganizationEmail('hours_to_confirm', locale, {
+      orgName: 'Verde',
+      opportunityTitle: 'Siembra <b>',
+      session: { startsAt: '2026-12-27T15:00:00Z', volunteers },
+      reason: null,
+      url: 'https://example.org',
+    })
+  expect(render('es', 1).text).toContain('1 voluntario aprobado sigue')
+  expect(render('es', 2).text).toContain('27 de diciembre de 2026')
+  const en = render('en', 2)
+  expect(en.text).toContain('2 approved volunteers still have')
+  expect(en.text).toContain('Confirm hours: https://example.org')
+  expect(en.html).not.toContain('<b>')
 })
 
 test('every notice to an admin renders in both locales', () => {

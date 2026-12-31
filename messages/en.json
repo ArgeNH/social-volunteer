@@ -223,8 +223,8 @@
     "purposeItems": {
       "account": "create and keep your account;",
       "applications": "manage your applications, email you when one is pending and about each decision, and remind you within the 24 hours before your date;",
-      "hours": "record your confirmed hours and issue the certificates you ask for;",
-      "organizations": "if you manage an organization, email you about its review, new and canceled applications, opportunities hidden by moderation and new reviews;",
+      "hours": "record your confirmed hours, email you when you can get a certificate and issue the ones you ask for;",
+      "organizations": "if you manage an organization, email you about its review, new and canceled applications, opportunities hidden by moderation, new reviews and hours to confirm;",
       "digest": "send you the weekly digest based on your city and causes, only if you turn it on; you can stop it from any of those emails or in your profile;",
       "moderation": "review organizations, requests and reports, and prevent abuse."
     },
@@ -639,6 +639,10 @@
       "subject": "{name} canceled: {title}",
       "body": "{org}, {name} canceled their application to \"{title}\" for {date}.{spot, select, opened { That means a spot opened up.} other {}}"
     },
+    "certificate_available": {
+      "subject": "You can now get your certificate for {title}",
+      "body": "Hi {name}, {org} confirmed your hours in \"{title}\" on {date}. You can now get your certificate in \"My applications\"."
+    },
     "link": "View details",
     "fallbackName": "volunteer",
     "badge": {
@@ -648,6 +652,7 @@
       "reminder": "Reminder · 24h",
       "application_pending": "Pending",
       "volunteer_cancelled": "Cancellation",
+      "certificate_available": "Certificate available",
       "cancelled": "Cancellation",
       "moved": "Date change"
     },
@@ -657,7 +662,8 @@
       "rejected": "Explore more opportunities",
       "reminder": "View session details",
       "application_pending": "View my applications",
-      "volunteer_cancelled": "Go to my panel"
+      "volunteer_cancelled": "Go to my panel",
+      "certificate_available": "Get my certificate"
     },
     "details": {
       "opportunity": "Opportunity",
@@ -741,6 +747,12 @@
         "subject": "New review of {org}",
         "body": "Someone who volunteered with {org} left a review. You can read it on its public page.",
         "cta": "Read the review"
+      },
+      "hours_to_confirm": {
+        "badge": "Hours to confirm",
+        "subject": "Confirm the hours of {title}",
+        "body": "\"{title}\", on {date}, is over and {count, plural, one {# approved volunteer still has} other {# approved volunteers still have}} no confirmed hours. By confirming them, you authorize their certificates. If someone did not attend, mark that too.",
+        "cta": "Confirm hours"
       }
     },
     "toReview": {
@@ -771,6 +783,7 @@
   "hours": {
     "none": "No hours to confirm. They show up once a session with approved volunteers has ended.",
     "toConfirm": "To confirm",
+    "authorizes": "By confirming these hours, you authorize their certificate.",
     "confirmed": "{hours} h confirmed",
     "noShow": "Did not attend",
     "hoursLabel": "Hours",

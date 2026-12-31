@@ -58,6 +58,39 @@ export interface SendDeps {
   send?: (msg: EmailMessage) => Promise<void>
 }
 
+/** Sends it and gives what the log has to keep: when it went out, or the error and the email itself. */
+async function attempt(
+  { to, ...message }: EmailMessage,
+  send: (msg: EmailMessage) => Promise<void>,
+) {
+  try {
+    await send({ to, ...message })
+    return { sent_at: new Date().toISOString(), message: null }
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'send failed', message }
+  }
+}
+
+/** Sends again, as it was written, what failed in the last day and is still true. */
+export async function retryFailedEmails(
+  deps: SendDeps = {},
+): Promise<{ sent: number; failed: number }> {
+  const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
+  const { data, error } = await db.rpc('take_failed_emails')
+  if (error) throw new Error(error.message)
+  const results = await Promise.all(
+    data.map(async (r) => {
+      const message = r.message as unknown as Omit<EmailMessage, 'to'>
+      const patch = await attempt({ to: r.recipient, ...message }, deps.send ?? sendEmail)
+      const { error: updateError } = await db.from('email_log').update(patch).eq('id', r.id)
+      if (updateError) console.error('[email] log update failed', updateError.message)
+      return 'error' in patch
+    }),
+  )
+  const failed = results.filter(Boolean).length
+  return { sent: results.length - failed, failed }
+}
+
 /** Logs first (the unique key makes a repeat a no-op, unless it failed), then sends. Never throws. */
 async function sendLogged(
   log: { kind: EmailKind | ChangeKind | OrganizationEmailKind | 'to_review'; cycle: string } & (
@@ -67,6 +100,7 @@ async function sendLogged(
     | { report_target_id: string }
     | { opportunity_id: string }
     | { review_id: string }
+    | { session_id: string }
   ),
   to: string,
   render: () => Omit<EmailMessage, 'to'>,
@@ -75,13 +109,14 @@ async function sendLogged(
   try {
     const db = deps.db ?? (await import('@/lib/backend/admin')).adminBackend()
     const send = deps.send ?? sendEmail
+    const message = render()
     const { error: insertError } = await db.from('email_log').insert({ ...log, recipient: to })
     if (insertError) {
       if (!isDuplicateError(insertError)) throw new Error(insertError.message)
       // A failed one is sent again; clearing its error first keeps two callers from both doing it.
       const { data: retry, error: retryError } = await db
         .from('email_log')
-        .update({ error: null })
+        .update({ error: null, created_at: new Date().toISOString() })
         .match({ ...log, recipient: to })
         .is('sent_at', null)
         .not('error', 'is', null)
@@ -89,13 +124,7 @@ async function sendLogged(
       if (retryError) throw new Error(retryError.message)
       if (retry.length === 0) return 'duplicate'
     }
-    let patch: { sent_at: string } | { error: string }
-    try {
-      await send({ to, ...render() })
-      patch = { sent_at: new Date().toISOString() }
-    } catch (e) {
-      patch = { error: e instanceof Error ? e.message : 'send failed' }
-    }
+    const patch = await attempt({ to, ...message }, send)
     const { error: updateError } = await db
       .from('email_log')
       .update(patch)
@@ -172,7 +201,11 @@ export function sendClaimEmail(
 export function sendOrganizationEmail(
   input: {
     kind: OrganizationEmailKind
-    subject: { organization_id: string } | { opportunity_id: string } | { review_id: string }
+    subject:
+      | { organization_id: string }
+      | { opportunity_id: string }
+      | { review_id: string }
+      | { session_id: string }
     cycle: string
     to: string
     locale: Locale

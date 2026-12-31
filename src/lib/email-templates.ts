@@ -10,7 +10,13 @@ import { BRAND } from '@/lib/brand'
 import type { Cause } from '@/lib/causes'
 
 export type EmailKind =
-  'received' | 'approved' | 'rejected' | 'reminder' | 'application_pending' | 'volunteer_cancelled'
+  | 'received'
+  | 'approved'
+  | 'rejected'
+  | 'reminder'
+  | 'application_pending'
+  | 'volunteer_cancelled'
+  | 'certificate_available'
 
 export interface EmailVars {
   opportunityTitle: string
@@ -33,6 +39,7 @@ const BADGE_STYLE: Record<EmailKind, { bg: string; fg: string }> = {
   reminder: { bg: '#ffb02e', fg: '#0a2117' },
   application_pending: { bg: '#e3f0c4', fg: '#0a2117' },
   volunteer_cancelled: { bg: '#fdecea', fg: '#b8210f' },
+  certificate_available: { bg: '#e6f5ec', fg: '#0f6b43' },
 }
 
 interface EmailLayoutOptions {
@@ -273,12 +280,14 @@ export function renderClaimEmail(
 }
 
 export type OrganizationEmailKind =
-  Decision | 'organization_received' | 'opportunity_hidden' | 'review_created'
+  Decision | 'organization_received' | 'opportunity_hidden' | 'review_created' | 'hours_to_confirm'
 
 export interface OrganizationEmailVars {
   orgName: string
   /** Only when it is about one of its opportunities. */
   opportunityTitle?: string
+  /** The date that ended, and how many approved volunteers have no hours in it. */
+  session?: { startsAt: string; volunteers: number }
   /** Why it was rejected; null otherwise. */
   reason: string | null
   url: string
@@ -290,6 +299,7 @@ const ORGANIZATION_BADGE: Record<OrganizationEmailKind, EmailKind> = {
   organization_received: 'received',
   opportunity_hidden: 'rejected',
   review_created: 'received',
+  hours_to_confirm: 'reminder',
 }
 
 /** What happened to an organization, its opportunities or its reviews: for its administrator. */
@@ -299,7 +309,16 @@ export function renderOrganizationEmail(
   vars: OrganizationEmailVars,
 ): { subject: string; text: string; html: string } {
   const t = createTranslator({ locale, messages: messages[locale], namespace: 'email' })
-  const names = { org: vars.orgName, title: vars.opportunityTitle ?? '' }
+  const names = {
+    org: vars.orgName,
+    title: vars.opportunityTitle ?? '',
+    count: vars.session?.volunteers ?? 0,
+    date: vars.session
+      ? new Intl.DateTimeFormat(locale, { timeZone: 'America/Bogota', dateStyle: 'long' }).format(
+          new Date(vars.session.startsAt),
+        )
+      : '',
+  }
   return renderNotice({
     locale,
     subject: t(`organization.${kind}.subject`, names),
@@ -309,7 +328,11 @@ export function renderOrganizationEmail(
       t(`organization.${kind}.body`, names),
       ...(vars.reason ? [t('organization.reason', { reason: vars.reason })] : []),
     ],
-    cta: t(kind === 'review_created' ? 'organization.review_created.cta' : 'organization.cta'),
+    cta: t(
+      kind === 'review_created' || kind === 'hours_to_confirm'
+        ? `organization.${kind}.cta`
+        : 'organization.cta',
+    ),
     url: vars.url,
   })
 }

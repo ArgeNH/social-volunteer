@@ -94,11 +94,12 @@ export async function confirmHours(id: string, hours: number): Promise<{ ok: boo
   if (!parsed.success) return { ok: false }
   const client = await userBackend(routing.defaultLocale)
   if (!client) return { ok: false }
-  const { error } = await client.rpc('confirm_hours', {
+  const { data, error } = await client.rpc('confirm_hours', {
     p_id: parsed.data.id,
     p_hours: parsed.data.hours,
   })
   revalidatePath('/[locale]/organizacion', 'page')
+  if (data) await notifyApplication(parsed.data.id, ['certificate_available'])
   return { ok: !error }
 }
 
