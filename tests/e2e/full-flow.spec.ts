@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 import {
+  applicationIdOf,
   canRunLocalE2E,
   cleanupFixture,
   createE2EFixture,
+  loggedEmails,
   moveSessionToPast,
   signInInBrowser,
   type E2EFixture,
@@ -80,13 +82,21 @@ test.describe('Full volunteering E2E flow', () => {
 
       await test.step('Organization confirms Horas confirmadas after Session ends', async () => {
         moveSessionToPast(data.sessionId, CONFIRMED_HOURS)
-        await orgPage.reload()
-        await orgPage.getByRole('tab', { name: /Horas por confirmar/i }).click()
+        // Where the reminder links: straight to the hours.
+        await orgPage.goto('/es/organizacion?tab=horas')
         const hoursItem = orgPage.locator('li', { hasText: data.volunteerUser.name })
         await expect(hoursItem).toBeVisible()
+        await expect(
+          hoursItem.getByText('Al confirmar estas horas, autorizas su certificado.'),
+        ).toBeVisible()
         await hoursItem.getByLabel('Horas').fill(String(CONFIRMED_HOURS))
         await hoursItem.getByRole('button', { name: 'Confirmar' }).click()
         await expect(hoursItem.getByText(`${String(CONFIRMED_HOURS)} h confirmadas`)).toBeVisible()
+        expect(
+          loggedEmails('application_id', applicationIdOf(data.volunteerUser)).filter(
+            (m) => m.kind === 'certificate_available',
+          ),
+        ).toEqual([{ kind: 'certificate_available', recipient: data.volunteerUser.email }])
       })
 
       let verifyPath = ''

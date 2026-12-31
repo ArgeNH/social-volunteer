@@ -163,10 +163,12 @@ export type Database = {
         Row: {
           application_id: string | null
           claim_id: string | null
+          created_at: string | null
           cycle: string
           error: string | null
           id: number
           kind: string
+          message: Json | null
           opportunity_id: string | null
           organization_id: string | null
           recipient: string
@@ -178,10 +180,12 @@ export type Database = {
         Insert: {
           application_id?: string | null
           claim_id?: string | null
+          created_at?: string | null
           cycle: string
           error?: string | null
           id?: never
           kind: string
+          message?: Json | null
           opportunity_id?: string | null
           organization_id?: string | null
           recipient: string
@@ -193,10 +197,12 @@ export type Database = {
         Update: {
           application_id?: string | null
           claim_id?: string | null
+          created_at?: string | null
           cycle?: string
           error?: string | null
           id?: never
           kind?: string
+          message?: Json | null
           opportunity_id?: string | null
           organization_id?: string | null
           recipient?: string
@@ -813,9 +819,17 @@ export type Database = {
           status: Database["public"]["Enums"]["claim_status"]
         }[]
       }
+      claim_failed_emails: {
+        Args: never
+        Returns: {
+          id: number
+          message: Json
+          recipient: string
+        }[]
+      }
       confirm_hours: {
         Args: { p_hours: number; p_id: string }
-        Returns: undefined
+        Returns: boolean
       }
       decide_application: {
         Args: {
@@ -855,6 +869,19 @@ export type Database = {
           home_lng: number
           locale: string
           user_id: string
+        }[]
+      }
+      due_hours_reminders: {
+        Args: never
+        Returns: {
+          cycle: string
+          email: string
+          locale: string
+          opportunity_title: string
+          org_name: string
+          session_id: string
+          starts_at: string
+          volunteers: number
         }[]
       }
       due_reminders: {

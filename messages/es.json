@@ -223,8 +223,8 @@
     "purposeItems": {
       "account": "crear y mantener tu cuenta;",
       "applications": "gestionar tus postulaciones, avisarte por correo cuando una quede pendiente y de cada decisión, y recordarte tu fecha dentro de las 24 horas previas;",
-      "hours": "registrar tus horas confirmadas y emitir los certificados que pidas;",
-      "organizations": "si administras una organización, avisarte por correo de su revisión, de las postulaciones nuevas y canceladas, de los voluntariados que oculte moderación y de las reseñas nuevas;",
+      "hours": "registrar tus horas confirmadas, avisarte por correo cuando puedas obtener un certificado y emitir los que pidas;",
+      "organizations": "si administras una organización, avisarte por correo de su revisión, de las postulaciones nuevas y canceladas, de los voluntariados que oculte moderación, de las reseñas nuevas y de las horas por confirmar;",
       "digest": "enviarte el Resumen semanal según tu ciudad y tus causas, solo si lo activas; puedes dejarlo desde cada correo o en tu perfil;",
       "moderation": "revisar organizaciones, solicitudes y reportes, y evitar abusos."
     },
@@ -639,6 +639,10 @@
       "subject": "{name} canceló: {title}",
       "body": "{org}, {name} canceló su postulación a «{title}» para el {date}.{spot, select, opened { Se liberó un cupo.} other {}}"
     },
+    "certificate_available": {
+      "subject": "Ya puedes obtener tu certificado de {title}",
+      "body": "Hola {name}, {org} confirmó tus horas en «{title}» del {date}. Ya puedes obtener tu certificado en «Mis postulaciones»."
+    },
     "link": "Ver detalles",
     "fallbackName": "voluntario",
     "badge": {
@@ -648,6 +652,7 @@
       "reminder": "Recordatorio · 24 h",
       "application_pending": "Pendiente",
       "volunteer_cancelled": "Cancelación",
+      "certificate_available": "Certificado disponible",
       "cancelled": "Cancelación",
       "moved": "Cambio de fecha"
     },
@@ -657,7 +662,8 @@
       "rejected": "Explorar más voluntariados",
       "reminder": "Ver detalles de la jornada",
       "application_pending": "Ver mis postulaciones",
-      "volunteer_cancelled": "Ir a mi panel"
+      "volunteer_cancelled": "Ir a mi panel",
+      "certificate_available": "Obtener mi certificado"
     },
     "details": {
       "opportunity": "Voluntariado",
@@ -741,6 +747,12 @@
         "subject": "Nueva reseña sobre {org}",
         "body": "Alguien que participó como voluntario con {org} dejó una reseña. Puedes leerla en su página pública.",
         "cta": "Leer la reseña"
+      },
+      "hours_to_confirm": {
+        "badge": "Horas por confirmar",
+        "subject": "Confirma las horas de {title}",
+        "body": "«{title}», del {date}, ya terminó y {count, plural, one {# voluntario aprobado sigue} other {# voluntarios aprobados siguen}} sin horas confirmadas. Al confirmarlas, autorizas su certificado. Si alguien no asistió, márcalo también.",
+        "cta": "Confirmar horas"
       }
     },
     "toReview": {
@@ -771,6 +783,7 @@
   "hours": {
     "none": "No hay horas por confirmar. Aparecen cuando termina una Fecha con voluntarios aprobados.",
     "toConfirm": "Por confirmar",
+    "authorizes": "Al confirmar estas horas, autorizas su certificado.",
     "confirmed": "{hours} h confirmadas",
     "noShow": "No asistió",
     "hoursLabel": "Horas",

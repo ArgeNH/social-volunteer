@@ -32,6 +32,7 @@ export async function notifyApplication(
         path: 'organizacion',
       },
       application_pending: { cycle: r.created_at, path: 'mis-postulaciones' },
+      certificate_available: { cycle: r.created_at, path: 'mis-postulaciones' },
       approved: { cycle: r.applied_at, path: opportunity },
       rejected: { cycle: r.applied_at, path: opportunity },
       reminder: { cycle: r.applied_at, path: opportunity },
