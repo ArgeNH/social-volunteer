@@ -214,7 +214,7 @@
       "applications": "<b>Applications and hours:</b> the date you apply for, the message you write, the organization's decision and the hours it confirms.",
       "certificates": "<b>Certificates:</b> your name, the opportunity, the organization, the dates, the total hours and a code to verify it.",
       "reviews": "<b>Reviews and reports:</b> the rating and comment of each review, and the reason and details of each report you send.",
-      "organizations": "<b>Organizations:</b> if you register one, the details you enter about it, including its tax ID (NIT). If you ask to manage an organization or not to have it listed, also your role, the work email and the message you send and, only to manage it, its NIT.",
+      "organizations": "<b>Organizations:</b> if you register one, the details you enter about it, including its tax ID (NIT), plus your role and a contact phone. If you ask to manage an organization or not to have it listed, also your role, the work email and the message you send and, only to manage it, its NIT.",
       "search": "<b>Searches:</b> we use the sentence you type and, if you allow it, your location to show you results nearby. We don't save them in your account, but your location, the filters and sometimes the sentence stay in the page address: if you share that link, you share them too. To limit use of the AI search we store a code calculated from your IP address, not the address itself.",
       "technical": "<b>Sign-ins, emails and cookies:</b> each time you sign in, your IP address and browser, to protect your account; a record of the notices we send you, and the cookies needed to remember your account and language. We don't use advertising or tracking cookies."
     },
@@ -226,7 +226,7 @@
       "hours": "record your confirmed hours, email you when you can get a certificate and issue the ones you ask for;",
       "organizations": "if you manage an organization, email you about its review, new and canceled applications, opportunities hidden by moderation, new reviews and hours to confirm;",
       "digest": "send you the weekly digest based on your city and causes, only if you turn it on; you can stop it from any of those emails or in your profile;",
-      "moderation": "review organizations, requests and reports, and prevent abuse."
+      "moderation": "review organizations and call you to confirm yours, review requests and reports, and prevent abuse."
     },
     "sharingTitle": "Who we share it with, and when",
     "sharing": "We don't sell your data or share it for commercial purposes. This is what other people see in each case:",
@@ -239,7 +239,7 @@
       "reviews": "<b>When you publish a review:</b> anyone can see the rating, the comment, your first name and your last-name initial.",
       "certificates": "<b>When you request a certificate:</b> anyone with the code can see your full name, the opportunity, the organization, the dates and the hours.",
       "reports": "<b>When you send a report or a request about an organization:</b> only the Una Mano team reviews it. We don't say who sent a report.",
-      "organization": "<b>When you manage an organization:</b> its details are public once we approve it, and so is the contact you add to each opportunity. Its NIT is not: only you and the Una Mano team see it.",
+      "organization": "<b>When you manage an organization:</b> its details are public once we approve it, and so is the contact you add to each opportunity. Its NIT, your role and your contact phone are not: only you and the Una Mano team see them.",
       "impact": "<b>On the Impact Dashboard:</b> there are only totals, no names."
     },
     "providersTitle": "Providers we use",
@@ -329,7 +329,9 @@
       "x": "X",
       "description": "Description",
       "city": "City",
-      "region": "Department"
+      "region": "Department",
+      "contact_role": "Your role",
+      "contact_phone": "Contact phone"
     },
     "errors": {
       "name": "Enter a name of 3 to 120 characters.",
@@ -341,6 +343,8 @@
       "description": "Enter a description of 30 to 2000 characters.",
       "city": "Enter a city of 2 to 80 characters.",
       "region": "Enter a department of 2 to 80 characters.",
+      "contact_role": "Enter a role of 2 to 80 characters.",
+      "contact_phone": "Enter a phone number of 7 to 15 digits, without letters or an extension.",
       "duplicate": "You already registered an organization. Only one per account is allowed.",
       "session": "Your session ended. Sign in again to continue.",
       "unknown": "We could not save the organization. Please try again."
@@ -366,7 +370,9 @@
       "identityHint": "We use these details to verify that your organization is real.",
       "links": "Website & social links",
       "linksHint": "Helps volunteers get to know you.",
-      "location": "Location"
+      "location": "Location",
+      "contact": "Contact",
+      "contactHint": "We ask for them so we can call you and confirm the organization. Only you and the Una Mano team see them."
     },
     "hints": {
       "legal_id": "Only you and the Una Mano team see it.",
@@ -422,6 +428,9 @@
     "claimsEmpty": "There are no pending requests.",
     "organizationReview": {
       "account": "Account",
+      "contactRole": "Role",
+      "contactPhone": "Phone",
+      "notGiven": "Not given",
       "accountSince": "Account created",
       "registered": "Registered",
       "resubmitted": "Sent again after a rejection",

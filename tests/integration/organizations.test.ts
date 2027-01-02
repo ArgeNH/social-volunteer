@@ -11,6 +11,7 @@ const org = (name: string) => ({
   city: 'Bogotá',
   region: 'Bogotá D.C.',
 })
+const contact = { contact_role: 'Coordinación', contact_phone: '+57 300 555 0100' }
 
 let owner: Awaited<ReturnType<typeof newUser>>
 let admin: Awaited<ReturnType<typeof newUser>>
@@ -27,7 +28,7 @@ beforeAll(async () => {
   )
   const { data, error } = await owner.client
     .from('organizations')
-    .insert(org('Org dueño'))
+    .insert({ ...org('Org dueño'), ...contact })
     .select('id')
     .single()
   if (error) throw new Error(JSON.stringify(error))
@@ -90,6 +91,7 @@ describe('admin review', () => {
       account_email: owner.email,
       // First time in review: no decision yet.
       decided_at: null,
+      ...contact,
     })
     const age =
       Date.parse(String(pending?.created_at)) - Date.parse(String(pending?.account_created_at))
@@ -146,7 +148,10 @@ describe('admin review', () => {
     const other = await admin.client.rpc('resubmit_organization', resubmit)
     expect(other.error?.code).toBe('42501')
 
-    const ok = await owner.client.rpc('resubmit_organization', resubmit)
+    const ok = await owner.client.rpc('resubmit_organization', {
+      ...resubmit,
+      p_contact_phone: '601 555 0199',
+    })
     expect(ok.error).toBeNull()
     const { data } = await owner.client
       .from('organizations')
@@ -156,7 +161,10 @@ describe('admin review', () => {
     expect(data).toEqual({ name: 'Org corregida', status: 'pending', rejection_reason: null })
     // The admin is told that it came back after a rejection.
     const pending = await admin.client.rpc('pending_organizations')
-    expect(pending.data?.find((o) => o.id === orgId)?.decided_at).not.toBeNull()
+    const again = pending.data?.find((o) => o.id === orgId)
+    expect(again?.decided_at).not.toBeNull()
+    // What the previous version of the form does not send stays as it was.
+    expect(again).toMatchObject({ contact_role: 'Coordinación', contact_phone: '601 555 0199' })
   })
 
   test('only admins decide organizations', async () => {
@@ -220,5 +228,53 @@ describe('the NIT', () => {
     })
     expect(await getMyOrganization(admin.client)).toBeNull()
     expect((await anon().rpc('my_organization')).error?.code).toBe('42501')
+  })
+})
+
+// Nullable: the organizations registered before they were asked for have neither.
+describe('the role and phone of whoever registered it', () => {
+  test('nobody reads them through the table, whoever they are', async () => {
+    for (const client of [anon(), other.client, admin.client, owner.client])
+      for (const column of ['contact_role', 'contact_phone'] as const) {
+        const read = await client.from('organizations').select(column).eq('id', orgId)
+        expect(read.error?.code).toBe('42501')
+        const filter = await client.from('organizations').select('id').not(column, 'is', null)
+        expect(filter.error?.code).toBe('42501')
+      }
+  })
+
+  test('its administrator gets them with their organization, and nobody else does', async () => {
+    expect(await getMyOrganization(owner.client)).toMatchObject({
+      contact_role: 'Coordinación',
+      contact_phone: '601 555 0199',
+    })
+    expect(await getMyOrganization(other.client)).toBeNull()
+    expect((await anon().rpc('my_organization')).error?.code).toBe('42501')
+  })
+
+  test('an organization without them can be registered and reviewed, and a bad phone cannot', async () => {
+    for (const contact_phone of ['llámame', '((((((()']) {
+      const bad = await other.client
+        .from('organizations')
+        .insert({ ...org('Mal teléfono'), contact_phone })
+      expect(bad.error).not.toBeNull()
+    }
+
+    const { data, error } = await other.client
+      .from('organizations')
+      .insert(org('Org anterior'))
+      .select('id')
+      .single()
+    expect(error).toBeNull()
+    const pending = await admin.client.rpc('pending_organizations')
+    expect(pending.data?.find((o) => o.id === data?.id)).toMatchObject({
+      contact_role: null,
+      contact_phone: null,
+    })
+    const approve = await admin.client.rpc('admin_decide_organization', {
+      p_org_id: String(data?.id),
+      p_decision: 'verified',
+    })
+    expect(approve.error).toBeNull()
   })
 })

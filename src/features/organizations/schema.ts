@@ -19,6 +19,11 @@ export const organizationSchema = z.object({
   description: text(30, 2000),
   city: text(2, 80),
   region: text(2, 80),
+  contact_role: text(2, 80),
+  // As people write it, with 7 to 15 digits: enough to call.
+  contact_phone: text(7, 25)
+    .regex(/^[+0-9 ().-]+$/)
+    .refine((v) => /^\d{7,15}$/.test(v.replace(/\D/g, ''))),
 })
 
 export type OrganizationInput = z.infer<typeof organizationSchema>

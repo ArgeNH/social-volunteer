@@ -43,6 +43,11 @@ test('register, report and decide: each one tells who has to know', async ({
       await page.getByLabel('Descripción').fill('Organización registrada para la prueba E2E.')
       await page.getByLabel('Ciudad').fill('Cali')
       await page.getByLabel('Departamento').fill('Valle del Cauca')
+      await page.getByLabel('Tu cargo').fill('Coordinación E2E')
+      await page.getByLabel('Teléfono de contacto').fill('300 123 4567 ext 8')
+      await page.getByRole('button', { name: 'Enviar a revisión' }).click()
+      await expect(page.getByText('Escribe un teléfono de 7 a 15 dígitos')).toBeVisible()
+      await page.getByLabel('Teléfono de contacto').fill('(+57) 300.555.0100')
       await expect(page.getByRole('main').getByText(data.representative.email)).toBeVisible()
       await page.getByRole('button', { name: 'Enviar a revisión' }).click()
       await page.waitForURL(/\/es\/organizacion$/)
@@ -90,6 +95,11 @@ test('register, report and decide: each one tells who has to know', async ({
     await test.step('The admin sees who registered it and what to check, and nothing blocks', async () => {
       const card = adminPage.locator('li', { hasText: name })
       await expect(card.getByText(data.representative.email)).toBeVisible()
+      await expect(card.getByText('Coordinación E2E')).toBeVisible()
+      await expect(card.getByRole('link', { name: '(+57) 300.555.0100' })).toHaveAttribute(
+        'href',
+        'tel:+573005550100',
+      )
       await expect(card.getByText('No dio sitio web ni redes')).toBeVisible()
       await expect(card.getByText('Reenviada tras un rechazo')).toHaveCount(0)
       await expect(card.getByText('Mismo NIT')).toHaveCount(0)
@@ -123,6 +133,8 @@ test('register, report and decide: each one tells who has to know', async ({
       await page.getByRole('tab', { name: 'Mi organización' }).click()
       const form = page.locator('form', { hasText: 'Reenviar a revisión' })
       await expect(form.getByText(data.representative.email)).toBeVisible()
+      await expect(form.getByLabel('Tu cargo')).toHaveValue('Coordinación E2E')
+      await form.getByLabel('Teléfono de contacto').fill('601 555 0199')
       // The website of an organization already listed, and written otherwise, the NIT of another.
       setOrganizationIdentity(data.orgId, nit.replace('-', '.'), 'https://duplicada.example.org')
       await form.getByLabel('Sitio web').fill('https://www.duplicada.example.org/inicio')
@@ -139,6 +151,7 @@ test('register, report and decide: each one tells who has to know', async ({
       await adminPage.goto('/es/admin')
       const card = adminPage.locator('li', { hasText: name })
       await expect(card.getByText('Reenviada tras un rechazo')).toBeVisible()
+      await expect(card.getByText('601 555 0199')).toBeVisible()
       await expect(card.getByText('No dio sitio web ni redes')).toHaveCount(0)
       for (const warning of ['Mismo NIT', 'Mismo sitio web'])
         await expect(card.getByText(warning).locator('..')).toContainText(data.orgName)

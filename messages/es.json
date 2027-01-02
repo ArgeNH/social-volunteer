@@ -214,7 +214,7 @@
       "applications": "<b>Postulaciones y horas:</b> la fecha a la que te postulas, el mensaje que escribas, la decisión de la organización y las horas que confirma.",
       "certificates": "<b>Certificados:</b> tu nombre, el voluntariado, la organización, las fechas, el total de horas y un código para verificarlo.",
       "reviews": "<b>Reseñas y reportes:</b> la calificación y el comentario de cada reseña, y el motivo y los detalles de cada reporte que envíes.",
-      "organizations": "<b>Organizaciones:</b> si registras una, los datos que escribas de ella, incluido el NIT. Si pides administrar una organización o que no aparezca, también tu cargo, el correo institucional y el mensaje que envíes y, solo para administrarla, el NIT.",
+      "organizations": "<b>Organizaciones:</b> si registras una, los datos que escribas de ella, incluido el NIT, y tu cargo y un teléfono de contacto. Si pides administrar una organización o que no aparezca, también tu cargo, el correo institucional y el mensaje que envíes y, solo para administrarla, el NIT.",
       "search": "<b>Búsquedas:</b> usamos la frase que escribes y, si nos das permiso, tu ubicación para mostrarte resultados cerca. No las guardamos en tu cuenta, pero tu ubicación, los filtros y a veces la frase quedan en la dirección de la página: si compartes ese enlace, los compartes también. Para limitar el uso de la búsqueda con IA guardamos un código calculado a partir de tu dirección IP, no la dirección.",
       "technical": "<b>Ingresos, correos y cookies:</b> cada vez que ingresas, tu dirección IP y tu navegador, para proteger tu cuenta; un registro de los avisos que te enviamos, y las cookies necesarias para recordar tu cuenta y tu idioma. No usamos cookies de publicidad ni de seguimiento."
     },
@@ -226,7 +226,7 @@
       "hours": "registrar tus horas confirmadas, avisarte por correo cuando puedas obtener un certificado y emitir los que pidas;",
       "organizations": "si administras una organización, avisarte por correo de su revisión, de las postulaciones nuevas y canceladas, de los voluntariados que oculte moderación, de las reseñas nuevas y de las horas por confirmar;",
       "digest": "enviarte el Resumen semanal según tu ciudad y tus causas, solo si lo activas; puedes dejarlo desde cada correo o en tu perfil;",
-      "moderation": "revisar organizaciones, solicitudes y reportes, y evitar abusos."
+      "moderation": "revisar organizaciones y llamarte para confirmar la tuya, revisar solicitudes y reportes, y evitar abusos."
     },
     "sharingTitle": "Con quién los compartimos y cuándo",
     "sharing": "No vendemos tus datos ni los cedemos con fines comerciales. Esto es lo que ven otras personas en cada caso:",
@@ -239,7 +239,7 @@
       "reviews": "<b>Al publicar una reseña:</b> cualquiera ve la calificación, el comentario, tu primer nombre y la inicial de tu apellido.",
       "certificates": "<b>Al pedir un certificado:</b> quien tenga el código ve tu nombre completo, el voluntariado, la organización, las fechas y las horas.",
       "reports": "<b>Al enviar un reporte o una solicitud sobre una organización:</b> los revisa solo el equipo de Una Mano. No decimos quién envió un reporte.",
-      "organization": "<b>Al administrar una organización:</b> sus datos son públicos cuando la aprobamos, y también el contacto que pongas en cada voluntariado. El NIT no: solo lo ven tú y el equipo de Una Mano.",
+      "organization": "<b>Al administrar una organización:</b> sus datos son públicos cuando la aprobamos, y también el contacto que pongas en cada voluntariado. El NIT, tu cargo y tu teléfono de contacto no: solo los ven tú y el equipo de Una Mano.",
       "impact": "<b>En el Tablero de impacto:</b> solo hay totales, sin nombres."
     },
     "providersTitle": "Proveedores que usamos",
@@ -329,7 +329,9 @@
       "x": "X",
       "description": "Descripción",
       "city": "Ciudad",
-      "region": "Departamento"
+      "region": "Departamento",
+      "contact_role": "Tu cargo",
+      "contact_phone": "Teléfono de contacto"
     },
     "errors": {
       "name": "Escribe un nombre de 3 a 120 caracteres.",
@@ -341,6 +343,8 @@
       "description": "Escribe una descripción de 30 a 2000 caracteres.",
       "city": "Escribe una ciudad de 2 a 80 caracteres.",
       "region": "Escribe un departamento de 2 a 80 caracteres.",
+      "contact_role": "Escribe un cargo de 2 a 80 caracteres.",
+      "contact_phone": "Escribe un teléfono de 7 a 15 dígitos, sin letras ni extensión.",
       "duplicate": "Ya registraste una organización. Solo se permite una por cuenta.",
       "session": "Tu sesión terminó. Ingresa de nuevo para continuar.",
       "unknown": "No pudimos guardar la organización. Inténtalo de nuevo."
@@ -366,7 +370,9 @@
       "identityHint": "Usamos estos datos para verificar que tu organización es real.",
       "links": "Sitio web y redes sociales",
       "linksHint": "Ayudan a los voluntarios a conocerte mejor.",
-      "location": "Ubicación"
+      "location": "Ubicación",
+      "contact": "Contacto",
+      "contactHint": "Te los pedimos para poder llamarte y confirmar la organización. Solo los ven tú y el equipo de Una Mano."
     },
     "hints": {
       "legal_id": "Solo lo ven tú y el equipo de Una Mano.",
@@ -422,6 +428,9 @@
     "claimsEmpty": "No hay solicitudes pendientes.",
     "organizationReview": {
       "account": "Cuenta",
+      "contactRole": "Cargo",
+      "contactPhone": "Teléfono",
+      "notGiven": "No se indicó",
       "accountSince": "Cuenta creada",
       "registered": "Registro",
       "resubmitted": "Reenviada tras un rechazo",

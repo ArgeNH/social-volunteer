@@ -23,10 +23,12 @@ interface FieldDef {
     | 'description'
     | 'city'
     | 'region'
+    | 'contact_role'
+    | 'contact_phone'
   min?: number
   max?: number
   pattern?: string
-  type?: 'url'
+  type?: 'url' | 'tel'
   multiline?: boolean
   autoComplete?: string
   social?: SocialPlatform
@@ -49,6 +51,12 @@ const LINK_FIELDS: FieldDef[] = [
 const LOCATION_FIELDS: FieldDef[] = [
   { name: 'city', min: 2, max: 80 },
   { name: 'region', min: 2, max: 80 },
+]
+
+const CONTACT_FIELDS: FieldDef[] = [
+  { name: 'contact_role', min: 2, max: 80, autoComplete: 'organization-title' },
+  // No pattern: the server's message says what to write, the browser's does not.
+  { name: 'contact_phone', min: 7, max: 25, type: 'tel', autoComplete: 'tel' },
 ]
 
 function initialValue(org: Org | undefined, name: FieldDef['name']): string {
@@ -207,6 +215,11 @@ export function OrganizationForm({
       <section className="rounded-2xl bg-background p-5">
         <StepHeader num={3} title={t('steps.location')} />
         <div className="grid gap-4 sm:grid-cols-2">{LOCATION_FIELDS.map(renderField)}</div>
+      </section>
+
+      <section className="rounded-2xl bg-background p-5">
+        <StepHeader num={4} title={t('steps.contact')} hint={t('steps.contactHint')} />
+        <div className="grid gap-4 sm:grid-cols-2">{CONTACT_FIELDS.map(renderField)}</div>
       </section>
 
       {errors.form && (

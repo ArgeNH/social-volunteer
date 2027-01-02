@@ -15,13 +15,22 @@ type Row = Database['public']['Functions']['pending_organizations']['Returns'][n
 /** The generated type marks every returned column non-null. */
 export type PendingOrg = Omit<
   Row,
-  'website' | 'decided_at' | 'account_name' | 'account_email' | 'account_created_at'
+  | 'website'
+  | 'decided_at'
+  | 'account_name'
+  | 'account_email'
+  | 'account_created_at'
+  | 'contact_role'
+  | 'contact_phone'
 > & {
   website: string | null
   decided_at: string | null
   account_name: string | null
   account_email: string | null
   account_created_at: string | null
+  /** Null in the ones registered before they were asked for. */
+  contact_role: string | null
+  contact_phone: string | null
 }
 
 export function ReviewCard({
@@ -50,6 +59,21 @@ export function ReviewCard({
     format.dateTime(new Date(iso), { dateStyle: 'long', timeZone: 'America/Bogota' })
   const facts = [
     ['account', [org.account_name, org.account_email].filter(Boolean).join(' · ')],
+    ['contactRole', org.contact_role ?? tr('notGiven')],
+    [
+      'contactPhone',
+      org.contact_phone ? (
+        <a
+          key="phone"
+          href={`tel:${org.contact_phone.replace(/[^+\d]/g, '')}`}
+          className="text-link underline"
+        >
+          {org.contact_phone}
+        </a>
+      ) : (
+        tr('notGiven')
+      ),
+    ],
     ['accountSince', org.account_created_at && day(org.account_created_at)],
     ['registered', day(org.created_at)],
   ] as const
