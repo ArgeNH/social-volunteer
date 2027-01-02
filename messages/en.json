@@ -435,6 +435,7 @@
       "noLinks": "No website or social links given: look elsewhere for proof that it exists.",
       "domainMatches": "The account's email matches the website's domain. It's a hint, not proof: check that the site is really theirs.",
       "domainDiffers": "The account's email doesn't match the website's domain. It's only a hint: many organizations use a personal email.",
+      "notCompared": "We couldn't check whether it is a duplicate. Reload the page to try again.",
       "checklist": "Review guide (not saved)",
       "checks": {
         "nit": "Legal ID checked",

@@ -59,12 +59,13 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
     client.rpc('admin_open_claims'),
   ])
   if (orgsResult.error) throw new Error(`pending organizations failed: ${orgsResult.error.code}`)
-  if (knownResult.error) throw new Error(`known organizations failed: ${knownResult.error.code}`)
+  // Only feeds a warning: without it, the organizations can still be reviewed.
+  if (knownResult.error) console.error('[admin] known organizations failed', knownResult.error.code)
   if (reportsResult.error) throw new Error(`open reports failed: ${reportsResult.error.code}`)
   if (callsResult.error) throw new Error(`public calls failed: ${callsResult.error.code}`)
   if (claimsResult.error) throw new Error(`open claims failed: ${claimsResult.error.code}`)
   const orgs: PendingOrg[] = orgsResult.data
-  const known: KnownOrg[] = knownResult.data
+  const known: KnownOrg[] | null = knownResult.data
   const reports = reportsResult.data
   const calls: PublicCallRow[] = callsResult.data
   const claims: OpenClaim[] = claimsResult.data
@@ -144,7 +145,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
       ) : (
         <ul className="flex flex-col gap-6">
           {orgs.map((org) => (
-            <ReviewCard key={org.id} org={org} duplicates={findDuplicates(org, known)} />
+            <ReviewCard key={org.id} org={org} duplicates={known && findDuplicates(org, known)} />
           ))}
         </ul>
       )}

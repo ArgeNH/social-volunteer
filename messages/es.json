@@ -435,6 +435,7 @@
       "noLinks": "No dio sitio web ni redes: busca en otra parte una prueba de que existe.",
       "domainMatches": "El correo de la cuenta coincide con el dominio del sitio web. Es una pista, no una prueba: comprueba que el sitio sea suyo.",
       "domainDiffers": "El correo de la cuenta no coincide con el dominio del sitio web. Es solo una pista: muchas organizaciones usan un correo personal.",
+      "notCompared": "No pudimos comprobar si está repetida. Recarga la página para intentarlo de nuevo.",
       "checklist": "Guía de revisión (no se guarda)",
       "checks": {
         "nit": "NIT revisado",

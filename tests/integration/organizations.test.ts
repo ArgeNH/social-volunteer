@@ -14,11 +14,13 @@ const org = (name: string) => ({
 
 let owner: Awaited<ReturnType<typeof newUser>>
 let admin: Awaited<ReturnType<typeof newUser>>
+let other: Awaited<ReturnType<typeof newUser>>
 let orgId: string
 
 beforeAll(async () => {
   owner = await newUser('owner')
   admin = await newUser('admin')
+  other = await newUser('other')
   adminSql(
     `insert into public.profiles (user_id, is_admin) values ('${admin.id}', true)
      on conflict (user_id) do update set is_admin = true`,
@@ -78,7 +80,7 @@ describe('admin review', () => {
   })
 
   test('only admins see who registered it and since when they have an account', async () => {
-    for (const client of [anon(), owner.client])
+    for (const client of [anon(), other.client, owner.client])
       expect((await client.rpc('pending_organizations')).error?.code).toBe('42501')
 
     const { data } = await admin.client.rpc('pending_organizations')
@@ -96,7 +98,7 @@ describe('admin review', () => {
   })
 
   test('only admins get the NIT and website of every organization, to spot duplicates', async () => {
-    for (const client of [anon(), owner.client])
+    for (const client of [anon(), other.client, owner.client])
       expect((await client.rpc('admin_known_organizations')).error?.code).toBe('42501')
 
     const { data, error } = await admin.client.rpc('admin_known_organizations')
@@ -198,7 +200,6 @@ describe('admin review', () => {
 // Runs last: the organization above is verified by now, so anyone can read its public data.
 describe('the NIT', () => {
   test('nobody reads or filters by it through the table, not even its own administrator', async () => {
-    const other = await newUser('other')
     for (const client of [anon(), other.client, admin.client, owner.client]) {
       const open = await client.from('organizations').select('name').eq('id', orgId)
       expect(open.data).toEqual([{ name: 'Org corregida' }])

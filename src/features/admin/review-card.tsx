@@ -29,7 +29,8 @@ export function ReviewCard({
   duplicates,
 }: {
   org: PendingOrg
-  duplicates: ReturnType<typeof findDuplicates>
+  /** Null when they could not be looked up. */
+  duplicates: ReturnType<typeof findDuplicates> | null
 }) {
   const t = useTranslations('admin')
   const tr = useTranslations('admin.organizationReview')
@@ -54,8 +55,8 @@ export function ReviewCard({
   ] as const
   const repeated = (
     [
-      ['sameNit', duplicates.legalId],
-      ['sameSite', duplicates.site],
+      ['sameNit', duplicates?.legalId ?? []],
+      ['sameSite', duplicates?.site ?? []],
     ] as const
   ).filter(([, orgs]) => orgs.length > 0)
   const noLinks = !site && socials.length === 0
@@ -139,12 +140,11 @@ export function ReviewCard({
         </div>
       )}
 
-      {(repeated.length > 0 || noLinks) && (
-        <ul className="flex flex-col gap-2 rounded-xl bg-sun px-3 py-2 text-sm text-ink">
+      {(repeated.length > 0 || noLinks || !duplicates) && (
+        <ul className="flex flex-col gap-2 rounded-xl bg-soft px-3 py-2 text-sm">
           {repeated.map(([key, orgs]) => (
             <li key={key}>
-              <strong>{tr(key)}</strong>
-              {': '}
+              <strong className="rounded-lg bg-sun px-2 py-0.5 text-ink">{tr(key)}</strong>{' '}
               {orgs.map((o, i) => (
                 <span key={o.id}>
                   {i > 0 && ', '}
@@ -161,7 +161,8 @@ export function ReviewCard({
               ))}
             </li>
           ))}
-          {noLinks && <li>{tr('noLinks')}</li>}
+          {noLinks && <li className="font-semibold">{tr('noLinks')}</li>}
+          {!duplicates && <li className="font-semibold">{tr('notCompared')}</li>}
         </ul>
       )}
 
