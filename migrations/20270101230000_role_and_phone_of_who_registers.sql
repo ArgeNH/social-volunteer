@@ -2,7 +2,8 @@
 -- it (#138). Nullable: the earlier ones have neither. Private like the NIT: no grant to read them.
 alter table public.organizations
   add column contact_role text check (char_length(btrim(contact_role)) between 2 and 80),
-  add column contact_phone text check (contact_phone ~ '^\+?[0-9 ()-]{7,25}$');
+  add column contact_phone text check (contact_phone ~ '^[+0-9 ().-]{7,25}$'
+    and char_length(regexp_replace(contact_phone, '\D', '', 'g')) between 7 and 15);
 grant insert (contact_role, contact_phone) on public.organizations to authenticated;
 
 -- The new arguments are optional, and keep what was there: the previous version of the form, live

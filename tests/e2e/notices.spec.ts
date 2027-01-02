@@ -44,11 +44,10 @@ test('register, report and decide: each one tells who has to know', async ({
       await page.getByLabel('Ciudad').fill('Cali')
       await page.getByLabel('Departamento').fill('Valle del Cauca')
       await page.getByLabel('Tu cargo').fill('Coordinación E2E')
-      // The server refuses what the browser lets through, and says what to write.
-      await page.getByLabel('Teléfono de contacto').fill('((((((()')
+      await page.getByLabel('Teléfono de contacto').fill('300 123 4567 ext 8')
       await page.getByRole('button', { name: 'Enviar a revisión' }).click()
       await expect(page.getByText('Escribe un teléfono de 7 a 15 dígitos')).toBeVisible()
-      await page.getByLabel('Teléfono de contacto').fill('+57 300 555 0100')
+      await page.getByLabel('Teléfono de contacto').fill('(+57) 300.555.0100')
       await expect(page.getByRole('main').getByText(data.representative.email)).toBeVisible()
       await page.getByRole('button', { name: 'Enviar a revisión' }).click()
       await page.waitForURL(/\/es\/organizacion$/)
@@ -97,7 +96,7 @@ test('register, report and decide: each one tells who has to know', async ({
       const card = adminPage.locator('li', { hasText: name })
       await expect(card.getByText(data.representative.email)).toBeVisible()
       await expect(card.getByText('Coordinación E2E')).toBeVisible()
-      await expect(card.getByRole('link', { name: '+57 300 555 0100' })).toHaveAttribute(
+      await expect(card.getByRole('link', { name: '(+57) 300.555.0100' })).toHaveAttribute(
         'href',
         'tel:+573005550100',
       )

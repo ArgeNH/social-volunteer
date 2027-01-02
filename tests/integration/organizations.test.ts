@@ -253,10 +253,12 @@ describe('the role and phone of whoever registered it', () => {
   })
 
   test('an organization without them can be registered and reviewed, and a bad phone cannot', async () => {
-    const bad = await other.client
-      .from('organizations')
-      .insert({ ...org('Mal teléfono'), contact_phone: 'llámame' })
-    expect(bad.error).not.toBeNull()
+    for (const contact_phone of ['llámame', '((((((()']) {
+      const bad = await other.client
+        .from('organizations')
+        .insert({ ...org('Mal teléfono'), contact_phone })
+      expect(bad.error).not.toBeNull()
+    }
 
     const { data, error } = await other.client
       .from('organizations')

@@ -55,14 +55,8 @@ const LOCATION_FIELDS: FieldDef[] = [
 
 const CONTACT_FIELDS: FieldDef[] = [
   { name: 'contact_role', min: 2, max: 80, autoComplete: 'organization-title' },
-  {
-    name: 'contact_phone',
-    min: 7,
-    max: 25,
-    type: 'tel',
-    pattern: '\\+?[0-9 \\(\\)\\-]+',
-    autoComplete: 'tel',
-  },
+  // No pattern: the server's message says what to write, the browser's does not.
+  { name: 'contact_phone', min: 7, max: 25, type: 'tel', autoComplete: 'tel' },
 ]
 
 function initialValue(org: Org | undefined, name: FieldDef['name']): string {

@@ -53,7 +53,7 @@ describe('organizationSchema', () => {
         expect(r.success, `${field}: ${value}`).toBe(false)
         expect(r.error?.issues[0]?.path).toEqual([field])
       }
-    for (const phone of ['6015550100', ' 300 123 4567 ', '+1 (415) 555-0100'])
+    for (const phone of ['6015550100', ' 300 123 4567 ', '(+57) 300 123 4567', '601.555.0100'])
       expect(organizationSchema.parse({ ...complete, contact_phone: phone }).contact_phone).toBe(
         phone.trim(),
       )
