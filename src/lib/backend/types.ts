@@ -506,6 +506,8 @@ export type Database = {
       organizations: {
         Row: {
           city: string
+          contact_phone: string | null
+          contact_role: string | null
           country: string
           created_at: string
           decided_at: string | null
@@ -524,6 +526,8 @@ export type Database = {
         }
         Insert: {
           city: string
+          contact_phone?: string | null
+          contact_role?: string | null
           country?: string
           created_at?: string
           decided_at?: string | null
@@ -542,6 +546,8 @@ export type Database = {
         }
         Update: {
           city?: string
+          contact_phone?: string | null
+          contact_role?: string | null
           country?: string
           created_at?: string
           decided_at?: string | null
@@ -935,6 +941,8 @@ export type Database = {
         Args: never
         Returns: {
           city: string
+          contact_phone: string | null
+          contact_role: string | null
           country: string
           created_at: string
           decided_at: string | null
@@ -1042,6 +1050,8 @@ export type Database = {
           account_email: string
           account_name: string
           city: string
+          contact_phone: string
+          contact_role: string
           created_at: string
           decided_at: string
           description: string
@@ -1073,6 +1083,8 @@ export type Database = {
       resubmit_organization: {
         Args: {
           p_city: string
+          p_contact_phone?: string
+          p_contact_role?: string
           p_description: string
           p_legal_id: string
           p_name: string

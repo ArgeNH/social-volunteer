@@ -41,6 +41,8 @@ function parse(form: FormData) {
     description: str(form, 'description'),
     city: str(form, 'city'),
     region: str(form, 'region'),
+    contact_role: str(form, 'contact_role'),
+    contact_phone: str(form, 'contact_phone'),
   })
 }
 
@@ -97,6 +99,8 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
     p_description: d.description,
     p_city: d.city,
     p_region: d.region,
+    p_contact_role: d.contact_role,
+    p_contact_phone: d.contact_phone,
   })
   if (error) return { ok: false, errors: { form: 'unknown' } }
   await Promise.all([
