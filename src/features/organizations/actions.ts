@@ -110,7 +110,7 @@ export async function resubmitOrganization(_prev: FormState, form: FormData): Pr
   return { ok: true }
 }
 
-/** Saves what a verified organization shows in public. Its name and NIT are not even read. */
+/** Saves what a verified organization shows in public. The schema drops its name and NIT. */
 export async function updateOrganization(_prev: FormState, form: FormData): Promise<FormState> {
   const orgId = z.uuid().safeParse(form.get('org_id'))
   if (!orgId.success) return { ok: false, errors: { form: 'unknown' } }
