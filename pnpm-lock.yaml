@@ -33,8 +33,8 @@ importers:
         specifier: ^4.17.1
         version: 4.17.1(@swc/helpers@0.5.24)(@types/react@19.3.3)(next@16.5.1(@babel/core@7.29.17)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       nodemailer:
-        specifier: ^10.6.6
-        version: 10.6.6
+        specifier: ^11.1.0
+        version: 11.1.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -2960,8 +2960,8 @@ packages:
     resolution: {integrity: sha512-qgSZT38oj+YV4qyFmdPQEGRFQRP1l8a0wccOECrcrdGl9KldZlCXrEz7uOviThiOWR1KyqiQYeLrf7M9xRi1bg==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.6:
-    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   object-assign@4.1.1:
@@ -6478,7 +6478,7 @@ snapshots:
 
   node-releases@2.0.67: {}
 
-  nodemailer@10.6.6: {}
+  nodemailer@11.1.0: {}
 
   object-assign@4.1.1: {}
 
