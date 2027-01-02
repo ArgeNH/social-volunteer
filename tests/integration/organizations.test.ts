@@ -14,11 +14,13 @@ const org = (name: string) => ({
 
 let owner: Awaited<ReturnType<typeof newUser>>
 let admin: Awaited<ReturnType<typeof newUser>>
+let other: Awaited<ReturnType<typeof newUser>>
 let orgId: string
 
 beforeAll(async () => {
   owner = await newUser('owner')
   admin = await newUser('admin')
+  other = await newUser('other')
   adminSql(
     `insert into public.profiles (user_id, is_admin) values ('${admin.id}', true)
      on conflict (user_id) do update set is_admin = true`,
@@ -77,6 +79,40 @@ describe('admin review', () => {
     expect(data?.find((o) => o.id === orgId)?.legal_id).toBe('900123456-7')
   })
 
+  test('only admins see who registered it and since when they have an account', async () => {
+    for (const client of [anon(), other.client, owner.client])
+      expect((await client.rpc('pending_organizations')).error?.code).toBe('42501')
+
+    const { data } = await admin.client.rpc('pending_organizations')
+    const pending = data?.find((o) => o.id === orgId)
+    expect(pending).toMatchObject({
+      account_name: 'Test owner',
+      account_email: owner.email,
+      // First time in review: no decision yet.
+      decided_at: null,
+    })
+    const age =
+      Date.parse(String(pending?.created_at)) - Date.parse(String(pending?.account_created_at))
+    expect(age).toBeGreaterThanOrEqual(0)
+    expect(age).toBeLessThan(600_000)
+  })
+
+  test('only admins get the NIT and website of every organization, to spot duplicates', async () => {
+    for (const client of [anon(), other.client, owner.client])
+      expect((await client.rpc('admin_known_organizations')).error?.code).toBe('42501')
+
+    const { data, error } = await admin.client.rpc('admin_known_organizations')
+    expect(error).toBeNull()
+    expect(data?.find((o) => o.id === orgId)).toEqual({
+      id: orgId,
+      name: 'Org dueño',
+      legal_id: '900123456-7',
+      website: null,
+      status: 'pending',
+      has_owner: true,
+    })
+  })
+
   test('rejecting requires a reason', async () => {
     const { error } = await admin.client.rpc('admin_decide_organization', {
       p_org_id: orgId,
@@ -118,6 +154,9 @@ describe('admin review', () => {
       .eq('id', orgId)
       .single()
     expect(data).toEqual({ name: 'Org corregida', status: 'pending', rejection_reason: null })
+    // The admin is told that it came back after a rejection.
+    const pending = await admin.client.rpc('pending_organizations')
+    expect(pending.data?.find((o) => o.id === orgId)?.decided_at).not.toBeNull()
   })
 
   test('only admins decide organizations', async () => {
@@ -161,7 +200,6 @@ describe('admin review', () => {
 // Runs last: the organization above is verified by now, so anyone can read its public data.
 describe('the NIT', () => {
   test('nobody reads or filters by it through the table, not even its own administrator', async () => {
-    const other = await newUser('other')
     for (const client of [anon(), other.client, admin.client, owner.client]) {
       const open = await client.from('organizations').select('name').eq('id', orgId)
       expect(open.data).toEqual([{ name: 'Org corregida' }])

@@ -419,7 +419,37 @@
       "closeWarning": "It will stop showing, and you can't reopen it from here.",
       "confirmClose": "Confirm closing"
     },
-    "claimsEmpty": "There are no pending requests."
+    "claimsEmpty": "There are no pending requests.",
+    "organizationReview": {
+      "account": "Account",
+      "accountSince": "Account created",
+      "registered": "Registered",
+      "resubmitted": "Sent again after a rejection",
+      "copyNit": "Copy legal ID",
+      "copied": "Legal ID copied",
+      "copyFailed": "We couldn't copy it. Select it and copy it by hand.",
+      "openRues": "Open the RUES",
+      "ruesHelp": "Not appearing in the RUES (Colombia's business registry) is not a reason to reject: not every organization registers there.",
+      "sameNit": "Same legal ID",
+      "sameSite": "Same website",
+      "noLinks": "No website or social links given: look elsewhere for proof that it exists.",
+      "domainMatches": "The account's email matches the website's domain. It's a hint, not proof: check that the site is really theirs.",
+      "domainDiffers": "The account's email doesn't match the website's domain. It's only a hint: many organizations use a personal email.",
+      "notCompared": "We couldn't check whether it is a duplicate. Reload the page to try again.",
+      "checklist": "Review guide (not saved)",
+      "checks": {
+        "nit": "Legal ID checked",
+        "links": "Website or social links checked",
+        "contact": "Contact confirmed"
+      },
+      "known": {
+        "pending": "Pending",
+        "verified": "Verified",
+        "rejected": "Rejected",
+        "unclaimed": "No administrator on Una Mano",
+        "removed": "Asked not to appear on Una Mano"
+      }
+    }
   },
   "opportunityForm": {
     "newTitle": "New opportunity",

@@ -700,6 +700,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_known_organizations: {
+        Args: never
+        Returns: {
+          has_owner: boolean
+          id: string
+          legal_id: string
+          name: string
+          status: Database["public"]["Enums"]["org_status"]
+          website: string
+        }[]
+      }
       admin_open_claims: {
         Args: never
         Returns: {
@@ -1027,29 +1038,20 @@ export type Database = {
       pending_organizations: {
         Args: never
         Returns: {
+          account_created_at: string
+          account_email: string
+          account_name: string
           city: string
-          country: string
           created_at: string
-          decided_at: string | null
+          decided_at: string
           description: string
           id: string
-          is_sample: boolean
           legal_id: string
           name: string
-          owner_user_id: string | null
           region: string
-          rejection_reason: string | null
           socials: Json
-          status: Database["public"]["Enums"]["org_status"]
-          verified_at: string | null
-          website: string | null
+          website: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "organizations"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       receive_applications_here: { Args: { p_id: string }; Returns: string[] }
       recently_reviewed: { Args: { p_reviewed_on: string }; Returns: boolean }

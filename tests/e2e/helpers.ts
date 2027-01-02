@@ -287,6 +287,14 @@ export function organizationIdByName(name: string): string {
   return sqlOne(`select id from public.organizations where name = '${escapeSql(name)}'`)
 }
 
+/** Gives an organization the NIT and website another one is going to repeat. */
+export function setOrganizationIdentity(orgId: string, nit: string, website: string): void {
+  adminSql(
+    `update public.organizations set legal_id = '${escapeSql(nit)}', website = '${escapeSql(website)}'
+     where id = '${escapeSql(orgId)}'`,
+  )
+}
+
 export function makeAdmin(user: E2EUser): void {
   adminSql(
     `insert into public.profiles (user_id, is_admin) values ('${escapeSql(user.id)}', true)
