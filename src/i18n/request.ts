@@ -10,5 +10,6 @@ export default getRequestConfig(async ({ locale: override }) => {
   const messages = (await import(`../../messages/${locale}.json`)) as {
     default: Record<string, unknown>
   }
-  return { locale, messages: messages.default }
+  // The deployed server may report no time zone, and next-intl logs an error without one.
+  return { locale, messages: messages.default, timeZone: 'America/Bogota' }
 })
