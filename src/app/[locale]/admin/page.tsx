@@ -5,9 +5,10 @@ import { getTranslations } from 'next-intl/server'
 import { Manito } from '@/components/manito'
 import { PageShell } from '@/components/page-shell'
 import { signInHref } from '@/features/auth/next-path'
+import { findDuplicates, type KnownOrg } from '@/features/admin/duplicates'
 import { PublicCallCard, type PublicCallRow } from '@/features/admin/public-call-card'
 import { ReportCard } from '@/features/admin/report-card'
-import { ReviewCard } from '@/features/admin/review-card'
+import { ReviewCard, type PendingOrg } from '@/features/admin/review-card'
 import { ClaimCard, type OpenClaim } from '@/features/claims/claim-card'
 import { Link, redirect } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -50,17 +51,20 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
     .maybeSingle()
   if (profileError) throw new Error(`admin profile failed: ${profileError.code}`)
   if (!profile?.is_admin) notFound()
-  const [orgsResult, reportsResult, callsResult, claimsResult] = await Promise.all([
+  const [orgsResult, knownResult, reportsResult, callsResult, claimsResult] = await Promise.all([
     client.rpc('pending_organizations'),
+    client.rpc('admin_known_organizations'),
     client.rpc('admin_open_reports'),
     client.rpc('admin_public_calls'),
     client.rpc('admin_open_claims'),
   ])
   if (orgsResult.error) throw new Error(`pending organizations failed: ${orgsResult.error.code}`)
+  if (knownResult.error) throw new Error(`known organizations failed: ${knownResult.error.code}`)
   if (reportsResult.error) throw new Error(`open reports failed: ${reportsResult.error.code}`)
   if (callsResult.error) throw new Error(`public calls failed: ${callsResult.error.code}`)
   if (claimsResult.error) throw new Error(`open claims failed: ${claimsResult.error.code}`)
-  const orgs = orgsResult.data
+  const orgs: PendingOrg[] = orgsResult.data
+  const known: KnownOrg[] = knownResult.data
   const reports = reportsResult.data
   const calls: PublicCallRow[] = callsResult.data
   const claims: OpenClaim[] = claimsResult.data
@@ -140,7 +144,7 @@ export default async function AdminPage({ params, searchParams }: PageProps<'/[l
       ) : (
         <ul className="flex flex-col gap-6">
           {orgs.map((org) => (
-            <ReviewCard key={org.id} org={org} />
+            <ReviewCard key={org.id} org={org} duplicates={findDuplicates(org, known)} />
           ))}
         </ul>
       )}

@@ -6,6 +6,7 @@ import {
   createClaimFixture,
   loggedEmails,
   organizationIdByName,
+  setOrganizationIdentity,
   signInInBrowser,
 } from './helpers'
 
@@ -18,6 +19,8 @@ test('register, report and decide: each one tells who has to know', async ({
   const contexts = await Promise.all([1, 2].map(() => browser.newContext(options)))
   const data = await createClaimFixture()
   const name = `Registrada ${data.orgName}`
+  // Of this run only, so that no other organization has it.
+  const nit = `${String(Date.now())}-7`
   let orgId: string | undefined
   try {
     const [page, adminPage] = await Promise.all(contexts.map((c) => c.newPage()))
@@ -36,7 +39,7 @@ test('register, report and decide: each one tells who has to know', async ({
     await test.step('Registering an organization tells the admin and whoever registered it', async () => {
       await page.goto('/es/organizacion/registro')
       await page.getByLabel('Nombre de la organización').fill(name)
-      await page.getByLabel('NIT o identificación legal').fill('900123456-7')
+      await page.getByLabel('NIT o identificación legal').fill(nit)
       await page.getByLabel('Descripción').fill('Organización registrada para la prueba E2E.')
       await page.getByLabel('Ciudad').fill('Cali')
       await page.getByLabel('Departamento').fill('Valle del Cauca')
@@ -84,6 +87,25 @@ test('register, report and decide: each one tells who has to know', async ({
       await adminPage.waitForURL(/\/es\/admin$/)
     })
 
+    await test.step('The admin sees who registered it and what to check, and nothing blocks', async () => {
+      const card = adminPage.locator('li', { hasText: name })
+      await expect(card.getByText(data.representative.email)).toBeVisible()
+      await expect(card.getByText('No dio sitio web ni redes')).toBeVisible()
+      await expect(card.getByText('Reenviada tras un rechazo')).toHaveCount(0)
+      await expect(card.getByText('Mismo NIT')).toHaveCount(0)
+      await expect(card.getByRole('link', { name: 'Abrir el RUES' })).toHaveAttribute(
+        'href',
+        'https://www.rues.org.co/',
+      )
+      await adminPage.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+      await card.getByRole('button', { name: 'Copiar NIT' }).click()
+      await expect(card.getByText('NIT copiado')).toBeVisible()
+      expect(await adminPage.evaluate(() => navigator.clipboard.readText())).toBe(nit)
+      await expect(card.getByRole('checkbox')).toHaveCount(3)
+      await expect(card.getByRole('button', { name: 'Aprobar' })).toBeEnabled()
+      await expect(card.getByRole('button', { name: 'Rechazar' })).toBeEnabled()
+    })
+
     await test.step('Rejecting tells its administrator', async () => {
       const card = adminPage.locator('li', { hasText: name })
       await card.getByRole('button', { name: 'Rechazar' }).click()
@@ -101,6 +123,9 @@ test('register, report and decide: each one tells who has to know', async ({
       await page.getByRole('tab', { name: 'Mi organización' }).click()
       const form = page.locator('form', { hasText: 'Reenviar a revisión' })
       await expect(form.getByText(data.representative.email)).toBeVisible()
+      // The website of an organization already listed, and written otherwise, the NIT of another.
+      setOrganizationIdentity(data.orgId, nit.replace('-', '.'), 'https://duplicada.example.org')
+      await form.getByLabel('Sitio web').fill('https://www.duplicada.example.org/inicio')
       await form.getByRole('button', { name: 'Reenviar a revisión' }).click()
       // Not the form: its button already changes while it is being sent.
       await expect(page.getByRole('heading', { name: 'Corregir y reenviar' })).toHaveCount(0)
@@ -108,6 +133,17 @@ test('register, report and decide: each one tells who has to know', async ({
         (m) => m.kind === 'organization_received',
       )
       expect(received).toHaveLength(2)
+    })
+
+    await test.step('The admin is warned of the duplicate, and can approve all the same', async () => {
+      await adminPage.goto('/es/admin')
+      const card = adminPage.locator('li', { hasText: name })
+      await expect(card.getByText('Reenviada tras un rechazo')).toBeVisible()
+      await expect(card.getByText('No dio sitio web ni redes')).toHaveCount(0)
+      for (const warning of ['Mismo NIT', 'Mismo sitio web'])
+        await expect(card.getByText(warning).locator('..')).toContainText(data.orgName)
+      await card.getByRole('button', { name: 'Aprobar' }).click()
+      await expect(card).toBeHidden()
     })
   } finally {
     await Promise.all(contexts.map((c) => c.close()))

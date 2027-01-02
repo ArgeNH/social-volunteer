@@ -1,17 +1,40 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { decideOrganization } from './actions'
+import { knownOrgState, type findDuplicates } from './duplicates'
 
 import { SocialLinkButton } from '@/components/social-icons'
-import type { Tables } from '@/lib/backend/types'
+import { emailMatchesSite } from '@/features/claims/schema'
+import { Link } from '@/i18n/navigation'
+import type { Database } from '@/lib/backend/types'
 
-type Org = Tables<'organizations'>
+type Row = Database['public']['Functions']['pending_organizations']['Returns'][number]
+/** The generated type marks every returned column non-null. */
+export type PendingOrg = Omit<
+  Row,
+  'website' | 'decided_at' | 'account_name' | 'account_email' | 'account_created_at'
+> & {
+  website: string | null
+  decided_at: string | null
+  account_name: string | null
+  account_email: string | null
+  account_created_at: string | null
+}
 
-export function ReviewCard({ org }: { org: Org }) {
+export function ReviewCard({
+  org,
+  duplicates,
+}: {
+  org: PendingOrg
+  duplicates: ReturnType<typeof findDuplicates>
+}) {
   const t = useTranslations('admin')
+  const tr = useTranslations('admin.organizationReview')
+  const format = useFormatter()
+  const [copyNotice, setCopyNotice] = useState<'copied' | 'copyFailed' | null>(null)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [failed, setFailed] = useState(false)
@@ -21,6 +44,30 @@ export function ReviewCard({ org }: { org: Org }) {
     (e): e is [string, string] => typeof e[1] === 'string' && e[1].startsWith('https://'),
   )
 
+  const site = org.website?.startsWith('https://') ? org.website : null
+  const day = (iso: string) =>
+    format.dateTime(new Date(iso), { dateStyle: 'long', timeZone: 'America/Bogota' })
+  const facts = [
+    ['account', [org.account_name, org.account_email].filter(Boolean).join(' · ')],
+    ['accountSince', org.account_created_at && day(org.account_created_at)],
+    ['registered', day(org.created_at)],
+  ] as const
+  const repeated = (
+    [
+      ['sameNit', duplicates.legalId],
+      ['sameSite', duplicates.site],
+    ] as const
+  ).filter(([, orgs]) => orgs.length > 0)
+  const noLinks = !site && socials.length === 0
+
+  const copyNit = async () => {
+    try {
+      await navigator.clipboard.writeText(org.legal_id)
+      setCopyNotice('copied')
+    } catch {
+      setCopyNotice('copyFailed')
+    }
+  }
   const decide = (decision: 'verified' | 'rejected') => {
     startTransition(async () => {
       const { ok } = await decideOrganization(org.id, decision, reason)
@@ -30,25 +77,60 @@ export function ReviewCard({ org }: { org: Org }) {
 
   return (
     <li className="panel flex flex-col gap-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-2xl font-bold">{org.name}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {t('legalId')}: <strong className="text-foreground">{org.legal_id}</strong> · {org.city}
-            , {org.region}
+      <div>
+        <h2 className="text-2xl font-bold">{org.name}</h2>
+        <p className="text-muted">
+          {org.city}, {org.region}
+        </p>
+        {org.decided_at && (
+          <p className="mt-2 inline-block rounded-lg bg-sun px-3 py-0.5 text-sm font-semibold text-ink">
+            {tr('resubmitted')}
+          </p>
+        )}
+      </div>
+
+      <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
+        {facts.map(([key, value]) => (
+          <div key={key} className="contents">
+            <dt className="text-sm text-muted">{tr(key)}</dt>
+            <dd className="font-semibold break-words">{value}</dd>
+          </div>
+        ))}
+        <div className="contents">
+          <dt className="text-sm text-muted">{t('legalId')}</dt>
+          <dd className="font-semibold break-words">{org.legal_id}</dd>
+        </div>
+      </dl>
+
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void copyNit()} className="btn btn-sm btn-secondary">
+            {tr('copyNit')}
+          </button>
+          <a
+            href="https://www.rues.org.co/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-sm btn-secondary"
+          >
+            {tr('openRues')}
+          </a>
+          <p role="status" className="text-sm text-muted">
+            {copyNotice && tr(copyNotice)}
           </p>
         </div>
+        <p className="text-sm text-muted">{tr('ruesHelp')}</p>
       </div>
 
       <p className="whitespace-pre-line">{org.description}</p>
 
-      {(Boolean(org.website?.startsWith('https://')) || socials.length > 0) && (
+      {!noLinks && (
         <div className="flex flex-wrap gap-2">
-          {org.website && org.website.startsWith('https://') && (
+          {site && (
             <SocialLinkButton
-              href={org.website}
+              href={site}
               platformKey="website"
-              label={org.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              label={site.replace(/^https?:\/\//, '').replace(/\/$/, '')}
             />
           )}
           {socials.map(([k, v]) => (
@@ -56,6 +138,47 @@ export function ReviewCard({ org }: { org: Org }) {
           ))}
         </div>
       )}
+
+      {(repeated.length > 0 || noLinks) && (
+        <ul className="flex flex-col gap-2 rounded-xl bg-sun px-3 py-2 text-sm text-ink">
+          {repeated.map(([key, orgs]) => (
+            <li key={key}>
+              <strong>{tr(key)}</strong>
+              {': '}
+              {orgs.map((o, i) => (
+                <span key={o.id}>
+                  {i > 0 && ', '}
+                  {/* Only the page of a verified one is public. */}
+                  {o.status === 'verified' ? (
+                    <Link href={`/organizaciones/${o.id}`} className="underline">
+                      {o.name}
+                    </Link>
+                  ) : (
+                    o.name
+                  )}{' '}
+                  ({tr(`known.${knownOrgState(o)}`)})
+                </span>
+              ))}
+            </li>
+          ))}
+          {noLinks && <li>{tr('noLinks')}</li>}
+        </ul>
+      )}
+
+      <div className="flex flex-col gap-2 rounded-xl bg-soft px-3 py-2 text-sm">
+        {site && org.account_email && (
+          <p>{tr(emailMatchesSite(org.account_email, site) ? 'domainMatches' : 'domainDiffers')}</p>
+        )}
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1 font-semibold">{tr('checklist')}</legend>
+          {(['nit', 'links', 'contact'] as const).map((key) => (
+            <label key={key} className="flex items-center gap-2 py-1">
+              <input type="checkbox" className="size-4 accent-accent" />
+              {tr(`checks.${key}`)}
+            </label>
+          ))}
+        </fieldset>
+      </div>
 
       {rejecting && (
         <div className="flex flex-col gap-1.5">

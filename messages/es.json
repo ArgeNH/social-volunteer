@@ -419,7 +419,36 @@
       "closeWarning": "Dejará de mostrarse y no podrás reabrirla desde aquí.",
       "confirmClose": "Confirmar cierre"
     },
-    "claimsEmpty": "No hay solicitudes pendientes."
+    "claimsEmpty": "No hay solicitudes pendientes.",
+    "organizationReview": {
+      "account": "Cuenta",
+      "accountSince": "Cuenta creada",
+      "registered": "Registro",
+      "resubmitted": "Reenviada tras un rechazo",
+      "copyNit": "Copiar NIT",
+      "copied": "NIT copiado",
+      "copyFailed": "No pudimos copiarlo. Selecciónalo y cópialo a mano.",
+      "openRues": "Abrir el RUES",
+      "ruesHelp": "No aparecer en el RUES no es motivo de rechazo: no todas las organizaciones se registran allí.",
+      "sameNit": "Mismo NIT",
+      "sameSite": "Mismo sitio web",
+      "noLinks": "No dio sitio web ni redes: busca en otra parte una prueba de que existe.",
+      "domainMatches": "El correo de la cuenta coincide con el dominio del sitio web. Es una pista, no una prueba: comprueba que el sitio sea suyo.",
+      "domainDiffers": "El correo de la cuenta no coincide con el dominio del sitio web. Es solo una pista: muchas organizaciones usan un correo personal.",
+      "checklist": "Guía de revisión (no se guarda)",
+      "checks": {
+        "nit": "NIT revisado",
+        "links": "Sitio web o redes revisados",
+        "contact": "Contacto confirmado"
+      },
+      "known": {
+        "pending": "Pendiente",
+        "verified": "Verificada",
+        "rejected": "Rechazada",
+        "unclaimed": "Sin administrador en Una Mano",
+        "removed": "Pidió no aparecer en Una Mano"
+      }
+    }
   },
   "opportunityForm": {
     "newTitle": "Nuevo voluntariado",
