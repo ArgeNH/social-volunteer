@@ -319,6 +319,7 @@
     },
     "reason": "Reason",
     "resubmitTitle": "Fix and resubmit",
+    "editTitle": "Edit the public profile",
     "optional": "(optional)",
     "fields": {
       "name": "Organization name",
@@ -353,6 +354,9 @@
     "submit": "Send for review",
     "resubmit": "Resend for review",
     "submitting": "Sending…",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Your changes are saved and already show on your public profile.",
     "publicProfile": "View public profile",
     "publicProfileTitle": "Organization profile",
     "activeOpportunities": "{count, plural, =0 {No active opportunities} one {# active opportunity} other {# active opportunities}}",
@@ -368,6 +372,7 @@
     "steps": {
       "identity": "Organization identity",
       "identityHint": "We use these details to verify that your organization is real.",
+      "identityLocked": "We verified the name and legal ID when we approved the organization, so they can't be changed.",
       "links": "Website & social links",
       "linksHint": "Helps volunteers get to know you.",
       "location": "Location",

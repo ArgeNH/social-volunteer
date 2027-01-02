@@ -116,6 +116,19 @@ describe('verification', () => {
     const name = await A.client.from('organizations').update({ name: 'Otra' }).eq('id', orgA)
     expect(name.error?.code).toBe('42501')
   })
+
+  test('its owner edits the public data, and stays verified; nobody else can', async () => {
+    const edit = { description: 'Nueva', website: null, socials: {}, city: 'Cali', region: 'Valle' }
+    const update = (client: typeof A.client) =>
+      client.from('organizations').update(edit).eq('id', orgA).select('id')
+    expect((await update(B.client)).data ?? []).toEqual([])
+    expect((await update(anon())).data ?? []).toEqual([])
+    const read = () => A.client.from('organizations').select('city, status').eq('id', orgA).single()
+    expect((await read()).data?.city).not.toBe('Cali')
+
+    expect((await update(A.client)).data).toEqual([{ id: orgA }])
+    expect((await read()).data).toEqual({ city: 'Cali', status: 'verified' })
+  })
 })
 
 describe('profiles', () => {

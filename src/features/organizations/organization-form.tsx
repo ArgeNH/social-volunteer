@@ -92,14 +92,17 @@ export function OrganizationForm({
   organization,
   accountEmail,
   listed = [],
+  editing = false,
 }: {
   action: (prev: FormState, form: FormData) => Promise<FormState>
-  /** A rejected organization to fix and resubmit; omitted when registering. */
+  /** A rejected organization to fix and resubmit, or the one being edited; omitted when registering. */
   organization?: Org
   /** Where the notices about the organization go. */
-  accountEmail: string | undefined
+  accountEmail?: string | undefined
   /** Organizations nobody manages yet, suggested when they share the typed website. */
   listed?: Pick<Org, 'id' | 'name' | 'city' | 'website'>[]
+  /** A verified organization edits its public data: what was verified is only shown. */
+  editing?: boolean
 }) {
   const t = useTranslations('organization')
   const locale = useLocale()
@@ -111,10 +114,12 @@ export function OrganizationForm({
   const renderField = (f: FieldDef) => {
     const error = errors[f.name]
     const required = f.min !== undefined
+    const locked = editing && (f.name === 'name' || f.name === 'legal_id')
     const props = {
       id: `org-${f.name}`,
       name: f.name,
-      className: 'field-input',
+      className: `field-input ${locked ? 'bg-soft' : ''}`,
+      readOnly: locked,
       defaultValue: initialValue(organization, f.name),
       required,
       ...(f.min !== undefined ? { minLength: f.min } : {}),
@@ -176,7 +181,11 @@ export function OrganizationForm({
       {organization && <input type="hidden" name="org_id" value={organization.id} />}
 
       <section className="rounded-2xl bg-background p-5">
-        <StepHeader num={1} title={t('steps.identity')} hint={t('steps.identityHint')} />
+        <StepHeader
+          num={1}
+          title={t('steps.identity')}
+          hint={t(editing ? 'steps.identityLocked' : 'steps.identityHint')}
+        />
         <div className="grid gap-4 sm:grid-cols-2">
           {IDENTITY_FIELDS.map((f) => (
             <div key={f.name} className={f.multiline ? 'sm:col-span-2' : ''}>
@@ -217,10 +226,12 @@ export function OrganizationForm({
         <div className="grid gap-4 sm:grid-cols-2">{LOCATION_FIELDS.map(renderField)}</div>
       </section>
 
-      <section className="rounded-2xl bg-background p-5">
-        <StepHeader num={4} title={t('steps.contact')} hint={t('steps.contactHint')} />
-        <div className="grid gap-4 sm:grid-cols-2">{CONTACT_FIELDS.map(renderField)}</div>
-      </section>
+      {!editing && (
+        <section className="rounded-2xl bg-background p-5">
+          <StepHeader num={4} title={t('steps.contact')} hint={t('steps.contactHint')} />
+          <div className="grid gap-4 sm:grid-cols-2">{CONTACT_FIELDS.map(renderField)}</div>
+        </section>
+      )}
 
       {errors.form && (
         <p role="alert" className="text-danger">
@@ -235,8 +246,18 @@ export function OrganizationForm({
           })}
         </p>
       )}
+      {editing && state.ok && !pending && (
+        <p
+          role="status"
+          className="rounded-xl border border-foreground/20 bg-soft px-4 py-3 text-sm font-semibold"
+        >
+          {t('saved')}
+        </p>
+      )}
       <button type="submit" disabled={pending} className="btn btn-primary self-start">
-        {pending ? t('submitting') : t(organization ? 'resubmit' : 'submit')}
+        {pending
+          ? t(editing ? 'saving' : 'submitting')
+          : t(editing ? 'save' : organization ? 'resubmit' : 'submit')}
       </button>
     </form>
   )

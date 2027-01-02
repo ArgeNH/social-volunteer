@@ -319,6 +319,7 @@
     },
     "reason": "Motivo",
     "resubmitTitle": "Corregir y reenviar",
+    "editTitle": "Editar el perfil público",
     "optional": "(opcional)",
     "fields": {
       "name": "Nombre de la organización",
@@ -353,6 +354,9 @@
     "submit": "Enviar a revisión",
     "resubmit": "Reenviar a revisión",
     "submitting": "Enviando…",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Guardamos los cambios. Ya se ven en tu perfil público.",
     "publicProfile": "Ver perfil público",
     "publicProfileTitle": "Perfil de organización",
     "activeOpportunities": "{count, plural, =0 {Sin voluntariados activos} one {# voluntariado activo} other {# voluntariados activos}}",
@@ -368,6 +372,7 @@
     "steps": {
       "identity": "Identidad de la organización",
       "identityHint": "Usamos estos datos para verificar que tu organización es real.",
+      "identityLocked": "Verificamos el nombre y el NIT al aprobar la organización, así que no se pueden cambiar.",
       "links": "Sitio web y redes sociales",
       "linksHint": "Ayudan a los voluntarios a conocerte mejor.",
       "location": "Ubicación",

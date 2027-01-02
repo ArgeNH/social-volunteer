@@ -287,6 +287,17 @@ export function organizationIdByName(name: string): string {
   return sqlOne(`select id from public.organizations where name = '${escapeSql(name)}'`)
 }
 
+/** What an admin verified: its owner can edit the rest, never this. */
+export function organizationIdentity(orgId: string) {
+  const [row] = JSON.parse(
+    adminSql(
+      `select name, legal_id, status, verified_at from public.organizations where id = '${escapeSql(orgId)}'`,
+    ),
+  ) as { name: string; legal_id: string; status: string; verified_at: string }[]
+  if (!row) throw new Error('no organization')
+  return row
+}
+
 /** Gives an organization the NIT and website another one is going to repeat. */
 export function setOrganizationIdentity(orgId: string, nit: string, website: string): void {
   adminSql(
