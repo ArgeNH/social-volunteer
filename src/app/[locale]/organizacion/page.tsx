@@ -10,7 +10,7 @@ import { OrgApplications } from '@/features/applications/org-applications'
 import { OrgHours } from '@/features/applications/org-hours'
 import { ReceiveApplications } from '@/features/opportunities/receive-applications'
 import { StatusButtons } from '@/features/opportunities/status-buttons'
-import { resubmitOrganization } from '@/features/organizations/actions'
+import { resubmitOrganization, updateOrganization } from '@/features/organizations/actions'
 import { ClaimStatus } from '@/features/claims/claim-status'
 import { getMyOrganization } from '@/features/organizations/get-my-organization'
 import { OrgPanelTabs } from '@/features/organizations/org-panel-tabs'
@@ -354,6 +354,12 @@ export default async function OrganizationPage({
                   {socials.map(([key, url]) => (
                     <SocialLinkButton key={key} href={url} platformKey={key} />
                   ))}
+                </div>
+              )}
+              {org.status === 'verified' && (
+                <div className="border-t border-foreground/15 pt-5">
+                  <h3 className="mb-4 text-xl font-bold">{t('editTitle')}</h3>
+                  <OrganizationForm action={updateOrganization} organization={org} editing />
                 </div>
               )}
               {org.status === 'rejected' && (

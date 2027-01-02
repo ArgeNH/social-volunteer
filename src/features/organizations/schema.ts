@@ -27,3 +27,11 @@ export const organizationSchema = z.object({
 })
 
 export type OrganizationInput = z.infer<typeof organizationSchema>
+
+/** What a verified organization can edit: not what an admin checked, nor what only they see. */
+export const organizationProfileSchema = organizationSchema.omit({
+  name: true,
+  legal_id: true,
+  contact_role: true,
+  contact_phone: true,
+})
